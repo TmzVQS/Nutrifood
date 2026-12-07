@@ -246,9 +246,10 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
 private fun Macro(label: String, v: Double?, goal: Int, color: androidx.compose.ui.graphics.Color) {
     val c = MaterialTheme.colorScheme
     Column {
-        Row {
-            Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = color, modifier = Modifier.weight(1f))
-            Text("${(v ?: 0.0).roundToInt()} / $goal g", fontSize = 12.5.sp, color = c.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
+            Text("${(v ?: 0.0).roundToInt()} / $goal g", fontSize = 12.5.sp, color = c.onSurfaceVariant, maxLines = 1)
         }
         ColorBar(((v ?: 0.0) / goal).toFloat(), color, Modifier.padding(top = 3.dp), height = 7.dp)
     }

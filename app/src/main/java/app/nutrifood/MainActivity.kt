@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -112,7 +113,9 @@ private fun App(vm: AppViewModel) {
             }
         },
     ) { pad ->
-        Box(Modifier.fillMaxSize().padding(pad).then(
+        // Grand écran (pliant ouvert, tablette) : contenu centré, pas plus large qu'un grand téléphone
+        Box(Modifier.fillMaxSize().padding(pad), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = androidx.compose.ui.unit.Dp(720f)).fillMaxSize().then(
             if (current == null) Modifier.statusBarsPadding()
             else if (current is Screen.RecipeView || current is Screen.Cook) Modifier
             else Modifier.navigationBarsPadding())) {
@@ -138,7 +141,9 @@ private fun App(vm: AppViewModel) {
                 Screen.Stores -> app.nutrifood.ui.StoresScreen(vm)
                 Screen.Stats -> app.nutrifood.ui.StatsScreen(vm)
                 Screen.Backup -> app.nutrifood.ui.BackupScreen(vm)
+                is Screen.OffAdd -> app.nutrifood.ui.OffAddScreen(vm, current.barcode)
             }
+        }
         }
     }
     vm.sharedLink?.let { link -> ImportLinkDialog(vm, link) { vm.sharedLink = null } }

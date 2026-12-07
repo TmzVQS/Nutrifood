@@ -169,12 +169,8 @@ fun RecipesScreen(vm: AppViewModel) {
             Text("Recettes", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             IconButton(onClick = { vm.push(Screen.Profile) }) { Icon(Icons.Rounded.Person, "Mon profil et objectifs") }
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-            listOf("Par nom", "Avec mes ingrédients").forEachIndexed { i, l ->
-                SegmentedButton(selected = byIngredients == (i == 1), onClick = { byIngredients = i == 1; query = "" },
-                    shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(l) }
-            }
-        }
+        Segmented(listOf(false to "Par nom", true to "Avec mes ingrédients"), byIngredients,
+            Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { byIngredients = it; query = "" }
         OutlinedTextField(
             query, { v -> if (byIngredients && v.endsWith(",")) addWanted(v) else query = v },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),

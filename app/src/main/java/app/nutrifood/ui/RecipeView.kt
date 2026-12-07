@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -135,7 +136,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             r.imageUrl?.let { url ->
-                AsyncImage(url, null, Modifier.fillMaxWidth().aspectRatio(16f / 10f).padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp)),
+                AsyncImage(url, null, Modifier.fillMaxWidth().heightIn(max = 320.dp).aspectRatio(16f / 10f, matchHeightConstraintsFirst = true).padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp)),
                     contentScale = ContentScale.Crop)
             }
             Column(Modifier.padding(horizontal = 20.dp)) {
@@ -224,8 +225,8 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
         }
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { eating = true }, modifier = Modifier.weight(1f)) { Text("J'en ai mangé") }
-            Button(onClick = { vm.push(Screen.Cook(r.id, servings)) }, modifier = Modifier.weight(1f)) { Text("Cuisiner") }
+            OutlinedButton(onClick = { eating = true }, modifier = Modifier.weight(1f)) { OneLine("J'en ai mangé") }
+            Button(onClick = { vm.push(Screen.Cook(r.id, servings)) }, modifier = Modifier.weight(1f)) { OneLine("Cuisiner") }
         }
     }
     if (eating) EatDialog(onDismiss = { eating = false }) { day, meal, portions -> vm.ateRecipe(r, day, meal, portions); eating = false }

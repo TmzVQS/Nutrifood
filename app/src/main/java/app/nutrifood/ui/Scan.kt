@@ -257,12 +257,10 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
             }
             p == null -> Column(Modifier.padding(24.dp)) {
                 Text("Produit inconnu (code $barcode)", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text("Open Food Facts ne connaît pas encore ce produit. Tu peux l'ajouter sur leur site (ou leur appli) : il sera ensuite disponible pour tout le monde.",
+                Text("Open Food Facts ne connaît pas encore ce produit. Ajoute-le en quelques photos : il sera ensuite disponible pour toi et pour tout le monde.",
                     modifier = Modifier.padding(top = 8.dp))
-                val context = LocalContext.current
-                OutlinedButton(onClick = { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://world.openfoodfacts.org/cgi/product.pl?type=add&code=$barcode"))) }, modifier = Modifier.padding(top = 12.dp)) {
-                    Text("Ajouter sur Open Food Facts")
+                Button(onClick = { vm.push(Screen.OffAdd(barcode)) }, modifier = Modifier.padding(top = 12.dp)) {
+                    Text("Ajouter ce produit")
                 }
             }
             else -> ProductDetails(vm, p) { adding = true }

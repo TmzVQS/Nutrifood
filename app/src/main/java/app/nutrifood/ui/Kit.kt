@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -191,6 +192,37 @@ fun Tag(text: String, color: Color) {
     Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = color,
         modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp))
 }
+
+/**
+ * Sélecteur à plusieurs choix (« Par nom | Avec mes ingrédients », périodes…) : des parts égales, une seule
+ * ligne, et un texte qui rapetisse plutôt que de passer à la ligne (gros texte, écran étroit, pliant fermé).
+ */
+@Composable
+fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).clip(RoundedCornerShape(50))
+        .background(c.surfaceContainerHigh).padding(3.dp)) {
+        options.forEach { (value, label) ->
+            val on = value == selected
+            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
+                .background(if (on) c.surfaceContainerLowest else Color.Transparent)
+                .then(if (on) Modifier.border(1.dp, c.outlineVariant, RoundedCornerShape(50)) else Modifier)
+                .clickable { onSelect(value) }.padding(horizontal = 8.dp, vertical = 9.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.text.BasicText(label, maxLines = 1, softWrap = false,
+                    style = androidx.compose.ui.text.TextStyle(color = if (on) c.primary else c.onSurfaceVariant,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, fontSize = 14.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp, stepSize = 0.5.sp))
+            }
+        }
+    }
+}
+
+/** Texte de bouton sur une seule ligne : rapetisse au lieu de passer à la ligne (gros texte, écran étroit). */
+@Composable
+fun OneLine(text: String) = androidx.compose.foundation.text.BasicText(text, maxLines = 1, softWrap = false,
+    style = MaterialTheme.typography.labelLarge.copy(color = androidx.compose.material3.LocalContentColor.current),
+    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp))
 
 /** Espace vertical régulier entre cartes. */
 val CardGap = Arrangement.spacedBy(12.dp)

@@ -123,11 +123,7 @@ fun StatsScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Statistiques") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
             actions = { IconButton(onClick = { pickDate = true }) { Icon(Icons.Rounded.CalendarMonth, "Choisir une date") } })
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Period.entries.forEachIndexed { i, p ->
-                SegmentedButton(selected = period == p, onClick = { period = p }, shape = SegmentedButtonDefaults.itemShape(i, Period.entries.size)) { Text(p.label) }
-            }
-        }
+        Segmented(Period.entries.map { it to it.label }, period, Modifier.padding(horizontal = 16.dp)) { period = it }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { anchor = period.shift(anchor, -1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Période précédente") }
             Text(periodLabel(period, from, to), fontSize = 17.sp, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,

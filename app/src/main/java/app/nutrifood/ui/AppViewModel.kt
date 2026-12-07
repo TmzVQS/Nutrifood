@@ -54,6 +54,7 @@ sealed interface Screen {
     data object Stats : Screen
     data object Backup : Screen
     data object Stores : Screen
+    data class OffAdd(val barcode: String) : Screen
 }
 
 enum class Tab(val label: String) { RECIPES("Recettes"), SCAN("Scanner"), JOURNAL("Journal"), SHOPPING("Courses"), MORE("Plus") }
