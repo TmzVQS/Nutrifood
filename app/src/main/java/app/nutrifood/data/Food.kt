@@ -69,7 +69,7 @@ object Ciqual {
 
     /** L'aliment Ciqual le plus proche d'un ingrédient de recette (« farine » → « Farine de blé tendre… »), ou null. */
     fun bestMatch(foods: List<CiqualFood>, ingredient: String): CiqualFood? {
-        val q = Text.words(ingredient).filter { it.length > 1 }
+        val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
         // Tous les mots d'abord, puis le premier seul (« oignon rouge émincé » → « Oignon, cru »)
         for (n in q.size downTo 1) {
@@ -217,6 +217,10 @@ object RecipeNutrition {
         val count = m.groupValues[2].takeIf { it.isNotBlank() }?.let { Quantities.parse(it)?.let { b -> (n + b) / 2 } } ?: n
         var rest = t.substring(m.range.last + 1)
         var grams: Double? = null
+        // « 480 ml (225 g) de cheddar » : le poids entre parenthèses est plus juste que le volume
+        val paren = Regex("""\s*\((\d+(?:[.,]\d+)?)\s*(g|kg)\)""").find(rest)
+        val parenGrams = paren?.let { p -> Quantities.parse(p.groupValues[1])?.let { it * (if (p.groupValues[2] == "kg") 1000 else 1) } }
+        if (paren != null) rest = rest.removeRange(paren.range)
         for ((rx, g) in units) {
             val u = rx.find(rest) ?: continue
             grams = count * g
@@ -229,7 +233,7 @@ object RecipeNutrition {
             val key = pieces.keys.firstOrNull { k -> Text.containsPhrase(w, k.split(' ')) }
             grams = key?.let { count * pieces.getValue(it) }
         }
-        return grams to rest
+        return (parenGrams ?: grams) to rest
     }
 
     /** Valeurs d'une portion, et la part des ingrédients reconnus (pour dire si l'estimation est fiable). */
@@ -242,7 +246,7 @@ object RecipeNutrition {
     private fun estimate(recipe: Recipe, match: (String) -> CiqualFood?): Estimate {
         val parts = recipe.ingredients.map { l ->
             val (g, what) = parseLine(l.text)
-            val name = l.keys.firstOrNull() ?: what.substringBefore(',').substringBefore('(')
+            val name = l.keys.firstOrNull() ?: what.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').trim()
             Part(l.text, g, if (g != null) match(name) else null)
         }
         val total = parts.filter { it.grams != null && it.food != null }.fold(Nutrients()) { acc, p -> acc + p.food!!.per100.times(p.grams!!) }

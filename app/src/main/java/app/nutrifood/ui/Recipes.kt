@@ -1,5 +1,7 @@
 package app.nutrifood.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -275,8 +277,8 @@ private fun CuisineDialog(all: List<Recipe>, onDismiss: () -> Unit, onPick: (Str
 }
 
 @Composable
-fun Section(t: String) = Text(t, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp))
+fun Section(t: String) = Text(t, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp))
 
 @Composable
 fun Hint(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
@@ -327,19 +329,23 @@ private fun RecipesHome(
         all.mapNotNull { it.origins.firstOrNull() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(12).map { it.key }
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-        // Mon objectif
+        // Mon objectif : où j'en suis aujourd'hui
         item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp)).background(c.secondaryContainer)
-                .clickable { vm.push(if (profile.complete) Screen.Advice else Screen.Profile) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(if (profile.complete) "Objectif : ${profile.goal.label.lowercase()}" else "Règle ton objectif",
-                        fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
-                    Text(if (!profile.complete) "Poids, taille, objectif, allergies : pour des idées et des conseils adaptés"
-                        else "Aujourd'hui : " + (if (kcalLeft >= 0) "reste ${kcalLeft.toInt()} kcal" else "${(-kcalLeft).toInt()} kcal de plus") +
-                            (if (protLeft > 0) ", ${protLeft.toInt()} g de protéines" else ", protéines atteintes") + " · voir les conseils",
-                        fontSize = 13.sp, color = c.onSecondaryContainer)
+            NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = c.primaryContainer,
+                onClick = { vm.push(if (profile.complete) Screen.Advice else Screen.Profile) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Flag, c.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (profile.complete) "Objectif : ${profile.goal.label.lowercase()}" else "Règle ton objectif",
+                            fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = c.onPrimaryContainer)
+                        Text(if (!profile.complete) "Poids, taille, objectif, allergies : pour des idées et des conseils adaptés"
+                            else "Aujourd'hui : " + (if (kcalLeft >= 0) "encore ${kcalLeft.toInt()} kcal" else "${(-kcalLeft).toInt()} kcal de plus") +
+                                (if (protLeft > 0) " et ${protLeft.toInt()} g de protéines" else ", protéines atteintes"),
+                            fontSize = 13.sp, color = c.onPrimaryContainer)
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onPrimaryContainer)
                 }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
             }
         }
         // Idées pour aujourd'hui
@@ -380,8 +386,9 @@ private fun RecipesHome(
 
 @Composable
 private fun BrowseTile(emoji: String, label: String, onClick: () -> Unit) {
-    Row(Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerLowest)
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(50)).clickable(onClick = onClick)
+        .padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(emoji, fontSize = 16.sp); Spacer(Modifier.width(8.dp)); Text(label, fontWeight = FontWeight.Medium)
     }
 }
@@ -390,11 +397,11 @@ private fun BrowseTile(emoji: String, label: String, onClick: () -> Unit) {
 private fun RecipeCard(vm: AppViewModel, r: Recipe, kcal: Double?) {
     val (bg, emoji) = recipeLook(r)
     Column(Modifier.width(150.dp).clip(RoundedCornerShape(14.dp)).clickable { vm.push(Screen.RecipeView(r.id)) }) {
-        Box(Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(14.dp)).background(bg.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(18.dp)).background(bg.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
             Text(emoji, fontSize = 40.sp)
             r.imageUrl?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
         Text(r.altTitle ?: r.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        kcal?.let { Text("≈ ${it.toInt()} kcal / pers.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        kcal?.let { Box(Modifier.padding(top = 4.dp)) { Tag("≈ ${it.toInt()} kcal / pers.", MaterialTheme.colorScheme.primary) } }
     }
 }

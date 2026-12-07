@@ -23,7 +23,7 @@ class CiqualIndex(val foods: List<CiqualFood>) {
 
     /** Même résultat que [Ciqual.bestMatch], beaucoup plus vite. */
     fun bestMatch(ingredient: String): CiqualFood? {
-        val q = Text.words(ingredient).filter { it.length > 1 }
+        val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
         val sets = q.map { with(it) }
         for (n in q.size downTo 1) {

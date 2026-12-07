@@ -1,5 +1,10 @@
 package app.nutrifood.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.AddShoppingCart
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -98,37 +103,82 @@ fun ShoppingScreen(vm: AppViewModel) {
     var clearing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Courses", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (items.any { !it.checked }) IconButton(onClick = { vm.push(Screen.Stores) }) { Icon(Icons.Rounded.Storefront, "Où faire mes courses ?") }
-            if (items.isNotEmpty()) IconButton(onClick = {
-                val t = items.filter { !it.checked }.joinToString("\n") { "• " + it.text }
-                context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Liste de courses :\n$t"), "Partager la liste"))
-            }) { Icon(Icons.Rounded.Share, "Partager la liste") }
+    val todo = items.filter { !it.checked }
+    val done = items.filter { it.checked }
+    fun add() { if (text.isNotBlank()) { vm.addShopping(text); text = "" } }
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            ScreenTitle("Courses") {
+                if (items.isNotEmpty()) IconButton(onClick = {
+                    val t = todo.joinToString("\n") { "• " + it.text }
+                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Liste de courses :\n$t"), "Partager la liste"))
+                }) { Icon(Icons.Rounded.Share, "Partager la liste", tint = c.primary) }
+            }
+            // Ajouter un article
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.TextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Ajouter un article") }, singleLine = true,
+                    shape = RoundedCornerShape(50), leadingIcon = { Icon(Icons.Rounded.AddShoppingCart, null, tint = c.primary) },
+                    colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = c.surfaceContainerLowest, unfocusedContainerColor = c.surfaceContainerLowest,
+                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }))
+                Spacer(Modifier.width(8.dp))
+                androidx.compose.material3.FilledIconButton(onClick = { add() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, "Ajouter") }
+            }
         }
-        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Ajouter un article") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { if (text.isNotBlank()) { vm.addShopping(text); text = "" } }))
-            IconButton(onClick = { if (text.isNotBlank()) { vm.addShopping(text); text = "" } }) { Icon(Icons.Rounded.Add, "Ajouter") }
-        }
-        if (items.isEmpty()) Hint("Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses ») ou ta semaine.")
-        LazyColumn(Modifier.weight(1f)) {
-            items(items, key = { it.id }) { it2 ->
-                Row(Modifier.fillMaxWidth().clickable { vm.toggle(it2) }.padding(start = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(it2.checked, { _ -> vm.toggle(it2) })
+        if (items.isEmpty()) item {
+            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.surfaceContainer) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    EmojiBadge("🛒", c.primary)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses ») ou ta semaine.", fontSize = 14.sp, color = c.onSurfaceVariant)
+                }
+            }
+        } else item {
+            // Où en est la liste, et où acheter
+            NutriCard(Modifier.padding(horizontal = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (todo.isEmpty()) "Tout est dans le panier !" else "${todo.size} article${if (todo.size > 1) "s" else ""} à acheter",
+                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (done.isNotEmpty()) Text("${done.size} dans le panier", fontSize = 13.sp, color = c.primary)
+                }
+                ColorBar(done.size / items.size.toFloat(), c.primary, Modifier.padding(top = 8.dp))
+                if (todo.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(c.secondaryContainer)
+                    .clickable { vm.push(Screen.Stores) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Storefront, c.secondary, 36.dp)
+                    Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(it2.text, color = if (it2.checked) c.onSurfaceVariant else c.onSurface,
-                            textDecoration = if (it2.checked) TextDecoration.LineThrough else null)
-                        it2.recipe?.let { r -> Text(r, fontSize = 12.sp, color = c.onSurfaceVariant) }
+                        Text("Où faire mes courses ?", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
+                        Text("Les magasins près de chez toi qui ont tout, d'habitude", fontSize = 12.5.sp, color = c.onSecondaryContainer)
                     }
-                    IconButton(onClick = { vm.deleteShopping(it2) }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
                 }
             }
         }
-        if (items.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { vm.clearChecked() }, enabled = items.any { it.checked }, modifier = Modifier.weight(1f)) { Text("Retirer les cochés") }
-            OutlinedButton(onClick = { clearing = true }, modifier = Modifier.weight(1f)) { Text("Tout vider") }
+        // À acheter, regroupé par recette
+        todo.groupBy { it.recipe }.toList().sortedBy { it.first == null }.forEach { (recipe, list) ->
+            item(key = "g$recipe") {
+                NutriCard(Modifier.padding(horizontal = 16.dp), padding = 6.dp) {
+                    Row(Modifier.padding(start = 10.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (recipe != null) "🍲" else "📝", fontSize = 16.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(recipe ?: "Mes articles", fontWeight = FontWeight.SemiBold, color = if (recipe != null) c.tertiary else c.primary, fontSize = 14.sp)
+                    }
+                    list.forEach { ShopRow(it, vm) }
+                }
+            }
+        }
+        if (done.isNotEmpty()) item(key = "panier") {
+            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.surfaceContainer, padding = 6.dp) {
+                Text("Dans le panier", fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
+                done.forEach { ShopRow(it, vm) }
+            }
+        }
+        if (items.isNotEmpty()) item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.FilledTonalButton(onClick = { vm.clearChecked() }, enabled = done.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Retirer les cochés") }
+                DangerButton("Tout vider", Icons.Rounded.DeleteSweep, Modifier.weight(1f)) { clearing = true }
+            }
+            Spacer(Modifier.height(16.dp))
         }
     }
     if (clearing) AlertDialog(onDismissRequest = { clearing = false }, title = { Text("Vider la liste ?") }, text = { Text("Tous les articles seront retirés.") },
@@ -136,36 +186,46 @@ fun ShoppingScreen(vm: AppViewModel) {
         dismissButton = { TextButton(onClick = { clearing = false }) { Text("Annuler") } })
 }
 
+/** Un article : case ronde, texte (barré une fois pris), croix pour le retirer. */
+@Composable
+private fun ShopRow(it2: app.nutrifood.data.ShoppingItem, vm: AppViewModel) {
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { vm.toggle(it2) }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Checkbox(it2.checked, { _ -> vm.toggle(it2) })
+        Text(it2.text, color = if (it2.checked) c.onSurfaceVariant else c.onSurface, modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            textDecoration = if (it2.checked) TextDecoration.LineThrough else null)
+        IconButton(onClick = { vm.deleteShopping(it2) }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
+    }
+}
+
 // ---------------------------------------------------------------------- Plus
 
 @Composable
 fun MoreScreen(vm: AppViewModel) {
     val update by vm.updater.state.collectAsStateWithLifecycle()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Text("Plus", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp))
-        MoreRow(Icons.Rounded.Person, "Mon profil et objectifs", "Poids, objectif (perdre, garder, muscle), allergies, régime") { vm.push(Screen.Profile) }
-        MoreRow(Icons.Rounded.Lightbulb, "Conseils pour mon objectif", "Ce qui manque, idées de repas, aliments à privilégier") { vm.push(Screen.Advice) }
-        MoreRow(Icons.Rounded.BarChart, "Statistiques", "Jour, semaine, mois, année : récapitulatifs, évolution, comparatifs") { vm.push(Screen.Stats) }
-        MoreRow(Icons.Rounded.Backup, "Sauvegarde", "Journal, courses, recettes… dans un dossier, chaque jour ; restaurer") { vm.push(Screen.Backup) }
-        MoreRow(Icons.Rounded.Kitchen, "Mon placard", "Ce que tu as chez toi : trouve quoi cuisiner avec") { vm.push(Screen.Pantry) }
-        MoreRow(Icons.Rounded.CalendarMonth, "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
-        MoreRow(Icons.AutoMirrored.Rounded.MenuBook, "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
-        MoreRow(Icons.Rounded.SystemUpdate, "Mises à jour", when (val u = update) {
-            is Updater.State.Available -> "Version ${u.release.version} disponible"
-            else -> "Version ${BuildConfig.VERSION_NAME}"
-        }) { vm.push(Screen.Settings) }
-        MoreRow(Icons.Rounded.Info, "À propos et sources", "Recettes, données, licences") { vm.push(Screen.Settings) }
-    }
-}
-
-@Composable
-private fun MoreRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 17.sp)
-            Text(sub, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
+        ScreenTitle("Plus")
+        SectionLabel("Moi")
+        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+            MenuRow(Icons.Rounded.Person, Nutri.teal(), "Mon profil et objectifs", "Poids, objectif (perdre, garder, muscle), allergies, régime") { vm.push(Screen.Profile) }
+            MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui manque, idées de repas, aliments à privilégier") { vm.push(Screen.Advice) }
+            MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Jour, semaine, mois, année : évolution et comparaisons") { vm.push(Screen.Stats) }
+        }
+        SectionLabel("Cuisine")
+        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+            MenuRow(Icons.Rounded.Kitchen, c.primary, "Mon placard", "Ce que tu as chez toi : trouve quoi cuisiner avec") { vm.push(Screen.Pantry) }
+            MenuRow(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
+            MenuRow(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
+        }
+        SectionLabel("L'appli")
+        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+            MenuRow(Icons.Rounded.Backup, Nutri.teal(), "Sauvegarde", "Chaque jour dans un dossier ; restaurer") { vm.push(Screen.Backup) }
+            MenuRow(Icons.Rounded.SystemUpdate, if (update is Updater.State.Available) c.secondary else c.onSurfaceVariant, "Mises à jour", when (val u = update) {
+                is Updater.State.Available -> "Version ${u.release.version} disponible"
+                else -> "Version ${BuildConfig.VERSION_NAME}"
+            }) { vm.push(Screen.Settings) }
+            MenuRow(Icons.Rounded.Info, c.onSurfaceVariant, "À propos et sources", "Recettes, données, licences") { vm.push(Screen.Settings) }
         }
     }
 }

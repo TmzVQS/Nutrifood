@@ -39,6 +39,25 @@ class RealDataTest {
         assertTrue(kcals[kcals.size / 2] in 150.0..900.0)
     }
 
+    /** Les ingrédients trouvent le bon aliment (et non un mot de taille : « petites » → petite roussette). */
+    @Test fun ingredientsMatchTheRightFood() {
+        val index = CiqualIndex(Ciqual.parse(asset("ciqual.dat")))
+        fun food(line: String) = index.bestMatch(RecipeNutrition.parseLine(line).second)?.name.orEmpty().lowercase()
+        assertTrue(food("8 petites pommes de terre de cuisson"), food("8 petites pommes de terre de cuisson").startsWith("pomme de terre"))
+        assertTrue(food("2 grosses carottes"), food("2 grosses carottes").startsWith("carotte"))
+        assertTrue(food("480 ml (225 g) de cheddar râpé"), "cheddar" in food("480 ml (225 g) de cheddar râpé"))
+        val recipes = RecipeJson.decodeAll(asset("recipes.dat"))
+        val skins = RecipeNutrition.estimate(recipes.first { it.id == "en-potato-skins" }, index)
+        // 8 pommes de terre, 225 g de cheddar, du bacon, pour 4 : environ 30 à 50 g de protéines par portion
+        assertTrue("${skins.perServing.proteins}", skins.perServing.proteins!! in 20.0..60.0)
+        // Aucune recette ne donne plus de protéines (en kcal) que de calories au total
+        recipes.forEach { r ->
+            val e = RecipeNutrition.estimate(r, index).perServing
+            val k = e.kcal ?: return@forEach
+            assertTrue("${r.id} : ${e.proteins} g de protéines pour $k kcal", (e.proteins ?: 0.0) * 4 <= k * 1.05 + 5)
+        }
+    }
+
     @Test fun loadingTimes() {
         val t0 = System.nanoTime()
         val text = asset("recipes.dat")

@@ -66,14 +66,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handle(intent)
         setContent {
-            val dark = isSystemInDarkTheme()
-            val context = LocalContext.current
-            val scheme = when {
-                Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                dark -> darkColorScheme(primary = Color(0xFF7FD9A0))
-                else -> lightColorScheme(primary = Color(0xFF2E9E5B))
-            }
-            MaterialTheme(colorScheme = scheme) { App(vm) }
+            // Les couleurs de NutriFood (et non celles du fond d'écran, souvent ternes)
+            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) app.nutrifood.ui.NutriDark else app.nutrifood.ui.NutriLight) { App(vm) }
         }
     }
 
@@ -107,11 +101,13 @@ private fun App(vm: AppViewModel) {
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snack) },
         bottomBar = {
-            if (current == null) NavigationBar {
+            if (current == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                 val icons = mapOf(Tab.RECIPES to Icons.AutoMirrored.Rounded.MenuBook, Tab.SCAN to Icons.Rounded.QrCodeScanner, Tab.JOURNAL to Icons.Rounded.Today,
                     Tab.SHOPPING to Icons.Rounded.ShoppingCart, Tab.MORE to Icons.Rounded.MoreHoriz)
                 Tab.entries.forEach { t ->
-                    NavigationBarItem(vm.tab == t, { vm.tab = t }, icon = { Icon(icons.getValue(t), null) }, label = { Text(t.label) })
+                    NavigationBarItem(vm.tab == t, { vm.tab = t }, icon = { Icon(icons.getValue(t), null) }, label = { Text(t.label) },
+                        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedTextColor = MaterialTheme.colorScheme.primary))
                 }
             }
         },

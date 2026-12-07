@@ -123,6 +123,16 @@ object Text {
     /** Mots significatifs, au singulier. */
     fun words(s: String): List<String> = norm(s).split(' ').filter { it.isNotBlank() && it !in small }.map { singular(it) }
 
+    /**
+     * Mots qui décrivent la taille ou l'usage, pas l'aliment : « 8 petites pommes de terre de cuisson » se
+     * cherche comme « pomme terre » (sinon « petite » trouvait… la petite roussette, un poisson).
+     */
+    private val descriptors = setOf("petit", "petite", "grand", "grande", "gro", "gros", "grosse", "moyen", "moyenne", "beau", "belle", "bon", "bonne",
+        "joli", "jolie", "cuisson", "facultatif", "facultative", "environ", "quelque", "bel")
+
+    /** Mots d'un ingrédient pour retrouver l'aliment : [words] sans les mots de taille ou d'usage. */
+    fun ingredientWords(s: String): List<String> = words(s).filter { it !in descriptors && it.length > 1 }
+
     fun slug(s: String): String = norm(s).replace(' ', '-').ifBlank { "recette" }
 
     fun matchesAt(words: List<String>, phrase: List<String>, i: Int): Boolean =

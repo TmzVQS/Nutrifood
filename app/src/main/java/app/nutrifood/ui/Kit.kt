@@ -1,0 +1,196 @@
+package app.nutrifood.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/*
+ * Les couleurs et les petites briques visuelles de NutriFood : une palette à elle (vert frais, carotte,
+ * framboise, fond crème) au lieu des couleurs du fond d'écran, des cartes arrondies, des pastilles
+ * d'icônes colorées, un anneau de calories et des vrais boutons.
+ */
+
+val NutriLight: ColorScheme = lightColorScheme(
+    primary = Color(0xFF2B9A57), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCDEFD8), onPrimaryContainer = Color(0xFF0B3D20),
+    secondary = Color(0xFFE2702A), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE3CF), onSecondaryContainer = Color(0xFF4A2200),
+    tertiary = Color(0xFFD23F66), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFFFDCE4), onTertiaryContainer = Color(0xFF4E0C20),
+    background = Color(0xFFFBF8F2), onBackground = Color(0xFF1E1C18),
+    surface = Color(0xFFFBF8F2), onSurface = Color(0xFF1E1C18),
+    surfaceVariant = Color(0xFFEDE7DC), onSurfaceVariant = Color(0xFF5E5A52),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF7F3EC),
+    surfaceContainer = Color(0xFFF2EDE4), surfaceContainerHigh = Color(0xFFECE6DB),
+    surfaceContainerHighest = Color(0xFFE6E0D4),
+    outline = Color(0xFF8C867B), outlineVariant = Color(0xFFE3DDD1),
+    error = Color(0xFFC62E2E), errorContainer = Color(0xFFFFDAD6),
+)
+
+val NutriDark: ColorScheme = darkColorScheme(
+    primary = Color(0xFF7FD9A0), onPrimary = Color(0xFF00391B),
+    primaryContainer = Color(0xFF1E5A36), onPrimaryContainer = Color(0xFFCDEFD8),
+    secondary = Color(0xFFFFB27A), onSecondary = Color(0xFF4A2200),
+    secondaryContainer = Color(0xFF6A3512), onSecondaryContainer = Color(0xFFFFE3CF),
+    tertiary = Color(0xFFFF8FAA), onTertiary = Color(0xFF4E0C20),
+    tertiaryContainer = Color(0xFF6E1F35), onTertiaryContainer = Color(0xFFFFDCE4),
+    background = Color(0xFF14130F), onBackground = Color(0xFFEAE4DA),
+    surface = Color(0xFF14130F), onSurface = Color(0xFFEAE4DA),
+    surfaceVariant = Color(0xFF38352E), onSurfaceVariant = Color(0xFFC9C2B5),
+    surfaceContainerLowest = Color(0xFF0F0E0B), surfaceContainerLow = Color(0xFF1C1B17),
+    surfaceContainer = Color(0xFF211F1B), surfaceContainerHigh = Color(0xFF2B2924),
+    surfaceContainerHighest = Color(0xFF36332D),
+    outline = Color(0xFF948E82), outlineVariant = Color(0xFF3A3731),
+)
+
+/** Couleurs fixes des nutriments (les mêmes partout : journal, statistiques, conseils). */
+object Nutri {
+    @Composable fun proteins() = if (isSystemInDarkTheme()) Color(0xFF7AA7F0) else Color(0xFF3D72D6)
+    @Composable fun carbs() = if (isSystemInDarkTheme()) Color(0xFFFFB27A) else Color(0xFFE2702A)
+    @Composable fun fat() = if (isSystemInDarkTheme()) Color(0xFFF2CB55) else Color(0xFFD49B00)
+    @Composable fun fiber() = if (isSystemInDarkTheme()) Color(0xFF7FD9A0) else Color(0xFF2B9A57)
+    @Composable fun berry() = MaterialTheme.colorScheme.tertiary
+    @Composable fun violet() = if (isSystemInDarkTheme()) Color(0xFFB9A2F5) else Color(0xFF7457D6)
+    @Composable fun teal() = if (isSystemInDarkTheme()) Color(0xFF6FD3D0) else Color(0xFF14918D)
+}
+
+/** Grand titre d'un onglet, avec ses boutons à droite. */
+@Composable
+fun ScreenTitle(text: String, actions: @Composable RowScope.() -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        actions()
+    }
+}
+
+/** Petit titre de section. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) =
+    Text(text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp))
+
+/** Carte blanche arrondie (fond crème autour) ; cliquable si [onClick]. */
+@Composable
+fun NutriCard(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.surfaceContainerLowest, onClick: (() -> Unit)? = null,
+    padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(modifier.fillMaxWidth().clip(shape).background(color)
+        .then(if (color == MaterialTheme.colorScheme.surfaceContainerLowest) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape) else Modifier)
+        .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(padding), content = content)
+}
+
+/** Pastille ronde colorée avec une icône. */
+@Composable
+fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 42.dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.52f))
+    }
+}
+
+/** Pastille ronde avec un émoji (repas). */
+@Composable
+fun EmojiBadge(emoji: String, tint: Color, size: Dp = 42.dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(tint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+        Text(emoji, fontSize = (size.value * 0.45f).sp)
+    }
+}
+
+/** Ligne de menu : pastille, titre, sous-titre, flèche. */
+@Composable
+fun MenuRow(icon: ImageVector, tint: Color, title: String, subtitle: String?, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        IconBadge(icon, tint)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            if (subtitle != null) Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Anneau de progression (calories du jour), avec un contenu au centre. */
+@Composable
+fun Ring(progress: Float, color: Color, size: Dp = 128.dp, stroke: Dp = 12.dp, track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    content: @Composable () -> Unit) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size)) {
+            val s = stroke.toPx()
+            val box = Size(this.size.width - s, this.size.height - s)
+            val tl = Offset(s / 2, s / 2)
+            drawArc(track, -90f, 360f, false, tl, box, style = Stroke(s, cap = StrokeCap.Round))
+            if (progress > 0f) drawArc(color, -90f, 360f * progress.coerceIn(0f, 1f), false, tl, box, style = Stroke(s, cap = StrokeCap.Round))
+        }
+        content()
+    }
+}
+
+/** Barre de progression arrondie et colorée. */
+@Composable
+fun ColorBar(progress: Float, color: Color, modifier: Modifier = Modifier, height: Dp = 8.dp) {
+    Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(height)).background(color.copy(alpha = 0.18f))) {
+        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(height).clip(RoundedCornerShape(height)).background(color))
+    }
+}
+
+/** Bouton qui arrête ou efface quelque chose : bien visible, en rouge, pas une simple ligne de texte. */
+@Composable
+fun DangerButton(text: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    OutlinedButton(onClick, modifier, border = BorderStroke(1.dp, c.error.copy(alpha = 0.6f)), shape = RoundedCornerShape(14.dp),
+        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = c.error)) {
+        Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(text)
+    }
+}
+
+/** Petite étiquette colorée (« 450 kcal », « Végétarien »…). */
+@Composable
+fun Tag(text: String, color: Color) {
+    Text(text, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = color,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 4.dp))
+}
+
+/** Espace vertical régulier entre cartes. */
+val CardGap = Arrangement.spacedBy(12.dp)
