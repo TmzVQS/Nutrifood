@@ -156,11 +156,19 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
 
                 // Valeurs nutritionnelles estimées
                 estimate?.takeIf { it.known * 2 >= it.total && it.known >= 2 && (it.perServing.kcal ?: 0.0) > 0 }?.let { e ->
-                    Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHigh).padding(12.dp)) {
-                        NutriCell("kcal", e.perServing.kcal); NutriCell("protéines", e.perServing.proteins, "g")
-                        NutriCell("glucides", e.perServing.carbs, "g"); NutriCell("lipides", e.perServing.fat, "g")
+                    // Pour le nombre de personnes choisi plus bas (− / +) : le bandeau suit
+                    val n = servings.toDouble()
+                    Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHigh).padding(12.dp)) {
+                        Text(if (servings == 1) "Pour 1 personne" else "Pour $servings personnes", fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                            color = c.primary, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            NutriCell("kcal", e.perServing.kcal?.times(n)); NutriCell("protéines", e.perServing.proteins?.times(n), "g")
+                            NutriCell("glucides", e.perServing.carbs?.times(n), "g"); NutriCell("lipides", e.perServing.fat?.times(n), "g")
+                        }
                     }
-                    Text("Par personne, estimé à partir de ${e.known} ingrédient${if (e.known > 1) "s" else ""} sur ${e.total} (table Ciqual).",
+                    val perOne = e.perServing.kcal?.roundToInt()
+                    Text((if (servings > 1 && perOne != null) "Soit $perOne kcal par personne. " else "") +
+                        "Estimé à partir de ${e.known} ingrédient${if (e.known > 1) "s" else ""} sur ${e.total} (table Ciqual).",
                         fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
 
@@ -240,7 +248,9 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.NutriCell(label: String, v: Double?, unit: String = "") {
     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(v?.let { "${it.roundToInt()}$unit" } ?: "—", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        // Le chiffre glisse vers sa nouvelle valeur quand on change le nombre de personnes
+        val shown by androidx.compose.animation.core.animateFloatAsState((v ?: 0.0).toFloat(), label = label)
+        Text(v?.let { "${shown.roundToInt()}$unit" } ?: "—", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
