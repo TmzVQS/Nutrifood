@@ -25,6 +25,8 @@ object OffContribute {
         val barcode: String, val name: String, val brand: String, val quantity: String,
         val kcal: Double?, val fat: Double?, val saturated: Double?, val carbs: Double?, val sugars: Double?,
         val fiber: Double?, val proteins: Double?, val salt: Double?,
+        /** Correction d'une fiche existante (et non un ajout). */
+        val correction: Boolean = false,
     )
 
     class Rejected(message: String) : IOException(message)
@@ -32,7 +34,7 @@ object OffContribute {
     /** Champs envoyés pour la fiche (sans les identifiants). */
     fun fields(p: NewProduct): List<Pair<String, String>> {
         val out = mutableListOf("code" to p.barcode, "lang" to "fr", "product_name_fr" to p.name.trim(), "product_name" to p.name.trim(),
-            "nutrition_data_per" to "100g", "comment" to "Ajouté avec Nutrifood")
+            "nutrition_data_per" to "100g", "comment" to if (p.correction) "Corrigé avec Nutrifood" else "Ajouté avec Nutrifood")
         if (p.brand.isNotBlank()) out += "brands" to p.brand.trim()
         if (p.quantity.isNotBlank()) out += "quantity" to p.quantity.trim()
         fun n(key: String, v: Double?, unit: String = "g") {

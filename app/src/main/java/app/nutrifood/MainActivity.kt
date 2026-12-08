@@ -141,7 +141,7 @@ private fun App(vm: AppViewModel) {
                 Screen.Stores -> app.nutrifood.ui.StoresScreen(vm)
                 Screen.Stats -> app.nutrifood.ui.StatsScreen(vm)
                 Screen.Backup -> app.nutrifood.ui.BackupScreen(vm)
-                is Screen.OffAdd -> app.nutrifood.ui.OffAddScreen(vm, current.barcode)
+                is Screen.OffAdd -> app.nutrifood.ui.OffAddScreen(vm, current.barcode, current.edit)
             }
         }
         }

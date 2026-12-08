@@ -59,7 +59,8 @@ sealed interface Screen {
     data object Stats : Screen
     data object Backup : Screen
     data object Stores : Screen
-    data class OffAdd(val barcode: String) : Screen
+    /** Ajouter un produit inconnu à Open Food Facts, ou [edit] : corriger la fiche d'un produit connu. */
+    data class OffAdd(val barcode: String, val edit: Boolean = false) : Screen
 }
 
 enum class Tab(val label: String) { RECIPES("Recettes"), SCAN("Scanner"), JOURNAL("Journal"), SHOPPING("Courses"), MORE("Plus") }

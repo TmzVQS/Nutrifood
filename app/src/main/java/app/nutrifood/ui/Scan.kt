@@ -328,6 +328,10 @@ private fun ProductDetails(vm: AppViewModel, p: Product, onAdd: () -> Unit) {
         NutriLine("Fibres", p.per100.fiber, "g", null)
         NutriLine("Protéines", p.per100.proteins, "g", null)
         NutriLine("Sel", p.per100.salt, "g", p.per100.salt?.let { Levels.salt(it) })
+        // Valeurs fausses ou manquantes : corrigées sur Open Food Facts, pour soi et pour tout le monde
+        TextButton(onClick = { vm.push(Screen.OffAdd(p.barcode, edit = true)) }, modifier = Modifier.padding(top = 4.dp)) {
+            Text("Valeurs fausses ? Corriger sur Open Food Facts")
+        }
         if (p.allergens.isNotEmpty()) { Section0("Allergènes"); Text(p.allergens.joinToString(", ").replaceFirstChar { it.uppercase() }, color = c.error) }
         if (p.additives.isNotEmpty()) { Section0("Additifs (${p.additives.size})"); Text(p.additives.joinToString(", ")) }
         p.ingredients?.let { Section0("Ingrédients"); Text(it, fontSize = 14.sp) }

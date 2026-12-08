@@ -64,20 +64,28 @@ import app.nutrifood.net.OffContribute
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Ajouter à Open Food Facts un produit qu'il ne connaît pas : photos, fiche, valeurs pour 100 g. */
+/**
+ * Ajouter à Open Food Facts un produit qu'il ne connaît pas : photos, fiche, valeurs pour 100 g.
+ * [edit] : corriger la fiche d'un produit déjà connu (champs préremplis, photos facultatives).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OffAddScreen(vm: AppViewModel, barcode: String) {
+fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
     val context = LocalContext.current
     val c = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
     val account = remember { OffAccount(context) }
     var user by remember { mutableStateOf(account.user.orEmpty()) }
     var pw by remember { mutableStateOf(account.password.orEmpty()) }
-    var name by remember { mutableStateOf("") }
-    var brand by remember { mutableStateOf("") }
-    var quantity by remember { mutableStateOf("") }
-    val values = remember { mutableStateOf(List(8) { "" }) }
+    val known = remember(barcode, edit) { if (edit) vm.db.product(barcode) else null }
+    var name by remember { mutableStateOf(known?.name.orEmpty()) }
+    var brand by remember { mutableStateOf(known?.brand.orEmpty()) }
+    var quantity by remember { mutableStateOf(known?.quantity.orEmpty()) }
+    val values = remember {
+        fun f(v: Double?) = v?.let { if (it == Math.floor(it)) it.toLong().toString() else "%.2f".format(java.util.Locale.FRENCH, it).trimEnd('0').trimEnd(',') }.orEmpty()
+        val n = known?.per100
+        mutableStateOf(if (n == null) List(8) { "" } else listOf(f(n.kcal), f(n.fat), f(n.saturated), f(n.carbs), f(n.sugars), f(n.fiber), f(n.proteins), f(n.salt)))
+    }
     var sending by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var photosVersion by remember { mutableIntStateOf(0) }
@@ -97,13 +105,14 @@ fun OffAddScreen(vm: AppViewModel, barcode: String) {
 
     val labels = listOf("Énergie (kcal)", "Matières grasses (g)", "dont saturés (g)", "Glucides (g)", "dont sucres (g)", "Fibres (g)", "Protéines (g)", "Sel (g)")
     fun num(i: Int) = values.value[i].replace(',', '.').trim().toDoubleOrNull()
-    val ready = user.isNotBlank() && pw.isNotBlank() && name.isNotBlank() && files.getValue("front_fr").exists() && num(0) != null && sending == null
+    val ready = user.isNotBlank() && pw.isNotBlank() && name.isNotBlank() && (edit || files.getValue("front_fr").exists()) && num(0) != null && sending == null
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Ajouter à Open Food Facts") },
+        TopAppBar(title = { Text(if (edit) "Corriger sur Open Food Facts" else "Ajouter à Open Food Facts") },
             navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Code-barres $barcode. Une fois ajouté, le produit sera disponible pour toi et pour tous les utilisateurs d'Open Food Facts.",
+            Text(if (edit) "Code-barres $barcode. Corrige ce qui est faux en recopiant l'emballage : la fiche sera corrigée pour toi et pour tous les utilisateurs d'Open Food Facts."
+                else "Code-barres $barcode. Une fois ajouté, le produit sera disponible pour toi et pour tous les utilisateurs d'Open Food Facts.",
                 fontSize = 14.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
 
             // 1. Compte
@@ -125,7 +134,8 @@ fun OffAddScreen(vm: AppViewModel, barcode: String) {
             // 2. Photos
             NutriCard {
                 Text("2. Les photos", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Text("Le devant est obligatoire ; les ingrédients et le tableau aident beaucoup Open Food Facts.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                Text(if (edit) "Facultatif : une photo du tableau nutritionnel aide Open Food Facts à vérifier ta correction."
+                    else "Le devant est obligatoire ; les ingrédients et le tableau aident beaucoup Open Food Facts.", fontSize = 13.sp, color = c.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     fields.forEach { (f, label) ->
                         val file = files.getValue(f)
@@ -177,7 +187,7 @@ fun OffAddScreen(vm: AppViewModel, barcode: String) {
                 scope.launch {
                     try {
                         sending = "Envoi de la fiche…"
-                        val p = OffContribute.NewProduct(barcode, name, brand, quantity, num(0), num(1), num(2), num(3), num(4), num(5), num(6), num(7))
+                        val p = OffContribute.NewProduct(barcode, name, brand, quantity, num(0), num(1), num(2), num(3), num(4), num(5), num(6), num(7), correction = edit)
                         OffContribute.saveProduct(p, user.trim(), pw)
                         account.save(user, pw)
                         fields.forEach { (f, label) ->
@@ -185,17 +195,24 @@ fun OffAddScreen(vm: AppViewModel, barcode: String) {
                             if (file.exists()) { sending = "Envoi de la photo : ${label.lowercase()}…"; OffContribute.uploadPhoto(barcode, f, file, user.trim(), pw) }
                         }
                         files.values.forEach { it.delete() }
-                        vm.say("Merci ! Le produit est ajouté à Open Food Facts")
-                        vm.back(); vm.back(); vm.push(Screen.ProductView(barcode))
+                        if (edit) {
+                            // La fiche gardée sur le téléphone est relue avec les nouvelles valeurs
+                            vm.product(barcode, refresh = true)
+                            vm.say("Merci ! La fiche est corrigée sur Open Food Facts")
+                            vm.back(); vm.back(); vm.push(Screen.ProductView(barcode))
+                        } else {
+                            vm.say("Merci ! Le produit est ajouté à Open Food Facts")
+                            vm.back(); vm.back(); vm.push(Screen.ProductView(barcode))
+                        }
                     } catch (e: Exception) {
                         error = e.message ?: "Envoi impossible"
                     } finally { sending = null }
                 }
             }) {
                 if (sending != null) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.onPrimary); Spacer(Modifier.width(10.dp)); Text(sending!!) }
-                else { Icon(Icons.Rounded.CloudUpload, null); Spacer(Modifier.width(8.dp)); Text("Envoyer à Open Food Facts") }
+                else { Icon(Icons.Rounded.CloudUpload, null); Spacer(Modifier.width(8.dp)); Text(if (edit) "Envoyer la correction" else "Envoyer à Open Food Facts") }
             }
-            if (!ready && sending == null) Text("Il faut au moins : ton compte, la photo du devant, le nom et l'énergie (kcal).",
+            if (!ready && sending == null) Text(if (edit) "Il faut au moins : ton compte, le nom et l'énergie (kcal)." else "Il faut au moins : ton compte, la photo du devant, le nom et l'énergie (kcal).",
                 fontSize = 12.5.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             Spacer(Modifier.height(24.dp))
         }

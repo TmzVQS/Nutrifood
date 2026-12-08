@@ -22,16 +22,16 @@ class CiqualIndex(val foods: List<CiqualFood>) {
     }
 
     /** Même résultat que [Ciqual.bestMatch], beaucoup plus vite. */
+    private val byName = foods.associateBy { it.name }
+    private val matches = java.util.concurrent.ConcurrentHashMap<String, java.util.Optional<CiqualFood>>()
+
     fun bestMatch(ingredient: String): CiqualFood? {
         val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
-        val sets = q.map { with(it) }
-        for (n in q.size downTo 1) {
-            var hits = sets[0]
-            for (i in 1 until n) { hits = hits intersect sets[i]; if (hits.isEmpty()) break }
-            if (hits.isNotEmpty()) return Ciqual.pick(hits.toList(), q.take(n))
-        }
-        return null
+        return matches.getOrPut(q.joinToString(" ")) {
+            val alias = Aliases.find(q)?.let { byName[it] }
+            java.util.Optional.ofNullable(alias ?: Ciqual.best(q.flatMap { with(it) }.toSet(), q))
+        }.orElse(null)
     }
 }
 

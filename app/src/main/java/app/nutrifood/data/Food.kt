@@ -71,13 +71,34 @@ object Ciqual {
     fun bestMatch(foods: List<CiqualFood>, ingredient: String): CiqualFood? {
         val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
-        // Tous les mots d'abord, puis le premier seul (« oignon rouge émincé » → « Oignon, cru »)
-        for (n in q.size downTo 1) {
-            val part = q.take(n)
-            val hits = foods.filter { f -> part.all { w -> f.words.any { it == w || it.startsWith(w) && it.length - w.length <= 2 } } }
-            if (hits.isNotEmpty()) return pick(hits, part)
-        }
-        return null
+        Aliases.find(q)?.let { name -> foods.firstOrNull { it.name == name }?.let { return it } }
+        return best(foods.filter { f -> q.any { w -> f.words.any { wordMatches(it, w) } } }, q)
+    }
+
+    /** Un mot de l'aliment vaut le mot cherché, ou le prolonge de 2 lettres au plus (« pomme » → « pommes »). */
+    fun wordMatches(foodWord: String, w: String) = foodWord == w || foodWord.startsWith(w) && foodWord.length - w.length <= 2
+
+    /** Plats tout prêts et aliments pour bébé : seulement si rien d'autre ne va. */
+    private fun prepared(f: CiqualFood) = f.group == "entrées et plats composés" || f.group == "aliments infantiles" ||
+        Regex("""\b(préemballée?s?|enrichie?s?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(f.name)
+
+    /**
+     * Le meilleur aliment pour les mots [q] d'un ingrédient : le plus de mots en commun (et un bonus si le nom de
+     * l'aliment commence par l'un d'eux), puis celui qui commence par le premier mot de l'ingrédient (« sucre en
+     * poudre » → « Sucre blanc », pas « Cacao, poudre sucrée »), puis l'aliment simple et cru, au nom le plus court.
+     */
+    fun best(candidates: Collection<CiqualFood>, q: List<String>): CiqualFood? {
+        if (candidates.isEmpty() || q.isEmpty()) return null
+        fun matched(f: CiqualFood) = q.count { w -> f.words.any { wordMatches(it, w) } }
+        fun starts(f: CiqualFood) = f.words.firstOrNull()?.let { fw -> q.any { wordMatches(fw, it) } } == true
+        fun score(f: CiqualFood) = matched(f) + (if (starts(f)) 1 else 0)
+        // Le premier mot de l'ingrédient doit s'y trouver, sauf s'il n'est nulle part (« tranche de jambon »)
+        val withHead = candidates.filter { f -> f.words.any { wordMatches(it, q[0]) } }
+        val pool = withHead.ifEmpty { candidates }
+        return pool.minWith(compareBy<CiqualFood>({ -score(it) },
+            { if (it.words.firstOrNull()?.let { fw -> wordMatches(fw, q[0]) } == true) 0 else 1 },
+            { if (prepared(it)) 1 else 0 }, { if (raw(it.name)) 0 else 1 },
+            { it.words.count { fw -> q.none { w -> wordMatches(fw, w) } } }, { it.name.length }, { it.code }))
     }
 }
 
@@ -208,22 +229,60 @@ object RecipeNutrition {
 
     data class Part(val line: String, val grams: Double?, val food: CiqualFood?)
 
+    /** Unités de volume (ml, cuillère, tasse…) : leur poids dépend de l'aliment, voir [density]. */
+    private val volumeUnits = setOf(3, 4, 5, 6, 7, 8, 9, 10)
+
+    /**
+     * Grammes par ml d'un aliment mesuré en volume : une tasse de farine pèse 130 g, pas 240.
+     * Les liquides (eau, lait, bouillon, vin…) gardent 1 g/ml.
+     */
+    fun density(f: CiqualFood): Double {
+        val n = Text.norm(f.name)
+        fun has(vararg w: String) = w.any { Regex("""\b$it""").containsMatchIn(n) }
+        return when {
+            has("huile", "matiere grasse") -> 0.92
+            has("miel", "sirop", "melasse") -> 1.4
+            has("beurre", "saindoux", "margarine") -> 0.95
+            has("sel blanc", "sel marin") -> 1.2
+            has("sucre glace") -> 0.5
+            has("sucre") && !has("cacao", "lait", "yaourt") -> 0.85
+            has("farine", "amidon", "fecule", "chapelure", "cacao") -> 0.55
+            has("flocon", "avoine") -> 0.4
+            has("riz", "semoule", "lentille", "pois", "haricot", "quinoa", "boulgour", "couscous") && has("cru") -> 0.8
+            has("rape", "emmental", "parmesan", "gruyere", "cheddar", "mozzarella") -> 0.45
+            has("amande", "noisette", "noix", "pignon", "cacahuete", "pistache", "raisin sec", "sesame", "graine") -> 0.6
+            has("persil", "coriandre", "basilic", "menthe", "ciboul", "aneth", "epinard", "salade", "laitue", "roquette") -> 0.25
+            has("poudre", "seche", "paprika", "cannelle", "cumin", "curcuma", "origan", "thym", "romarin", "muscade", "girofle", "poivre") -> 0.5
+            has("levure", "bicarbonate") -> 0.9
+            group(f, "fruits, légumes") -> 0.6
+            else -> 1.0
+        }
+    }
+
+    private fun group(f: CiqualFood, prefix: String) = f.group.startsWith(prefix)
+
     /** Quantité en grammes d'une ligne (« 200 g de farine », « 2 œufs », « 3 c. à soupe d'huile ») et ce qu'elle désigne. */
-    fun parseLine(line: String): Pair<Double?, String> {
+    fun parseLine(line: String): Pair<Double?, String> = parse(line).let { it.first to it.second }
+
+    /** [parseLine], et si la quantité est un volume (en ml d'eau, à corriger avec [density]). */
+    private fun parse(line: String): Triple<Double?, String, Boolean> {
         val t = line.lowercase(Locale.FRENCH).replace('’', '\'').trim()
         val m = Regex("""^(\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾⅓⅔]|une?|deux|trois|quatre)\s*(?:(?:à|-)\s*(\d+(?:[.,]\d+)?))?\s*""").find(t)
-            ?: return null to t
-        val n = when (m.groupValues[1]) { "un", "une" -> 1.0; "deux" -> 2.0; "trois" -> 3.0; "quatre" -> 4.0; else -> Quantities.parse(m.groupValues[1]) } ?: return null to t
+            ?: return Triple(null, t, false)
+        val n = when (m.groupValues[1]) { "un", "une" -> 1.0; "deux" -> 2.0; "trois" -> 3.0; "quatre" -> 4.0; else -> Quantities.parse(m.groupValues[1]) } ?: return Triple(null, t, false)
         val count = m.groupValues[2].takeIf { it.isNotBlank() }?.let { Quantities.parse(it)?.let { b -> (n + b) / 2 } } ?: n
         var rest = t.substring(m.range.last + 1)
         var grams: Double? = null
+        var volume = false
         // « 480 ml (225 g) de cheddar » : le poids entre parenthèses est plus juste que le volume
         val paren = Regex("""\s*\((\d+(?:[.,]\d+)?)\s*(g|kg)\)""").find(rest)
         val parenGrams = paren?.let { p -> Quantities.parse(p.groupValues[1])?.let { it * (if (p.groupValues[2] == "kg") 1000 else 1) } }
         if (paren != null) rest = rest.removeRange(paren.range)
-        for ((rx, g) in units) {
+        for ((i, unit) in units.withIndex()) {
+            val (rx, g) = unit
             val u = rx.find(rest) ?: continue
             grams = count * g
+            volume = i in volumeUnits
             rest = rest.substring(u.range.last + 1)
             break
         }
@@ -233,7 +292,7 @@ object RecipeNutrition {
             val key = pieces.keys.firstOrNull { k -> Text.containsPhrase(w, k.split(' ')) }
             grams = key?.let { count * pieces.getValue(it) }
         }
-        return (parenGrams ?: grams) to rest
+        return Triple(parenGrams ?: grams, rest, volume && parenGrams == null)
     }
 
     /** Valeurs d'une portion, et la part des ingrédients reconnus (pour dire si l'estimation est fiable). */
@@ -245,9 +304,11 @@ object RecipeNutrition {
 
     private fun estimate(recipe: Recipe, match: (String) -> CiqualFood?): Estimate {
         val parts = recipe.ingredients.map { l ->
-            val (g, what) = parseLine(l.text)
-            val name = l.keys.firstOrNull() ?: what.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').trim()
-            Part(l.text, g, if (g != null) match(name) else null)
+            val (raw, what, volume) = parse(l.text)
+            // La ligne elle-même d'abord (« levure chimique », pas seulement le mot-clé « levure »), puis le mot-clé
+            val name = what.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').trim()
+            val food = if (raw != null) match(name) ?: l.keys.firstOrNull()?.let(match) else null
+            Part(l.text, if (volume && food != null) raw!! * density(food) else raw, food)
         }
         val total = parts.filter { it.grams != null && it.food != null }.fold(Nutrients()) { acc, p -> acc + p.food!!.per100.times(p.grams!!) }
         val n = (recipe.servings ?: 4).coerceAtLeast(1)
