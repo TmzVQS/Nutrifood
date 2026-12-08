@@ -67,6 +67,8 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
     var notes by rememberSaveable { mutableStateOf("") }
     var detail by rememberSaveable { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
+    var encrypt by rememberSaveable { mutableStateOf(false) }
+    var sealed by remember { mutableStateOf<Pair<android.net.Uri, String>?>(null) }
 
     val (from, to) = when (span) {
         ReportSpan.SHOWN -> (shownFrom ?: today) to (shownTo ?: today)
@@ -81,6 +83,10 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
     val fmt = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
     val days = ChronoUnit.DAYS.between(from, minOf(to, today)) + 1
 
+    sealed?.let { (file, link) ->
+        SealedDialog(file, link, "Relevé alimentaire du ${fmt.format(from)} au ${fmt.format(to)}") { sealed = null; onDismiss() }
+        return
+    }
     AlertDialog(onDismissRequest = onDismiss,
         title = { Text("Relevé pour un nutritionniste") },
         text = {
@@ -101,6 +107,14 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
                     }
                     Switch(detail, { detail = it })
                 }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Envoi chiffré", fontSize = 15.sp)
+                        Text("Le fichier part d'un côté, la clé de l'autre (lien ou QR code) : seul le soignant peut le lire, dans son navigateur",
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(encrypt, { encrypt = it })
+                }
                 OutlinedTextField(name, { name = it }, label = { Text("Nom sur le relevé (facultatif)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(notes, { notes = it }, label = { Text("Remarques (facultatif)") },
                     placeholder = { Text("Sport, sommeil, digestion, questions à poser…") }, minLines = 2, modifier = Modifier.fillMaxWidth())
@@ -110,6 +124,7 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
             Button(enabled = !busy && days > 0, onClick = {
                 busy = true
                 scope.launch {
+                    if (encrypt) { sealed = vm.reportSealed(request); busy = false; return@launch }
                     val uri = vm.reportToShare(request)
                     busy = false
                     if (uri != null) {
@@ -124,7 +139,7 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
         },
         dismissButton = {
             Row {
-                TextButton(enabled = !busy && days > 0, onClick = { save.launch(Reports.fileName(from, to)) }) { Text("Enregistrer") }
+                if (!encrypt) TextButton(enabled = !busy && days > 0, onClick = { save.launch(Reports.fileName(from, to)) }) { Text("Enregistrer") }
                 TextButton(onClick = onDismiss) { Text("Annuler") }
             }
         })

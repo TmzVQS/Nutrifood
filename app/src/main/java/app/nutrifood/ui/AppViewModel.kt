@@ -21,6 +21,7 @@ import app.nutrifood.data.Levels
 import app.nutrifood.data.Nutrients
 import app.nutrifood.data.OpenFoodFacts
 import app.nutrifood.data.Planned
+import app.nutrifood.data.Pli
 import app.nutrifood.data.Profile
 import app.nutrifood.data.Targets
 import app.nutrifood.data.Product
@@ -335,6 +336,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val f = java.io.File(dir, Reports.fileName(q.from, q.to))
             f.outputStream().use { writeReport(q, it) }
             androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".files", f)
+        }
+        r.exceptionOrNull()?.let { e -> withContext(Dispatchers.Main) { say("Relevé impossible : ${e.message?.take(120)}") } }
+        r.getOrNull()
+    }
+
+    /** Le relevé chiffré (format .pli) : le fichier à envoyer, et le lien qui l'ouvre. */
+    suspend fun reportSealed(q: ReportRequest): Pair<android.net.Uri, String>? = withContext(Dispatchers.IO) {
+        val r = runCatching {
+            val pdf = java.io.ByteArrayOutputStream().also { writeReport(q, it) }.toByteArray()
+            val name = Reports.fileName(q.from, q.to)
+            val sealed = Pli.seal(name, pdf)
+            val dir = java.io.File(app.cacheDir, "releves").apply { deleteRecursively(); mkdirs() }
+            val f = java.io.File(dir, "$name.pli").apply { writeBytes(sealed.bytes) }
+            androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".files", f) to sealed.link
         }
         r.exceptionOrNull()?.let { e -> withContext(Dispatchers.Main) { say("Relevé impossible : ${e.message?.take(120)}") } }
         r.getOrNull()
