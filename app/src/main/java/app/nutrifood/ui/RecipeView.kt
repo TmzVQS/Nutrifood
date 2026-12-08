@@ -155,7 +155,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                 if (!dietOk) app.nutrifood.ui.TipRow(app.nutrifood.data.Tip(app.nutrifood.data.Tip.Level.WARN, "Pas ${profile.diet.label.lowercase()} d'après ses ingrédients"))
 
                 // Valeurs nutritionnelles estimées
-                estimate?.takeIf { it.known * 2 >= it.total && it.known >= 2 && (it.perServing.kcal ?: 0.0) > 0 }?.let { e ->
+                estimate?.takeIf { it.reliable }?.let { e ->
                     // Pour le nombre de personnes choisi plus bas (− / +) : le bandeau suit
                     val n = servings.toDouble()
                     Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHigh).padding(12.dp)) {

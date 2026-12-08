@@ -161,7 +161,7 @@ class RecipeFactsStore(private val context: Context, private val recipes: Recipe
                 val e = RecipeNutrition.estimate(r, index!!)
                 val lines = r.ingredients.map { it.text + " " + it.keys.joinToString(" ") }
                 map[r.id] = RecipeFacts(e.perServing.kcal, e.perServing.proteins, e.perServing.carbs, e.perServing.fat,
-                    e.known >= 2 && e.known * 2 >= e.total, Dietary.allergensIn(lines),
+                    e.reliable, Dietary.allergensIn(lines),
                     Dietary.fitsDiet(lines, r.tags, Diet.VEGETARIAN), Dietary.fitsDiet(lines, r.tags, Diet.VEGAN))
             }
             if (missing.isNotEmpty()) runCatching {

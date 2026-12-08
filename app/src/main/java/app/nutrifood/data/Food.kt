@@ -296,7 +296,13 @@ object RecipeNutrition {
     }
 
     /** Valeurs d'une portion, et la part des ingrédients reconnus (pour dire si l'estimation est fiable). */
-    data class Estimate(val perServing: Nutrients, val servings: Int, val known: Int, val total: Int, val parts: List<Part>)
+    data class Estimate(val perServing: Nutrients, val servings: Int, val known: Int, val total: Int, val parts: List<Part>) {
+        /**
+         * Assez d'ingrédients reconnus, et une portion vraisemblable (40 à 2 500 kcal) : sinon une quantité mal
+         * écrite dans la recette (« 350 kg de riz ») afficherait des valeurs absurdes. Dans ce cas, rien n'est affiché.
+         */
+        val reliable: Boolean get() = known >= 2 && known * 2 >= total && (perServing.kcal ?: 0.0) in 40.0..2500.0
+    }
 
     fun estimate(recipe: Recipe, foods: List<CiqualFood>): Estimate = estimate(recipe) { Ciqual.bestMatch(foods, it) }
 
