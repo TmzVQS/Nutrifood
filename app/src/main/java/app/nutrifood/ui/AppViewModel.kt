@@ -22,6 +22,8 @@ import app.nutrifood.data.Nutrients
 import app.nutrifood.data.OpenFoodFacts
 import app.nutrifood.data.Planned
 import app.nutrifood.data.Pli
+import app.nutrifood.carnet.Carnet
+import app.nutrifood.carnet.AppInfo as CarnetApp
 import app.nutrifood.data.Profile
 import app.nutrifood.data.Targets
 import app.nutrifood.data.Product
@@ -323,10 +325,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Ce qu'on met dans le relevé PDF. */
     data class ReportRequest(val from: LocalDate, val to: LocalDate, val name: String, val notes: String, val detail: Boolean)
 
-    private fun writeReport(q: ReportRequest, out: java.io.OutputStream) {
-        val r = Reports.build(db.allEntries(), db.weights(), q.from, q.to, LocalDate.now(),
-            app.profile.profile.value, app.goals.values.value, entryInfo(), q.name, q.notes, q.detail)
-        ReportPdf.write(r, out)
+    private fun buildReport(q: ReportRequest) = Reports.build(db.allEntries(), db.weights(), q.from, q.to, LocalDate.now(),
+        app.profile.profile.value, app.goals.values.value, entryInfo(), q.name, q.notes, q.detail)
+
+    private fun writeReport(q: ReportRequest, out: java.io.OutputStream) = ReportPdf.write(buildReport(q), out)
+
+    /** Le relevé et ses courbes, pour un ordinateur Carnet (appelé hors du fil principal). */
+    fun carnetOutgoing(q: ReportRequest): Carnet.Outgoing {
+        val r = buildReport(q)
+        val pdf = java.io.ByteArrayOutputStream().also { ReportPdf.write(r, it) }.toByteArray()
+        return Carnet.Outgoing(CarnetApp.NAME, "Relevé ${Carnet.period(q.from, q.to)}", q.from, q.to, Reports.fileName(q.from, q.to), pdf,
+            Carnet.dataJson(CarnetApp.series(r)))
     }
 
     /** Le relevé dans un fichier temporaire, prêt à partager (null si impossible). */

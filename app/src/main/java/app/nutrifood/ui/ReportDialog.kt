@@ -118,6 +118,7 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
                 OutlinedTextField(name, { name = it }, label = { Text("Nom sur le relevé (facultatif)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(notes, { notes = it }, label = { Text("Remarques (facultatif)") },
                     placeholder = { Text("Sport, sommeil, digestion, questions à poser…") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                app.nutrifood.carnet.CarnetSend({ vm.carnetOutgoing(request) }, java.io.File(context.cacheDir, "releves"), enabled = days > 0)
             }
         },
         confirmButton = {

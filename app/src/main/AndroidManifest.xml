@@ -15,6 +15,11 @@
         <package android:name="com.google.android.apps.healthdata" />
         <!-- Entrepôt : prévenu juste après chaque sauvegarde pour l'envoyer à l'ordinateur -->
         <package android:name="app.entrepot" />
+        <!-- Carnet : proposer de relier aussi les autres applis installées -->
+        <package android:name="app.monivie" />
+        <package android:name="app.medifiche" />
+        <package android:name="app.monivie.debug" />
+        <package android:name="app.medifiche.debug" />
     </queries>
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
@@ -54,6 +59,21 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:mimeType="application/json" />
+            </intent-filter>
+        </activity>
+
+        <!-- Carnet : ouverte par le QR code affiché sur l'ordinateur (carnet://lier?…) -->
+        <activity
+            android:name=".carnet.LinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="carnet" android:host="lier" />
             </intent-filter>
         </activity>
 
