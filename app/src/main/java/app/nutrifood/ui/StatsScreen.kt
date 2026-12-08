@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,6 +104,7 @@ fun StatsScreen(vm: AppViewModel) {
     var period by rememberSaveable { mutableStateOf(Period.WEEK) }
     var anchor by rememberSaveable { mutableStateOf(minOf(vm.day, LocalDate.now())) }
     var pickDate by remember { mutableStateOf(false) }
+    var report by remember { mutableStateOf(false) }
     val goals by vm.app.goals.values.collectAsStateWithLifecycle()
     val (from, to) = period.range(anchor)
     val today = LocalDate.now()
@@ -122,7 +124,10 @@ fun StatsScreen(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Statistiques") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
-            actions = { IconButton(onClick = { pickDate = true }) { Icon(Icons.Rounded.CalendarMonth, "Choisir une date") } })
+            actions = {
+                IconButton(onClick = { report = true }) { Icon(Icons.Rounded.PictureAsPdf, "Relevé PDF pour un nutritionniste") }
+                IconButton(onClick = { pickDate = true }) { Icon(Icons.Rounded.CalendarMonth, "Choisir une date") }
+            })
         Segmented(Period.entries.map { it to it.label }, period, Modifier.padding(horizontal = 16.dp)) { period = it }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { anchor = period.shift(anchor, -1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Période précédente") }
@@ -132,6 +137,7 @@ fun StatsScreen(vm: AppViewModel) {
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Période suivante")
             }
         }
+        if (report) ReportDialog(vm, from, to) { report = false }
         if (pickDate) DayPickerDialog(anchor, onDismiss = { pickDate = false }) { anchor = it; pickDate = false }
 
         val d = data

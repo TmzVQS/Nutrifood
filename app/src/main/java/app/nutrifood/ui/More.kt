@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.AddShoppingCart
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -204,6 +205,7 @@ private fun ShopRow(it2: app.nutrifood.data.ShoppingItem, vm: AppViewModel) {
 fun MoreScreen(vm: AppViewModel) {
     val update by vm.updater.state.collectAsStateWithLifecycle()
     val c = MaterialTheme.colorScheme
+    var report by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         ScreenTitle("Plus")
         SectionLabel("Moi")
@@ -211,7 +213,9 @@ fun MoreScreen(vm: AppViewModel) {
             MenuRow(Icons.Rounded.Person, Nutri.teal(), "Mon profil et objectifs", "Poids, objectif (perdre, garder, muscle), allergies, régime") { vm.push(Screen.Profile) }
             MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui manque, idées de repas, aliments à privilégier") { vm.push(Screen.Advice) }
             MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Jour, semaine, mois, année : évolution et comparaisons") { vm.push(Screen.Stats) }
+            MenuRow(Icons.Rounded.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste", "PDF de ce que tu as mangé, sur la période de ton choix") { report = true }
         }
+        if (report) ReportDialog(vm, null, null) { report = false }
         SectionLabel("Cuisine")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
             MenuRow(Icons.Rounded.Kitchen, c.primary, "Mon placard", "Ce que tu as chez toi : trouve quoi cuisiner avec") { vm.push(Screen.Pantry) }

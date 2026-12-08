@@ -26,6 +26,8 @@ import app.nutrifood.data.Targets
 import app.nutrifood.data.Product
 import app.nutrifood.data.Quantities
 import app.nutrifood.data.Recipe
+import app.nutrifood.data.ReportPdf
+import app.nutrifood.data.Reports
 import app.nutrifood.data.RecipeNutrition
 import app.nutrifood.data.ShoppingItem
 import app.nutrifood.data.ShopsWorker
@@ -313,6 +315,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } ?: EntryInfo()
             }
         }
+    }
+
+    // ------------------------------------------------------------------ relevé pour un nutritionniste
+
+    /** Ce qu'on met dans le relevé PDF. */
+    data class ReportRequest(val from: LocalDate, val to: LocalDate, val name: String, val notes: String, val detail: Boolean)
+
+    private fun writeReport(q: ReportRequest, out: java.io.OutputStream) {
+        val r = Reports.build(db.allEntries(), db.weights(), q.from, q.to, LocalDate.now(),
+            app.profile.profile.value, app.goals.values.value, entryInfo(), q.name, q.notes, q.detail)
+        ReportPdf.write(r, out)
+    }
+
+    /** Le relevé dans un fichier temporaire, prêt à partager (null si impossible). */
+    suspend fun reportToShare(q: ReportRequest): android.net.Uri? = withContext(Dispatchers.IO) {
+        val r = runCatching {
+            val dir = java.io.File(app.cacheDir, "releves").apply { deleteRecursively(); mkdirs() }
+            val f = java.io.File(dir, Reports.fileName(q.from, q.to))
+            f.outputStream().use { writeReport(q, it) }
+            androidx.core.content.FileProvider.getUriForFile(app, app.packageName + ".files", f)
+        }
+        r.exceptionOrNull()?.let { e -> withContext(Dispatchers.Main) { say("Relevé impossible : ${e.message?.take(120)}") } }
+        r.getOrNull()
+    }
+
+    fun saveReport(q: ReportRequest, uri: android.net.Uri) = viewModelScope.launch(Dispatchers.IO) {
+        val r = runCatching { app.contentResolver.openOutputStream(uri, "wt")!!.use { writeReport(q, it) } }
+        withContext(Dispatchers.Main) { say(if (r.isSuccess) "Relevé enregistré" else "Relevé impossible : ${r.exceptionOrNull()?.message?.take(120)}") }
     }
 
     // ------------------------------------------------------------------ mises à jour
