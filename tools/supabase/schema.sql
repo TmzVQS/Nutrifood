@@ -65,7 +65,8 @@ create trigger on_report after insert on public.reports for each row execute fun
 -- L'auteur ne peut pas remettre à zéro ses signalements
 create or replace function public.keep_reports() returns trigger language plpgsql as $$
 begin
-  if current_user <> 'postgres' then new.reports := old.reports; new.hidden := old.hidden; end if;
+  -- Seul le déclencheur des signalements (appel imbriqué) peut les changer
+  if pg_trigger_depth() < 2 then new.reports := old.reports; new.hidden := old.hidden; end if;
   return new;
 end $$;
 drop trigger if exists keep_reports on public.recipes;
