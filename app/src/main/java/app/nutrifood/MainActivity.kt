@@ -97,6 +97,7 @@ private fun App(vm: AppViewModel) {
     LaunchedEffect(Unit) { vm.messages.collect { snack.showSnackbar(it) } }
     BackHandler(enabled = vm.stack.isNotEmpty()) { vm.back() }
     val current = vm.current
+    val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     // Marges des barres du système appliquées une seule fois : par les barres du haut des écrans, la barre d'onglets, ou ici
     Scaffold(
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
@@ -119,6 +120,8 @@ private fun App(vm: AppViewModel) {
             if (current == null) Modifier.statusBarsPadding()
             else if (current is Screen.RecipeView || current is Screen.Cook) Modifier
             else Modifier.navigationBarsPadding())) {
+            // Chaque écran garde son état (recherche, ingrédients, défilement) quand on y revient avec « retour »
+            stateHolder.SaveableStateProvider(current?.let { "s${vm.stack.size}:$it" } ?: "tab:${vm.tab}") {
             when (current) {
                 null -> when (vm.tab) {
                     Tab.RECIPES -> RecipesScreen(vm)
@@ -143,6 +146,7 @@ private fun App(vm: AppViewModel) {
                 Screen.Stats -> app.nutrifood.ui.StatsScreen(vm)
                 Screen.Backup -> app.nutrifood.ui.BackupScreen(vm)
                 is Screen.OffAdd -> app.nutrifood.ui.OffAddScreen(vm, current.barcode, current.edit)
+            }
             }
         }
         }

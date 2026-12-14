@@ -160,6 +160,7 @@ fun RecipesScreen(vm: AppViewModel) {
         }
     }
     val results = computed?.takeIf { it.first == searchKey }?.second
+    var seenKey by rememberSaveable { mutableStateOf("") }
     val suggestions = remember(query, byIngredients) {
         if (!byIngredients || query.length < 2) emptyList()
         else {
@@ -232,7 +233,8 @@ fun RecipesScreen(vm: AppViewModel) {
                 if (oneMissing) "" else " Essaie « Il peut manquer 1 ingrédient », ou ajoute d'autres aliments à ton placard.")
             byIngredients && onlyMine -> {
                 val state = rememberLazyListState()
-                androidx.compose.runtime.LaunchedEffect(r) { state.scrollToItem(0) }
+                // Retour d'une recette : on garde la position ; nouvelle recherche : en haut
+                androidx.compose.runtime.LaunchedEffect(searchKey) { if (seenKey != searchKey.toString()) { state.scrollToItem(0); seenKey = searchKey.toString() } }
                 val ready = r.first.filter { it.complete }; val almost = r.first.filter { !it.complete }
                 LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (ready.isNotEmpty()) item { Section("Faisables avec ce que tu as (${ready.size})") }
@@ -248,7 +250,8 @@ fun RecipesScreen(vm: AppViewModel) {
             byIngredients -> {
                 val complete = r.first.filter { it.complete }; val partial = r.first.filter { !it.complete }
                 val state = rememberLazyListState()
-                androidx.compose.runtime.LaunchedEffect(r) { state.scrollToItem(0) }
+                // Retour d'une recette : on garde la position ; nouvelle recherche : en haut
+                androidx.compose.runtime.LaunchedEffect(searchKey) { if (seenKey != searchKey.toString()) { state.scrollToItem(0); seenKey = searchKey.toString() } }
                 LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (wanted.size > 1) item { Section(if (complete.isEmpty()) "Aucune recette avec tout" else "Avec tous tes ingrédients (${complete.size})") }
                     items(complete, key = { "c" + it.recipe.id }) { h -> RecipeRow(vm, h.recipe, favorites, null) }
@@ -262,7 +265,8 @@ fun RecipesScreen(vm: AppViewModel) {
             }
             else -> {
                 val state = rememberLazyListState()
-                androidx.compose.runtime.LaunchedEffect(r) { state.scrollToItem(0) }
+                // Retour d'une recette : on garde la position ; nouvelle recherche : en haut
+                androidx.compose.runtime.LaunchedEffect(searchKey) { if (seenKey != searchKey.toString()) { state.scrollToItem(0); seenKey = searchKey.toString() } }
                 LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
                     item { Text("${r.second.size} recette${if (r.second.size > 1) "s" else ""}", fontSize = 13.sp, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) }
