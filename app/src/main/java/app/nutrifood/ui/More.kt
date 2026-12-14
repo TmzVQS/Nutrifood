@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Kitchen
 import androidx.compose.material.icons.rounded.BarChart
@@ -221,6 +222,7 @@ fun MoreScreen(vm: AppViewModel) {
             MenuRow(Icons.Rounded.Kitchen, c.primary, "Mon placard", "Ce que tu as chez toi : trouve quoi cuisiner avec") { vm.push(Screen.Pantry) }
             MenuRow(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
             MenuRow(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
+            if (vm.app.community.available) MenuRow(Icons.Rounded.Groups, Nutri.teal(), "Recettes de la communauté", "Celles des autres utilisateurs, et partager les tiennes") { vm.push(Screen.Community) }
         }
         SectionLabel("L'appli")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {

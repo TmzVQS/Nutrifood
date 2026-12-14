@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Remove
@@ -107,6 +108,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
     var eating by remember { mutableStateOf(false) }
     var planning by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
+    var publishing by remember { mutableStateOf(false) }
     val estimate by produceState<RecipeNutrition.Estimate?>(null, r) { value = vm.nutrition(r) }
 
     Column(Modifier.fillMaxSize()) {
@@ -129,6 +131,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), r.title))
                 }) { Icon(Icons.Rounded.Share, "Partager") }
                 if (r.own) {
+                    if (vm.app.community.available && !r.id.startsWith("c-")) IconButton(onClick = { publishing = true }) { Icon(Icons.Rounded.CloudUpload, "Publier pour la communauté") }
                     IconButton(onClick = { vm.push(Screen.EditRecipe(r.id)) }) { Icon(Icons.Rounded.Edit, "Modifier") }
                     IconButton(onClick = { deleting = true }) { Icon(Icons.Rounded.Delete, "Supprimer") }
                 }
@@ -239,6 +242,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
     }
     if (eating) EatDialog(onDismiss = { eating = false }) { day, meal, portions -> vm.ateRecipe(r, day, meal, portions); eating = false }
     if (planning) PlanDialog(base = servings, onDismiss = { planning = false }) { day, meal, n -> vm.addPlan(day, meal, r, n); planning = false }
+    if (publishing) PublishDialog(vm, r) { publishing = false }
     if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Supprimer « ${r.title} » ?") },
         text = { Text("Cette recette sera retirée de Nutrifood.") },
         confirmButton = { TextButton(onClick = { deleting = false; vm.deleteRecipe(r.id); vm.back() }) { Text("Supprimer", color = c.error) } },

@@ -31,6 +31,10 @@ android {
         // Dépôt GitHub public dont les releases servent de source de mises à jour
         val updateRepo = (findProperty("nutrifoodUpdateRepo") as String?).orEmpty()
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+        // Recettes partagées (Supabase). La clé « anon / publishable » est publique par nature : les règles d'accès
+        // (tools/supabase/schema.sql) protègent les données. Vides : la fonction n'apparaît pas.
+        buildConfigField("String", "SUPABASE_URL", "\"${(findProperty("nutrifoodSupabaseUrl") as String?).orEmpty()}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${(findProperty("nutrifoodSupabaseKey") as String?).orEmpty()}\"")
         // Téléphones GrapheneOS (et émulateur des Mac Apple) : ARM 64 bits seulement
         ndk { abiFilters += "arm64-v8a" }
     }

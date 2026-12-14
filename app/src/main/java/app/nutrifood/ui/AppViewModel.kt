@@ -53,6 +53,7 @@ sealed interface Screen {
     data object Pantry : Screen
     data object Week : Screen
     data object MyRecipes : Screen
+    data object Community : Screen
     data object Settings : Screen
     data object Profile : Screen
     data object Advice : Screen

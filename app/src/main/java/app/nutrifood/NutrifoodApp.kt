@@ -28,6 +28,7 @@ class NutrifoodApp : Application(), coil3.SingletonImageLoader.Factory {
     val recipes by lazy { RecipeStore(this) }
     val foods by lazy { Foods(this) }
     val db by lazy { Db(this) }
+    val community by lazy { app.nutrifood.net.Community(this) }
     val goals by lazy { Goals(this) }
     val vision by lazy { MealVision(this) }
     val profile by lazy { app.nutrifood.data.ProfileStore(this) }
