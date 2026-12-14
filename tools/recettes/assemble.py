@@ -6,7 +6,9 @@ old = json.load(open(S + 'recipes.json'))
 parsed = json.load(open(S + 'nf/parsed.json'))
 tr = json.load(open(S + 'nf/translated.json'))
 import os
-llm = json.load(open(S + 'nf/llm.json')) if os.path.exists(S + 'nf/llm.json') else {}
+llm = {}
+for f in ('nf/llm.json', 'nf/llm_fix.json', 'nf/llm_imper.json'):
+    if os.path.exists(S + f): llm.update(json.load(open(S + f)))
 def junk(s): return bool(re.search(r'Datos de receta|Rezept|Dati ricetta|\n\s*\w+\s*=', s))
 
 def norm(s):
