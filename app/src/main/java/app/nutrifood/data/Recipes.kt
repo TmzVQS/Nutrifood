@@ -180,6 +180,9 @@ object RecipeSearch {
         private val variants = if (words.isEmpty()) emptyList() else listOf(words) + synonyms[key].orEmpty().map { Text.words(it) }
 
         /** La ligne contient l'ingrédient (ou un synonyme) ; « pomme » ne trouve pas « pomme de terre ». */
+        /** L'ingrédient (ou un synonyme) commence au mot [i]. */
+        fun foundAt(lineWords: List<String>, i: Int): Boolean = variants.any { v -> Text.matchesAt(lineWords, v, i) && bad.none { Text.matchesAt(lineWords, it, i) } }
+
         fun foundIn(lineWords: List<String>): Boolean = variants.any { v ->
             (0..lineWords.size - v.size).any { i -> Text.matchesAt(lineWords, v, i) && bad.none { Text.matchesAt(lineWords, it, i) } }
         }
@@ -196,6 +199,10 @@ object RecipeSearch {
         // Calculés seulement pour la recherche par ingrédients (pas pour afficher la liste)
         val lineWords: List<List<String>> by lazy { recipe.ingredients.map { l -> Text.words(l.text + " " + l.keys.joinToString(" ")) } }
         val titleWords: List<String> by lazy { Text.words(recipe.title) }
+        /** Placard : l'aliment principal de chaque ligne (« 200 g de chocolat noir ou au lait » → chocolat…, pas lait). */
+        val heads: List<List<String>> by lazy {
+            recipe.ingredients.map { l -> Text.ingredientWords(RecipeNutrition.parseLine(l.text).second).dropWhile { it in LEAD || it.any(Char::isDigit) } }
+        }
         val titleNorm: String = Text.norm(recipe.title)
         val altNorm: String = recipe.altTitle?.let { Text.norm(it) }.orEmpty()
     }
@@ -212,6 +219,40 @@ object RecipeSearch {
             val matched = q.filterIndexed { i, _ -> val p = prepared[i]; ix.lineWords.any { p.foundIn(it) } || p.foundIn(ix.titleWords) }
             if (matched.isEmpty()) null else Hit(ix.recipe, matched, q - matched.toSet())
         }.sortedWith(compareBy<Hit>({ it.missing.size }, { it.recipe.ingredients.size }, { it.recipe.title }))
+    }
+
+    /** Mots qui précèdent l'aliment sans l'être : « jaune d'œuf », « gousse d'ail », « jus de citron ». */
+    private val LEAD = setOf("jaune", "blanc", "zeste", "jus", "gousse", "feuille", "filet", "morceau", "tranche", "brin", "pincee", "verre", "tasse", "boite",
+        "sachet", "botte", "poignee", "cuillere", "cuilleree", "soupe", "cafe", "the", "demi", "litre", "ml", "cl", "dl", "kg", "gramme", "son", "poid", "quantite",
+        "necessaire", "un", "peu", "noix", "noisette", "rondelle", "cube", "paquet", "pot", "canette", "brique", "bol", "branche", "tete", "c", "s", "cs", "cc", "g", "l")
+
+    private fun headIs(head: List<String>, p: Query) = head.isNotEmpty() && p.foundIn(head) && p.foundAt(head, 0)
+
+    /** Ce qu'on a toujours dans une cuisine : jamais compté comme « manquant ». */
+    private val staples = listOf("sel", "poivre", "eau", "huile", "huile olive", "huile vegetale", "fleur sel", "glacon").map { Query(it) }
+    private val optional = Regex("""facultati|optionnel|au choix|pour servir|pour décorer|pour la décoration|selon (le|votre) goût""", RegexOption.IGNORE_CASE)
+
+    /**
+     * Placard : recettes faisables UNIQUEMENT avec [have] (plus sel, poivre, eau, huile et les ingrédients facultatifs).
+     * [missing] de chaque résultat : les lignes d'ingrédients qu'on n'a pas (au plus [allowMissing]).
+     */
+    fun onlyWith(index: List<Indexed>, have: List<String>, allowMissing: Int = 0): List<Hit> {
+        val q = have.map { it.trim() }.filter { it.isNotBlank() }.distinctBy { Text.norm(it) }
+        if (q.isEmpty()) return emptyList()
+        val prepared = q.map { Query(it) }
+        return index.mapNotNull { ix ->
+            val used = mutableSetOf<String>(); val missing = mutableListOf<String>()
+            ix.recipe.ingredients.forEachIndexed { n, line ->
+                val head = ix.heads[n]
+                val hit = prepared.indexOfFirst { headIs(head, it) }
+                when {
+                    hit >= 0 -> used += q[hit]
+                    staples.any { headIs(head, it) } || optional.containsMatchIn(line.text) || head.isEmpty() -> {}
+                    else -> { missing += line.text; if (missing.size > allowMissing) return@mapNotNull null }
+                }
+            }
+            if (used.isEmpty()) null else Hit(ix.recipe, q.filter { it in used }, missing)
+        }.sortedWith(compareBy<Hit>({ it.missing.size }, { -it.matched.size }, { it.recipe.title }))
     }
 
     /** Recettes dont le nom contient tous les mots tapés (début de mot) ; le nom qui commence par le texte d'abord. */

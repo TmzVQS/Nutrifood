@@ -106,6 +106,9 @@ fun RecipesScreen(vm: AppViewModel) {
     val profile by vm.app.profile.profile.collectAsStateWithLifecycle()
     val facts by vm.app.facts.facts.collectAsStateWithLifecycle()
     var byIngredients by rememberSaveable { mutableStateOf(false) }
+    // Placard : seulement les recettes faisables avec ce qu'on a (au lieu de « qui contiennent »)
+    var onlyMine by rememberSaveable { mutableStateOf(false) }
+    var oneMissing by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var wanted by rememberSaveable { mutableStateOf(listOf<String>()) }
     var kind by rememberSaveable { mutableStateOf<String?>(null) }
@@ -119,7 +122,7 @@ fun RecipesScreen(vm: AppViewModel) {
 
     // « Que cuisiner avec mon placard ? »
     androidx.compose.runtime.LaunchedEffect(vm.pantrySearch) {
-        vm.pantrySearch?.let { byIngredients = true; wanted = it; query = ""; vm.pantrySearch = null }
+        vm.pantrySearch?.let { byIngredients = true; onlyMine = true; wanted = it; query = ""; vm.pantrySearch = null }
     }
     // Accueil (conseils, idées, catégories) tant qu'on ne cherche rien et qu'aucun filtre n'est choisi
     val filtering = kind != null || veg || favOnly || cuisine != null
@@ -136,7 +139,7 @@ fun RecipesScreen(vm: AppViewModel) {
     // Résultats calculés hors de l'écran (1 000 recettes et plus)
     // Résultat avec la recherche qui l'a produit : pendant un nouveau calcul, pas d'ancien résultat affiché
     val hiding = profile.hideAllergenRecipes && (profile.allergies.isNotEmpty() || profile.diet != app.nutrifood.data.Diet.ALL)
-    val searchKey = listOf(all?.size, byIngredients, query, wanted, kind, veg, favOnly, favorites, cuisine, if (hiding) profile else null, facts != null)
+    val searchKey = listOf(all?.size, byIngredients, onlyMine, oneMissing, query, wanted, kind, veg, favOnly, favorites, cuisine, if (hiding) profile else null, facts != null)
     val computed by produceState<Pair<Any, Pair<List<RecipeSearch.Hit>, List<Recipe>>>?>(null, all, searchKey) {
         val list = all ?: return@produceState
         val key = searchKey
@@ -151,7 +154,8 @@ fun RecipesScreen(vm: AppViewModel) {
                     } != false)
             }
             val ix = vm.recipes.index(list).let { all -> val keep = filtered.map { it.id }.toHashSet(); all.filter { it.recipe.id in keep } }
-            if (byIngredients) RecipeSearch.byIngredients(ix, wanted) to emptyList()
+            if (byIngredients && onlyMine) RecipeSearch.onlyWith(ix, wanted, if (oneMissing) 1 else 0) to emptyList()
+            else if (byIngredients) RecipeSearch.byIngredients(ix, wanted) to emptyList()
             else emptyList<RecipeSearch.Hit>() to RecipeSearch.byName(ix, query)
         }
     }
@@ -180,7 +184,7 @@ fun RecipesScreen(vm: AppViewModel) {
                 if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Effacer") }
                 else if (byIngredients) {
                     val pantry = remember(vm.revision) { vm.pantry() }
-                    if (pantry.isNotEmpty()) IconButton(onClick = { wanted = (wanted + pantry).distinctBy { T.norm(it) } }) {
+                    if (pantry.isNotEmpty()) IconButton(onClick = { wanted = (wanted + pantry).distinctBy { T.norm(it) }; onlyMine = true }) {
                         Icon(Icons.Rounded.Kitchen, "Ajouter mon placard")
                     }
                 }
@@ -199,6 +203,10 @@ fun RecipesScreen(vm: AppViewModel) {
                         trailingIcon = { Icon(Icons.Rounded.Close, "Retirer $w", Modifier.size(16.dp)) }, modifier = Modifier.padding(horizontal = 4.dp))
                 }
                 TextButton(onClick = { wanted = emptyList() }) { Text("Tout retirer") }
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+                FilterChip(onlyMine, { onlyMine = !onlyMine }, label = { Text("Uniquement ce que j'ai") }, modifier = Modifier.padding(horizontal = 4.dp))
+                if (onlyMine) FilterChip(oneMissing, { oneMissing = !oneMissing }, label = { Text("Il peut manquer 1 ingrédient") }, modifier = Modifier.padding(horizontal = 4.dp))
             }
         }
         if (!home) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
@@ -220,6 +228,21 @@ fun RecipesScreen(vm: AppViewModel) {
                 onPickCuisine = { pickCuisine = true }, onAll = { showAll = true })
             r == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { androidx.compose.material3.CircularProgressIndicator() }
             byIngredients && wanted.isEmpty() -> Hint("Ajoute un ou plusieurs ingrédients : les recettes qui les ont tous s'affichent en premier, puis celles qui en ont une partie.")
+            byIngredients && onlyMine && r.first.isEmpty() -> Hint("Aucune recette faisable seulement avec ça (sel, poivre, eau et huile comptent comme toujours disponibles)." +
+                if (oneMissing) "" else " Essaie « Il peut manquer 1 ingrédient », ou ajoute d'autres aliments à ton placard.")
+            byIngredients && onlyMine -> {
+                val state = rememberLazyListState()
+                androidx.compose.runtime.LaunchedEffect(r) { state.scrollToItem(0) }
+                val ready = r.first.filter { it.complete }; val almost = r.first.filter { !it.complete }
+                LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
+                    if (ready.isNotEmpty()) item { Section("Faisables avec ce que tu as (${ready.size})") }
+                    items(ready, key = { "r" + it.recipe.id }) { h -> RecipeRow(vm, h.recipe, favorites, "Avec " + h.matched.joinToString(", ")) }
+                    if (almost.isNotEmpty()) {
+                        item { Section("Il manque un ingrédient (${almost.size})") }
+                        items(almost, key = { "a" + it.recipe.id }) { h -> RecipeRow(vm, h.recipe, favorites, "Il manque : " + h.missing.joinToString(", ")) }
+                    }
+                }
+            }
             byIngredients && r.first.isEmpty() -> Hint("Aucune recette avec ces ingrédients. Essaie un nom plus simple (« poulet » plutôt que « blanc de poulet »).")
             !byIngredients && r.second.isEmpty() -> Hint("Aucune recette ne correspond.")
             byIngredients -> {
