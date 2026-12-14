@@ -5,6 +5,9 @@ S = '/Users/gls/Downloads/APPS/Nutrifood-recettes/work/'
 old = json.load(open(S + 'recipes.json'))
 parsed = json.load(open(S + 'nf/parsed.json'))
 tr = json.load(open(S + 'nf/translated.json'))
+import os
+llm = json.load(open(S + 'nf/llm.json')) if os.path.exists(S + 'nf/llm.json') else {}
+def junk(s): return bool(re.search(r'Datos de receta|Rezept|Dati ricetta|\n\s*\w+\s*=', s))
 
 def norm(s):
     s = unicodedata.normalize('NFD', s.lower().replace('œ', 'oe').replace('’', "'"))
@@ -50,7 +53,7 @@ def keys(line):
     return []
 
 def T(seg):
-    return tr.get(seg)
+    return llm.get(seg) or tr.get(seg)
 
 def build(o, p):
     title = T(p['title'])
@@ -66,12 +69,12 @@ def build(o, p):
         steps.append({'h': fr(t)} if isinstance(x, dict) else fr(t))
     tips = [T(x) for x in p['tips']]
     if any(t is None for t in tips): return None
-    d = T(p['d']) if p.get('d') else None
-    if p.get('d') and d is None: return None
+    d = T(p['d']) if p.get('d') and not junk(p['d']) else None
     if not [i for i in ings if 'x' in i] or not [s for s in steps if isinstance(s, str)]: return None
     r = dict(o)
     # Titres anglais retraduits ; les autres gardés : les noms de plats (« Ají de gallina ») se traduisent mal
-    if p['lang'] == 'en': r['t'] = fr(title)
+    if p['lang'] == 'en' or p['title'] in llm: r['t'] = fr(title)
+    if 'd' in r and not d and p.get('d') and junk(p['d']): r.pop('d')
     r['i'] = ings; r['s'] = steps
     if d: r['d'] = fr(d)
     if tips: r['tip'] = ' '.join(fr(t) for t in tips)
@@ -114,4 +117,43 @@ for r in out:
     r['s'] = [gl(x) if isinstance(x, str) else {**x, 'h': gl(x['h'])} if 'h' in x else x for x in r['s']]
     for f in ('d', 'tip'):
         if isinstance(r.get(f), str): r[f] = gl(r[f])
+json.dump(out, open(S + 'nf2/recipes.new.json', 'w'), ensure_ascii=False)
+
+# Doublons : même plat (titre identique, éventuellement suffixé « 2 », « 3 ») ou mêmes ingrédients.
+# On garde l'original français s'il existe, sinon la recette la plus complète.
+def tkey(r): return re.sub(r'(\s+\d+)+$', '', norm(r['t']))
+def ikey(r):
+    k = tuple(sorted(norm(i['x']) for i in r['i'] if 'x' in i))
+    return k if len(k) >= 3 else None
+def score(r):
+    return (0 if re.match(r'^(en|es|de|it)-', r['id']) else 1, bool(r.get('img')), len(r['i']) + sum(len(s) for s in r['s'] if isinstance(s, str)) / 200)
+TEMPLATE = re.compile(r'vorlage|plantilla|template|modello|^kuchen$|^rezept', re.I)
+def placeholder(r):
+    xs = [i['x'].strip() for i in r['i'] if 'x' in i]
+    return not xs or sum(bool(re.match(r'^(ingr[ée]dient\s*\d*|zutat\s*\d*|ingrediente\s*\d*|:|\.+|-+)$', x, re.I)) for x in xs) * 2 >= len(xs)
+out = [r for r in out if not placeholder(r)]
+out = [r for r in out if not TEMPLATE.search(r['t']) and not TEMPLATE.search(r['id'].split('-', 1)[-1])]
+par = list(range(len(out)))
+def find(x):
+    while par[x] != x: par[x] = par[par[x]]; x = par[x]
+    return x
+first = {}
+for n, r in enumerate(out):
+    for k in (('t', tkey(r)), ('i', ikey(r))):
+        if k[1] is None: continue
+        if k in first: par[find(n)] = find(first[k])
+        else: first[k] = n
+win = {}
+for n, r in enumerate(out):
+    g = find(n)
+    if g not in win or score(r) > score(out[win[g]]): win[g] = n
+keep = {id(out[n]) for n in win.values()}
+gone = [r['id'] for r in out if id(r) not in keep]
+alias = {r['id']: out[win[find(n)]]['id'] for n, r in enumerate(out) if id(r) not in keep}
+json.dump(alias, open(S + 'nf2/recipes-alias.json', 'w'), ensure_ascii=False, sort_keys=True)
+out = [r for r in out if id(r) in keep]
+for r in out:
+    if re.search(r'\d$', r['id']): r['t'] = re.sub(r'(?<=[^\d\s])\s*\d+$', '', r['t'])
+    r['t'] = re.sub(r'\s*\(\d+\)$', '', r['t'])
+print('doublons retirés', len(gone), 'reste', len(out), file=sys.stderr)
 json.dump(out, open(S + 'nf2/recipes.new.json', 'w'), ensure_ascii=False)

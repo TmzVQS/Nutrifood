@@ -41,7 +41,14 @@ class RecipeStore(private val context: Context) {
 
     val vocabulary: List<String> by lazy { RecipeSearch.vocabulary(builtIn) }
 
-    private val _favorites = MutableStateFlow(prefs.getStringSet("fav", emptySet()).orEmpty())
+    /** Anciens identifiants de recettes retirées comme doublons → recette gardée. */
+    private val aliases: Map<String, String> by lazy {
+        runCatching { JSONObject(context.assets.open("recipes-alias.json").use { it.bufferedReader().readText() }) }
+            .map { o -> o.keys().asSequence().associateWith { o.getString(it) } }.getOrDefault(emptyMap())
+    }
+    private fun favs(): Set<String> = prefs.getStringSet("fav", emptySet()).orEmpty().map { aliases[it] ?: it }.toSet()
+
+    private val _favorites = MutableStateFlow(favs())
     val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
 
     private val loading = kotlinx.coroutines.sync.Mutex()
@@ -51,7 +58,7 @@ class RecipeStore(private val context: Context) {
     /** Relit mes recettes et mes favoris (après une restauration). */
     @Synchronized
     fun reload() {
-        _favorites.value = prefs.getStringSet("fav", emptySet()).orEmpty()
+        _favorites.value = favs()
         _own.value = runCatching { RecipeJson.decodeAll(ownFile.readText()) }.getOrDefault(emptyList())
         if (_all.value != null) publish()
     }
@@ -72,7 +79,7 @@ class RecipeStore(private val context: Context) {
         _all.value = (own + builtIn.filter { it.id !in ids }).map { Text.norm(it.title) to it }.sortedBy { it.first }.map { it.second }
     }
 
-    fun get(id: String): Recipe? = _all.value?.firstOrNull { it.id == id }
+    fun get(id: String): Recipe? = (aliases[id] ?: id).let { i -> _all.value?.firstOrNull { it.id == i } }
 
     fun toggleFavorite(id: String) {
         val s = _favorites.value.toMutableSet().apply { if (!add(id)) remove(id) }
