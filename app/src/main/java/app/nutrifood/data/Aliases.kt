@@ -53,6 +53,7 @@ object Aliases {
         huile +coco => Huile ou graisse de coco, sans précision
         huile +palme => Huile de palme, raffinée
         huile -truffe -piment => Huile végétale (aliment moyen)
+        creme +double => Crème d'Isigny, >= 35% MG
         creme +fouettee => Crème 30% MG, semi-épaisse, UHT
         creme +chantilly => Crème chantilly, sous pression, UHT
         creme +legere => Crème 12 à 25% MG, légère, épaisse, rayon frais
@@ -139,8 +140,30 @@ object Aliases {
         cheddar => Cheddar
         feta => Feta, au lait de brebis 70% minimum et lait de chèvre 30% maximum
         mascarpone => Mascarpone
-        fromage +rape => Emmental ou emmenthal, râpé
         fromage +blanc => Fromage blanc, nature, 2-3% MG
+        fromage +mozzarella => Mozzarella au lait de vache
+        fromage +parmesan => Parmesan
+        fromage +provolone => Provolone
+        provolone => Provolone
+        fromage +cheddar => Cheddar
+        fromage +feta => Feta, au lait de brebis 70% minimum et lait de chèvre 30% maximum
+        fromage +rape => Emmental ou emmenthal, râpé
+        fromage -tete -chevre -brebis -frais -cottage -creme => Fromage (aliment moyen)
+        poulet +blanc => Poulet, filet sans peau cru
+        poulet +filet => Poulet, filet sans peau cru
+        poulet +escalope => Poulet, filet sans peau cru
+        poulet +poitrine => Poulet, filet sans peau cru
+        poulet +cuisse => Poulet, cuisse, viande et peau crue
+        poulet +pilon => Poulet, cuisse, viande et peau crue
+        poulet -bouillon -fond -foie -curry -basquaise -tajine => Poulet, viande et peau crues
+        blanc +poulet => Poulet, filet sans peau cru
+        filet +poulet => Poulet, filet sans peau cru
+        cuisse +poulet => Poulet, cuisse, viande et peau crue
+        pilon +poulet => Poulet, cuisse, viande et peau crue
+        lard -gras => Lardon nature, cru
+        lardon => Lardon nature, cru
+        jambon +cru => Jambon cru
+        jambon -cru => Jambon cuit, choix
         vinaigre +balsamique => Vinaigre balsamique
         vinaigre +vin +rouge => Vinaigre de vin rouge
         vinaigre => Vinaigre
@@ -217,11 +240,15 @@ object Aliases {
     /** Noms Ciqual cités par la table (vérifiés par les tests). */
     val names: Set<String> get() = rules.map { it.name }.toSet()
 
+    private val CONTAINERS = setOf("morceau", "morceaux", "tranche", "tranches", "boite", "boites", "sachet", "sachets", "pot", "pots", "brique", "briques", "paquet", "paquets", "rondelle", "rondelles", "des", "cube", "cubes", "lamelle", "lamelles")
+
     private fun has(q: List<String>, w: String) = q.any { Ciqual.wordMatches(it, w) }
 
     /** Le nom Ciqual de l'ingrédient aux mots [q] (de [Text.ingredientWords]), ou null s'il n'est pas dans la table. */
     fun find(q: List<String>): String? {
         if (q.isEmpty()) return null
+        // « morceaux de poulet », « tranches de jambon » : le contenant ne dit pas l'aliment
+        if (q.size > 1 && q[0] in CONTAINERS) return find(q.drop(1))
         return rules.firstOrNull { r -> q[0] == r.head && r.need.all { has(q, it) } && r.not.none { has(q, it) } }?.name
     }
 }

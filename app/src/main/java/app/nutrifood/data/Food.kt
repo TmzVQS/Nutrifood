@@ -1,5 +1,7 @@
 package app.nutrifood.data
 
+import kotlin.math.roundToInt
+
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -209,11 +211,11 @@ object Levels {
 object RecipeNutrition {
     /** Poids moyen d'une pièce, quand la recette compte les ingrédients (« 2 œufs »). */
     private val pieces = mapOf(
-        "oeuf" to 55.0, "oignon" to 100.0, "echalote" to 30.0, "gousse" to 5.0, "ail" to 5.0, "tomate" to 120.0, "pomme" to 150.0,
+        "jaune" to 18.0, "blanc oeuf" to 35.0, "feuille" to 1.0, "oeuf" to 55.0, "oignon" to 100.0, "echalote" to 30.0, "gousse" to 5.0, "ail" to 5.0, "tomate" to 120.0, "pomme" to 150.0,
         "banane" to 120.0, "citron" to 100.0, "orange" to 180.0, "carotte" to 80.0, "pomme terre" to 150.0, "courgette" to 200.0,
         "aubergine" to 250.0, "poivron" to 150.0, "poireau" to 150.0, "concombre" to 300.0, "avocat" to 170.0, "poire" to 170.0,
         "yaourt" to 125.0, "tranche" to 30.0, "filet" to 150.0, "escalope" to 120.0, "cuisse" to 200.0, "steak" to 120.0,
-        "feuille" to 1.0, "branche" to 2.0, "brin" to 1.0, "pincee" to 0.5, "sachet" to 10.0, "botte" to 100.0,
+        "branche" to 2.0, "brin" to 1.0, "pincee" to 0.5, "sachet" to 10.0, "botte" to 100.0,
     )
     private val units = listOf(
         Regex("""^(kg|kilos?)\b""") to 1000.0, Regex("""^(g|gr|grammes?)\b""") to 1.0, Regex("""^mg\b""") to 0.001,
@@ -226,6 +228,8 @@ object RecipeNutrition {
         Regex("""^(noix)\b""") to 10.0, Regex("""^(gousses?)\b""") to 5.0, Regex("""^(tranches?)\b""") to 30.0,
         Regex("""^(sachets?)\b""") to 10.0, Regex("""^(boîtes?)\b""") to 400.0, Regex("""^(pots?)\b""") to 125.0,
     )
+
+    private val FRYING = Regex("""friture|friteuse|pour frire|à frire|bain d'huile""", RegexOption.IGNORE_CASE)
 
     data class Part(val line: String, val grams: Double?, val food: CiqualFood?)
 
@@ -298,10 +302,10 @@ object RecipeNutrition {
     /** Valeurs d'une portion, et la part des ingrédients reconnus (pour dire si l'estimation est fiable). */
     data class Estimate(val perServing: Nutrients, val servings: Int, val known: Int, val total: Int, val parts: List<Part>) {
         /**
-         * Assez d'ingrédients reconnus, et une portion vraisemblable (40 à 2 500 kcal) : sinon une quantité mal
+         * Assez d'ingrédients reconnus, et une portion vraisemblable (40 à 2 000 kcal) : sinon une quantité mal
          * écrite dans la recette (« 350 kg de riz ») afficherait des valeurs absurdes. Dans ce cas, rien n'est affiché.
          */
-        val reliable: Boolean get() = known >= 2 && known * 2 >= total && (perServing.kcal ?: 0.0) in 40.0..2500.0
+        val reliable: Boolean get() = known >= 2 && known * 2 >= total && (perServing.kcal ?: 0.0) in 40.0..2000.0
     }
 
     fun estimate(recipe: Recipe, foods: List<CiqualFood>): Estimate = estimate(recipe) { Ciqual.bestMatch(foods, it) }
@@ -309,15 +313,25 @@ object RecipeNutrition {
     fun estimate(recipe: Recipe, index: CiqualIndex): Estimate = estimate(recipe) { index.bestMatch(it) }
 
     private fun estimate(recipe: Recipe, match: (String) -> CiqualFood?): Estimate {
+        val sauce = "Sauce" in recipe.kinds || Regex("""^(huile|ghee|beurre clarifié|mayonnaise|vinaigrette|pesto|confit)""", RegexOption.IGNORE_CASE).containsMatchIn(recipe.title)
         val parts = recipe.ingredients.map { l ->
             val (raw, what, volume) = parse(l.text)
             // La ligne elle-même d'abord (« levure chimique », pas seulement le mot-clé « levure »), puis le mot-clé
             val name = what.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').trim()
             val food = if (raw != null) match(name) ?: l.keys.firstOrNull()?.let(match) else null
-            Part(l.text, if (volume && food != null) raw!! * density(food) else raw, food)
+            val g = if (volume && food != null) raw!! * density(food) else raw
+            // Bain de friture : la pâte n'en absorbe qu'une petite partie (environ 10 %)
+            // Plus de 400 g d'huile ou de graisse hors sauce : c'est aussi un bain de friture (fondue, beignets…)
+            val bath = g != null && (FRYING.containsMatchIn(l.text) || (g > 400 && !sauce && food?.name?.let { it.startsWith("Huile") || it.startsWith("Graisse") } == true))
+            Part(l.text, if (bath) g!! * 0.1 else g, food)
         }
-        val total = parts.filter { it.grams != null && it.food != null }.fold(Nutrients()) { acc, p -> acc + p.food!!.per100.times(p.grams!!) }
-        val n = (recipe.servings ?: 4).coerceAtLeast(1)
+        val counted = parts.filter { it.grams != null && it.food != null }
+        val total = counted.fold(Nutrients()) { acc, p -> acc + p.food!!.per100.times(p.grams!!) }
+        // Sans nombre de parts : environ 300 g par part (un gâteau entier n'est pas pour 4), 30 g pour une sauce ou une huile
+        val byWeight = (counted.sumOf { it.grams!! } / (if (sauce) 30.0 else 300.0)).roundToInt().coerceIn(2, if (sauce) 40 else 12)
+        // « Pour 1 » sur une fournée entière (pâte à tarte, glace, gâteau) : plus de 1 500 kcal par part ne tient pas
+        val declared = recipe.servings?.takeIf { (total.kcal ?: 0.0) / it <= 1500 || it >= byWeight }
+        val n = (declared ?: byWeight).coerceAtLeast(1)
         return Estimate(total.times(100.0 / n), n, parts.count { it.grams != null && it.food != null }, parts.size, parts)
     }
 }
