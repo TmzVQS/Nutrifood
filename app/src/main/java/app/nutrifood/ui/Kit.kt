@@ -69,31 +69,33 @@ val NutriLight: ColorScheme = lightColorScheme(
     error = Color(0xFFC62E2E), errorContainer = Color(0xFFFFDAD6),
 )
 
+// Sombre : gris-vert doux plutôt que noir, les cartes se détachent du fond (mêmes couleurs que le site)
 val NutriDark: ColorScheme = darkColorScheme(
-    primary = Color(0xFF7FD9A0), onPrimary = Color(0xFF00391B),
-    primaryContainer = Color(0xFF1E5A36), onPrimaryContainer = Color(0xFFCDEFD8),
+    primary = Color(0xFF72D196), onPrimary = Color(0xFF003A1C),
+    primaryContainer = Color(0xFF2A5A3E), onPrimaryContainer = Color(0xFFD2F2DD),
     secondary = Color(0xFFFFB27A), onSecondary = Color(0xFF4A2200),
-    secondaryContainer = Color(0xFF6A3512), onSecondaryContainer = Color(0xFFFFE3CF),
-    tertiary = Color(0xFFFF8FAA), onTertiary = Color(0xFF4E0C20),
-    tertiaryContainer = Color(0xFF6E1F35), onTertiaryContainer = Color(0xFFFFDCE4),
-    background = Color(0xFF14130F), onBackground = Color(0xFFEAE4DA),
-    surface = Color(0xFF14130F), onSurface = Color(0xFFEAE4DA),
-    surfaceVariant = Color(0xFF38352E), onSurfaceVariant = Color(0xFFC9C2B5),
-    surfaceContainerLowest = Color(0xFF0F0E0B), surfaceContainerLow = Color(0xFF1C1B17),
-    surfaceContainer = Color(0xFF211F1B), surfaceContainerHigh = Color(0xFF2B2924),
-    surfaceContainerHighest = Color(0xFF36332D),
-    outline = Color(0xFF948E82), outlineVariant = Color(0xFF3A3731),
+    secondaryContainer = Color(0xFF5E3A22), onSecondaryContainer = Color(0xFFFFE3CF),
+    tertiary = Color(0xFFFF94AE), onTertiary = Color(0xFF4E0C20),
+    tertiaryContainer = Color(0xFF5E2A3A), onTertiaryContainer = Color(0xFFFFDCE4),
+    background = Color(0xFF1B2320), onBackground = Color(0xFFE7EDE9),
+    surface = Color(0xFF1B2320), onSurface = Color(0xFFE7EDE9),
+    surfaceVariant = Color(0xFF3A4741), onSurfaceVariant = Color(0xFFB4C2BA),
+    surfaceContainerLowest = Color(0xFF222C28), surfaceContainerLow = Color(0xFF25302B),
+    surfaceContainer = Color(0xFF29352F), surfaceContainerHigh = Color(0xFF303D37),
+    surfaceContainerHighest = Color(0xFF3A4842),
+    outline = Color(0xFF8E9B94), outlineVariant = Color(0xFF3A4741),
+    error = Color(0xFFFF9F94), errorContainer = Color(0xFF6E1E1A),
 )
 
 /** Couleurs fixes des nutriments (les mêmes partout : journal, statistiques, conseils). */
 object Nutri {
-    @Composable fun proteins() = if (isSystemInDarkTheme()) Color(0xFF7AA7F0) else Color(0xFF3D72D6)
+    @Composable fun proteins() = if (isSystemInDarkTheme()) Color(0xFF86AEF2) else Color(0xFF3D72D6)
     @Composable fun carbs() = if (isSystemInDarkTheme()) Color(0xFFFFB27A) else Color(0xFFE2702A)
-    @Composable fun fat() = if (isSystemInDarkTheme()) Color(0xFFF2CB55) else Color(0xFFD49B00)
-    @Composable fun fiber() = if (isSystemInDarkTheme()) Color(0xFF7FD9A0) else Color(0xFF2B9A57)
+    @Composable fun fat() = if (isSystemInDarkTheme()) Color(0xFFF0CB5E) else Color(0xFFD49B00)
+    @Composable fun fiber() = if (isSystemInDarkTheme()) Color(0xFF72D196) else Color(0xFF2B9A57)
     @Composable fun berry() = MaterialTheme.colorScheme.tertiary
-    @Composable fun violet() = if (isSystemInDarkTheme()) Color(0xFFB9A2F5) else Color(0xFF7457D6)
-    @Composable fun teal() = if (isSystemInDarkTheme()) Color(0xFF6FD3D0) else Color(0xFF14918D)
+    @Composable fun violet() = if (isSystemInDarkTheme()) Color(0xFFBBA6F5) else Color(0xFF7457D6)
+    @Composable fun teal() = if (isSystemInDarkTheme()) Color(0xFF74D3CF) else Color(0xFF14918D)
 }
 
 /** Grand titre d'un onglet, avec ses boutons à droite. */

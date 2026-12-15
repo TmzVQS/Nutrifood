@@ -82,3 +82,33 @@ create policy "photo à soi" on storage.objects for insert to authenticated
 drop policy if exists "supprimer ma photo" on storage.objects;
 create policy "supprimer ma photo" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Mes données sur le serveur (facultatif, choisi par chaque utilisateur) : placard, journal, courses, semaine,
+-- poids, profil, mes recettes… Une ligne par compte, au format du fichier de sauvegarde de l'appli.
+-- Lisible et modifiable par son seul propriétaire ; supprimée avec le compte.
+create table if not exists public.user_data (
+  id uuid primary key default auth.uid() references auth.users on delete cascade,
+  data jsonb not null check (octet_length(data::text) < 8000000),
+  device text check (char_length(device) <= 60),
+  updated_at timestamptz not null default now()
+);
+alter table public.user_data enable row level security;
+drop policy if exists "mes données : lire" on public.user_data;
+create policy "mes données : lire" on public.user_data for select using (id = auth.uid());
+drop policy if exists "mes données : créer" on public.user_data;
+create policy "mes données : créer" on public.user_data for insert with check (id = auth.uid());
+drop policy if exists "mes données : modifier" on public.user_data;
+create policy "mes données : modifier" on public.user_data for update using (id = auth.uid()) with check (id = auth.uid());
+drop policy if exists "mes données : supprimer" on public.user_data;
+create policy "mes données : supprimer" on public.user_data for delete using (id = auth.uid());
+
+-- Supprimer son compte : profil, recettes publiées, signalements et données partent avec lui
+-- (le site efface d'abord ses photos par l'API de stockage : Supabase interdit de les effacer en SQL)
+create or replace function public.delete_my_account() returns void language plpgsql security definer set search_path = public, auth as $$
+begin
+  if auth.uid() is null then raise exception 'non connecté'; end if;
+  delete from auth.users where id = auth.uid();
+end $$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
