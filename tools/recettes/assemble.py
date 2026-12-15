@@ -75,7 +75,12 @@ def build(o, p):
     if not [i for i in ings if 'x' in i] or not [s for s in steps if isinstance(s, str)]: return None
     r = dict(o)
     # Titres anglais retraduits ; les autres gardés : les noms de plats (« Ají de gallina ») se traduisent mal
-    if p['lang'] == 'en' or p['title'] in llm: r['t'] = fr(title)
+    if p['lang'] == 'en': r['t'] = fr(title)
+    elif p['title'] in llm:
+        # Nom d'origine gardé comme titre (noms de plats), traduction du nom en dessous et cherchable
+        at = fr(title)
+        if norm(at) != norm(r['t']): r['at'] = at
+        else: r.pop('at', None)
     if 'd' in r and not d and p.get('d') and junk(p['d']): r.pop('d')
     r['i'] = ings; r['s'] = steps
     if d: r['d'] = fr(d)
@@ -135,27 +140,33 @@ def placeholder(r):
     return not xs or sum(bool(re.match(r'^(ingr[ée]dient\s*\d*|zutat\s*\d*|ingrediente\s*\d*|:|\.+|-+)$', x, re.I)) for x in xs) * 2 >= len(xs)
 out = [r for r in out if not placeholder(r)]
 out = [r for r in out if not TEMPLATE.search(r['t']) and not TEMPLATE.search(r['id'].split('-', 1)[-1])]
-par = list(range(len(out)))
-def find(x):
-    while par[x] != x: par[x] = par[par[x]]; x = par[x]
-    return x
-first = {}
-for n, r in enumerate(out):
-    for k in (('t', tkey(r)), ('i', ikey(r))):
-        if k[1] is None: continue
-        if k in first: par[find(n)] = find(first[k])
-        else: first[k] = n
-win = {}
-for n, r in enumerate(out):
-    g = find(n)
-    if g not in win or score(r) > score(out[win[g]]): win[g] = n
-keep = {id(out[n]) for n in win.values()}
-gone = [r['id'] for r in out if id(r) not in keep]
-alias = {r['id']: out[win[find(n)]]['id'] for n, r in enumerate(out) if id(r) not in keep}
+# En trois tours (même titre, puis même nom traduit, puis mêmes ingrédients), sans enchaîner les rapprochements
+def tr_name(r):
+    n = r.get('at') or (r['t'] if r['id'].startswith('en-') else None)
+    return re.sub(r'(\s+\d+)+$', '', norm(n)) if n else None
+alias = {}
+for keyf in (tkey, tr_name, ikey):
+    win, nxt = {}, []
+    for r in out:
+        k = keyf(r)
+        if k is None: nxt.append(r); continue
+        if k not in win: win[k] = r; nxt.append(r)
+        elif score(r) > score(win[k]):
+            alias[win[k]['id']] = r['id']; nxt[nxt.index(win[k])] = r; win[k] = r
+        else: alias[r['id']] = win[k]['id']
+    out = nxt
+def final(i):
+    while i in alias: i = alias[i]
+    return i
+alias = {k: final(k) for k in alias}
 json.dump(alias, open(S + 'nf2/recipes-alias.json', 'w'), ensure_ascii=False, sort_keys=True)
-out = [r for r in out if id(r) in keep]
+print('doublons retirés', len(alias), 'reste', len(out), file=sys.stderr)
 for r in out:
     if re.search(r'\d$', r['id']): r['t'] = re.sub(r'(?<=[^\d\s])\s*\d+$', '', r['t'])
     r['t'] = re.sub(r'\s*\(\d+\)$', '', r['t'])
-print('doublons retirés', len(gone), 'reste', len(out), file=sys.stderr)
+# Corrections faites à la main (étapes mal traduites que l'IA n'a pas pu reprendre)
+SF = json.load(open(S + 'nf2/step_fix.json'))
+for r in out:
+    for n, x in enumerate(r['s']):
+        if isinstance(x, str) and f"{r['id']}\t{n}" in SF: r['s'][n] = SF[f"{r['id']}\t{n}"]
 json.dump(out, open(S + 'nf2/recipes.new.json', 'w'), ensure_ascii=False)
