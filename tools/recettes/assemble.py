@@ -20,7 +20,7 @@ vocab_n = [(k, ' ' + norm(k) + ' ') for k in vocab if norm(k)]
 
 VOW = 'aeiouyhâàéèêëîïôöûüœAEIOUYHÉÈÊÎÔ'
 # Erreurs connues du traducteur dans les recettes
-GLOSSARY = [(r"\b[Mm]iel de pain\b", "mie de pain"), (r"\bdents? d'ail\b", "gousses d'ail"), (r"\b[Bb]ouilloire\b", "ébullition"),
+GLOSSARY = [(r"piments? (de l'|d')arbre", lambda m: m.group(0).split(' ')[0] + ' chile de árbol'), (r"\b[Mm]iel de pain\b", "mie de pain"), (r"\bdents? d'ail\b", "gousses d'ail"), (r"\b[Bb]ouilloire\b", "ébullition"),
             (r"\bpain rasé\b", "pain rassis"), (r"\bfromage rasé\b", "fromage râpé"), (r"\b(vos |les |des )?dents d'ail\b", lambda m: (m.group(1) or '') + "gousses d'ail"),
             (r"\bdent d'ail\b", "gousse d'ail"), (r"\bd'une marbre\b", "d'une bille"), (r"\bune marbre de\b", "une bille de"), (r"\bgâteau au marbre\b", "gâteau marbré"),
             (r"\bmotif de marbre\b", "motif marbré"), (r"\bsoit maquillée\b", "soit préparée"), (r"\bl'œuf blanc\b", "le blanc d'œuf"), (r"\b[Œœ]uf blanc\b", "blanc d'œuf"),
