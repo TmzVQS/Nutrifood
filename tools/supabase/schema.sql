@@ -668,3 +668,133 @@ begin
 end $$;
 drop trigger if exists check_email_change on auth.users;
 create trigger check_email_change before update of email on auth.users for each row execute function public.check_email_change();
+
+-- =====================================================================================================
+-- Panneau d'administration (site : Plus › Mon compte › Administration)
+-- Modérateurs : aperçu, signalements, contenus masqués, journal. Administrateur : en plus les comptes
+-- (rôle, suspension, suppression). Toutes ces fonctions vérifient le rôle elles-mêmes.
+-- =====================================================================================================
+alter table public.moderation_log drop constraint if exists moderation_log_action_check;
+alter table public.moderation_log add constraint moderation_log_action_check
+  check (action in ('hide', 'restore', 'remove', 'ban', 'unban', 'role', 'delete'));
+
+-- Chiffres du tableau de bord
+create or replace function public.admin_stats() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return jsonb_build_object(
+    'accounts', (select count(*) from profiles),
+    'new_7d', (select count(*) from profiles where created_at > now() - interval '7 days'),
+    'active_7d', (select count(*) from profiles where last_seen_at > now() - interval '7 days'),
+    'banned', (select count(*) from profiles where banned_until > now()),
+    'staff', (select count(*) from profiles where role <> 'user'),
+    'recipes', (select count(*) from recipes where status = 'published'),
+    'recipes_7d', (select count(*) from recipes where status = 'published' and created_at > now() - interval '7 days'),
+    'recipes_hidden', (select count(*) from recipes where status in ('hidden', 'removed')),
+    'comments', (select count(*) from recipe_comments where status = 'visible'),
+    'comments_hidden', (select count(*) from recipe_comments where status in ('hidden', 'removed')),
+    'reports', (select count(*) from reports where handled_at is null),
+    'synced', (select count(*) from user_data));
+end $$;
+
+-- Signalements en attente, regroupés par contenu, avec le contenu lui-même
+create or replace function public.admin_reports() returns table (
+  target_type text, target_id uuid, recipe_id uuid, label text, body text, author uuid, author_pseudo text,
+  status text, n bigint, reasons text[], first_at timestamptz, last_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return query
+    select 'recipe'::text, r.id, r.id, r.title, left(coalesce(r.description, ''), 300), r.author, p.pseudo, r.status,
+      count(*), array_agg(coalesce(nullif(x.reason, ''), '(sans raison)') order by x.created_at), min(x.created_at), max(x.created_at)
+    from reports x join recipes r on r.id = x.recipe left join profiles p on p.id = r.author
+    where x.handled_at is null group by r.id, p.pseudo
+    union all
+    select 'comment'::text, c.id, c.recipe, r.title, left(c.body, 600), c.author, p.pseudo, c.status,
+      count(*), array_agg(coalesce(nullif(x.reason, ''), '(sans raison)') order by x.created_at), min(x.created_at), max(x.created_at)
+    from reports x join recipe_comments c on c.id = x.comment join recipes r on r.id = c.recipe left join profiles p on p.id = c.author
+    where x.handled_at is null group by c.id, r.title, p.pseudo
+    order by 10 desc, 12 desc;
+end $$;
+
+-- Recettes et commentaires masqués ou retirés
+create or replace function public.admin_hidden() returns table (
+  target_type text, target_id uuid, recipe_id uuid, label text, body text, author uuid, author_pseudo text, status text, updated_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return query
+    select 'recipe'::text, r.id, r.id, r.title, left(coalesce(r.description, ''), 300), r.author, p.pseudo, r.status, r.updated_at
+    from recipes r left join profiles p on p.id = r.author where r.status in ('hidden', 'removed')
+    union all
+    select 'comment'::text, c.id, c.recipe, r.title, left(c.body, 600), c.author, p.pseudo, c.status, c.updated_at
+    from recipe_comments c join recipes r on r.id = c.recipe left join profiles p on p.id = c.author where c.status in ('hidden', 'removed')
+    order by 9 desc limit 200;
+end $$;
+
+-- Journal de modération lisible (qui, quoi, sur quoi)
+create or replace function public.admin_log(lim int default 200) returns table (
+  at timestamptz, moderator_pseudo text, action text, target_type text, target_id uuid, target_label text, reason text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return query
+    select l.at, coalesce(m.pseudo, case when l.moderator is null then 'automatique' else 'compte supprimé' end), l.action, l.target_type, l.target_id,
+      coalesce(case l.target_type
+        when 'recipe' then (select r.title from recipes r where r.id = l.target_id)
+        when 'comment' then (select left(c.body, 80) from recipe_comments c where c.id = l.target_id)
+        else (select p.pseudo from profiles p where p.id = l.target_id) end, '(supprimé)'),
+      l.reason
+    from moderation_log l left join profiles m on m.id = l.moderator
+    order by l.at desc limit least(greatest(lim, 1), 1000);
+end $$;
+
+-- Comptes (administrateur seulement) : avec l'e-mail, pour pouvoir contacter quelqu'un
+drop function if exists public.admin_accounts();
+create or replace function public.admin_accounts() returns table (
+  id uuid, pseudo text, email text, role text, created_at timestamptz, last_seen_at timestamptz, banned_until timestamptz, ban_reason text,
+  signup_ip inet, last_ip inet, last_login timestamptz, events bigint, recipes bigint, comments bigint, reports_against bigint, synced boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  return query select p.id, p.pseudo, u.email::text, p.role, p.created_at, p.last_seen_at, p.banned_until, p.ban_reason,
+    (select e.ip from login_events e where e.user_id = p.id order by e.created_at asc limit 1),
+    (select e.ip from login_events e where e.user_id = p.id order by e.created_at desc limit 1),
+    (select e.created_at from login_events e where e.user_id = p.id and e.kind <> 'open' order by e.created_at desc limit 1),
+    (select count(*) from login_events e where e.user_id = p.id),
+    (select count(*) from recipes r where r.author = p.id),
+    (select count(*) from recipe_comments c where c.author = p.id),
+    (select count(*) from reports x left join recipes r on r.id = x.recipe left join recipe_comments c on c.id = x.comment
+      where coalesce(r.author, c.author) = p.id),
+    exists (select 1 from user_data d where d.id = p.id)
+  from profiles p left join auth.users u on u.id = p.id order by p.created_at desc;
+end $$;
+
+-- Supprimer un compte et tout son contenu (administrateur ; ni soi-même, ni un autre administrateur)
+create or replace function public.admin_delete_user(user_id uuid, reason text default null) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  if user_id = auth.uid() then raise exception 'Pour supprimer ton propre compte, passe par Mon compte'; end if;
+  if exists (select 1 from profiles where id = user_id and role = 'admin') then raise exception 'Impossible de supprimer un administrateur'; end if;
+  insert into moderation_log (moderator, action, target_type, target_id, reason)
+    values (auth.uid(), 'delete', 'user', user_id, left(coalesce((select pseudo from profiles where id = user_id), '?') || coalesce(' : ' || reason, ''), 300));
+  delete from auth.users where id = user_id;
+end $$;
+
+-- Un administrateur ne peut pas se retirer son propre rôle (il resterait sans administrateur)
+create or replace function public.set_role(user_id uuid, new_role text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  if new_role not in ('user', 'moderator', 'admin') then raise exception 'Rôle inconnu'; end if;
+  if user_id = auth.uid() and new_role <> 'admin' then raise exception 'Tu ne peux pas retirer ton propre rôle d''administrateur'; end if;
+  update profiles set role = new_role where id = user_id;
+  insert into moderation_log (moderator, action, target_type, target_id, reason) values (auth.uid(), 'role', 'user', user_id, new_role);
+end $$;
+
+revoke all on function public.admin_stats(), public.admin_reports(), public.admin_hidden(), public.admin_log(int),
+  public.admin_accounts(), public.admin_delete_user(uuid, text), public.set_role(uuid, text) from public, anon;
+grant execute on function public.admin_stats(), public.admin_reports(), public.admin_hidden(), public.admin_log(int),
+  public.admin_accounts(), public.admin_delete_user(uuid, text), public.set_role(uuid, text) to authenticated;
