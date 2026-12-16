@@ -61,6 +61,7 @@ sealed interface Screen {
     data object Advice : Screen
     data object Stats : Screen
     data object Backup : Screen
+    data object Help : Screen
     data object Stores : Screen
     /** Ajouter un produit inconnu à Open Food Facts, ou [edit] : corriger la fiche d'un produit connu. */
     data class OffAdd(val barcode: String, val edit: Boolean = false) : Screen

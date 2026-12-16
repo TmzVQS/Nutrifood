@@ -577,3 +577,11 @@ h1, h2, h3 { margin: 0; }
 /* Clavier ouvert sur téléphone : la barre d'onglets s'efface (comme dans une appli) pour laisser la place au champ */
 @media (pointer: coarse) { html.typing .bottomnav { display: none; } html.typing .bottom-actions { padding-bottom: 10px; } }
 .snack { margin-bottom: var(--kb, 0px); }
+.help-h2 { font-size: 22px; font-weight: 700; margin: 26px 0 6px; }
+.faq details { border-bottom: 1px solid var(--outline-v); }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { cursor: pointer; padding: 14px 16px; font-size: 16.5px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: center; min-height: 52px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; margin-left: auto; font-size: 22px; color: var(--primary); }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { margin: 0; padding: 0 16px 16px; line-height: 1.55; }

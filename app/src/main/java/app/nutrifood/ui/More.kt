@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
@@ -209,9 +210,19 @@ fun MoreScreen(vm: AppViewModel) {
     var report by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
         ScreenTitle("Plus")
-        SectionLabel("Moi")
+        if (vm.app.community.available) {
+            SectionLabel("Mon compte")
+            NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+                val acc = vm.app.community.account
+                MenuRow(Icons.Rounded.Person, c.primary, if (acc != null) "Mon compte · ${acc.pseudo}" else "Se connecter ou créer un compte",
+                    if (acc != null) "Pseudo, déconnexion, mes données sur le serveur" else "Facultatif : pour partager des recettes et retrouver mes données ailleurs") {
+                    vm.openLogin = true; vm.push(Screen.Community)
+                }
+            }
+        }
+        SectionLabel("Ma santé")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
-            MenuRow(Icons.Rounded.Person, Nutri.teal(), "Mon profil et objectifs", "Poids, objectif (perdre, garder, muscle), allergies, régime") { vm.push(Screen.Profile) }
+            MenuRow(Icons.Rounded.Flag, Nutri.teal(), "Mes objectifs", "Poids, taille, objectif, allergies, régime") { vm.push(Screen.Profile) }
             MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui manque, idées de repas, aliments à privilégier") { vm.push(Screen.Advice) }
             MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Jour, semaine, mois, année : évolution et comparaisons") { vm.push(Screen.Stats) }
             MenuRow(Icons.Rounded.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste", "PDF de ce que tu as mangé, sur la période de ton choix") { report = true }
@@ -223,16 +234,10 @@ fun MoreScreen(vm: AppViewModel) {
             MenuRow(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
             MenuRow(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
             if (vm.app.community.available) MenuRow(Icons.Rounded.Groups, Nutri.teal(), "Recettes de la communauté", "Celles des autres utilisateurs, et partager les tiennes") { vm.push(Screen.Community) }
-            if (vm.app.community.available) {
-                val acc = vm.app.community.account
-                MenuRow(Icons.Rounded.Person, Nutri.teal(), if (acc != null) "Mon compte · ${acc.pseudo}" else "Se connecter ou créer un compte",
-                    if (acc != null) "Pseudo, déconnexion, mes données sur le serveur" else "Gratuit : publier, commenter, proposer des corrections") {
-                    vm.openLogin = true; vm.push(Screen.Community)
-                }
-            }
         }
-        SectionLabel("L'appli")
+        SectionLabel("Aide et réglages")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+            MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, c.secondary, "Aide et questions", "Comment ça marche, mes données, qui voit quoi, tout effacer") { vm.push(Screen.Help) }
             MenuRow(Icons.Rounded.Backup, Nutri.teal(), "Sauvegarde", "Chaque jour dans un dossier ; restaurer") { vm.push(Screen.Backup) }
             MenuRow(Icons.Rounded.SystemUpdate, if (update is Updater.State.Available) c.secondary else c.onSurfaceVariant, "Mises à jour", when (val u = update) {
                 is Updater.State.Available -> "Version ${u.release.version} disponible"
@@ -447,7 +452,7 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Réglages") {
     val context = LocalContext.current
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Section0("Objectifs")
-        Text("Objectifs, profil, allergies et régime : Plus › Mon profil et objectifs.", fontSize = 14.sp,
+        Text("Objectifs, profil, allergies et régime : Plus › Mes objectifs.", fontSize = 14.sp,
             color = c.primary, modifier = Modifier.clickable { vm.push(Screen.Profile) }.padding(vertical = 6.dp))
         Section0("Mises à jour de Nutrifood")
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -516,4 +521,54 @@ private fun GoalField(label: String, value: Int, onChange: (Int) -> Unit) {
     OutlinedTextField(t, { v -> t = v.filter { it.isDigit() }.take(5); t.toIntOrNull()?.takeIf { it in 1..20000 }?.let(onChange) },
         label = { Text(label) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+}
+
+// ---------------------------------------------------------------------- Aide
+
+private val FAQ = listOf(
+    "Faut-il créer un compte ?" to "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil.",
+    "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Plus › Sauvegarde), pour les retrouver si tu changes de téléphone.",
+    "Sans compte, est-ce que quelque chose part sur Internet ?" to "Rien de personnel. Pour fonctionner, Nutrifood demande seulement : la fiche d'un produit à Open Food Facts (le code-barres scanné), les photos des recettes à Wikimedia, la liste des corrections de recettes à notre serveur, et les magasins proches à OpenStreetMap (la ville ou la position que tu indiques). L'appli regarde aussi sur GitHub s'il existe une nouvelle version.",
+    "Avec un compte, que garde le serveur ?" to "Ton adresse e-mail (jamais affichée), ton pseudo, l'historique de tes connexions (date, appareil, adresse IP, gardé 12 mois pour la sécurité), et ce que tu publies : recettes, commentaires, notes, propositions. Ton journal, ton placard, ton poids, tes courses… ne sont envoyés que si tu actives l'envoi de tes données dans Mon compte.",
+    "Qui voit quoi ?" to "Tout le monde voit ton pseudo et ce que tu publies. Personne ne voit ton e-mail, ni tes données personnelles. L'administrateur du site peut lire les contenus signalés et masquer ce qui ne respecte pas les règles.",
+    "Où est le serveur ? Mes données sont-elles vendues ?" to "Le serveur des comptes est chez Supabase, en Irlande (Union européenne). Les e-mails (validation, mot de passe oublié) partent par Brevo. Le site est hébergé par Cloudflare. Il n'y a ni publicité ni traceur, et tes données ne sont ni vendues ni partagées.",
+    "Comment tout effacer ?" to "Dans Mon compte, tu peux effacer du serveur les données que tu y as envoyées (elles restent sur ton appareil), ou supprimer ton compte : il part avec tes recettes, commentaires et notes. Une photo déjà acceptée pour une recette y reste. Pour effacer ce qui est sur le téléphone : désinstalle l'appli (et supprime le dossier de sauvegarde si tu en as choisi un).",
+    "J'ai oublié mon mot de passe." to "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte.",
+    "Les calories sont-elles exactes ?" to "Ce sont des estimations, calculées avec la table Ciqual (ANSES) et les fiches Open Food Facts. Elles aident à se repérer, mais ne remplacent pas l'avis d'un médecin ou d'un diététicien.",
+    "Une recette contient une erreur." to "Ouvre la recette et touche le crayon « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde.",
+)
+
+/** Mode d'emploi en mots simples et questions sur les données : pour quelqu'un qui découvre. */
+@Composable
+fun HelpScreen(vm: AppViewModel) = Page(vm, "Aide et questions") {
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Text("Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les 5 boutons du bas de l'écran. Pour revenir en arrière, touche la flèche ← en haut à gauche.",
+            fontSize = 16.sp, lineHeight = 24.sp)
+        Section0("Les 5 onglets")
+        listOf(
+            "Recettes" to "Tape le nom d'un plat (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as.",
+            "Scanner" to "Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé.",
+            "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche l'aliment, indique la quantité. Les calories sont comptées pour toi.",
+            "Courses" to "Ta liste de courses : ajoute un article, coche-le quand il est dans ton panier.",
+            "Plus" to "Tes objectifs, tes statistiques, ton placard, ta semaine de repas, la sauvegarde, et ton compte si tu en veux un.",
+        ).forEach { (t, d) ->
+            Text(t, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(top = 10.dp))
+            Text(d, fontSize = 15.sp, lineHeight = 22.sp, color = c.onSurfaceVariant)
+        }
+        Section0("Questions fréquentes")
+        Text("Touche une question pour lire la réponse.", fontSize = 14.sp, color = c.onSurfaceVariant)
+        NutriCard(Modifier.padding(top = 8.dp), padding = 4.dp) {
+            FAQ.forEachIndexed { i, (q, a) ->
+                var open by remember { mutableStateOf(false) }
+                if (i > 0) androidx.compose.material3.HorizontalDivider(color = c.outlineVariant)
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = !open }.padding(horizontal = 12.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(q, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text(if (open) "−" else "+", fontSize = 22.sp, color = c.primary, modifier = Modifier.padding(start = 8.dp))
+                }
+                if (open) Text(a, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 14.dp))
+            }
+        }
+    }
 }

@@ -41,7 +41,7 @@ export function MoreScreen() {
         </div></div>
       <div><div class="section-label">Aide et réglages</div>
         <div class="card" style="padding:4px">
-          <${MenuRow} n="help" color=${C.secondary} title="Comment ça marche ?" subtitle="Le mode d'emploi, simplement, écran par écran" onClick=${() => ui.push({ name: 'help' })} />
+          <${MenuRow} n="help" color=${C.secondary} title="Aide et questions" subtitle="Comment ça marche, mes données, qui voit quoi, tout effacer" onClick=${() => ui.push({ name: 'help' })} />
           <${MenuRow} n="download" color=${C.teal} title="Sauvegarde" subtitle="Garder une copie de mes données dans un fichier, ou la remettre" onClick=${() => ui.push({ name: 'backup' })} />
           <${MenuRow} n="info" color=${C.variant} title="À propos" subtitle="Installer sur l'écran d'accueil, d'où viennent les données, licences" onClick=${() => ui.push({ name: 'about' })} />
         </div></div>
@@ -50,13 +50,56 @@ export function MoreScreen() {
   </div>`
 }
 
+const FAQ = [
+ [
+  "Faut-il créer un compte ?",
+  "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil."
+ ],
+ [
+  "Où sont gardées mes données ?",
+  "Dans ce navigateur, sur cet appareil. Si tu effaces les données du navigateur ou changes d'appareil, elles disparaissent : pense à la Sauvegarde (un fichier), ou à un compte avec l'envoi de tes données."
+ ],
+ [
+  "Sans compte, est-ce que quelque chose part sur Internet ?",
+  "Rien de personnel. Pour fonctionner, Nutrifood demande seulement : la fiche d'un produit à Open Food Facts (le code-barres scanné), les photos des recettes à Wikimedia, la liste des corrections de recettes à notre serveur, et les magasins proches à OpenStreetMap (la ville ou la position que tu indiques)."
+ ],
+ [
+  "Avec un compte, que garde le serveur ?",
+  "Ton adresse e-mail (jamais affichée), ton pseudo, l'historique de tes connexions (date, appareil, adresse IP, gardé 12 mois pour la sécurité), et ce que tu publies : recettes, commentaires, notes, propositions. Ton journal, ton placard, ton poids, tes courses… ne sont envoyés que si tu actives l'envoi de tes données dans Mon compte."
+ ],
+ [
+  "Qui voit quoi ?",
+  "Tout le monde voit ton pseudo et ce que tu publies. Personne ne voit ton e-mail, ni tes données personnelles. L'administrateur du site peut lire les contenus signalés et masquer ce qui ne respecte pas les règles."
+ ],
+ [
+  "Où est le serveur ? Mes données sont-elles vendues ?",
+  "Le serveur des comptes est chez Supabase, en Irlande (Union européenne). Les e-mails (validation, mot de passe oublié) partent par Brevo. Le site est hébergé par Cloudflare. Il n'y a ni publicité ni traceur, et tes données ne sont ni vendues ni partagées."
+ ],
+ [
+  "Comment tout effacer ?",
+  "Dans Mon compte, tu peux effacer du serveur les données que tu y as envoyées (elles restent sur ton appareil), ou supprimer ton compte : il part avec tes recettes, commentaires et notes. Une photo déjà acceptée pour une recette y reste. Pour effacer ce qui est sur l'appareil : efface les données du site dans les réglages du navigateur."
+ ],
+ [
+  "J'ai oublié mon mot de passe.",
+  "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte."
+ ],
+ [
+  "Les calories sont-elles exactes ?",
+  "Ce sont des estimations, calculées avec la table Ciqual (ANSES) et les fiches Open Food Facts. Elles aident à se repérer, mais ne remplacent pas l'avis d'un médecin ou d'un diététicien."
+ ],
+ [
+  "Une recette contient une erreur.",
+  "Ouvre la recette et touche le crayon « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde."
+ ]
+]
+
 /** Mode d'emploi en mots simples, pour quelqu'un qui découvre (ou qui utilise peu un téléphone). */
 export function HelpScreen() {
   const Q = ({ n, color, title, children }) => html`<div class="card help-card"><div class="row" style="gap:12px;align-items:flex-start"><${Badge} n=${n} color=${color} />
     <div class="grow"><h3>${title}</h3>${children}</div></div></div>`
   const go = (tab, then) => html`<button class="btn tonal" style="margin-top:10px" onClick=${() => ui.setTab(tab, then)}>Y aller</button>`
   return html`<div class="page">
-    <${TopBar} title="Comment ça marche ?" onBack=${() => ui.back()} />
+    <${TopBar} title="Aide et questions" onBack=${() => ui.back()} />
     <div class="pad20 help" style="max-width:720px">
       <p>Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les boutons du bas de l'écran (sur ordinateur : la colonne de gauche).</p>
       <p class="small muted">Pas besoin de compte : tout reste sur cet appareil. Pour revenir en arrière, touche la flèche ← en haut à gauche.</p>
@@ -77,6 +120,10 @@ export function HelpScreen() {
         <p>Tes données sont gardées par ce navigateur. Si tu changes de téléphone ou effaces l'historique du navigateur, elles peuvent disparaître : fais de temps en temps une « Sauvegarde » (Plus › Sauvegarde), ou crée un compte et active l'envoi de tes données.</p></${Q}>
       <${Q} n="home" color=${C.secondary} title="Ouvrir Nutrifood comme une appli">
         <p>Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ». Nutrifood aura alors son icône, comme une appli.</p></${Q}>
+      <h2 class="help-h2">Questions fréquentes</h2>
+      <p class="small muted" style="margin-top:0">Touche une question pour lire la réponse.</p>
+      <div class="card faq" style="padding:4px 0">${FAQ.map(([q, r]) => html`<details><summary>${q}</summary><p>${r}</p></details>`)}</div>
+      <p class="small"><a href="confidentialite.html" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a></p>
       <p class="small muted">Pour grossir le texte : sur ordinateur, appuie sur Ctrl et + (Cmd et + sur Mac) ; sur téléphone, écarte deux doigts sur l'écran ou règle la taille du texte du téléphone.</p>
     </div>
   </div>`

@@ -142,6 +142,7 @@ private fun App(vm: AppViewModel) {
                 Screen.Week -> WeekScreen(vm)
                 Screen.MyRecipes -> MyRecipesScreen(vm)
                 Screen.Settings -> SettingsScreen(vm)
+                Screen.Help -> app.nutrifood.ui.HelpScreen(vm)
                 Screen.Profile -> app.nutrifood.ui.ProfileScreen(vm)
                 Screen.Advice -> app.nutrifood.ui.AdviceScreen(vm)
                 Screen.Stores -> app.nutrifood.ui.StoresScreen(vm)
