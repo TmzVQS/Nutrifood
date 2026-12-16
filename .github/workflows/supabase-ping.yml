@@ -1,0 +1,17 @@
+# Garde le projet Supabase éveillé (l'offre gratuite se met en pause après 7 jours sans visite).
+# Inactif tant que les variables du dépôt SUPABASE_URL et SUPABASE_KEY (clé publique anon/publishable) n'existent pas :
+# Settings › Secrets and variables › Actions › Variables.
+name: Réveil Supabase
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    if: ${{ vars.SUPABASE_URL != '' && vars.SUPABASE_KEY != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lire une recette
+        run: |
+          curl -fsS "${{ vars.SUPABASE_URL }}/rest/v1/recipes?select=id&limit=1" \
+            -H "apikey: ${{ vars.SUPABASE_KEY }}" -H "Authorization: Bearer ${{ vars.SUPABASE_KEY }}" -o /dev/null
