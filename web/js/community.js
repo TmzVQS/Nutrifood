@@ -24,7 +24,11 @@ function message(code, text) {
   if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
   if (m.includes('duplicate key')) return 'Déjà fait.'
   if (code === 401 || m.includes('permission denied')) return 'Connexion expirée : reconnecte-toi.'
-  if (m.includes('row-level security')) return "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
+  if (m.includes('row-level security')) {
+    if (community.needsTerms) return "Accepte d'abord les conditions d'utilisation : Mon compte › « J'accepte »."
+    if (community.account?.banned) return 'Ton compte est suspendu : tu ne peux pas faire ça pour le moment.'
+    return "Action refusée : ce contenu n'est pas à toi."
+  }
   if (m.includes('Réservé') || m.includes('non acceptée')) return m
   if (code === 429) return 'Trop de tentatives, réessaie dans un moment.'
   return `Erreur du serveur (${code})` + (m ? ' : ' + m : '')

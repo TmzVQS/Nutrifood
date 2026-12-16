@@ -394,7 +394,11 @@ class Community(context: Context) {
             "duplicate key" in m && "pseudo" in m -> "Ce pseudo est déjà pris."
             "duplicate key" in m -> "Déjà fait."
             code == 401 || "permission denied" in m -> "Connexion expirée : reconnecte-toi."
-            "row-level security" in m -> "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
+            "row-level security" in m -> when {
+                account?.needsTerms == true -> "Accepte d'abord les conditions d'utilisation : Mon compte › « J'accepte »."
+                account?.banned == true -> "Ton compte est suspendu : tu ne peux pas faire ça pour le moment."
+                else -> "Action refusée : ce contenu n'est pas à toi."
+            }
             "Réservé" in m || "non acceptée" in m -> m
             code == 429 -> "Trop de tentatives, réessaie dans un moment."
             else -> "Erreur du serveur ($code)" + (if (m.isNotBlank()) " : $m" else "")
