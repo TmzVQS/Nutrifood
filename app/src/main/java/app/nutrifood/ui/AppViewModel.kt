@@ -50,6 +50,8 @@ sealed interface Screen {
     data class ProductView(val barcode: String) : Screen
     data class AddFood(val day: LocalDate, val meal: Int) : Screen
     data class EditRecipe(val id: String?) : Screen
+    /** Proposer une correction (texte ou photo) d'une recette de base ou de la communauté. */
+    data class Suggest(val id: String) : Screen
     data object Pantry : Screen
     data object Week : Screen
     data object MyRecipes : Screen
@@ -120,6 +122,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (app.prefs.getBoolean("autoUpdate", true)) viewModelScope.launch { updater.check() }
         // Compte de la communauté : profil à jour (pseudo, rôle, suspension) et visite notée
         viewModelScope.launch { app.community.opened() }
+        // Corrections acceptées des recettes de base (gardées pour le hors-connexion)
+        if (app.community.available) viewModelScope.launch { runCatching { recipes.setOverrides(app.community.overrides()) } }
     }
 
     // ------------------------------------------------------------------ recettes

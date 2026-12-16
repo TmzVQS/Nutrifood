@@ -215,6 +215,37 @@ class Community(context: Context) {
         id
     }
 
+    // ------------------------------------------------------------------ Propositions de correction
+
+    /** Corrections acceptées des recettes de base (lisibles sans compte), avec l'adresse complète des photos. */
+    suspend fun overrides(): JSONArray = io {
+        val a = JSONArray(raw("GET", "/rest/v1/base_overrides?select=recipe,data,photo", null, auth = false))
+        for (i in 0 until a.length()) a.getJSONObject(i).let { o ->
+            o.str("photo")?.let { p -> o.put("photo", if (p.startsWith("http")) p else "$base/storage/v1/object/public/photos/$p") }
+        }
+        a
+    }
+
+    /** Propose une correction : [data] (champs t, d, i, s, tip au format de l'appli) ou une [photo], pour une recette de base ou partagée. */
+    suspend fun suggest(recipeId: String, data: JSONObject?, photo: Uri?, note: String) = io {
+        val me = account ?: throw IOException("Connecte-toi d'abord.")
+        val o = JSONObject()
+        if (recipeId.startsWith("c-")) o.put("recipe", recipeId.removePrefix("c-")) else o.put("base_recipe", recipeId)
+        var path: String? = null
+        if (photo != null) {
+            val (bytes, _, _) = jpeg(photo)
+            path = "${me.id}/sugg-${UUID.randomUUID()}.jpg"
+            raw("POST", "/storage/v1/object/photos/$path", null, body = bytes.toRequestBody("image/jpeg".toMediaType()))
+            o.put("kind", "photo").put("photo", path)
+        } else o.put("kind", "text").put("data", data ?: throw IOException("Rien à proposer."))
+        note.trim().take(500).ifBlank { null }?.let { o.put("note", it) }
+        try { raw("POST", "/rest/v1/suggestions", o.toString()) } catch (e: IOException) {
+            path?.let { runCatching { raw("DELETE", "/storage/v1/object/photos", JSONObject().put("prefixes", JSONArray().put(it)).toString()) } }
+            throw e
+        }
+        Unit
+    }
+
     /** Retire une recette publiée (et ses photos). */
     suspend fun delete(id: String) = io {
         val ph = runCatching { JSONArray(raw("GET", "/rest/v1/recipe_photos?select=path&recipe=eq.$id", null)) }.getOrDefault(JSONArray())

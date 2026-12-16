@@ -135,6 +135,7 @@ private fun App(vm: AppViewModel) {
                 is Screen.ProductView -> ProductScreen(vm, current.barcode)
                 is Screen.AddFood -> AddFoodScreen(vm, current.day, current.meal)
                 is Screen.EditRecipe -> EditRecipeScreen(vm, current.id)
+                is Screen.Suggest -> app.nutrifood.ui.SuggestScreen(vm, current.id)
                 Screen.Pantry -> PantryScreen(vm)
                 Screen.Week -> WeekScreen(vm)
                 Screen.MyRecipes -> MyRecipesScreen(vm)

@@ -586,7 +586,7 @@ function DeleteDialog({ who, onClose }) {
 
 // ---------------------------------------------------------------------------------------------- propositions de correction
 
-const linesToText = list => (list || []).map(l => (l && typeof l === 'object' ? '## ' + (l.h ?? '') : l?.x ?? String(l ?? ''))).join('\n')
+const linesToText = list => (list || []).map(l => (l && typeof l === 'object' ? (l.h != null ? '## ' + l.h : l.x ?? '') : String(l ?? ''))).join('\n')
 const textToIng = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => (x.startsWith('## ') ? { h: x.slice(3).trim() } : { x }))
 const textToSteps = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => (x.startsWith('## ') ? { h: x.slice(3).trim() } : x))
 const FIELDS = { t: 'Titre', d: 'Présentation', i: 'Ingrédients', s: 'Préparation', tip: 'Conseils' }
@@ -611,7 +611,7 @@ export function SuggestScreen({ id }) {
   if (!r || r.own) return html`<div class="page">${back}<div class="pad"><${Hint}>Cette recette ne peut pas être corrigée ici.</${Hint}></div></div>`
   if (!community.account) return html`<div class="page">${back}<div class="pad narrow"><div class="card"><p style="margin-top:0">Pour proposer une correction, connecte-toi ou crée un compte (gratuit, e-mail + pseudo).</p>
     <button class="btn" onClick=${() => ui.push({ name: 'account' })}>Mon compte</button></div></div></div>`
-  const set = k => e => setF({ ...f, [k]: e.target.value })
+  const set = k => e => { const v = e.target.value; setF(prev => ({ ...prev, [k]: v })) }
   const changes = () => {
     const out = {}
     if (f.t.trim() && f.t.trim() !== orig.t) out.t = f.t.trim()

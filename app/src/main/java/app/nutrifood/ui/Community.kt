@@ -570,3 +570,95 @@ fun PublishDialog(vm: AppViewModel, recipe: Recipe, onDone: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = { unpublish = false }) { Text("Annuler") } })
 }
+
+// ---------------------------------------------------------------------------------------------- propositions de correction
+
+private fun linesText(r: Recipe) = r.lines.joinToString("\n") { if (it.header) "## " + it.text else it.text }
+private fun stepsText(r: Recipe) = r.steps.joinToString("\n") { if (it.header) "## " + it.text else it.text }
+private fun nonBlankLines(s: String) = s.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
+/** Proposer une correction du texte ou une photo d'une recette (de base ou de la communauté) : relue par la modération. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SuggestScreen(vm: AppViewModel, id: String) {
+    val c = vm.app.community
+    val r = remember(id) { vm.recipe(id) } ?: run { LaunchedEffect(Unit) { vm.back() }; return }
+    val scope = rememberCoroutineScope()
+    var photoMode by remember { mutableStateOf(false) }
+    var title by remember { mutableStateOf(r.title) }
+    var desc by remember { mutableStateOf(r.description.orEmpty()) }
+    var ings by remember { mutableStateOf(linesText(r)) }
+    var steps by remember { mutableStateOf(stepsText(r)) }
+    var tips by remember { mutableStateOf(r.tips.joinToString("\n")) }
+    var note by remember { mutableStateOf("") }
+    var photo by remember { mutableStateOf<android.net.Uri?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) photo = uri }
+
+    fun changes(): org.json.JSONObject {
+        val o = org.json.JSONObject()
+        if (title.isNotBlank() && title.trim() != r.title) o.put("t", title.trim().take(120))
+        if (desc.isNotBlank() && desc.trim() != r.description.orEmpty().trim()) o.put("d", desc.trim().take(2000))
+        if (ings.trim() != linesText(r).trim()) o.put("i", org.json.JSONArray().apply {
+            nonBlankLines(ings).forEach { put(if (it.startsWith("## ")) org.json.JSONObject().put("h", it.drop(3).trim()) else org.json.JSONObject().put("x", it)) } })
+        if (steps.trim() != stepsText(r).trim()) o.put("s", org.json.JSONArray().apply {
+            nonBlankLines(steps).forEach { if (it.startsWith("## ")) put(org.json.JSONObject().put("h", it.drop(3).trim())) else put(it) } })
+        val t = nonBlankLines(tips)
+        if (t.isNotEmpty() && t != r.tips) o.put("tip", org.json.JSONArray(t))
+        return o
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(title = { Text("Proposer une correction") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("« ${r.title} » · ta proposition sera relue avant d'être appliquée${if (r.id.startsWith("c-")) "" else ", pour tout le monde"}.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (c.account == null) {
+                Text("Pour proposer une correction, connecte-toi ou crée un compte : Plus › Recettes de la communauté, puis l'icône de compte en haut.")
+                return@Column
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!photoMode, { photoMode = false }, label = { Text("Corriger le texte") })
+                FilterChip(photoMode, { photoMode = true }, label = { Text("Proposer une photo") })
+            }
+            if (!photoMode) {
+                OutlinedTextField(title, { title = it.take(120) }, label = { Text("Titre") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(desc, { desc = it.take(2000) }, label = { Text("Présentation") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(ings, { ings = it }, label = { Text("Ingrédients (un par ligne ; « ## » devant un intertitre)") }, minLines = 5, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(steps, { steps = it }, label = { Text("Préparation (une étape par ligne)") }, minLines = 5, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(tips, { tips = it }, label = { Text("Conseils (un par ligne)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            } else {
+                Text("Une photo du plat terminé, prise par toi (pas trouvée sur Internet : elle doit être libre de droits).", style = MaterialTheme.typography.bodySmall)
+                photo?.let { AsyncImage(it, "Photo proposée", Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.Crop) }
+                OutlinedButton(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                    Text(if (photo == null) "Choisir une photo" else "Changer de photo")
+                }
+            }
+            OutlinedTextField(note, { note = it.take(500) }, label = { Text("Un mot pour la modération (facultatif)") }, modifier = Modifier.fillMaxWidth())
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { vm.back() }) { Text("Annuler") }
+                Button(enabled = !busy, onClick = {
+                    error = null
+                    val data = if (photoMode) null else changes()
+                    when {
+                        photoMode && photo == null -> { error = "Choisis une photo."; return@Button }
+                        !photoMode && data!!.length() == 0 -> { error = "Tu n'as rien changé."; return@Button }
+                        !photoMode && (data!!.optJSONArray("i")?.let { a -> (0 until a.length()).none { a.getJSONObject(it).has("x") } } == true
+                            || data.optJSONArray("s")?.let { a -> (0 until a.length()).none { a.get(it) is String } } == true) -> {
+                            error = "Une recette doit garder au moins un ingrédient et une étape."; return@Button
+                        }
+                    }
+                    busy = true
+                    scope.launch {
+                        runCatching { c.suggest(r.id, data, if (photoMode) photo else null, note) }
+                            .onSuccess { vm.say("Merci ! Ta proposition sera relue par la modération."); vm.back() }
+                            .onFailure { error = friendly(it) }
+                        busy = false
+                    }
+                }) { Text(if (busy) "Envoi…" else "Envoyer") }
+            }
+        }
+    }
+}

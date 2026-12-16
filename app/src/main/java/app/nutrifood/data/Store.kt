@@ -75,9 +75,42 @@ class RecipeStore(private val context: Context) {
     private fun publish() {
         val own = _own.value
         val ids = own.map { it.id }.toSet()
+        val fixes = overrides
+        val base = if (fixes.isEmpty()) builtIn else builtIn.map { r -> fixes[r.id]?.let { corrected(r, it) } ?: r }
         // Clé de tri calculée une fois par recette (pas à chaque comparaison : 30 fois plus rapide)
-        _all.value = (own + builtIn.filter { it.id !in ids }).map { Text.norm(it.title) to it }.sortedBy { it.first }.map { it.second }
+        _all.value = (own + base.filter { it.id !in ids }).map { Text.norm(it.title) to it }.sortedBy { it.first }.map { it.second }
     }
+
+    // ------------------------------------------------------------------ corrections acceptées (communauté)
+
+    private val overridesFile = File(context.filesDir, "corrections.json")
+    /** Corrections acceptées des recettes de base : id → { data : champs remplacés, photo : adresse }. */
+    @Volatile private var overrides: Map<String, JSONObject> = readOverrides(runCatching { overridesFile.readText() }.getOrNull())
+
+    private fun readOverrides(text: String?): Map<String, JSONObject> = runCatching {
+        val a = JSONArray(text ?: "[]")
+        (0 until a.length()).map { a.getJSONObject(it) }.associateBy { it.getString("recipe") }
+    }.getOrDefault(emptyMap())
+
+    /** Recette de base avec sa correction : titre, présentation, ingrédients, étapes, conseils ou photo remplacés. */
+    private fun corrected(r: Recipe, o: JSONObject): Recipe = runCatching {
+        val merged = RecipeJson.encode(r)
+        o.optJSONObject("data")?.let { d -> d.keys().forEach { k -> if (k in setOf("t", "d", "i", "s", "tip")) merged.put(k, d.get(k)) } }
+        RecipeJson.decode(merged).copy(id = r.id, source = r.source, image = o.optString("photo").ifBlank { null } ?: r.image)
+    }.getOrDefault(r)
+
+    /** Nouvelle liste de corrections (lue sur le serveur) : gardée pour le hors-connexion, appliquée tout de suite. */
+    @Synchronized
+    fun setOverrides(list: JSONArray) {
+        val text = list.toString()
+        if (runCatching { overridesFile.readText() }.getOrNull() == text) return
+        overridesFile.writeText(text)
+        overrides = readOverrides(text)
+        if (_all.value != null) publish()
+    }
+
+    /** Vrai si la recette de base a été corrigée grâce à la communauté. */
+    fun isCorrected(id: String): Boolean = id in overrides
 
     fun get(id: String): Recipe? = (aliases[id] ?: id).let { i -> _all.value?.firstOrNull { it.id == i } }
 

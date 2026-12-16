@@ -130,6 +130,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                     }
                     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), r.title))
                 }) { Icon(Icons.Rounded.Share, "Partager") }
+                if (!r.own && vm.app.community.available) IconButton(onClick = { vm.push(Screen.Suggest(r.id)) }) { Icon(Icons.Rounded.Edit, "Proposer une correction") }
                 if (r.own) {
                     if (vm.app.community.available && !r.id.startsWith("c-")) IconButton(onClick = { publishing = true }) { Icon(Icons.Rounded.CloudUpload, "Publier pour la communauté") }
                     IconButton(onClick = { vm.push(Screen.EditRecipe(r.id)) }) { Icon(Icons.Rounded.Edit, "Modifier") }
@@ -231,6 +232,8 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                     }, fontSize = 13.sp, color = c.primary,
                         modifier = Modifier.padding(top = 16.dp).clickable { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) })
                 }
+                if (vm.recipes.isCorrected(r.id)) Text("Recette corrigée grâce aux propositions de la communauté.", fontSize = 12.sp,
+                    color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 Spacer(Modifier.height(100.dp))
             }
         }
