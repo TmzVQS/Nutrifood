@@ -261,6 +261,32 @@ class Community(context: Context) {
         rpc("moderate", JSONObject().put("target_type", type).put("target_id", id).put("action", action)); Unit
     }
 
+    // ------------------------------------------------------------------ Mes données (facultatif, voir data/Sync.kt)
+
+    data class UserData(val updatedAt: String, val device: String?, val data: JSONObject?)
+
+    /** Ma copie sur le serveur (sans le contenu si [withData] est faux), ou null s'il n'y en a pas. */
+    suspend fun userData(withData: Boolean): UserData? = io {
+        val me = account ?: return@io null
+        val arr = JSONArray(raw("GET", "/rest/v1/user_data?select=${if (withData) "data," else ""}updated_at,device&id=eq.${me.id}", null))
+        if (arr.length() == 0) null else arr.getJSONObject(0).run { UserData(getString("updated_at"), str("device"), optJSONObject("data")) }
+    }
+
+    /** Remplace ma copie sur le serveur ; renvoie sa date (serveur). */
+    suspend fun pushUserData(data: JSONObject, device: String): String = io {
+        val me = account ?: throw IOException("Connecte-toi d'abord.")
+        val body = JSONObject().put("id", me.id).put("data", data).put("device", device).put("updated_at", Instant.now().toString())
+        val arr = JSONArray(raw("POST", "/rest/v1/user_data?on_conflict=id&select=updated_at", body.toString(), prefer = "resolution=merge-duplicates,return=representation"))
+        arr.optJSONObject(0)?.optString("updated_at") ?: Instant.now().toString()
+    }
+
+    suspend fun eraseUserData() = io {
+        val me = account ?: return@io
+        raw("DELETE", "/rest/v1/user_data?id=eq.${me.id}", null)
+        raw("DELETE", "/rest/v1/user_data_history?user_id=eq.${me.id}", null)
+        Unit
+    }
+
     // ------------------------------------------------------------------ Outils
 
     private fun jpeg(uri: Uri): Triple<ByteArray, Int, Int> {

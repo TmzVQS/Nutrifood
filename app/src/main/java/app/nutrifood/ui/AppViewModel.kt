@@ -86,7 +86,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Change à chaque modification de la base : les écrans relisent. */
     var revision by mutableStateOf(0)
         private set
-    fun changed() { revision++ }
+    fun changed() { revision++; syncSoon() }
+
+    // ------------------------------------------------------------------ mes données sur mon compte (facultatif)
+
+    private var syncJob: kotlinx.coroutines.Job? = null
+    /** Après un changement : la copie du compte est envoyée 4 s plus tard (les changements rapprochés partent ensemble). */
+    private fun syncSoon() {
+        val s = app.sync
+        if (!s.on || s.applying) return
+        s.markDirty()
+        syncJob?.cancel()
+        syncJob = viewModelScope.launch { kotlinx.coroutines.delay(4000); s.push() }
+    }
+    /** Reprend la copie du compte si elle a changé ailleurs (à l'ouverture, au retour dans l'appli). */
+    private var pulling = false
+    fun syncPull() = viewModelScope.launch {
+        if (pulling || !app.sync.on) return@launch
+        pulling = true
+        val replaced = try { app.sync.pull() } finally { pulling = false }
+        if (replaced) { afterRestore(); say("Données reprises de ton compte (modifiées ailleurs)") }
+    }
+    /** Après une reprise des données du compte : écrans relus, sans renvoyer la copie. */
+    suspend fun afterRestore() { withContext(Dispatchers.IO) { app.facts.invalidate(); runCatching { app.facts.ensure() } }; revision++ }
+    /** En quittant l'appli : envoie la copie (aussi les réglages, profil et objectifs, qui ne passent pas par changed()). */
+    fun syncFlush() { if (app.sync.on && !app.sync.applying) { syncJob?.cancel(); viewModelScope.launch { app.sync.push() } } }
 
     init {
         viewModelScope.launch { recipes.load() }

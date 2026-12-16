@@ -427,24 +427,88 @@ private fun MyAccountDialog(vm: AppViewModel, me: Community.Account, onChanged: 
                     if (connections?.isEmpty() == true) Text("Aucune connexion notée.", fontSize = 12.sp)
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SyncSection(vm)
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TextButton(onClick = { deleting = true }) { Text("Supprimer mon compte", color = MaterialTheme.colorScheme.error) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         },
         confirmButton = { TextButton(onClick = onDone) { Text("OK") } },
-        dismissButton = { TextButton(onClick = { c.signOut(); vm.say("Déconnecté"); onDone() }) { Text("Se déconnecter") } })
+        dismissButton = { TextButton(onClick = { vm.app.sync.disable(); c.signOut(); vm.say("Déconnecté"); onDone() }) { Text("Se déconnecter") } })
     if (deleting) AlertDialog(onDismissRequest = { if (!busy) deleting = false }, title = { Text("Supprimer mon compte ?") },
         text = { Text("Ton compte, tes recettes publiées, leurs photos, tes j'aime, notes, commentaires, connexions notées et la copie de tes données seront effacés du serveur. Tout reste sur cet appareil. Irréversible.") },
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
                 busy = true
                 scope.launch {
-                    runCatching { c.deleteAccount() }.onSuccess { vm.say("Compte supprimé"); deleting = false; onDone() }.onFailure { vm.say(friendly(it)) }
+                    runCatching { runCatching { vm.app.sync.erase() }; c.deleteAccount() }.onSuccess { vm.say("Compte supprimé"); deleting = false; onDone() }.onFailure { vm.say(friendly(it)) }
                     busy = false
                 }
             }) { Text(if (busy) "Un instant…" else "Supprimer", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = { TextButton(enabled = !busy, onClick = { deleting = false }) { Text("Annuler") } })
+}
+
+/** Mes données sur mon compte (facultatif) : les retrouver sur le site ou un autre appareil, et les effacer du serveur. */
+@Composable
+private fun SyncSection(vm: AppViewModel) {
+    val sync = vm.app.sync
+    val scope = rememberCoroutineScope()
+    var on by remember { mutableStateOf(sync.on) }
+    var explain by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<Community.UserData?>(null) }
+    var erasing by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    fun run(ok: String, block: suspend () -> Unit) {
+        busy = true
+        scope.launch {
+            runCatching { block() }.onSuccess { if (ok.isNotEmpty()) vm.say(ok) }.onFailure { vm.say(friendly(it)) }
+            on = sync.on; busy = false
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Mes données sur mon compte", fontWeight = FontWeight.Medium)
+            Text("Journal, placard, courses, semaine, poids, profil, recettes : les retrouver sur le site ou un autre appareil. Facultatif.",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(on, { v -> if (v) explain = true else { sync.disable(); on = false; vm.say("Envoi arrêté : tes données restent sur cet appareil") } }, enabled = !busy)
+    }
+    if (on) {
+        Text(when {
+            sync.lastError != null -> "Pas envoyé : ${sync.lastError}"
+            sync.last != null -> "À jour · " + date(sync.last!!)
+            else -> "Envoi en attente"
+        }, fontSize = 12.sp, color = if (sync.lastError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            TextButton(enabled = !busy, onClick = { run("Données envoyées") { sync.push(); sync.lastError?.let { throw java.io.IOException(it) } } }) { Text("Envoyer maintenant") }
+            TextButton(enabled = !busy, onClick = { erasing = true }) { Text("Effacer du serveur", color = MaterialTheme.colorScheme.error) }
+        }
+    }
+    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    if (explain) AlertDialog(onDismissRequest = { explain = false }, title = { Text("Envoyer mes données ?") },
+        text = {
+            Column {
+                Text("Une copie de tes données (ce que tu manges, ton poids, ton profil…) sera gardée sur le serveur de Nutrifood (Supabase, en Europe), liée à ton compte.")
+                Text("Seul ton compte peut la lire par l'appli et le site. L'hébergeur du service peut techniquement y accéder : n'active pas si tu ne le souhaites pas.", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("Tu peux arrêter et effacer cette copie à tout moment, ici même.", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { explain = false; run("") { sync.enable()?.let { asking = it } ?: vm.say("Tes données sont enregistrées sur ton compte") } }) { Text("Envoyer") } },
+        dismissButton = { TextButton(onClick = { explain = false }) { Text("Annuler") } })
+    asking?.let { r ->
+        AlertDialog(onDismissRequest = { asking = null; sync.disable(); on = false }, title = { Text("Des données sont déjà sur ton compte") },
+            text = {
+                Text("Une copie envoyée le ${date(r.updatedAt)}" + (r.device?.let { " depuis $it" } ?: "") + " existe déjà.\n\n« Reprendre celles du compte » remplace les données de cet appareil " +
+                    "(l'état actuel reste gardé dans l'appli). « Garder celles de l'appareil » remplace la copie du compte.")
+            },
+            confirmButton = { TextButton(onClick = { asking = null; run("Données du compte reprises") { sync.choose(server = true); vm.afterRestore() } }) { Text("Reprendre celles du compte") } },
+            dismissButton = { TextButton(onClick = { asking = null; run("Données de cet appareil envoyées") { sync.choose(server = false) } }) { Text("Garder celles de l'appareil") } })
+    }
+    if (erasing) AlertDialog(onDismissRequest = { erasing = false }, title = { Text("Effacer mes données du serveur ?") },
+        text = { Text("La copie de tes données sur le serveur (et ses versions précédentes) sera effacée et l'envoi arrêté. Tout reste sur cet appareil.") },
+        confirmButton = { TextButton(onClick = { erasing = false; run("Tes données ont été effacées du serveur") { sync.erase() } }) { Text("Effacer", color = MaterialTheme.colorScheme.error) } },
+        dismissButton = { TextButton(onClick = { erasing = false }) { Text("Annuler") } })
 }
 
 /** Publier (ou mettre à jour) une de ses recettes, avec jusqu'à 6 photos. */
