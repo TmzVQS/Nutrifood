@@ -244,10 +244,14 @@ export const community = {
 
   // ------------------------------------------------------------------ modération (modérateurs et administrateur)
 
-  async reports() {
-    return this.raw('GET', '/rest/v1/reports?select=id,recipe,comment,reason,created_at&handled_at=is.null&order=created_at.desc&limit=100')
-  },
-  async hiddenRecipes() { return (await this.raw('GET', `/rest/v1/recipe_cards?select=${CARD}&status=in.(hidden,removed)&order=updated_at.desc&limit=50`)).map(o => card(o, this.account?.id)) },
+  get admin() { return this.account?.role === 'admin' },
+  adminStats() { return this.rpc('admin_stats') },
+  adminReports() { return this.rpc('admin_reports') },
+  adminHidden() { return this.rpc('admin_hidden') },
+  adminLog() { return this.rpc('admin_log', { lim: 300 }) },
+  adminAccounts() { return this.rpc('admin_accounts') },
+  async setRole(userId, role) { await this.rpc('set_role', { user_id: userId, new_role: role }) },
+  async deleteUser(userId, reason) { await this.rpc('admin_delete_user', { user_id: userId, reason: reason || null }) },
   async moderate(type, id, action, reason) { await this.rpc('moderate', { target_type: type, target_id: id, action, reason }) },
   async ban(userId, until, reason) { await this.rpc('ban_user', { user_id: userId, until, reason }) },
 }

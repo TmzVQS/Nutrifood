@@ -13,7 +13,7 @@ import { ScanScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
 import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen } from './ui/more.js'
 import { StatsScreen, ReportScreen } from './ui/stats.js'
-import { CommunityScreen, AccountScreen, ModerationScreen } from './ui/community.js'
+import { CommunityScreen, AccountScreen, AdminScreen } from './ui/community.js'
 
 applyTheme()
 
@@ -21,7 +21,7 @@ const SCREENS = {
   recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
   addFood: AddFoodScreen, product: ProductScreen, stores: StoresScreen,
   profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen,
-  stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: ModerationScreen,
+  stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen,
 }
 const TAB_SCREENS = { RECIPES: RecipesScreen, SCAN: ScanScreen, JOURNAL: JournalScreen, SHOPPING: ShoppingScreen, MORE: MoreScreen }
 // Écrans plein écran (sans barre d'onglets en bas)

@@ -233,7 +233,7 @@ export function AccountScreen({ newPassword = false }) {
         ${community.needsTerms && html`<${TermsCard} />`}
         ${me.banned && html`<div class="card" style="border:1px solid var(--error)"><div class="bold" style="color:var(--error)">Compte suspendu jusqu'au ${when(me.banned.until, 'long')}</div>
           ${me.banned.reason && html`<p class="small">Raison : ${me.banned.reason}</p>`}<p class="small muted" style="margin-bottom:0">Tu peux toujours lire les recettes et utiliser tes données, mais pas publier, noter ni commenter.</p></div>`}
-        ${community.staff && html`<div class="card" style="padding:0"><${MenuRow} n="flag" color=${C.error} title="Modération" subtitle="Signalements, recettes et commentaires masqués" onClick=${() => ui.push({ name: 'moderation' })} /></div>`}
+        ${community.staff && html`<div class="card" style="padding:0"><${MenuRow} n="flag" color=${C.error} title=${community.admin ? 'Administration' : 'Modération'} subtitle=${community.admin ? 'Aperçu, signalements, contenus masqués, comptes et journal' : 'Signalements, contenus masqués et journal'} onClick=${() => ui.push({ name: 'moderation' })} /></div>`}
         <${ConnectionsCard} />
       </div>
       <div class="col">
@@ -400,61 +400,181 @@ function DangerZone() {
   </div>`
 }
 
-// ---------------------------------------------------------------------------------------------- modération
+// ---------------------------------------------------------------------------------------------- administration
 
-export function ModerationScreen() {
-  const [reports, setReports] = useState(null)
-  const [hidden, setHidden] = useState(null)
+const ACTIONS = { hide: 'a masqué', restore: 'a rétabli', remove: 'a retiré', ban: 'a suspendu', unban: 'a levé la suspension de', role: 'a changé le rôle de', delete: 'a supprimé le compte' }
+const TYPES = { recipe: 'la recette', comment: 'le commentaire', user: '' }
+const ROLES = [['user', 'Membre'], ['moderator', 'Modérateur'], ['admin', 'Admin']]
+const roleName = r => ROLES.find(x => x[0] === r)?.[1] || r
+const STATUS = { published: 'publiée', visible: 'visible', hidden: 'masqué', removed: 'retiré', draft: 'brouillon' }
+const banned = a => a.banned_until && new Date(a.banned_until) > new Date()
+
+/** Panneau d'administration : aperçu, signalements, contenus masqués, comptes (admin), journal. */
+export function AdminScreen({ tab: start = 'home' }) {
+  const [tab, setTab] = useState(start)
+  const [d, setD] = useState({})
   const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
   const [ban, setBan] = useState(null)
-  const load = async () => {
+  const [del, setDel] = useState(null)
+  const load = async (which = tab) => {
+    setBusy(true); setError(null)
     try {
-      const [rep, hid] = await Promise.all([community.reports(), community.hiddenRecipes()])
-      hid.forEach(r => data.extra.set(r.id, r))
-      setReports(rep); setHidden(hid)
+      const get = { home: () => community.adminStats(), reports: () => community.adminReports(), hidden: () => community.adminHidden(),
+        accounts: () => community.adminAccounts(), log: () => community.adminLog() }[which]
+      const [v, stats] = await Promise.all([get(), which === 'home' ? null : community.adminStats().catch(() => null)])
+      setD(o => ({ ...o, [which]: v, ...(stats ? { home: stats } : {}) }))
     } catch (e) { setError(e.message) }
+    setBusy(false)
   }
-  useEffect(() => { load() }, [])
-  if (!community.staff) return html`<div class="page"><${TopBar} title="Modération" onBack=${() => ui.back()} /><${Hint}>Réservé aux modérateurs.</${Hint}></div>`
-  const act = async (type, id, action) => { try { await community.moderate(type, id, action); ui.say('Fait'); load() } catch (e) { ui.say(e.message) } }
-  const groups = {}
-  for (const r of reports || []) { const k = r.recipe ? 'recipe:' + r.recipe : 'comment:' + r.comment; (groups[k] ||= []).push(r) }
-  return html`<div class="page wide">
-    <${TopBar} title="Modération" onBack=${() => ui.back()}><${IconBtn} n="refresh" label="Actualiser" onClick=${load} /></${TopBar}>
-    <div class="account-grid pad">
-      <div class="col">
-        <h2 class="form-title">Signalements en attente</h2>
-        ${error && html`<p class="err">${error}</p>`}
-        ${reports == null ? html`<${Spinner} />` : !reports.length && html`<${Hint}>Rien à traiter.</${Hint}>`}
-        ${Object.entries(groups).map(([k, list]) => { const [type, id] = k.split(':'); return html`<div class="card" key=${k}>
-          <div class="row"><${Badge} n=${type === 'recipe' ? 'book' : 'flag'} color=${C.error} size=${36} /><div class="grow"><div class="bold">${type === 'recipe' ? 'Recette' : 'Commentaire'} · ${list.length} signalement${list.length > 1 ? 's' : ''}</div>
-            <div class="xsmall muted">${ago(list[0].created_at)}</div></div>
-            ${type === 'recipe' && html`<button class="btn text" onClick=${() => ui.push({ name: 'recipe', id: 'c-' + id })}>Voir</button>`}</div>
-          <ul class="small">${list.map(r => html`<li key=${r.id}>${r.reason || '(sans raison)'}</li>`)}</ul>
-          <div class="row wrap" style="gap:8px"><button class="btn outline" onClick=${() => act(type, id, 'restore')}>Rien à redire</button>
-            <button class="btn outline" onClick=${() => act(type, id, 'hide')}>Masquer</button><button class="btn danger" onClick=${() => act(type, id, 'remove')}>Retirer</button></div></div>` })}
-      </div>
-      <div class="col">
-        <h2 class="form-title">Recettes masquées ou retirées</h2>
-        ${hidden == null ? html`<${Spinner} />` : !hidden.length && html`<${Hint}>Aucune.</${Hint}>`}
-        ${hidden?.map(r => html`<div class="card row" key=${r.id}><${RecipeThumb} r=${r} size=${48} /><div class="grow"><div class="bold clamp2">${r.title}</div>
-          <div class="xsmall muted">par ${r.shared.pseudo} · ${r.shared.status === 'hidden' ? 'masquée' : 'retirée'}</div></div>
-          <button class="btn text" onClick=${() => ui.push({ name: 'recipe', id: r.id })}>Voir</button>
-          <button class="btn text" onClick=${() => act('recipe', r.shared.id, 'restore')}>Rétablir</button>
-          <${IconBtn} n="person" label="Suspendre l'auteur" onClick=${() => setBan(r.shared)} /></div>`)}
-      </div>
+  useEffect(() => { if (community.staff) load(tab) }, [tab])
+  if (!community.staff) return html`<div class="page"><${TopBar} title="Administration" onBack=${() => ui.back()} /><div class="pad"><${Hint}>Réservé à la modération.</${Hint}></div></div>`
+  const act = async (fn, msg) => { try { await fn(); ui.say(msg); load() } catch (e) { ui.say(e.message) } }
+  const moderate = (type, id, action, msg) => act(() => community.moderate(type, id, action), msg)
+  const st = d.home
+  const tabs = [['home', 'Aperçu'], ['reports', 'Signalements' + (st?.reports ? ` (${st.reports})` : '')], ['hidden', 'Masqués'],
+    ...(community.admin ? [['accounts', 'Comptes']] : []), ['log', 'Journal']]
+  const list = d[tab]
+  return html`<div class="page wide admin">
+    <${TopBar} title=${community.admin ? 'Administration' : 'Modération'} onBack=${() => ui.back()}>
+      <${IconBtn} n="refresh" label="Actualiser" onClick=${() => load()} /></${TopBar}>
+    <div class="admin-wrap">
+      <div class="admin-tabs"><${Segmented} options=${tabs} value=${tab} onChange=${setTab} /></div>
+      ${error && html`<div class="card"><p class="err" style="margin:0">${error}</p></div>`}
+      ${list == null ? (busy && html`<div class="center pad"><${Spinner} /></div>`)
+        : tab === 'home' ? html`<${AdminHome} st=${list} go=${setTab} />`
+        : tab === 'reports' ? html`<${AdminReports} list=${list} moderate=${moderate} onBan=${setBan} />`
+        : tab === 'hidden' ? html`<${AdminHidden} list=${list} moderate=${moderate} onBan=${setBan} />`
+        : tab === 'accounts' ? html`<${AdminAccounts} list=${list} act=${act} onBan=${setBan} onDelete=${setDel} />`
+        : html`<${AdminLog} list=${list} />`}
     </div>
-    ${ban && html`<${BanDialog} who=${ban} onClose=${() => setBan(null)} />`}
+    ${ban && html`<${BanDialog} who=${ban} onClose=${changed => { setBan(null); if (changed) load() }} />`}
+    ${del && html`<${DeleteDialog} who=${del} onClose=${changed => { setDel(null); if (changed) load() }} />`}
   </div>`
+}
+
+function Kpi({ n, label, sub, color = C.primary, icon, onClick }) {
+  return html`<div class=${'card kpi' + (onClick ? ' click' : '')} onClick=${onClick} role=${onClick ? 'button' : null} tabindex=${onClick ? 0 : null}>
+    <${Badge} n=${icon} color=${color} size=${38} /><div class="grow"><div class="kpi-n">${n ?? '–'}</div><div class="small">${label}</div>${sub && html`<div class="xsmall muted">${sub}</div>`}</div></div>`
+}
+
+function AdminHome({ st, go }) {
+  return html`<div class="kpis">
+    <${Kpi} icon="flag" color=${st.reports ? C.error : C.teal} n=${st.reports} label="Signalements en attente" sub=${st.reports ? 'À traiter' : 'Rien à traiter'} onClick=${() => go('reports')} />
+    <${Kpi} icon="users" n=${st.accounts} label="Comptes" sub=${`+${st.new_7d} cette semaine · ${st.active_7d} actifs en 7 j`} onClick=${community.admin ? () => go('accounts') : null} />
+    <${Kpi} icon="book" color=${C.teal} n=${st.recipes} label="Recettes publiées" sub=${`+${st.recipes_7d} cette semaine`} />
+    <${Kpi} icon="info" color=${C.teal} n=${st.comments} label="Commentaires visibles" />
+    <${Kpi} icon="close" color=${C.berry} n=${st.recipes_hidden + st.comments_hidden} label="Contenus masqués ou retirés" sub=${`${st.recipes_hidden} recettes · ${st.comments_hidden} commentaires`} onClick=${() => go('hidden')} />
+    <${Kpi} icon="person" color=${C.berry} n=${st.banned} label="Comptes suspendus" sub=${`${st.staff} membre${st.staff > 1 ? 's' : ''} de l'équipe`} />
+    <${Kpi} icon="upload" color=${C.secondary} n=${st.synced} label="Comptes avec données synchronisées" />
+  </div>`
+}
+
+/** Une recette ou un commentaire, avec son contenu et son auteur. */
+function Target({ t, children, extra }) {
+  const comment = t.target_type === 'comment'
+  return html`<div class="card admin-item">
+    <div class="row" style="align-items:flex-start"><${Badge} n=${comment ? 'info' : 'book'} color=${t.status === 'published' || t.status === 'visible' ? C.primary : C.berry} size=${36} />
+      <div class="grow" style="min-width:0">
+        <div class="bold clamp2">${comment ? 'Commentaire sur « ' + t.label + ' »' : t.label}</div>
+        <div class="xsmall muted">par ${t.author_pseudo || 'compte supprimé'} · ${STATUS[t.status] || t.status}${extra ? ' · ' + extra : ''}</div>
+      </div>
+      <button class="btn text" onClick=${() => ui.push({ name: 'recipe', id: 'c-' + t.recipe_id })}>Voir</button></div>
+    ${t.body && html`<p class=${'small admin-body' + (comment ? ' quote' : '')}>${t.body}</p>`}
+    ${children}
+  </div>`
+}
+
+function AdminReports({ list, moderate, onBan }) {
+  if (!list.length) return html`<div class="card"><${Hint}>Aucun signalement en attente.</${Hint}></div>`
+  return html`<div class="admin-list">${list.map(t => html`<${Target} key=${t.target_id} t=${t} extra=${`${t.n} signalement${t.n > 1 ? 's' : ''}, ${ago(t.last_at)}`}>
+    <ul class="small admin-reasons">${t.reasons.map((r, i) => html`<li key=${i}>${r}</li>`)}</ul>
+    <div class="row wrap admin-actions">
+      <button class="btn outline" onClick=${() => moderate(t.target_type, t.target_id, 'restore', 'Signalement classé')}>Rien à redire</button>
+      <button class="btn outline" onClick=${() => moderate(t.target_type, t.target_id, 'hide', 'Masqué')}>Masquer</button>
+      <button class="btn danger" onClick=${() => moderate(t.target_type, t.target_id, 'remove', 'Retiré')}>Retirer</button>
+      ${t.author && html`<button class="btn text" onClick=${() => onBan({ id: t.author, pseudo: t.author_pseudo })}>Suspendre ${t.author_pseudo}</button>`}
+    </div></${Target}>`)}</div>`
+}
+
+function AdminHidden({ list, moderate, onBan }) {
+  if (!list.length) return html`<div class="card"><${Hint}>Aucun contenu masqué ni retiré.</${Hint}></div>`
+  return html`<div class="admin-list">${list.map(t => html`<${Target} key=${t.target_id} t=${t} extra=${ago(t.updated_at)}>
+    <div class="row wrap admin-actions">
+      <button class="btn outline" onClick=${() => moderate(t.target_type, t.target_id, 'restore', 'Rétabli')}>Rétablir</button>
+      ${t.status === 'hidden' && html`<button class="btn danger" onClick=${() => moderate(t.target_type, t.target_id, 'remove', 'Retiré')}>Retirer</button>`}
+      ${t.author && html`<button class="btn text" onClick=${() => onBan({ id: t.author, pseudo: t.author_pseudo })}>Suspendre ${t.author_pseudo}</button>`}
+    </div></${Target}>`)}</div>`
+}
+
+function AdminAccounts({ list, act, onBan, onDelete }) {
+  const [q, setQ] = useState('')
+  const [filter, setFilter] = useState('all')
+  const me = community.account?.id
+  const shown = list.filter(a => (filter === 'all' || (filter === 'staff' ? a.role !== 'user' : filter === 'banned' ? banned(a) : a.reports_against > 0))
+    && (!q || (a.pseudo + ' ' + (a.email || '')).toLowerCase().includes(q.toLowerCase())))
+  return html`<div class="admin-list">
+    <div class="card admin-filters">
+      <label class="field" style="margin:0"><span class="lab">Chercher un pseudo ou un e-mail</span><input type="search" value=${q} onInput=${e => setQ(e.target.value)} /></label>
+      <div class="admin-tabs"><${Segmented} options=${[['all', 'Tous'], ['staff', 'Équipe'], ['reported', 'Signalés'], ['banned', 'Suspendus']]} value=${filter} onChange=${setFilter} /></div>
+      <div class="xsmall muted">${shown.length} compte${shown.length > 1 ? 's' : ''} sur ${list.length}</div>
+    </div>
+    ${shown.map(a => html`<div class="card admin-item" key=${a.id}>
+      <div class="row" style="align-items:flex-start"><${Badge} n="person" color=${banned(a) ? C.error : a.role === 'user' ? C.primary : C.teal} size=${36} />
+        <div class="grow" style="min-width:0">
+          <div class="bold">${a.pseudo}${a.role !== 'user' && html` <span class="role-tag">${roleName(a.role)}</span>`}${a.id === me && html` <span class="xsmall muted">(toi)</span>`}</div>
+          <div class="xsmall muted clip">${a.email}</div>
+        </div></div>
+      <dl class="admin-facts small">
+        <dt>Inscrit</dt><dd>${when(a.created_at)}</dd>
+        <dt>Dernière visite</dt><dd>${a.last_seen_at ? ago(a.last_seen_at) : 'jamais'}</dd>
+        <dt>Contenus</dt><dd>${a.recipes} recette${a.recipes > 1 ? 's' : ''} · ${a.comments} commentaire${a.comments > 1 ? 's' : ''}</dd>
+        <dt>Signalé</dt><dd>${a.reports_against ? a.reports_against + ' fois' : 'jamais'}</dd>
+        <dt>IP</dt><dd>${a.signup_ip || '–'}${a.last_ip && a.last_ip !== a.signup_ip ? ' → ' + a.last_ip : ''}</dd>
+        <dt>Données synchronisées</dt><dd>${a.synced ? 'oui' : 'non'}</dd>
+        ${banned(a) && html`<dt style="color:var(--error)">Suspendu</dt><dd>jusqu'au ${when(a.banned_until)}${a.ban_reason ? ' · ' + a.ban_reason : ''}</dd>`}
+      </dl>
+      ${a.id !== me && html`<div class="row wrap admin-actions">
+        <label class="admin-role small">Rôle <select value=${a.role} onChange=${e => act(() => community.setRole(a.id, e.target.value), `${a.pseudo} : ${roleName(e.target.value)}`)}>
+          ${ROLES.map(([v, l]) => html`<option value=${v}>${l}</option>`)}</select></label>
+        ${a.role !== 'admin' && html`
+          ${banned(a) ? html`<button class="btn outline" onClick=${() => act(() => community.ban(a.id, null, null), `${a.pseudo} rétabli`)}>Lever la suspension</button>`
+            : html`<button class="btn outline" onClick=${() => onBan({ id: a.id, pseudo: a.pseudo })}>Suspendre</button>`}
+          <button class="btn danger" onClick=${() => onDelete(a)}>Supprimer le compte</button>`}
+      </div>`}
+    </div>`)}
+  </div>`
+}
+
+function AdminLog({ list }) {
+  if (!list.length) return html`<div class="card"><${Hint}>Aucune action pour l'instant.</${Hint}></div>`
+  return html`<div class="card admin-log">${list.map((l, i) => html`<div class="admin-log-row" key=${i}>
+    <div class="xsmall muted nowrap">${when(l.at, 'short')}</div>
+    <div class="small"><b>${l.moderator_pseudo}</b> ${ACTIONS[l.action] || l.action} ${TYPES[l.target_type]} <b>${l.action === 'delete' ? '' : l.target_label}</b>${l.action === 'role' ? ' → ' + roleName(l.reason) : l.reason ? html` <span class="muted">· ${l.reason}</span>` : ''}</div>
+  </div>`)}</div>`
 }
 
 function BanDialog({ who, onClose }) {
   const [days, setDays] = useState(7); const [reason, setReason] = useState('')
-  const go = async until => { try { await community.ban(who.author, until, reason); ui.say(until ? `${who.pseudo} suspendu` : `${who.pseudo} rétabli`); onClose() } catch (e) { ui.say(e.message) } }
-  return html`<${Dialog} title=${`Suspendre ${who.pseudo}`} onClose=${onClose} actions=${html`
-    <button class="btn text" onClick=${() => go(null)}>Lever la suspension</button>
-    <button class="btn text" style="color:var(--error)" onClick=${() => go(new Date(Date.now() + days * 86400000).toISOString())}>Suspendre</button>`}>
+  const go = async () => { try { await community.ban(who.id, new Date(Date.now() + days * 86400000).toISOString(), reason); ui.say(`${who.pseudo} suspendu`); onClose(true) } catch (e) { ui.say(e.message) } }
+  return html`<${Dialog} title=${`Suspendre ${who.pseudo}`} onClose=${() => onClose(false)} actions=${html`
+    <button class="btn text" onClick=${() => onClose(false)}>Annuler</button>
+    <button class="btn text" style="color:var(--error)" onClick=${go}>Suspendre</button>`}>
+    <p class="small muted" style="margin-top:0">Pendant la suspension, la personne peut lire et garder ses données, mais ne peut plus publier, noter ni commenter.</p>
     <${Segmented} options=${[[1, '1 jour'], [7, '7 jours'], [30, '30 jours'], [3650, 'Définitif']]} value=${days} onChange=${setDays} />
     <label class="field"><span class="lab">Raison (visible par la personne)</span><input maxlength="300" value=${reason} onInput=${e => setReason(e.target.value)} /></label>
+  </${Dialog}>`
+}
+
+function DeleteDialog({ who, onClose }) {
+  const [typed, setTyped] = useState(''); const [reason, setReason] = useState('')
+  const ok = typed.trim().toLowerCase() === who.pseudo.toLowerCase()
+  const go = async () => { try { await community.deleteUser(who.id, reason); ui.say(`Compte ${who.pseudo} supprimé`); onClose(true) } catch (e) { ui.say(e.message) } }
+  return html`<${Dialog} title=${`Supprimer le compte ${who.pseudo}`} onClose=${() => onClose(false)} actions=${html`
+    <button class="btn text" onClick=${() => onClose(false)}>Annuler</button>
+    <button class="btn text" style="color:var(--error)" disabled=${!ok} onClick=${go}>Supprimer définitivement</button>`}>
+    <p class="small" style="margin-top:0">Le compte, ses ${who.recipes} recette${who.recipes > 1 ? 's' : ''}, ses ${who.comments} commentaire${who.comments > 1 ? 's' : ''}, ses notes et ses données synchronisées seront effacés. <b>C'est irréversible.</b> Pour un simple écart, préfère une suspension.</p>
+    <label class="field"><span class="lab">Raison (pour le journal)</span><input maxlength="200" value=${reason} onInput=${e => setReason(e.target.value)} /></label>
+    <label class="field"><span class="lab">Tape « ${who.pseudo} » pour confirmer</span><input value=${typed} onInput=${e => setTyped(e.target.value)} /></label>
   </${Dialog}>`
 }
