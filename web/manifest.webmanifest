@@ -1,0 +1,23 @@
+{
+  "name": "Nutrifood",
+  "short_name": "Nutrifood",
+  "description": "Recettes, journal alimentaire, scanner de produits et liste de courses. Sans pub ni pistage.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBF8F2",
+  "theme_color": "#2E9E5B",
+  "categories": ["food", "health", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scanner", "url": "./#scan", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Journal", "url": "./#journal", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Courses", "url": "./#shopping", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

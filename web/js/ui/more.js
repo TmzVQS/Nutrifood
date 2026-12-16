@@ -1,0 +1,302 @@
+/* Plus : profil et objectifs, conseils, placard, semaine, sauvegarde, à propos. */
+import { html, useState, useMemo, useRef } from '../vendor/preact-htm.js'
+import { Icon, IconBtn, C, Badge, MenuRow, Tag, Bar, Hint, Chip, Radio, Switch, NumberField, Dialog, ScreenTitle, TopBar, RecipeThumb, TipRow } from './kit.js'
+import { ui } from '../app-state.js'
+import { store, Backup } from '../store.js'
+import { data } from '../data.js'
+import { community } from '../community.js'
+import { download } from './recipes.js'
+import { theme, setTheme } from '../theme.js'
+import { Segmented } from './kit.js'
+import { ReportDialog } from './stats.js'
+import {
+  Text, Targets, Advice, ACTIVITY, GOAL, DIET, SEX, ALLERGENS, ALLERGEN_IDS, profileComplete, MEALS, D, N, Quantities, ingredientsOf, fr1,
+} from '../core.js'
+
+export function MoreScreen() {
+  const [report, setReport] = useState(false)
+  return html`<div class="page">
+    <${ScreenTitle} title="Plus" />
+    <div class="more-grid pad">
+      <div><div class="section-label">Moi</div>
+        <div class="card" style="padding:4px">
+          <${MenuRow} n="person" color=${C.teal} title="Mon profil et objectifs" subtitle="Poids, objectif (perdre, garder, muscle), allergies, régime" onClick=${() => ui.push({ name: 'profile' })} />
+          <${MenuRow} n="bulb" color=${C.secondary} title="Conseils pour mon objectif" subtitle="Ce qui manque, idées de repas, aliments à privilégier" onClick=${() => ui.push({ name: 'advice' })} />
+          <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" subtitle="Jour, semaine, mois, année : évolution et comparaisons" onClick=${() => ui.push({ name: 'stats' })} />
+          <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" subtitle="Ce que tu as mangé, sur la période de ton choix, à imprimer ou en PDF" onClick=${() => setReport(true)} />
+        </div></div>
+      <div><div class="section-label">Cuisine</div>
+        <div class="card" style="padding:4px">
+          <${MenuRow} n="pantry" color=${C.primary} title="Mon placard" subtitle="Ce que tu as chez toi : trouve quoi cuisiner avec" onClick=${() => ui.push({ name: 'pantry' })} />
+          <${MenuRow} n="calendar" color=${C.violet} title="Ma semaine" subtitle="Repas prévus, et la liste de courses qui va avec" onClick=${() => ui.push({ name: 'week' })} />
+          <${MenuRow} n="book" color=${C.berry} title="Mes recettes" subtitle="Écrire, importer un fichier, exporter" onClick=${() => ui.push({ name: 'myRecipes' })} />
+          ${community.available && html`<${MenuRow} n="users" color=${C.teal} title="Recettes de la communauté" subtitle="Celles des autres utilisateurs, et partager les tiennes" onClick=${() => ui.push({ name: 'community' })} />`}
+        </div></div>
+      <div><div class="section-label">Le site</div>
+        <div class="card" style="padding:4px">
+          ${community.available && html`<${MenuRow} n="person" color=${C.primary} title=${community.account ? 'Mon compte · ' + community.account.pseudo : 'Mon compte (facultatif)'} subtitle="Retrouver mes données partout, les effacer du serveur" onClick=${() => ui.push({ name: 'account' })} />`}
+          <${MenuRow} n="download" color=${C.teal} title="Sauvegarde" subtitle="Enregistrer ou restaurer un fichier (le même que l'appli Android)" onClick=${() => ui.push({ name: 'backup' })} />
+          <${MenuRow} n="info" color=${C.variant} title="À propos et sources" subtitle="Installer sur l'écran d'accueil, données, licences" onClick=${() => ui.push({ name: 'about' })} />
+        </div></div>
+    </div>
+    ${report && html`<${ReportDialog} onClose=${() => setReport(false)} />`}
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- profil
+
+const Title = ({ children }) => html`<h3 class="form-title">${children}</h3>`
+
+export function ProfileScreen() {
+  const p = store.profile; const goals = store.goals
+  const update = patch => store.setProfile({ ...p, ...patch })
+  const suggested = Targets.compute(p)
+  const bmi = Targets.bmi(p)
+  const manual = g => { store.setGoals(g); if (p.auto) update({ auto: false }) }
+  const same = suggested && ['kcal', 'proteins', 'carbs', 'fat'].every(k => suggested[k] === goals[k])
+  const inRange = (v, a, b) => (v != null && v >= a && v <= b ? v : null)
+  return html`<div class="page">
+    <${TopBar} title="Mon profil et objectifs" onBack=${() => ui.back()} />
+    <div class="pad20 form" style="max-width:720px">
+      <p class="small muted" style="margin:0">Ces informations restent sur cet appareil. Elles servent à calculer tes objectifs et à adapter les conseils.</p>
+      <${Title}>Objectif</${Title}>
+      ${Object.entries(GOAL).map(([k, l]) => html`<${Radio} name="goal" checked=${p.goal === k} onChange=${() => update({ goal: k })}>${l}</${Radio}>`)}
+      <${Title}>Moi</${Title}>
+      <div class="chips wrap" style="padding:0">${Object.entries(SEX).map(([k, l]) => html`<${Chip} on=${p.sex === k} onClick=${() => update({ sex: k })}>${l}</${Chip}>`)}</div>
+      <div class="row" style="gap:10px;margin-top:8px;align-items:flex-start">
+        <${NumberField} label="Âge" value=${p.age} style="flex:1" onChange=${v => update({ age: inRange(v != null ? Math.trunc(v) : null, 10, 110) })} />
+        <${NumberField} label="Taille (cm)" value=${p.h} style="flex:1" onChange=${v => update({ h: inRange(v != null ? Math.trunc(v) : null, 100, 250) })} />
+        <${NumberField} label="Poids (kg)" decimal value=${p.w} style="flex:1" onChange=${v => update({ w: inRange(v, 25, 400) })} />
+      </div>
+      ${bmi != null && html`<p class="small" style="margin:6px 0 0">IMC : ${fr1(bmi)} (${bmi < 18.5 ? 'maigreur' : bmi < 25 ? 'corpulence normale' : bmi < 30 ? 'surpoids' : 'obésité'})</p>`}
+      <${Title}>Activité</${Title}>
+      ${Object.entries(ACTIVITY).map(([k, [l, d]]) => html`<${Radio} name="act" checked=${p.act === k} onChange=${() => update({ act: k })}><div>${l}</div><div class="xsmall muted">${d}</div></${Radio}>`)}
+      <${Title}>Objectifs du jour</${Title}>
+      <${Switch} checked=${p.auto} onChange=${v => update({ auto: v })} title="Calcul automatique"
+        subtitle=${profileComplete(p) ? "D'après ton profil (formule de Mifflin-St Jeor)" : 'Renseigne sexe, âge, taille et poids'} />
+      ${suggested && html`<div class="card high" style="margin:6px 0">
+        <div class="small">Dépense estimée : ${Math.round(Targets.tdee(p))} kcal/jour</div>
+        <div class="xsmall muted">${p.goal === 'LOSE' ? 'Pour perdre environ 0,5 kg par semaine : 500 kcal de moins, et beaucoup de protéines pour garder le muscle.'
+          : p.goal === 'MAINTAIN' ? 'Pour garder ton poids : autant que ta dépense.' : 'Pour prendre du muscle : 300 kcal de plus et 2 g de protéines par kg, avec de la musculation.'}</div>
+        <div class="bold" style="margin-top:6px">${suggested.kcal} kcal · ${suggested.proteins} g de protéines · ${suggested.carbs} g de glucides · ${suggested.fat} g de lipides</div>
+        ${!p.auto && !same && html`<button class="btn" style="margin-top:6px" onClick=${() => { store.setGoals(suggested); update({ auto: true }) }}>Utiliser ces objectifs</button>`}
+      </div>`}
+      <div class="small muted" style="margin-top:6px">À la main (désactive le calcul automatique) :</div>
+      <div class="row" style="gap:8px;align-items:flex-start">
+        <${NumberField} label="kcal" value=${goals.kcal} style="flex:1.2" onChange=${v => v >= 800 && v <= 6000 && manual({ ...goals, kcal: Math.trunc(v) })} />
+        <${NumberField} label="Prot. g" value=${goals.proteins} style="flex:1" onChange=${v => v >= 10 && v <= 400 && manual({ ...goals, proteins: Math.trunc(v) })} />
+        <${NumberField} label="Gluc. g" value=${goals.carbs} style="flex:1" onChange=${v => v >= 10 && v <= 900 && manual({ ...goals, carbs: Math.trunc(v) })} />
+        <${NumberField} label="Lip. g" value=${goals.fat} style="flex:1" onChange=${v => v >= 10 && v <= 300 && manual({ ...goals, fat: Math.trunc(v) })} />
+      </div>
+      <p class="small muted">Sur la semaine : ${goals.kcal * 7} kcal et ${goals.proteins * 7} g de protéines. Le Journal te dit chaque jour ce qui manque.</p>
+      <${Title}>Régime</${Title}>
+      <div class="chips wrap" style="padding:0">${Object.entries(DIET).map(([k, l]) => html`<${Chip} on=${p.diet === k} onClick=${() => update({ diet: k })}>${l}</${Chip}>`)}</div>
+      <${Title}>Allergies et intolérances</${Title}>
+      <div class="chips wrap" style="padding:0">${ALLERGEN_IDS.map(a => html`<${Chip} on=${p.all.includes(a)}
+        onClick=${() => update({ all: p.all.includes(a) ? p.all.filter(x => x !== a) : [...p.all, a] })}>${ALLERGENS[a][0]}</${Chip}>`)}</div>
+      <${Switch} checked=${p.hide} onChange=${v => update({ hide: v })} title="Cacher les recettes qui en contiennent"
+        subtitle="Sinon, elles restent visibles avec un avertissement. Les produits scannés sont toujours signalés." />
+      <p class="xsmall muted">Les recettes sont analysées d'après leurs ingrédients : vérifie toujours l'étiquette des produits que tu utilises.</p>
+      <p class="xsmall muted" style="padding:8px 0 24px">Ces calculs sont des repères, pas un avis médical.</p>
+    </div>
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- conseils
+
+export function AdviceScreen() {
+  const p = store.profile; const goals = store.goals
+  const today = N.sum(store.entries(D.today()).map(e => e.values))
+  const week = store.totalsByDay(D.add(D.today(), -7), D.add(D.today(), -1))
+  const kcalLeft = goals.kcal - (today.kcal ?? 0); const protLeft = goals.proteins - (today.p ?? 0)
+  const ideas = useMemo(() => Advice.recipes(data.all, data.facts, p, kcalLeft, protLeft), [p, Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
+  const foods = useMemo(() => Advice.foods(data.foods, p), [p])
+  const gap = Advice.week([...week.values()], goals)
+  const pct = g => Math.round(g * 100)
+  const GapRow = ({ label, g, color }) => {
+    const v = pct(g); const state = Math.abs(v) <= 10 ? C.primary : Math.abs(v) <= 25 ? C.carbs : C.error
+    return html`<div style="padding:5px 0"><div class="row"><span class="grow" style=${`color:${color};font-weight:500`}>${label}</span>
+      <span style=${`color:${state};font-weight:600`}>${Math.abs(v) <= 10 ? "dans l'objectif" : v < 0 ? `${v} %` : `+${v} %`}</span></div>
+      <${Bar} progress=${(1 + g) / 1.5} color=${color} style="margin-top:4px" /></div>`
+  }
+  return html`<div class="page">
+    <${TopBar} title="Conseils pour mon objectif" onBack=${() => ui.back()} />
+    <div class="col pad advice">
+      <div class="card primary-c">
+        <div class="row"><${Badge} n="flag" color=${C.primary} /><div class="grow">
+          <div class="bold" style="font-size:17px">Objectif : ${GOAL[p.goal].toLowerCase()}</div>
+          <div class="small">${goals.kcal} kcal et ${goals.proteins} g de protéines par jour</div></div></div>
+        ${!profileComplete(p) && html`<button class="btn wrap" style="margin-top:10px" onClick=${() => ui.push({ name: 'profile' })}>Compléter mon profil pour des objectifs précis</button>`}
+      </div>
+      <h3 class="head">Aujourd'hui</h3>
+      <div class="row" style="gap:10px;align-items:stretch">
+        <div class="card grow"><div style=${`font-size:26px;font-weight:700;color:${kcalLeft >= 0 ? C.primary : C.error}`}>${kcalLeft >= 0 ? Math.round(kcalLeft) : '+' + Math.round(-kcalLeft)}</div>
+          <div class="small muted">${kcalLeft >= 0 ? "kcal qu'il te reste" : "kcal de plus que l'objectif"}</div><${Bar} progress=${(today.kcal ?? 0) / goals.kcal} color=${kcalLeft >= 0 ? C.primary : C.error} style="margin-top:8px" /></div>
+        <div class="card grow"><div style=${`font-size:26px;font-weight:700;color:${C.proteins}`}>${protLeft > 0 ? Math.round(protLeft) + ' g' : '✓'}</div>
+          <div class="small muted">${protLeft > 0 ? 'de protéines à manger' : 'protéines : objectif atteint'}</div><${Bar} progress=${(today.p ?? 0) / goals.proteins} color=${C.proteins} style="margin-top:8px" /></div>
+      </div>
+      <h3 class="head">Les 7 derniers jours</h3>
+      <div class="card">${!gap || gap.days < 2 ? html`<span class="muted">Note tes repas au moins deux jours pour voir ce qui manque en moyenne (la journée en cours n'est pas comptée).</span>`
+        : html`<div class="small muted">Moyenne sur ${gap.days} jours notés, par rapport à l'objectif</div>
+          <${GapRow} label="Calories" g=${gap.kcal} color=${C.primary} /><${GapRow} label="Protéines" g=${gap.p} color=${C.proteins} />
+          <${GapRow} label="Glucides" g=${gap.g} color=${C.carbs} /><${GapRow} label="Lipides" g=${gap.l} color=${C.fat} />
+          <div style="margin-top:6px"><${TipRow} tip=${Advice.weekTip(gap, p.goal)} /></div>`}</div>
+      <h3 class="head">Idées de repas pour la suite de ta journée</h3>
+      ${!ideas.length && html`<span class="muted">Aucune recette ne correspond pour l'instant.</span>`}
+      <div class="grid2">${ideas.map(([r, f]) => html`<div class="card click" style="padding:10px" onClick=${() => ui.push({ name: 'recipe', id: r.id })}>
+        <div class="row"><${RecipeThumb} r=${r} size=${56} /><div class="grow"><div class="clamp2" style="font-weight:500">${r.title}</div>
+          <div class="row" style="gap:6px;margin-top:4px">${f.kcal != null && html`<${Tag} text=${`≈ ${Math.round(f.kcal)} kcal`} />`}${f.p != null && html`<${Tag} text=${`${Math.round(f.p)} g protéines`} color=${C.proteins} />`}</div></div></div></div>`)}</div>
+      <h3 class="head">${p.goal === 'MUSCLE' ? 'Aliments riches en protéines' : p.goal === 'LOSE' ? 'Aliments rassasiants et peu caloriques' : 'Aliments riches en fibres'}</h3>
+      <div class="small muted">À mettre sur ta liste de courses (sans tes allergènes${p.diet !== 'ALL' ? ' ni ce que ton régime exclut' : ''}).</div>
+      <div class="grid2">${foods.map(f => html`<div class="card" style="padding:12px"><div class="row"><div class="grow">
+        <div class="clamp2" style="font-weight:500">${f.name}</div>
+        <div class="row wrap" style="gap:6px;margin-top:4px">${f.per100.kcal != null && html`<${Tag} text=${`${Math.round(f.per100.kcal)} kcal`} />`}
+          ${f.per100.p != null && html`<${Tag} text=${`${Math.round(f.per100.p)} g prot.`} color=${C.proteins} />`}
+          ${(f.per100.f ?? 0) >= 1 && html`<${Tag} text=${`${Math.round(f.per100.f)} g fibres`} color=${C.fiber} />`}</div>
+        <div class="xsmall muted" style="margin-top:2px">pour 100 g</div></div>
+        <button class="btn tonal" onClick=${() => { store.addShopping([f.name.split(',')[0]], null); ui.say('Ajouté aux courses') }}><${Icon} n="cartplus" size=${18} />Courses</button></div></div>`)}</div>
+      <h3 class="head">Repères</h3>
+      <div class="card">${Advice.general(p.goal).map(t => html`<div class="row" style="align-items:flex-start;padding:4px 0"><span class="primary" style="display:flex;padding-top:2px"><${Icon} n="ok" size=${18} /></span><span class="small">${t}</span></div>`)}</div>
+      <p class="xsmall muted" style="padding-bottom:16px">Ces conseils sont des repères généraux, pas un avis médical.</p>
+    </div>
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- placard
+
+export function PantryScreen() {
+  const items = store.pantry()
+  const [text, setText] = useState('')
+  const suggestions = text.length < 2 ? [] : data.vocabulary.filter(v => Text.norm(v).startsWith(Text.norm(text))).slice(0, 6)
+  const add = s => { if (s.trim()) { store.addPantry(s.trim()); setText('') } }
+  return html`<div class="page">
+    <${TopBar} title="Mon placard" onBack=${() => ui.back()} />
+    <div class="pad" style="max-width:720px">
+      <p class="muted" style="margin:0">Note ce que tu as chez toi. Dans Recettes › « Avec mes ingrédients », le bouton placard les ajoute d'un coup.</p>
+      <div class="row" style="margin-top:12px"><label class="field grow"><input placeholder="Riz, œufs, tomates…" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add(text)} /></label>
+        <${IconBtn} n="plus" label="Ajouter" onClick=${() => add(text)} /></div>
+      <div class="row wrap" style="gap:6px">${suggestions.map(s => html`<button class="btn text" onClick=${() => add(s)}>+ ${s}</button>`)}</div>
+      <div class="chips wrap" style="padding:8px 0 0">${items.map(s => html`<button class="chip input" onClick=${() => store.removePantry(s)} aria-label=${'Retirer ' + s}>${s}<${Icon} n="close" size=${16} /></button>`)}</div>
+      ${items.length > 0 && html`<button class="btn block" style="margin:16px 0" onClick=${() => { ui.pantrySearch = items; ui.setTab('RECIPES') }}>Que cuisiner avec mon placard ?</button>`}
+    </div>
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- semaine
+
+export function WeekScreen() {
+  const start = ui.weekStart
+  const setStart = d => { ui.weekStart = d; ui.redraw() }
+  const plan = store.plan(start, D.add(start, 6))
+  const toShopping = () => {
+    let n = 0
+    for (const p of plan) { const r = data.get(p.recipe); if (r) n += store.addShopping(ingredientsOf(r).map(l => Quantities.scale(l.text, p.servings / (r.servings ?? 4))), r.title) }
+    ui.say(n ? `${n} ingrédient${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''} aux courses` : 'Déjà dans la liste de courses')
+  }
+  return html`<div class="page">
+    <${TopBar} title="Ma semaine" onBack=${() => ui.back()} />
+    <div style="max-width:720px;margin:0 auto">
+      <div class="daypick"><${IconBtn} n="left" label="Semaine précédente" onClick=${() => setStart(D.add(start, -7))} />
+        <span class="mid">Semaine du ${D.fmt(start, { day: 'numeric', month: 'long' })}</span>
+        <${IconBtn} n="right" label="Semaine suivante" onClick=${() => setStart(D.add(start, 7))} /></div>
+      ${!plan.length ? html`<${Hint}>Rien de prévu. Depuis une recette, touche le calendrier pour la prévoir un jour de la semaine.</${Hint}>`
+        : html`<div class="pad" style="margin-top:12px"><button class="btn tonal block" onClick=${toShopping}>Ajouter tous les ingrédients aux courses</button></div>`}
+      <div class="cards" style="margin-top:12px">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+        const d = D.add(start, i); const list = plan.filter(p => p.day === d)
+        const label = D.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })
+        return html`<div class=${'card week-day' + (d === D.today() ? ' today' : '')}>
+          <div class="week-day-h">${label.charAt(0).toUpperCase() + label.slice(1)}${d === D.today() && html`<span class="role-tag">aujourd'hui</span>`}</div>
+          ${!list.length && html`<div class="small muted" style="padding:2px 0 6px">Rien de prévu</div>`}
+          ${list.map(p => { const r = data.get(p.recipe); return html`<div class="week-item" onClick=${() => r && ui.push({ name: 'recipe', id: r.id })}>
+            <div class="grow" style="min-width:0"><div class="clip">${r?.title ?? 'Recette supprimée'}</div><div class="small muted">${MEALS[p.meal]} · ${p.servings} pers.</div></div>
+            <${IconBtn} n="close" cls="muted" label="Retirer" onClick=${e => { e.stopPropagation(); store.deletePlan(p.id) }} /></div>` })}</div>`
+      })}</div>
+      <div style="height:24px"></div>
+    </div>
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- sauvegarde
+
+export function BackupScreen() {
+  const file = useRef()
+  const [pending, setPending] = useState(null)
+  const [error, setError] = useState(null)
+  const save = async () => {
+    const text = Backup.export(); const name = Backup.fileName()
+    const f = new File([text], name, { type: 'application/json' })
+    try {
+      if (navigator.canShare?.({ files: [f] }) && /iPhone|iPad|Android/.test(navigator.userAgent)) { await navigator.share({ files: [f], title: name }); }
+      else download(name, text, 'application/json')
+      localStorage.setItem('nutrifood-derniere-sauvegarde', D.today()); ui.redraw()
+    } catch (e) { if (e?.name !== 'AbortError') ui.say('Enregistrement impossible : ' + e.message) }
+  }
+  const open = async f => {
+    setError(null)
+    try { const o = Backup.decode(await f.text()); setPending(o) } catch (e) { setError(e.message) }
+  }
+  const last = localStorage.getItem('nutrifood-derniere-sauvegarde')
+  const undo = localStorage.getItem('nutrifood-avant-restauration')
+  return html`<div class="page">
+    <${TopBar} title="Sauvegarde" onBack=${() => ui.back()} />
+    <div class="col pad" style="max-width:720px">
+      <p class="muted" style="margin:0">Ton journal, tes courses, ton placard, ta semaine, tes produits, ton profil et tes recettes, dans un seul fichier.
+        C'est le même format que l'appli Android : tu peux passer de l'une à l'autre.</p>
+      <div class="card">
+        <div class="bold">Enregistrer une sauvegarde</div>
+        <div class="small muted">${last ? 'Dernière : ' + D.fmt(last, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune sauvegarde faite depuis ce navigateur.'}</div>
+        <button class="btn" style="margin-top:10px" onClick=${save}><${Icon} n="download" size=${18} />Enregistrer le fichier</button>
+        <p class="xsmall muted" style="margin-bottom:0">Sur iPhone : « Enregistrer dans Fichiers » (iCloud Drive) dans le menu de partage.</p>
+      </div>
+      <div class="card">
+        <div class="bold">Restaurer</div>
+        <div class="small muted">Remplace toutes les données de ce navigateur par celles du fichier.</div>
+        <button class="btn outline" style="margin-top:10px" onClick=${() => file.current.click()}><${Icon} n="file" size=${18} />Choisir un fichier</button>
+        <input type="file" accept=".json,application/json" class="hidden" ref=${file} onChange=${e => { const f = e.target.files[0]; if (f) open(f); e.target.value = '' }} />
+        ${error && html`<p class="err small">${error}</p>`}
+        ${undo && html`<button class="btn text" style="padding-left:0;margin-top:6px" onClick=${() => setPending({ ...JSON.parse(undo), undo: true })}>Revenir à l'état d'avant la dernière restauration</button>`}
+      </div>
+      <div class="card low"><div class="small">Sur iPhone, Safari peut effacer les données d'un site non utilisé depuis 7 jours. Ajoute Nutrifood à l'écran d'accueil (Partager › Sur l'écran d'accueil) pour les garder, et fais une sauvegarde de temps en temps.</div></div>
+    </div>
+    ${pending && html`<${Dialog} title=${pending.undo ? "Revenir à l'état d'avant ?" : 'Restaurer cette sauvegarde ?'} onClose=${() => setPending(null)} actions=${html`
+      <button class="btn text" onClick=${() => setPending(null)}>Annuler</button>
+      <button class="btn text" style="color:var(--error)" onClick=${async () => { const o = pending; setPending(null); await Backup.restore(o); await data.refresh(); ui.say('Sauvegarde restaurée') }}>Restaurer</button>`}>
+      ${pending.date && html`<p class="small muted" style="margin-top:0">Faite le ${new Date(pending.date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>`}
+      <p>${Backup.summary(pending)}</p><p class="small">Tout ce qui est dans ce navigateur sera remplacé.</p>
+    </${Dialog}>`}
+  </div>`
+}
+
+// ---------------------------------------------------------------------------------------------- à propos
+
+export function AboutScreen() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
+  const sources = [
+    ['Recettes : Wikilivres « Livre de cuisine » et les livres de cuisine Wikibooks anglais, espagnol, italien et allemand (traduits automatiquement), licence CC BY-SA 4.0', 'https://fr.wikibooks.org/wiki/Livre_de_cuisine'],
+    ["Valeurs nutritionnelles : table Ciqual 2020 de l'ANSES (licence ouverte Etalab)", 'https://ciqual.anses.fr'],
+    ['Produits : Open Food Facts (licence ODbL)', 'https://world.openfoodfacts.org'],
+    ['Magasins : OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'],
+    ['Lecture des codes-barres : ZXing (Apache 2.0)', 'https://github.com/zxing-js/library'],
+    ['Interface : Preact et htm (MIT)', 'https://preactjs.com'],
+    ['Code source de Nutrifood (GPL 3.0)', 'https://github.com/TmzVQS/Nutrifood'],
+  ]
+  return html`<div class="page">
+    <${TopBar} title="À propos et sources" onBack=${() => ui.back()} />
+    <div class="pad20" style="max-width:720px">
+      ${!standalone && html`<div class="card primary-c" style="margin-bottom:12px"><div class="bold">Installer Nutrifood</div>
+        <div class="small">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». Nutrifood s'ouvre alors comme une appli, fonctionne sans réseau, et tes données sont gardées."
+          : "Dans le menu du navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil ». Sur Android, l'appli complète est aussi disponible sur GitHub."}</div></div>`}
+      <h3 class="form-title">Apparence</h3>
+      <${Segmented} options=${[['auto', 'Système'], ['light', 'Clair'], ['dark', 'Sombre']]} value=${theme()} onChange=${v => { setTheme(v); ui.redraw() }} />
+      <h3 class="form-title">Confidentialité</h3>
+      <p style="font-size:14px">Nutrifood ne contient ni publicité ni pistage, et ne demande aucun compte. Ton journal, tes recettes et tes listes restent dans ce navigateur.
+        Internet sert seulement à lire les fiches produits (Open Food Facts), afficher les photos des recettes et trouver les magasins proches${community.available ? ', et aux recettes de la communauté si tu crées un compte' : ''}.</p>
+      <h3 class="form-title">Ce que seule l'appli Android fait</h3>
+      <p style="font-size:14px">Reconnaître un plat en photo, importer une recette depuis un lien, ajouter un produit à Open Food Facts depuis l'appli (ici : un lien vers leur site), Santé Connect, la sauvegarde automatique dans un dossier, l'envoi chiffré du relevé.</p>
+      <h3 class="form-title">Sources</h3>
+      ${sources.map(([t, u]) => html`<a class="link-row" style="display:block;padding:6px 0" href=${u} target="_blank" rel="noopener">${t}</a>`)}
+      <div style="height:32px"></div>
+    </div>
+  </div>`
+}

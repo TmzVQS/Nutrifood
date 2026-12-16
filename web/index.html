@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nutrifood</title>
+  <meta name="description" content="Recettes, journal alimentaire, scanner de produits et liste de courses. Sans pub ni pistage, tes données restent chez toi.">
+  <meta name="theme-color" content="#FBF8F2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nutrifood">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Thème appliqué avant l'affichage (pas d'éclair blanc en mode sombre)
+    (function () { var t = localStorage.getItem('nutrifood-theme') || 'auto'
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light' })()
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Nutrifood a besoin de JavaScript.</noscript>
+</body>
+</html>

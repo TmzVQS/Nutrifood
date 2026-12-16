@@ -1,0 +1,99 @@
+/* Nutrifood sur le web : onglets (barre en bas sur téléphone, colonne à gauche sur grand écran), écrans empilés. */
+import { html, render, useState, useEffect, useErrorBoundary } from './vendor/preact-htm.js'
+import { Icon, Logo, Spinner } from './ui/kit.js'
+import { ui, TABS, openFromHash } from './app-state.js'
+import { store } from './store.js'
+import { data } from './data.js'
+import { community } from './community.js'
+import { sync } from './sync.js'
+import { applyTheme } from './theme.js'
+import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen, EditRecipeScreen } from './ui/recipes.js'
+import { JournalScreen, AddFoodScreen } from './ui/journal.js'
+import { ScanScreen, ProductScreen } from './ui/scan.js'
+import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
+import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen } from './ui/more.js'
+import { StatsScreen, ReportScreen } from './ui/stats.js'
+import { CommunityScreen, AccountScreen, ModerationScreen } from './ui/community.js'
+
+applyTheme()
+
+const SCREENS = {
+  recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
+  addFood: AddFoodScreen, product: ProductScreen, stores: StoresScreen,
+  profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen,
+  stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: ModerationScreen,
+}
+const TAB_SCREENS = { RECIPES: RecipesScreen, SCAN: ScanScreen, JOURNAL: JournalScreen, SHOPPING: ShoppingScreen, MORE: MoreScreen }
+// Écrans plein écran (sans barre d'onglets en bas)
+const FULL = new Set(['recipe', 'cook', 'report'])
+
+function App() {
+  const [, setV] = useState(0)
+  useEffect(() => {
+    const a = ui.subscribe(v => setV(v)); const b = store.subscribe(() => setV(x => x + 1)); const c = sync.subscribe(() => setV(x => x + 1))
+    return () => { a(); b(); c() }
+  }, [])
+  const cur = ui.current
+  const Screen = cur ? SCREENS[cur.name] : TAB_SCREENS[ui.tab]
+  const key = cur ? cur.name + JSON.stringify(cur) : ui.tab
+  const full = cur && FULL.has(cur.name)
+  const shopCount = store.tables.shopping.filter(s => !s.checked).length
+  return html`<div class="app">
+    <nav class="sidebar" aria-label="Navigation">
+      <div class="brand"><${Logo} size=${36} />Nutrifood</div>
+      ${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
+        <${Icon} n=${icon} />${label}${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount}</span>`}</button>`)}
+      <div class="sep"></div>
+      <div class="label">Raccourcis</div>
+      <button onClick=${() => { ui.setTab('MORE', { name: 'stats' }) }}><${Icon} n="chart" />Statistiques</button>
+      <button onClick=${() => { ui.setTab('MORE', { name: 'pantry' }) }}><${Icon} n="pantry" />Mon placard</button>
+      <button onClick=${() => { ui.setTab('MORE', { name: 'week' }) }}><${Icon} n="calendar" />Ma semaine</button>
+      ${community.available && html`<button onClick=${() => { ui.setTab('MORE', { name: 'community' }) }}><${Icon} n="users" />Communauté</button>`}
+      <div style="flex:1"></div>
+      ${sync.on && html`<div class="sync-state" style="padding:8px 14px"><span class="dot" style=${`background:${sync.state === 'error' ? 'var(--error)' : 'var(--good)'}`}></span>${sync.state === 'error' ? 'Données non envoyées' : 'Données sur mon compte'}</div>`}
+    </nav>
+    <main class="main"><${Guard} key=${key}><${Screen} ...${cur || {}} /></${Guard}></main>
+    ${!full && html`<nav class="bottomnav" aria-label="Onglets">${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
+      <span class="pill"><${Icon} n=${icon} />${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount > 99 ? '99+' : shopCount}</span>`}</span>${label}</button>`)}</nav>`}
+    ${ui.message && html`<div class=${'snack' + (full ? ' low' : '')} role="status"><span class="grow">${ui.message.text}</span>
+      ${ui.message.action && html`<button onClick=${() => { ui.message.onAction(); ui.message = null; ui.redraw() }}>${ui.message.action}</button>`}</div>`}
+  </div>`
+}
+
+function Splash({ text, error }) {
+  return html`<div class="splash"><div style="display:grid;gap:14px;place-items:center">
+    <${Logo} size=${72} /><div style="font-size:24px;font-weight:700">Nutrifood</div>
+    ${error ? html`<p class="err" style="max-width:320px">${error}</p><button class="btn" onClick=${() => location.reload()}>Réessayer</button>`
+      : html`<${Spinner} /><div class="small muted">${text}</div>`}</div></div>`
+}
+
+async function start() {
+  const root = document.getElementById('app')
+  if (!('DecompressionStream' in window)) {
+    render(html`<${Splash} error="Ce navigateur est trop ancien pour Nutrifood. Mets à jour Safari (iOS 16.4 ou plus), Chrome ou Firefox." />`, root); return
+  }
+  render(html`<${Splash} text="Chargement…" />`, root)
+  try {
+    await store.load()
+    await data.load(t => render(html`<${Splash} text=${t} />`, root))
+  } catch (e) {
+    console.error(e)
+    render(html`<${Splash} error=${'Chargement impossible : ' + (e.message || e) + '. Vérifie ta connexion (la première ouverture a besoin d\'Internet).'} />`, root); return
+  }
+  history.replaceState({ depth: 0 }, '', location.href)
+  openFromHash()
+  sync.onRestored = () => { data.refresh(); ui.redraw() }
+  if (community.available) { sync.init(); community.opened() }
+  render(html`<${App} />`, root)
+  window.addEventListener('pagehide', () => store.flush())
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
+}
+start()
+
+/** Un écran qui plante affiche un message (avec retour) au lieu de bloquer tout le site. */
+function Guard({ children }) {
+  const [error, reset] = useErrorBoundary(e => console.error(e))
+  if (!error) return children
+  return html`<div class="page"><div class="topbar"><button class="icon-btn" aria-label="Retour" onClick=${() => { reset(); ui.back() }}><${Icon} n="back" /></button><h2></h2></div>
+    <p class="hint">Cette page n'a pas pu s'afficher. Reviens en arrière ou recharge la page.</p></div>`
+}

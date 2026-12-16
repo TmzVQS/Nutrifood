@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+/*
+ * Prépare les données du site à partir de celles de l'appli (une seule source) :
+ *   - js/aliases.gen.js      : la table des correspondances ingrédient → aliment Ciqual (lue dans Aliases.kt)
+ *   - data/recipes.json.gz   : les recettes (copie de recipes.dat)
+ *   - data/recipes-alias.json, data/ciqual.tsv.gz
+ *   - data/facts.json.gz     : valeurs par portion, allergènes et régimes de chaque recette (calculés ici une fois)
+ *   - sw.js                  : numéro de version du cache mis à jour
+ * Usage : node web/tools/build-data.mjs [référence.tsv]
+ * Avec un fichier de référence (id, kcal, p, g, l, fiable, parts, connus, allergènes, végé, végétalien) produit par
+ * l'appli Kotlin, compare les deux calculs recette par recette.
+ */
+import { readFileSync, writeFileSync, copyFileSync, readdirSync, statSync } from 'node:fs'
+import { gunzipSync, gzipSync } from 'node:zlib'
+import { createHash } from 'node:crypto'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const web = join(dirname(fileURLToPath(import.meta.url)), '..')
+const app = join(web, '..', 'app', 'src', 'main')
+
+// 1. Table des correspondances, copiée telle quelle depuis le code Kotlin
+const kt = readFileSync(join(app, 'java/app/nutrifood/data/Aliases.kt'), 'utf8')
+const m = /private val SOURCE = """([\s\S]*?)"""/.exec(kt)
+if (!m) throw new Error('SOURCE introuvable dans Aliases.kt')
+const rules = m[1].split('\n').map(l => l.trim()).filter(Boolean).join('\n')
+writeFileSync(join(web, 'js/aliases.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Aliases.kt : ne pas modifier à la main.\nexport const ALIAS_SOURCE = ' + JSON.stringify(rules) + '\n')
+
+const core = await import(join(web, 'js/core.js'))
+
+// 2. Données copiées
+copyFileSync(join(app, 'assets/recipes.dat'), join(web, 'data/recipes.json.gz'))
+copyFileSync(join(app, 'assets/recipes-alias.json'), join(web, 'data/recipes-alias.json'))
+copyFileSync(join(app, 'assets/ciqual.dat'), join(web, 'data/ciqual.tsv.gz'))
+
+// 3. Valeurs de chaque recette
+const foods = core.parseCiqual(gunzipSync(readFileSync(join(app, 'assets/ciqual.dat'))).toString('utf8'))
+const missingNames = [...core.Aliases.names()].filter(n => !foods.some(f => f.name === n))
+if (missingNames.length) console.warn('Noms de la table absents de Ciqual :', missingNames)
+const index = new core.CiqualIndex(foods)
+const recipes = JSON.parse(gunzipSync(readFileSync(join(app, 'assets/recipes.dat'))).toString('utf8')).map(core.decodeRecipe)
+const t0 = Date.now()
+const facts = {}
+const r1 = v => (v == null ? null : Math.round(v * 10) / 10)
+const full = new Map()
+for (const r of recipes) {
+  const f = core.recipeFacts(r, index)
+  const e = core.RecipeNutrition.estimate(r, index)
+  full.set(r.id, { f, e })
+  facts[r.id] = [r1(f.kcal), r1(f.p), r1(f.g), r1(f.l), f.reliable ? 1 : 0, f.allergens.join(','), f.veg ? 1 : 0, f.vegan ? 1 : 0]
+}
+console.log(`${recipes.length} recettes calculées en ${Date.now() - t0} ms, ${Object.values(facts).filter(f => f[4]).length} fiables`)
+const version = createHash('sha256').update(readFileSync(join(app, 'assets/recipes.dat'))).update(readFileSync(join(web, 'js/core.js'))).update(rules).digest('hex').slice(0, 12)
+writeFileSync(join(web, 'data/facts.json.gz'), gzipSync(JSON.stringify({ v: version, r: facts }), { level: 9 }))
+
+// 4. Cache hors connexion : liste des fichiers du site, et version = empreinte de leur contenu
+const sw = join(web, 'sw.js')
+const files = []
+const walk = d => { for (const n of readdirSync(join(web, d)).sort()) { const rel = d ? `${d}/${n}` : n; if (statSync(join(web, rel)).isDirectory()) { if (!['tools', 'node_modules'].includes(n)) walk(rel) } else if (!/^(sw\.js|README.*|LISEZMOI.*|.*\.txt|\..*)$/.test(n) && !rel.startsWith('icons/icon.svg')) files.push(rel) } }
+walk('')
+const all = createHash('sha256')
+for (const f of files) all.update(f).update(readFileSync(join(web, f)))
+const shell = all.digest('hex').slice(0, 12)
+writeFileSync(sw, readFileSync(sw, 'utf8').replace(/const VERSION = '[^']*'/, `const VERSION = '${shell}'`).replace(/const FILES = \[[^\]]*\]/, `const FILES = ${JSON.stringify(['./', ...files.filter(f => f !== 'index.html')])}`))
+console.log(`Cache hors connexion : ${files.length} fichiers, version ${shell}`)
+
+// 5. Comparaison avec l'appli
+const ref = process.argv[2]
+if (ref) {
+  let same = 0; const diffs = []
+  for (const line of readFileSync(ref, 'utf8').split('\n')) {
+    if (!line) continue
+    const [id, kcal, p, g, l, reliable, servings, known, all, veg, vegan] = line.split('\t')
+    const x = full.get(id)
+    if (!x) { diffs.push(`${id} : absente`); continue }
+    const close = (a, b) => (a === '-' ? x.e.perServing[b] == null : Math.abs(Number(a) - (x.e.perServing[b] ?? NaN)) < 0.01)
+    const ok = close(kcal, 'kcal') && close(p, 'p') && close(g, 'g') && close(l, 'l') && String(x.e.reliable) === reliable &&
+      String(x.e.servings) === servings && String(x.e.known) === known && [...x.f.allergens].sort().join(',') === all &&
+      String(x.f.veg) === veg && String(x.f.vegan) === vegan
+    if (ok) same++
+    else diffs.push(`${id} : appli ${kcal} kcal ×${servings} (${known} connus) ${all} ${veg}/${vegan} · site ${x.e.perServing.kcal?.toFixed(3)} ×${x.e.servings} (${x.e.known}) ${[...x.f.allergens].sort().join(',')} ${x.f.veg}/${x.f.vegan}`)
+  }
+  console.log(`Identiques à l'appli : ${same}, différentes : ${diffs.length}`)
+  diffs.slice(0, 30).forEach(d => console.log('  ' + d))
+  if (diffs.length) process.exitCode = 1
+}

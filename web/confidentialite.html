@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Confidentialité et conditions · Nutrifood</title>
+  <meta name="theme-color" content="#FBF8F2">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    (function () { var t = localStorage.getItem('nutrifood-theme') || 'auto'
+      var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light' })()
+  </script>
+  <style>
+    body { display: block; }
+    .doc { max-width: 760px; margin: 0 auto; padding: 24px 20px 64px; line-height: 1.6; font-size: 16px; }
+    .doc h1 { font-size: 28px; margin: 8px 0 4px; }
+    .doc h2 { font-size: 20px; margin: 32px 0 8px; color: var(--primary); }
+    .doc table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+    .doc th, .doc td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--outline-v); }
+    .doc th { font-weight: 600; background: var(--c); }
+    .doc .todo { background: color-mix(in srgb, var(--warn) 25%, transparent); padding: 0 4px; border-radius: 4px; }
+    .doc .back { display: inline-flex; gap: 6px; align-items: center; text-decoration: none; font-weight: 500; }
+    @media (max-width: 560px) { .doc table, .doc thead, .doc tbody, .doc tr, .doc th, .doc td { display: block; } .doc thead { display: none; } .doc tr { border-bottom: 1px solid var(--outline-v); padding: 6px 0; } .doc td { border: 0; padding: 2px 0; } .doc td:first-child { font-weight: 600; } }
+  </style>
+</head>
+<body>
+<main class="doc">
+  <a class="back" href="./">← Nutrifood</a>
+  <h1>Confidentialité et conditions d'utilisation</h1>
+  <p class="muted small">Version 1 · en vigueur le <span class="todo">[date de mise en ligne]</span></p>
+
+  <h2>En bref</h2>
+  <ul>
+    <li>Nutrifood marche <b>sans compte</b> : tout ce que tu notes (journal, poids, placard, courses, profil…) reste sur ton appareil.</li>
+    <li>Le compte est <b>facultatif</b>. Il sert à partager des recettes, aimer, noter, commenter, et, seulement si tu l'actives, à copier tes données sur le serveur pour les retrouver sur un autre appareil.</li>
+    <li>Pas de publicité, pas de pistage, pas de revente de données.</li>
+    <li>Tu peux effacer tes données du serveur ou supprimer ton compte à tout moment, depuis l'appli ou le site (Plus › Mon compte).</li>
+  </ul>
+
+  <h2>Qui est responsable</h2>
+  <p>Nutrifood est un projet personnel et gratuit. Responsable du traitement : <span class="todo">[nom ou pseudonyme du responsable]</span>, joignable à <span class="todo">[adresse e-mail de contact]</span>.</p>
+  <p>Hébergement du serveur : Supabase (base de données et stockage des photos), région Union européenne. Site : <span class="todo">[hébergeur du site]</span>.</p>
+
+  <h2>Ce qui est gardé sur le serveur, et combien de temps</h2>
+  <table>
+    <thead><tr><th>Donnée</th><th>Pourquoi</th><th>Durée</th></tr></thead>
+    <tbody>
+      <tr><td>Adresse e-mail, mot de passe (chiffré, illisible même par l'administrateur)</td><td>Te connecter, valider l'inscription, mot de passe oublié</td><td>Jusqu'à la suppression du compte</td></tr>
+      <tr><td>Pseudo, date d'inscription, acceptation des présentes conditions</td><td>Afficher l'auteur des recettes et commentaires ; preuve de l'acceptation</td><td>Jusqu'à la suppression du compte</td></tr>
+      <tr><td>Adresse IP, navigateur ou appareil, date de chaque inscription et connexion</td><td>Sécurité du compte et lutte contre les abus (obligation de conservation des données de connexion)</td><td><b>12 mois</b>, puis effacement automatique</td></tr>
+      <tr><td>Recettes publiées, photos, j'aime, notes, commentaires</td><td>Les partager avec les autres utilisateurs (visibles par tous, sous ton pseudo)</td><td>Jusqu'à ce que tu les retires, ou la suppression du compte</td></tr>
+      <tr><td>Signalements</td><td>Modération</td><td>12 mois après traitement</td></tr>
+      <tr><td>Copie de tes données de l'appli (facultatif) et ses 5 versions précédentes</td><td>Les retrouver sur un autre appareil, sur le site</td><td>Jusqu'à ce que tu l'effaces, arrêtes l'envoi ou supprimes le compte</td></tr>
+      <tr><td>Sauvegardes chiffrées de la base</td><td>Pouvoir réparer en cas de panne</td><td>12 mois au plus</td></tr>
+    </tbody>
+  </table>
+  <p>La copie de tes données de l'appli peut contenir des données de santé (poids, ce que tu manges). Elle n'est envoyée que si tu l'actives toi-même : c'est ton consentement, que tu peux retirer à tout moment. Seul ton compte peut la lire par l'appli et le site ; l'administrateur du service y a techniquement accès mais ne la consulte pas.</p>
+  <p>Ton e-mail et ton adresse IP ne sont jamais affichés aux autres utilisateurs. Tu peux voir tes propres connexions dans Mon compte › Mes connexions.</p>
+
+  <h2>Ce qui ne quitte pas ton appareil</h2>
+  <p>Sans compte, ou sans l'envoi activé, rien de ton journal, poids, placard, courses ou profil n'est envoyé. Internet sert seulement à lire les fiches produits (Open Food Facts), les photos des recettes (Wikimedia) et à trouver les magasins proches (OpenStreetMap) ; ces services reçoivent alors ton adresse IP comme pour n'importe quelle page web.</p>
+
+  <h2>Tes droits</h2>
+  <p>Tu peux à tout moment, toi-même, depuis Mon compte : voir tes connexions, changer de pseudo, effacer la copie de tes données, retirer tes recettes et commentaires, supprimer ton compte (tout part avec lui). Pour le reste (accès, rectification, opposition, portabilité), écris à <span class="todo">[adresse e-mail de contact]</span>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+
+  <h2>Règles de la communauté</h2>
+  <ul>
+    <li>Publie des recettes, pas autre chose ; et seulement ce que tu as le droit de partager (pas de copie de livre ou de site sans autorisation, pas de photo d'autrui).</li>
+    <li>Pas de contenu insultant, haineux, choquant, de publicité ni de spam.</li>
+    <li>En publiant, tu acceptes que ta recette et tes photos soient affichées à tous les utilisateurs de Nutrifood, tant que tu ne les retires pas.</li>
+    <li>Un contenu signalé 3 fois est masqué en attendant la modération. Les modérateurs peuvent masquer ou retirer un contenu, et suspendre un compte qui ne respecte pas ces règles.</li>
+    <li>Les valeurs nutritionnelles sont des estimations : Nutrifood ne remplace pas l'avis d'un professionnel de santé.</li>
+  </ul>
+
+  <h2>Changements</h2>
+  <p>Si ces conditions changent, l'appli et le site te demanderont de les accepter à nouveau avant de publier, noter ou commenter.</p>
+</main>
+</body>
+</html>

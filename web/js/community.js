@@ -1,0 +1,248 @@
+/*
+ * Comptes et recettes partagées, sur Supabase (même projet et mêmes règles que l'appli : tools/supabase/schema.sql).
+ * Sans adresse de projet dans config.js, la fonction est simplement absente.
+ */
+import { CONFIG } from './config.js'
+import { store } from './store.js'
+import { decodeRecipe, encodeRecipe } from './core.js'
+
+const base = (CONFIG.supabaseUrl || '').replace(/\/+$/, '')
+const key = CONFIG.supabaseKey || ''
+/** Version des conditions d'utilisation (web/confidentialite.html), la même que public.terms_version() dans la base. */
+export const TERMS_VERSION = 1
+export const PSEUDO = /^[\p{L}\p{N}_.\- ]{3,24}$/u
+const PUBLISHED = 'nutrifood-publiees'   // mes recettes publiées : id local → id sur le serveur
+
+function message(code, text) {
+  let o = null; try { o = JSON.parse(text) } catch { /* pas du JSON */ }
+  const m = o?.msg || o?.error_description || o?.message || ''
+  if (m.includes('Invalid login')) return 'E-mail ou mot de passe incorrect.'
+  if (m.includes('already registered')) return 'Un compte existe déjà avec cet e-mail.'
+  if (m.includes('Email not confirmed')) return "Confirme d'abord ton adresse (lien reçu par e-mail)."
+  if (m.includes('Password should be')) return 'Mot de passe trop court (6 caractères au moins).'
+  if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
+  if (m.includes('duplicate key')) return 'Déjà fait.'
+  if (m.includes('row-level security')) return "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
+  if (m.includes('Réservé')) return m
+  if (code === 429) return 'Trop de tentatives, réessaie dans un moment.'
+  return `Erreur du serveur (${code})` + (m ? ' : ' + m : '')
+}
+
+/** Une recette du serveur (vue recipe_cards) → recette lisible par l'appli, avec ses infos de partage. */
+function card(o, me) {
+  const photos = (o.photos || []).map(p => `${base}/storage/v1/object/public/photos/${p}`)
+  const recipe = { ...decodeRecipe(o.data), id: 'c-' + o.id, image: photos[0] || null, own: false, source: 'Partagée par ' + o.pseudo }
+  recipe.shared = { id: o.id, author: o.author, pseudo: o.pseudo, photos, paths: o.photos || [], likes: o.likes || 0, rating: o.rating == null ? null : Number(o.rating),
+    ratings: o.ratings || 0, comments: o.comments || 0, liked: !!o.liked, myStars: o.my_stars ?? null, status: o.status, mine: o.author === me, at: o.created_at }
+  return recipe
+}
+const CARD = 'id,author,pseudo,status,created_at,data,photos,likes,rating,ratings,comments,liked,my_stars'
+
+export const community = {
+  get available() { return base.startsWith('https://') && !!key },
+  get account() { const s = store.community; return s?.uid ? { id: s.uid, email: s.email || '', pseudo: s.pseudo || '', role: s.role || 'user', terms: s.terms ?? null, banned: s.banned || null } : null },
+  get needsTerms() { const a = this.account; return !!a && (a.terms ?? 0) < TERMS_VERSION },
+  get staff() { const r = this.account?.role; return r === 'moderator' || r === 'admin' },
+  client: 'site',
+
+  async raw(method, path, body, { auth = true, type = 'application/json', prefer = null, headers: extra = {} } = {}) {
+    if (!this.available) throw new Error('Partage de recettes pas encore activé.')
+    const token = auth ? await this.token() : null
+    const headers = { apikey: key, Authorization: 'Bearer ' + (token || key), ...extra }
+    if (prefer) headers.Prefer = prefer
+    else if (path.startsWith('/rest/') && method !== 'GET' && !path.includes('/rpc/')) headers.Prefer = 'return=minimal'
+    if (body != null) headers['Content-Type'] = type
+    let r
+    try { r = await fetch(base + path, { method, headers, body: body == null ? undefined : (type === 'application/json' ? JSON.stringify(body) : body) }) } catch { throw new Error('Pas de connexion au serveur.') }
+    const text = await r.text()
+    if (!r.ok) throw new Error(message(r.status, text))
+    try { return text ? JSON.parse(text) : {} } catch { return {} }
+  },
+  rpc(name, args = {}, opts) { return this.raw('POST', '/rest/v1/rpc/' + name, args, opts) },
+
+  // ------------------------------------------------------------------ comptes
+
+  /** Crée le compte. Renvoie false si Supabase demande d'abord de confirmer l'adresse (lien reçu par e-mail). */
+  async signUp(email, password, pseudo) {
+    pseudo = pseudo.trim()
+    if (!PSEUDO.test(pseudo)) throw new Error('Pseudo : 3 à 24 lettres, chiffres, espace, _ . -')
+    if (!(await this.pseudoFree(pseudo))) throw new Error('Ce pseudo est déjà pris.')
+    const r = await this.raw('POST', '/auth/v1/signup', { email, password, data: { pseudo, terms: String(TERMS_VERSION) } }, { auth: false })
+    if (!r.access_token) return false
+    await this.session(r, 'signup'); return true
+  },
+  async pseudoFree(pseudo) {
+    const taken = await this.raw('GET', '/rest/v1/profiles?select=id&pseudo=ilike.' + encodeURIComponent(pseudo.replace(/[%_*]/g, '')), null, { auth: false })
+    return !taken.some(t => t.id !== this.account?.id)
+  },
+  async signIn(email, password) { await this.session(await this.raw('POST', '/auth/v1/token?grant_type=password', { email, password }, { auth: false }), 'login') },
+  /** Envoie le lien « mot de passe oublié » par e-mail. */
+  async resetPassword(email) { await this.raw('POST', '/auth/v1/recover', { email }, { auth: false }) },
+  signOut() { store.community = null; store.changed('community'); this.onSignOut?.() },
+
+  async session(r, kind) {
+    const user = r.user
+    store.community = { access: r.access_token, refresh: r.refresh_token, expires: Math.floor(Date.now() / 1000) + (r.expires_in || 3600) - 60, uid: user.id, email: user.email || '' }
+    await this.refreshProfile()
+    // Connexion notée sur le serveur (IP lue par le serveur : sécurité, gardée 12 mois)
+    this.rpc('note_connexion', { kind, client: this.client }).catch(() => {})
+  },
+  /** Relit mon profil (pseudo, rôle, conditions acceptées, suspension). */
+  async refreshProfile() {
+    const uid = store.community?.uid; if (!uid) return
+    let p = (await this.rpc('my_profile'))[0]
+    if (!p) {   // compte créé avant le profil automatique
+      await this.raw('POST', '/rest/v1/profiles', { id: uid, pseudo: 'cuisinier-' + uid.slice(0, 6) })
+      p = (await this.rpc('my_profile'))[0]
+    }
+    store.community = { ...store.community, pseudo: p.pseudo, role: p.role, terms: p.terms_version, bio: p.bio || '',
+      banned: p.banned_until && new Date(p.banned_until) > new Date() ? { until: p.banned_until, reason: p.ban_reason } : null }
+    store.changed('community')
+  },
+  /** À l'ouverture : profil à jour et visite notée (au plus une fois par heure, décidé par le serveur). */
+  async opened() {
+    if (!this.available || !this.account) return
+    try { await this.refreshProfile(); await this.rpc('note_connexion', { kind: 'open', client: this.client }) } catch { /* hors ligne */ }
+  },
+  async acceptTerms() { await this.rpc('accept_terms'); await this.refreshProfile() },
+  async setPseudo(pseudo) {
+    pseudo = pseudo.trim()
+    if (!PSEUDO.test(pseudo)) throw new Error('Pseudo : 3 à 24 lettres, chiffres, espace, _ . -')
+    if (!(await this.pseudoFree(pseudo))) throw new Error('Ce pseudo est déjà pris.')
+    await this.raw('PATCH', '/rest/v1/profiles?id=eq.' + this.account.id, { pseudo })
+    await this.refreshProfile()
+  },
+  /** Mes dernières connexions (date, IP, appareil). */
+  async myConnections() { return this.raw('GET', '/rest/v1/login_events?select=kind,ip,client,user_agent,created_at&order=created_at.desc&limit=20') },
+
+  /** Supprime le compte : photos, puis le compte lui-même (profil, recettes, données partent avec lui). */
+  async deleteAccount() {
+    const me = this.account; if (!me) return
+    try {
+      const files = await this.raw('POST', '/storage/v1/object/list/photos', { prefix: me.id, limit: 1000 })
+      if (files.length) await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: files.map(f => `${me.id}/${f.name}`) })
+    } catch { /* pas de photo */ }
+    await this.rpc('delete_my_account')
+    localStorage.removeItem(PUBLISHED)
+    this.signOut()
+  },
+
+  async token() {
+    const s = store.community
+    if (!s?.access) return null
+    if (Date.now() / 1000 < s.expires) return s.access
+    try {
+      const r = await this.raw('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh }, { auth: false })
+      store.community = { ...s, access: r.access_token, refresh: r.refresh_token, expires: Math.floor(Date.now() / 1000) + (r.expires_in || 3600) - 60 }
+      store.changed('community')
+      return r.access_token
+    } catch { this.signOut(); throw new Error('Session expirée : reconnecte-toi.') }
+  },
+
+  // ------------------------------------------------------------------ recettes
+
+  /** Recettes partagées : récentes, populaires ou mieux notées ; recherche en français ; ou les miennes. */
+  async list({ query = '', sort = 'recent', mine = false, offset = 0 } = {}) {
+    const me = this.account?.id
+    let q = `/rest/v1/recipe_cards?select=${CARD}&limit=30&offset=${offset}`
+    q += mine ? `&author=eq.${me}` : '&status=eq.published'
+    if (query.trim().length >= 2) q += '&search=wfts(fr).' + encodeURIComponent(query.trim())
+    q += sort === 'popular' ? '&order=likes.desc,created_at.desc' : sort === 'rated' ? '&order=rating.desc.nullslast,ratings.desc,created_at.desc' : '&order=created_at.desc'
+    const arr = await this.raw('GET', q, null, { auth: !!store.community?.access })
+    return arr.map(o => { try { return card(o, me) } catch { return null } }).filter(Boolean)
+  },
+  async get(id) {
+    const arr = await this.raw('GET', `/rest/v1/recipe_cards?select=${CARD}&id=eq.${id}`, null, { auth: !!store.community?.access })
+    return arr[0] ? card(arr[0], this.account?.id) : null
+  },
+
+  publishedId(localId) { try { return JSON.parse(localStorage.getItem(PUBLISHED) || '{}')[localId] || null } catch { return null } },
+  rememberPublished(localId, remoteId) {
+    const m = JSON.parse(localStorage.getItem(PUBLISHED) || '{}')
+    if (remoteId) m[localId] = remoteId; else delete m[localId]
+    localStorage.setItem(PUBLISHED, JSON.stringify(m))
+  },
+
+  /** Publie (ou met à jour) une de mes recettes, avec jusqu'à 6 photos (réduites à 1080 px, JPEG). */
+  async publish(recipe, photoFiles = [], { draft = false } = {}) {
+    const me = this.account
+    if (!me) throw new Error("Connecte-toi d'abord.")
+    const data = encodeRecipe({ ...recipe, own: false, image: null, source: null, altTitle: null })
+    delete data.own; delete data.src; delete data.id
+    let id = this.publishedId(recipe.id)
+    if (id && !(await this.get(id))) id = null   // retirée entre-temps : on la republie
+    if (id) await this.rpc('update_recipe', { recipe_id: id, data, draft })
+    else { id = await this.rpc('publish_recipe', { data, draft }); this.rememberPublished(recipe.id, id) }
+    if (photoFiles.length) await this.addPhotos(id, photoFiles)
+    return id
+  },
+  async addPhotos(recipeId, files) {
+    const me = this.account
+    const existing = await this.raw('GET', `/rest/v1/recipe_photos?select=position&recipe=eq.${recipeId}&order=position.desc&limit=1`)
+    let pos = existing[0] ? existing[0].position + 1 : 0
+    for (const f of files.slice(0, 6)) {
+      const { blob, width, height } = await jpeg(f)
+      const path = `${me.id}/${crypto.randomUUID()}.jpg`
+      await this.raw('POST', '/storage/v1/object/photos/' + path, blob, { type: 'image/jpeg' })
+      try { await this.raw('POST', '/rest/v1/recipe_photos', { recipe: recipeId, path, position: pos++, width, height }) } catch (e) {
+        await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: [path] }).catch(() => {}); throw e
+      }
+    }
+  },
+  async removePhoto(path) {
+    await this.raw('DELETE', '/rest/v1/recipe_photos?path=eq.' + encodeURIComponent(path))
+    await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: [path] }).catch(() => {})
+  },
+  /** Retire une recette publiée (et ses photos). */
+  async remove(id) {
+    const photos = await this.raw('GET', `/rest/v1/recipe_photos?select=path&recipe=eq.${id}`).catch(() => [])
+    await this.raw('DELETE', '/rest/v1/recipes?id=eq.' + id)
+    if (photos.length) await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: photos.map(p => p.path) }).catch(() => {})
+    const m = JSON.parse(localStorage.getItem(PUBLISHED) || '{}')
+    for (const [k, v] of Object.entries(m)) if (v === id) this.rememberPublished(k, null)
+  },
+
+  // ------------------------------------------------------------------ j'aime, notes, commentaires
+
+  async like(id, on) {
+    if (on) await this.raw('POST', '/rest/v1/recipe_likes', { recipe: id }, { prefer: 'resolution=ignore-duplicates,return=minimal' })
+    else await this.raw('DELETE', `/rest/v1/recipe_likes?recipe=eq.${id}&user_id=eq.${this.account.id}`)
+  },
+  async rate(id, stars) {
+    if (stars) await this.raw('POST', '/rest/v1/recipe_ratings?on_conflict=recipe,user_id', { recipe: id, user_id: this.account.id, stars }, { prefer: 'resolution=merge-duplicates,return=minimal' })
+    else await this.raw('DELETE', `/rest/v1/recipe_ratings?recipe=eq.${id}&user_id=eq.${this.account.id}`)
+  },
+  async comments(id) {
+    return this.raw('GET', `/rest/v1/comment_cards?select=id,author,pseudo,body,status,created_at,updated_at&recipe=eq.${id}&order=created_at.asc&limit=200`, null, { auth: !!store.community?.access })
+  },
+  async comment(id, body) { await this.raw('POST', '/rest/v1/recipe_comments', { recipe: id, body: body.trim().slice(0, 1000) }) },
+  async editComment(commentId, body) { await this.raw('PATCH', '/rest/v1/recipe_comments?id=eq.' + commentId, { body: body.trim().slice(0, 1000) }) },
+  async deleteComment(commentId) { await this.raw('DELETE', '/rest/v1/recipe_comments?id=eq.' + commentId) },
+  async report(target, id, reason) {
+    try { await this.raw('POST', '/rest/v1/reports', { [target === 'comment' ? 'comment' : 'recipe']: id, reason: reason.slice(0, 300) }) } catch (e) {
+      if (e.message !== 'Déjà fait.') throw e   // déjà signalé par moi : rien à refaire
+    }
+  },
+
+  // ------------------------------------------------------------------ modération (modérateurs et administrateur)
+
+  async reports() {
+    return this.raw('GET', '/rest/v1/reports?select=id,recipe,comment,reason,created_at&handled_at=is.null&order=created_at.desc&limit=100')
+  },
+  async hiddenRecipes() { return (await this.raw('GET', `/rest/v1/recipe_cards?select=${CARD}&status=in.(hidden,removed)&order=updated_at.desc&limit=50`)).map(o => card(o, this.account?.id)) },
+  async moderate(type, id, action, reason) { await this.rpc('moderate', { target_type: type, target_id: id, action, reason }) },
+  async ban(userId, until, reason) { await this.rpc('ban_user', { user_id: userId, until, reason }) },
+}
+
+/** Photo réduite à 1080 px de côté, en JPEG de moins de 200 Ko si possible. */
+async function jpeg(file) {
+  const bmp = await createImageBitmap(file).catch(() => { throw new Error('Photo illisible') })
+  const scale = Math.min(1, 1080 / Math.max(bmp.width, bmp.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale)
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height)
+  for (let q = 0.85; ; q -= 0.15) {
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', q))
+    if (blob.size < 200000 || q <= 0.4) return { blob, width: canvas.width, height: canvas.height }
+  }
+}
