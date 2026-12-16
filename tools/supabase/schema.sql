@@ -587,3 +587,22 @@ do $$ begin
     perform cron.schedule('nutrifood-purge', '30 3 * * *', 'select public.purge_old_logs()');
   end if;
 end $$;
+
+-- =====================================================================================================
+-- Droits d'accès aux tables. Les nouveaux projets Supabase n'en donnent plus par défaut aux rôles du site
+-- (anon : visiteur, authenticated : connecté) : on les accorde ici, et les règles par ligne (RLS) ci-dessus
+-- décident ensuite ligne par ligne. Les colonnes privées de profiles (e-mail de contact, suspension,
+-- dernière visite) restent fermées (droits par colonne plus haut).
+-- =====================================================================================================
+grant usage on schema public to anon, authenticated;
+grant insert on public.profiles to authenticated;
+grant select on public.login_events to authenticated;
+grant select on public.recipes, public.recipe_photos, public.recipe_likes, public.recipe_ratings, public.recipe_comments to anon, authenticated;
+grant insert, update, delete on public.recipes, public.recipe_photos, public.recipe_comments to authenticated;
+grant insert, delete on public.recipe_likes to authenticated;
+grant insert, update, delete on public.recipe_ratings to authenticated;
+grant select, insert on public.reports to authenticated;
+grant select on public.moderation_log to authenticated;
+grant select, insert, update, delete on public.user_data to authenticated;
+grant select, delete on public.user_data_history to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

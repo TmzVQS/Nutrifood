@@ -201,15 +201,34 @@ function ReportDialog({ target, onClose }) {
 
 // ---------------------------------------------------------------------------------------------- compte
 
-export function AccountScreen() {
+/** Après le lien « mot de passe oublié » : la personne est connectée, elle choisit son nouveau mot de passe. */
+function NewPasswordCard({ onDone }) {
+  const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
+  const save = async e => {
+    e.preventDefault(); setBusy(true); setError('')
+    try { await community.setPassword(password); ui.say('Mot de passe changé'); onDone() } catch (x) { setError(x.message) }
+    setBusy(false)
+  }
+  return html`<form class="card" style="border:2px solid var(--primary-c)" onSubmit=${save}>
+    <div class="bold">Choisis ton nouveau mot de passe</div>
+    <label class="field" style="margin-top:10px"><span class="lab">Nouveau mot de passe (6 caractères min.)</span>
+      <input type="password" autocomplete="new-password" value=${password} onInput=${e => setPassword(e.target.value)} /></label>
+    ${error && html`<p class="small" style="color:var(--error);margin-bottom:0">${error}</p>`}
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" disabled=${password.length < 6 || busy}>Enregistrer</button></div>
+  </form>`
+}
+
+export function AccountScreen({ newPassword = false }) {
   const me = community.account
   const [, redraw] = useState(0)
+  const [askPassword, setAskPassword] = useState(newPassword)
   useEffect(() => { const a = sync.subscribe(() => redraw(x => x + 1)); const b = store.subscribe(() => redraw(x => x + 1)); community.opened(); return () => { a(); b() } }, [])
   if (!me) return html`<div class="page"><${TopBar} title="Mon compte" onBack=${() => ui.back()} /><div class="pad narrow"><${SignIn} /></div></div>`
   return html`<div class="page wide">
     <${TopBar} title="Mon compte" onBack=${() => ui.back()} />
     <div class="account-grid pad">
       <div class="col">
+        ${askPassword && html`<${NewPasswordCard} onDone=${() => setAskPassword(false)} />`}
         <${ProfileCard} me=${me} />
         ${community.needsTerms && html`<${TermsCard} />`}
         ${me.banned && html`<div class="card" style="border:1px solid var(--error)"><div class="bold" style="color:var(--error)">Compte suspendu jusqu'au ${when(me.banned.until, 'long')}</div>

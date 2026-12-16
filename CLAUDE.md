@@ -9,7 +9,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
   - `PantryTest` → `app/build/pantry.txt` (placard : « riz seul » ne doit rien proposer qui manque).
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (16/12/2026) — dernière version publiée : 1.1.32
+## État (16/12/2026) — dernière version publiée : 1.1.33
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.
@@ -17,8 +17,9 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Placard « uniquement ce que j'ai » (1.1.22) et retour arrière qui garde l'écran (1.1.23) : faits.
 
 ## En attente de l'utilisateur
-- **Comptes et recettes communautaires (Supabase, gratuit)** : code prêt (appli `net/Community.kt`, `ui/Community.kt` ; site `web/js/community.js`, `web/js/sync.js`, `web/js/ui/community.js`), inactif tant que l'adresse et la clé sont vides. Schéma v2 `tools/supabase/schema.sql` (testé sur un PostgreSQL 17 local avec imitation de Supabase) : profils (rôles, conditions, suspension), connexions avec IP gardées 12 mois (pg_cron), recettes en colonnes + photos (6 max), j'aime, notes, commentaires, signalements (3 = masqué), journal de modération, données de l'utilisateur + 5 versions. Mode d'emploi : `tools/supabase/LISEZMOI.md`.
-  - L'utilisateur crée le projet et donne **seulement** la Project URL + la clé anon/publishable (jamais la service_role/secret) → `gradle.properties` (`nutrifoodSupabaseUrl`, `nutrifoodSupabaseKey`) et `web/js/config.js`.
+- **Comptes et recettes communautaires (Supabase, gratuit)** : EN SERVICE depuis 1.1.33. Projet « TmzVQS's Project » (id `gcuvdjpjqsmxuqhumnqb`, Irlande), adresse + clé publishable dans `gradle.properties` et `web/js/config.js`. Schéma v2 `tools/supabase/schema.sql` appliqué (relançable ; il accorde explicitement les droits des tables car les nouveaux projets Supabase n'en donnent plus par défaut). Auth : Site URL = adresse du site, liens d'e-mail gérés par le site (`community.readLink`, nouveau mot de passe dans Mon compte). Mode d'emploi : `tools/supabase/LISEZMOI.md`.
+  - Ne jamais utiliser ni demander la clé service_role/secret (sauf restauration, faite par l'utilisateur).
+  - Reste à l'utilisateur : envoi d'e-mails (SMTP Brevo/Resend : sans lui Supabase n'écrit qu'aux membres de l'équipe), se mettre admin (profiles.role), mot de passe de la base dans le trousseau pour les sauvegardes.
   - Sauvegardes sur le Mac vers le NAS : `scripts/supabase/sauvegarde-base.sh`, `restaurer-base.sh`, `sauvegarde-auto.sh installer` (LaunchAgent `com.tmzvqs.nutrifood.sauvegarde-base`, 4 h 15). Secrets dans le trousseau (créés par l'utilisateur, ne jamais lancer `security find-generic-password` soi-même).
   - Synchro des données personnelles (`user_data`) : site (`web/js/sync.js`) et appli (`data/Sync.kt`, depuis 1.1.31 : reprise à l'ouverture, envoi 4 s après un changement et en quittant). Jamais testée contre un vrai serveur.
 - **Site web (PWA)** dans `web/`, en ligne sur Cloudflare Pages : https://nutrifood-p8m.pages.dev (projet `nutrifood`, envoi direct : zip du contenu de `web/` sans `tools/` ni `LISEZMOI.md`, glissé dans Workers & Pages › nutrifood › Create deployment). `web/confidentialite.html` : compléter les passages entre crochets (responsable, contact, hébergeur, date). Après toute modification du site : `node web/tools/build-data.mjs` (liste du cache hors connexion), puis republier. `.github/` reste exclu du dépôt (réveil Supabase inutile : la sauvegarde de nuit le fait).

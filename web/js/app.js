@@ -81,14 +81,27 @@ async function start() {
     render(html`<${Splash} error=${'Chargement impossible : ' + (e.message || e) + '. Vérifie ta connexion (la première ouverture a besoin d\'Internet).'} />`, root); return
   }
   history.replaceState({ depth: 0 }, '', location.href)
+  const link = community.available ? community.readLink() : null
   openFromHash()
   sync.onRestored = () => { data.refresh(); ui.redraw() }
   if (community.available) { sync.init(); community.opened() }
   render(html`<${App} />`, root)
+  if (link) openLink(link)
   window.addEventListener('pagehide', () => store.flush())
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {})
 }
 start()
+
+/** Retour d'un lien reçu par e-mail : connecté, puis « Mon compte » (avec le choix du nouveau mot de passe si c'est un oubli). */
+async function openLink(link) {
+  await new Promise(r => setTimeout(r, 300))   // l'écran doit être affiché pour montrer le message
+  const expired = 'Ce lien a expiré ou a déjà servi : redemande-le depuis Plus › Mon compte.'
+  if (link.error != null) { ui.say(expired); return }
+  try { await community.fromLink(link) } catch (e) { ui.say(/Pas de connexion/.test(e.message) ? e.message : expired); return }
+  const recovery = link.type === 'recovery'
+  ui.setTab('MORE', { name: 'account', newPassword: recovery })
+  if (!recovery) ui.say(link.type === 'signup' ? 'Adresse validée : tu es connecté.' : 'Tu es connecté.')
+}
 
 /** Un écran qui plante affiche un message (avec retour) au lieu de bloquer tout le site. */
 function Guard({ children }) {

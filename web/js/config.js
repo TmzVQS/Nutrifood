@@ -4,6 +4,6 @@
  * Laissées vides, la fonction n'apparaît pas.
  */
 export const CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: '',
+  supabaseUrl: 'https://gcuvdjpjqsmxuqhumnqb.supabase.co',
+  supabaseKey: 'sb_publishable_4qN0p-hoUqnKvR0CQq9cEA__7FmpV8d',
 }

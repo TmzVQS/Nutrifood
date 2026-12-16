@@ -19,6 +19,7 @@ function message(code, text) {
   if (m.includes('Invalid login')) return 'E-mail ou mot de passe incorrect.'
   if (m.includes('already registered')) return 'Un compte existe déjà avec cet e-mail.'
   if (m.includes('Email not confirmed')) return "Confirme d'abord ton adresse (lien reçu par e-mail)."
+  if (m.includes('should be different')) return "Choisis un mot de passe différent de l'ancien."
   if (m.includes('Password should be')) return 'Mot de passe trop court (6 caractères au moins).'
   if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
   if (m.includes('duplicate key')) return 'Déjà fait.'
@@ -78,6 +79,21 @@ export const community = {
   async signIn(email, password) { await this.session(await this.raw('POST', '/auth/v1/token?grant_type=password', { email, password }, { auth: false }), 'login') },
   /** Envoie le lien « mot de passe oublié » par e-mail. */
   async resetPassword(email) { await this.raw('POST', '/auth/v1/recover', { email }, { auth: false }) },
+  /** Changer de mot de passe (depuis le lien « mot de passe oublié », ou connecté). */
+  async setPassword(password) { await this.raw('PUT', '/auth/v1/user', { password }) },
+  /** Lien reçu par e-mail (validation de l'adresse, mot de passe oublié) : Supabase revient sur le site avec
+   *  la session dans l'adresse (#access_token=…&type=…). La lit et l'efface de l'adresse. */
+  readLink() {
+    const h = new URLSearchParams(location.hash.slice(1))
+    if (!h.has('access_token') && !h.has('error_description')) return null
+    history.replaceState(null, '', location.pathname + location.search)
+    if (!h.has('access_token')) return { error: h.get('error_description') || '' }
+    return { type: h.get('type') || '', access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }
+  },
+  async fromLink(l) {
+    const user = await this.raw('GET', '/auth/v1/user', null, { auth: false, headers: { Authorization: 'Bearer ' + l.access_token } })
+    await this.session({ ...l, user }, 'login')
+  },
   signOut() { store.community = null; store.changed('community'); this.onSignOut?.() },
 
   async session(r, kind) {
