@@ -606,3 +606,65 @@ grant select on public.moderation_log to authenticated;
 grant select, insert, update, delete on public.user_data to authenticated;
 grant select, delete on public.user_data_history to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- =====================================================================================================
+-- Messageries acceptées à l'inscription (pas d'adresses jetables) : seulement les domaines de cette liste.
+-- En ajouter un : insert into allowed_email_domains values ('exemple.fr', 'Nom'); en retirer : delete … where domain = '…'.
+-- Le contrôle se fait sur le serveur (« Before User Created » : Authentication › Hooks › Postgres
+-- › public.hook_before_user_created), et aussi dans l'appli et le site pour un message clair tout de suite.
+-- =====================================================================================================
+create table if not exists public.allowed_email_domains (
+  domain text primary key check (domain = lower(domain) and domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'),
+  provider text not null
+);
+alter table public.allowed_email_domains enable row level security;
+drop policy if exists "domaines lisibles" on public.allowed_email_domains;
+create policy "domaines lisibles" on public.allowed_email_domains for select using (true);
+grant select on public.allowed_email_domains to anon, authenticated;
+
+insert into public.allowed_email_domains (domain, provider) values
+  ('gmail.com', 'Gmail'), ('googlemail.com', 'Gmail'),
+  ('proton.me', 'Proton'), ('protonmail.com', 'Proton'), ('protonmail.ch', 'Proton'), ('pm.me', 'Proton'),
+  ('passmail.net', 'Proton Pass'), ('passmail.com', 'Proton Pass'), ('passinbox.com', 'Proton Pass'), ('passfwd.com', 'Proton Pass'),
+  ('simplelogin.com', 'SimpleLogin'), ('simplelogin.fr', 'SimpleLogin'), ('simplelogin.co', 'SimpleLogin'), ('aleeas.com', 'SimpleLogin'),
+  ('slmails.com', 'SimpleLogin'), ('slmail.me', 'SimpleLogin'), ('silomails.com', 'SimpleLogin'), ('8alias.com', 'SimpleLogin'),
+  ('8shield.net', 'SimpleLogin'), ('dralias.com', 'SimpleLogin'),
+  ('tuta.com', 'Tuta'), ('tuta.io', 'Tuta'), ('tutanota.com', 'Tuta'), ('tutanota.de', 'Tuta'), ('tutamail.com', 'Tuta'), ('keemail.me', 'Tuta'),
+  ('outlook.com', 'Outlook'), ('outlook.fr', 'Outlook'), ('hotmail.com', 'Outlook'), ('hotmail.fr', 'Outlook'),
+  ('live.com', 'Outlook'), ('live.fr', 'Outlook'), ('msn.com', 'Outlook'),
+  ('icloud.com', 'iCloud'), ('me.com', 'iCloud'), ('mac.com', 'iCloud'), ('privaterelay.appleid.com', 'Apple (adresse masquée)'),
+  ('yahoo.com', 'Yahoo'), ('yahoo.fr', 'Yahoo'), ('ymail.com', 'Yahoo'),
+  ('orange.fr', 'Orange'), ('wanadoo.fr', 'Orange'), ('free.fr', 'Free'), ('sfr.fr', 'SFR'), ('neuf.fr', 'SFR'),
+  ('laposte.net', 'La Poste'), ('bbox.fr', 'Bouygues'),
+  ('gmx.fr', 'GMX'), ('gmx.com', 'GMX'), ('gmx.de', 'GMX'), ('mailbox.org', 'Mailbox.org'), ('posteo.de', 'Posteo'), ('posteo.net', 'Posteo'),
+  ('fastmail.com', 'Fastmail'), ('duck.com', 'DuckDuckGo (alias)'), ('mozmail.com', 'Firefox Relay (alias)')
+on conflict (domain) do nothing;
+
+create or replace function public.email_allowed(email text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.allowed_email_domains where domain = lower(split_part(trim(email), '@', 2)))
+$$;
+grant execute on function public.email_allowed(text) to anon, authenticated;
+
+-- Appelé par Supabase avant chaque création de compte (à activer une fois dans Authentication › Hooks)
+create or replace function public.hook_before_user_created(event jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.email_allowed(event -> 'user' ->> 'email') then return '{}'::jsonb; end if;
+  return jsonb_build_object('error', jsonb_build_object('http_code', 400,
+    'message', 'Adresse e-mail non acceptée : utilise une messagerie reconnue (Gmail, Outlook, iCloud, Proton, Orange…), pas une adresse jetable.'));
+end $$;
+revoke all on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
+grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
+
+-- Même règle quand quelqu'un change d'adresse e-mail
+create or replace function public.check_email_change() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.email is distinct from old.email and new.email is not null and not public.email_allowed(new.email) then
+    raise exception 'Adresse e-mail non acceptée';
+  end if;
+  return new;
+end $$;
+drop trigger if exists check_email_change on auth.users;
+create trigger check_email_change before update of email on auth.users for each row execute function public.check_email_change();

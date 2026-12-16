@@ -9,7 +9,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
   - `PantryTest` → `app/build/pantry.txt` (placard : « riz seul » ne doit rien proposer qui manque).
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (16/12/2026) — dernière version publiée : 1.1.33
+## État (16/12/2026) — dernière version publiée : 1.1.34
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.
@@ -17,7 +17,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Placard « uniquement ce que j'ai » (1.1.22) et retour arrière qui garde l'écran (1.1.23) : faits.
 
 ## En attente de l'utilisateur
-- **Comptes et recettes communautaires (Supabase, gratuit)** : EN SERVICE depuis 1.1.33. Projet « TmzVQS's Project » (id `gcuvdjpjqsmxuqhumnqb`, Irlande), adresse + clé publishable dans `gradle.properties` et `web/js/config.js`. Schéma v2 `tools/supabase/schema.sql` appliqué (relançable ; il accorde explicitement les droits des tables car les nouveaux projets Supabase n'en donnent plus par défaut). Auth : Site URL = adresse du site, liens d'e-mail gérés par le site (`community.readLink`, nouveau mot de passe dans Mon compte). Mode d'emploi : `tools/supabase/LISEZMOI.md`.
+- **Comptes et recettes communautaires (Supabase, gratuit)** : EN SERVICE depuis 1.1.33. Projet « TmzVQS's Project » (id `gcuvdjpjqsmxuqhumnqb`, Irlande), adresse + clé publishable dans `gradle.properties` et `web/js/config.js`. Schéma v2 `tools/supabase/schema.sql` appliqué (avec la liste des messageries acceptées `allowed_email_domains` et le crochet « Before User Created » activé) (relançable ; il accorde explicitement les droits des tables car les nouveaux projets Supabase n'en donnent plus par défaut). Auth : Site URL = adresse du site, liens d'e-mail gérés par le site (`community.readLink`, nouveau mot de passe dans Mon compte). Mode d'emploi : `tools/supabase/LISEZMOI.md`.
   - Ne jamais utiliser ni demander la clé service_role/secret (sauf restauration, faite par l'utilisateur).
   - Reste à l'utilisateur : envoi d'e-mails (SMTP Brevo/Resend : sans lui Supabase n'écrit qu'aux membres de l'équipe), se mettre admin (profiles.role), mot de passe de la base dans le trousseau pour les sauvegardes.
   - Sauvegardes sur le Mac vers le NAS : `scripts/supabase/sauvegarde-base.sh`, `restaurer-base.sh`, `sauvegarde-auto.sh installer` (LaunchAgent `com.tmzvqs.nutrifood.sauvegarde-base`, 4 h 15). Secrets dans le trousseau (créés par l'utilisateur, ne jamais lancer `security find-generic-password` soi-même).

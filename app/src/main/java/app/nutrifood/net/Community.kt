@@ -68,6 +68,9 @@ class Community(context: Context) {
     suspend fun signUp(email: String, password: String, pseudo: String): Boolean = io {
         require(PSEUDO.matches(pseudo)) { "Pseudo : 3 à 24 lettres, chiffres, espace, _ . -" }
         if (pseudoTaken(pseudo)) throw IOException("Ce pseudo est déjà pris.")
+        // Seulement les messageries reconnues (liste sur le serveur : allowed_email_domains), pas d'adresses jetables
+        if (raw("POST", "/rest/v1/rpc/email_allowed", JSONObject().put("email", email.trim()).toString(), auth = false).trim() != "true")
+            throw IOException("Adresse e-mail non acceptée : utilise une messagerie reconnue (Gmail, Outlook, iCloud, Proton, Orange…), pas une adresse jetable.")
         val meta = JSONObject().put("pseudo", pseudo).put("terms", TERMS_VERSION.toString())
         val r = call("POST", "/auth/v1/signup", JSONObject().put("email", email).put("password", password).put("data", meta), auth = false)
         if (r.optString("access_token").isEmpty()) false else { session(r, "signup"); true }
@@ -342,7 +345,7 @@ class Community(context: Context) {
             "duplicate key" in m && "pseudo" in m -> "Ce pseudo est déjà pris."
             "duplicate key" in m -> "Déjà fait."
             "row-level security" in m -> "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
-            "Réservé" in m -> m
+            "Réservé" in m || "non acceptée" in m -> m
             code == 429 -> "Trop de tentatives, réessaie dans un moment."
             else -> "Erreur du serveur ($code)" + (if (m.isNotBlank()) " : $m" else "")
         }

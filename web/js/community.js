@@ -24,7 +24,7 @@ function message(code, text) {
   if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
   if (m.includes('duplicate key')) return 'Déjà fait.'
   if (m.includes('row-level security')) return "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
-  if (m.includes('Réservé')) return m
+  if (m.includes('Réservé') || m.includes('non acceptée')) return m
   if (code === 429) return 'Trop de tentatives, réessaie dans un moment.'
   return `Erreur du serveur (${code})` + (m ? ' : ' + m : '')
 }
@@ -68,6 +68,8 @@ export const community = {
     pseudo = pseudo.trim()
     if (!PSEUDO.test(pseudo)) throw new Error('Pseudo : 3 à 24 lettres, chiffres, espace, _ . -')
     if (!(await this.pseudoFree(pseudo))) throw new Error('Ce pseudo est déjà pris.')
+    // Seulement les messageries reconnues (liste sur le serveur : allowed_email_domains), pas d'adresses jetables
+    if ((await this.rpc('email_allowed', { email: email.trim() }, { auth: false })) !== true) throw new Error('Adresse e-mail non acceptée : utilise une messagerie reconnue (Gmail, Outlook, iCloud, Proton, Orange…), pas une adresse jetable.')
     const r = await this.raw('POST', '/auth/v1/signup', { email, password, data: { pseudo, terms: String(TERMS_VERSION) } }, { auth: false })
     if (!r.access_token) return false
     await this.session(r, 'signup'); return true
