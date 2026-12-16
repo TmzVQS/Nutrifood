@@ -95,7 +95,8 @@ fun CommunityScreen(vm: AppViewModel) {
     var busy by remember { mutableStateOf(false) }
     var end by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var login by remember { mutableStateOf(false) }
+    var login by remember { mutableStateOf(vm.openLogin) }
+    LaunchedEffect(Unit) { vm.openLogin = false }
     var open by remember { mutableStateOf<Community.Shared?>(null) }
     val scope = rememberCoroutineScope()
     fun load(reset: Boolean) {
@@ -120,9 +121,13 @@ fun CommunityScreen(vm: AppViewModel) {
                 FilterChip(sort == s, { sort = s }, label = { Text(s.label) })
             }
         }
-        Text(account?.let { "Connecté : ${it.pseudo}. Pour partager une de tes recettes : Mes recettes › la recette › « Publier »." }
-            ?: "Parcourir est libre. Pour publier, aimer, noter ou commenter, crée un compte (e-mail + pseudo) avec l'icône en haut.",
+        if (account != null) Text("Connecté : ${account!!.pseudo}. Pour partager une de tes recettes : Mes recettes › la recette › « Publier ».",
             fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 4.dp))
+        else Row(Modifier.fillMaxWidth().padding(16.dp, 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Parcourir est libre. Pour publier, aimer, noter, commenter ou corriger une recette, il faut un compte.",
+                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f).padding(end = 8.dp))
+            Button(onClick = { login = true }) { Text("Se connecter") }
+        }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Hint(it) }
         LazyColumn(Modifier.weight(1f)) {
@@ -325,7 +330,7 @@ fun AccountDialog(vm: AppViewModel, onDone: () -> Unit) {
     AlertDialog(onDismissRequest = onDone, title = { Text(when (mode) { "create" -> "Créer un compte"; "reset" -> "Mot de passe oublié"; else -> "Se connecter" }) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (mode != "reset") Text("Facultatif : Nutrifood marche sans compte. Il sert à partager, aimer, noter et commenter des recettes.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (mode != "reset") Text("Facultatif : Nutrifood marche sans compte. Il sert à partager, aimer, noter, commenter et corriger des recettes.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(email, { email = it.trim(); error = null }, label = { Text("E-mail") }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                 if (create) OutlinedTextField(pseudo, { pseudo = it.take(24); error = null }, label = { Text("Pseudo (visible par tous)") }, singleLine = true)
@@ -615,8 +620,8 @@ fun SuggestScreen(vm: AppViewModel, id: String) {
             Text("« ${r.title} » · ta proposition sera relue avant d'être appliquée${if (r.id.startsWith("c-")) "" else ", pour tout le monde"}.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (c.account == null) {
-                Text("Pour proposer une correction, connecte-toi ou crée un compte (gratuit) : l'icône de compte en haut de l'écran Communauté.")
-                Button(onClick = { vm.back(); vm.push(Screen.Community) }) { Text("Aller à la communauté") }
+                Text("Pour proposer une correction, connecte-toi ou crée un compte (gratuit, un e-mail et un pseudo).")
+                Button(onClick = { vm.openLogin = true; vm.back(); vm.push(Screen.Community) }) { Text("Se connecter ou créer un compte") }
                 return@Column
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

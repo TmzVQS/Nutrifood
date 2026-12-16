@@ -75,6 +75,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val updater: Updater get() = app.updater
 
     var tab by mutableStateOf(Tab.RECIPES)
+    /** Ouvrir directement la connexion en arrivant sur l'écran Communauté. */
+    var openLogin by mutableStateOf(false)
     val stack = mutableStateListOf<Screen>()
     val current: Screen? get() = stack.lastOrNull()
 

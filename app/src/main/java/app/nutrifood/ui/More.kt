@@ -223,6 +223,13 @@ fun MoreScreen(vm: AppViewModel) {
             MenuRow(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
             MenuRow(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
             if (vm.app.community.available) MenuRow(Icons.Rounded.Groups, Nutri.teal(), "Recettes de la communauté", "Celles des autres utilisateurs, et partager les tiennes") { vm.push(Screen.Community) }
+            if (vm.app.community.available) {
+                val acc = vm.app.community.account
+                MenuRow(Icons.Rounded.Person, Nutri.teal(), if (acc != null) "Mon compte · ${acc.pseudo}" else "Se connecter ou créer un compte",
+                    if (acc != null) "Pseudo, déconnexion, mes données sur le serveur" else "Gratuit : publier, commenter, proposer des corrections") {
+                    vm.openLogin = true; vm.push(Screen.Community)
+                }
+            }
         }
         SectionLabel("L'appli")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
