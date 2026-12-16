@@ -42,8 +42,8 @@ a { color: var(--primary); }
 img { display: block; }
 h1, h2, h3 { margin: 0; }
 .muted { color: var(--on-variant); }
-.small { font-size: 13px; }
-.xsmall { font-size: 12px; }
+.small { font-size: 14px; }
+.xsmall { font-size: 13px; }
 .err { color: var(--error); }
 .primary { color: var(--primary); }
 .bold { font-weight: 600; }
@@ -61,9 +61,9 @@ h1, h2, h3 { margin: 0; }
 /* ---------------------------------------------------------------- structure */
 .app { min-height: 100%; display: flex; }
 .main { flex: 1; min-width: 0; display: flex; justify-content: center; }
-.page { width: 100%; max-width: 720px; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px); padding-top: var(--safe-t); }
+.page { width: 100%; max-width: 720px; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px + var(--kb, 0px)); padding-top: var(--safe-t); }
 .page.wide { max-width: 1180px; }
-.page.full { padding-bottom: calc(96px + var(--safe-b)); }
+.page.full { padding-bottom: calc(96px + var(--safe-b) + var(--kb, 0px)); }
 
 .bottomnav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around;
@@ -71,7 +71,7 @@ h1, h2, h3 { margin: 0; }
 }
 .bottomnav button {
   flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
-  font-size: 12px; font-weight: 500; color: var(--on-variant); padding: 0; cursor: pointer; max-width: 120px;
+  font-size: 13px; font-weight: 500; color: var(--on-variant); padding: 0; cursor: pointer; max-width: 120px;
 }
 .bottomnav .pill { width: 60px; height: 30px; border-radius: 16px; display: grid; place-items: center; transition: background .2s; }
 .bottomnav button.on { color: var(--primary); font-weight: 600; }
@@ -98,8 +98,8 @@ h1, h2, h3 { margin: 0; }
 }
 
 /* ---------------------------------------------------------------- titres */
-.screen-title { display: flex; align-items: center; padding: 16px 8px 4px 20px; gap: 4px; }
-.screen-title h1 { font-size: 30px; font-weight: 700; flex: 1; letter-spacing: -.01em; }
+.screen-title { display: flex; align-items: center; flex-wrap: wrap; padding: 16px 16px 4px 20px; gap: 8px; }
+.screen-title h1 { font-size: 30px; font-weight: 700; flex: 1 1 auto; letter-spacing: -.01em; }
 .topbar {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px; min-height: 56px;
   padding: calc(4px + var(--safe-t)) 4px 4px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -174,8 +174,8 @@ h1, h2, h3 { margin: 0; }
 .badge.sm { width: 36px; height: 36px; }
 .menu-row { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 18px; cursor: pointer; }
 .menu-row:hover { background: var(--c-low); }
-.menu-row .t { font-size: 16px; font-weight: 500; }
-.menu-row .s { font-size: 13px; color: var(--on-variant); }
+.menu-row .t { font-size: 17px; font-weight: 600; }
+.menu-row .s { font-size: 14px; color: var(--on-variant); }
 
 /* ---------------------------------------------------------------- choix */
 .segmented { display: flex; background: var(--c-high); border-radius: 50px; padding: 3px; }
@@ -245,7 +245,7 @@ h1, h2, h3 { margin: 0; }
 .step .txt { font-size: 16px; line-height: 1.45; flex: 1; }
 .subhead { font-weight: 600; margin-top: 10px; }
 .bottom-actions {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; justify-content: center;
+  position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 15; display: flex; justify-content: center;
   background: var(--bg); border-top: 1px solid var(--outline-v); padding: 10px 16px calc(10px + var(--safe-b));
 }
 .bottom-actions > div { display: flex; gap: 10px; width: 100%; max-width: 720px; }
@@ -340,9 +340,9 @@ h1, h2, h3 { margin: 0; }
 }
 
 /* ---------------------------------------------------------------- fenêtres */
-.scrim { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .4); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+.scrim { position: fixed; inset: 0 0 var(--kb, 0px) 0; z-index: 50; background: rgb(0 0 0 / .4); display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
 .dialog {
-  background: var(--c-low); width: 100%; max-width: 560px; max-height: 88dvh; display: flex; flex-direction: column;
+  background: var(--c-low); width: 100%; max-width: 560px; max-height: min(88dvh, calc(var(--vvh, 100dvh) - 12px)); display: flex; flex-direction: column;
   border-radius: 28px 28px 0 0; padding: 22px 22px calc(14px + var(--safe-b)); animation: up .2s ease-out;
 }
 .dialog h3 { font-size: 22px; font-weight: 500; margin-bottom: 14px; }
@@ -559,3 +559,21 @@ h1, h2, h3 { margin: 0; }
 .sugg-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sugg-photos figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .sugg-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--c-high); }
+
+/* Boutons d'en-tête écrits en toutes lettres (compte, statistiques, partager…) */
+.head-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.head-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; cursor: pointer;
+  border: 1px solid var(--outline-v); background: var(--c-lowest); color: var(--on-bg); font-weight: 600; font-size: 15px; white-space: nowrap;
+}
+.head-btn:hover { background: var(--c-high); }
+.head-btn.account-btn { border-color: var(--primary); color: var(--primary); }
+.head-btn.account-btn.on { background: var(--primary-c); color: var(--on-primary-c); border-color: transparent; }
+/* Mode d'emploi */
+.help p { line-height: 1.55; }
+.help-card { margin: 12px 0; }
+.help-card h3 { font-size: 19px; font-weight: 700; margin: 6px 0 4px; }
+.help-card p { margin: 4px 0; font-size: 16px; }
+/* Clavier ouvert sur téléphone : la barre d'onglets s'efface (comme dans une appli) pour laisser la place au champ */
+@media (pointer: coarse) { html.typing .bottomnav { display: none; } html.typing .bottom-actions { padding-bottom: 10px; } }
+.snack { margin-bottom: var(--kb, 0px); }

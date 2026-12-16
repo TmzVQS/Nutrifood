@@ -282,12 +282,12 @@ function ConnectionsCard() {
   useEffect(() => { if (open && !list) community.myConnections().then(setList).catch(e => { ui.say(e.message); setList([]) }) }, [open])
   const device = ua => !ua ? '' : /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac OS/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Autre'
   return html`<div class="card">
-    <div class="row"><${Badge} n="locate" color=${C.violet} /><div class="grow"><div class="bold">Mes connexions</div><div class="xsmall muted">Date, adresse IP et appareil · gardées 12 mois, pour la sécurité</div></div>
-      <button class="btn text" onClick=${() => setOpen(!open)}>${open ? 'Masquer' : 'Voir'}</button></div>
+    <div class="row"><${Badge} n="locate" color=${C.violet} /><div class="grow"><div class="bold">Historique des connexions</div><div class="xsmall muted">Pour vérifier que personne d'autre n'utilise ton compte : date, appareil, adresse IP (gardées 12 mois)</div></div>
+      <button class="btn text" onClick=${() => setOpen(!open)}>${open ? 'Masquer' : 'Afficher'}</button></div>
     ${open && (list == null ? html`<${Spinner} size=${22} />` : !list.length ? html`<p class="small muted">Aucune connexion notée.</p>`
       : html`<div class="conn-list">${list.map((c, i) => html`<div class="conn" key=${i}><span>${when(c.created_at)}</span><span class="muted">${{ signup: 'inscription', login: 'connexion', open: 'ouverture' }[c.kind]}</span>
         <span class="mono">${c.ip || '—'}</span><span class="muted">${[c.client, device(c.user_agent)].filter(Boolean).join(' · ')}</span></div>`)}</div>
-        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe (Se déconnecter › Mot de passe oublié).</p>`)}
+        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe (bouton « Changer de mot de passe » plus haut).</p>`)}
   </div>`
 }
 

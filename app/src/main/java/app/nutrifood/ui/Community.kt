@@ -368,7 +368,7 @@ fun AccountDialog(vm: AppViewModel, onDone: () -> Unit) {
                     }.onFailure { error = friendly(it) }
                     busy = false
                 }
-            }) { Text(when (mode) { "create" -> "Créer"; "reset" -> "Envoyer le lien"; else -> "Connexion" }) }
+            }) { Text(if (busy) "Un instant…" else when (mode) { "create" -> "Créer"; "reset" -> "Envoyer le lien"; else -> "Connexion" }) }
         },
         dismissButton = { TextButton(onClick = onDone) { Text("Annuler") } })
 }
@@ -415,13 +415,13 @@ private fun MyAccountDialog(vm: AppViewModel, me: Community.Account, onChanged: 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Mes connexions", fontWeight = FontWeight.Medium)
-                        Text("Date, adresse IP, appareil · gardées 12 mois, pour la sécurité", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Historique des connexions", fontWeight = FontWeight.Medium)
+                        Text("Pour vérifier que personne d'autre n'utilise ton compte : date, appareil, adresse IP (gardées 12 mois)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = {
                         showConnections = !showConnections
                         if (showConnections && connections == null) scope.launch { connections = runCatching { c.myConnections() }.getOrElse { vm.say(friendly(it)); emptyList() } }
-                    }) { Text(if (showConnections) "Masquer" else "Voir") }
+                    }) { Text(if (showConnections) "Masquer" else "Afficher") }
                 }
                 if (showConnections) {
                     if (connections == null) LinearProgressIndicator(Modifier.fillMaxWidth())

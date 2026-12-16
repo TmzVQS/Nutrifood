@@ -1,6 +1,8 @@
 /* Les petites briques visuelles de Nutrifood (ui/Kit.kt) : icônes, cartes, pastilles, anneau, barres, fenêtres. */
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
 import { imageUrl, kindLook } from '../core.js'
+import { community } from '../community.js'
+import { ui } from '../app-state.js'
 
 export { html }
 
@@ -22,6 +24,7 @@ const P = {
   share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
   edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17.2v.1"/>',
   person: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
   book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/>',
@@ -87,8 +90,22 @@ export function EmojiBadge({ emoji, color, size = 42 }) {
   return html`<div class="badge" style=${`width:${size}px;height:${size}px;background:${tint(color)};font-size:${size * 0.45}px`}>${emoji}</div>`
 }
 
+/** Titre d'un onglet ; à droite, ses boutons puis, partout au même endroit, le bouton du compte. */
 export function ScreenTitle({ title, children }) {
-  return html`<div class="screen-title"><h1>${title}</h1>${children}</div>`
+  return html`<div class="screen-title"><h1>${title}</h1><div class="head-actions">${children}<${AccountButton} /></div></div>`
+}
+
+/** Bouton écrit en toutes lettres (icône + mot), plus clair qu'une icône seule. */
+export function HeadBtn({ n, label, onClick }) {
+  return html`<button class="head-btn" onClick=${onClick}><${Icon} n=${n} size=${20} /><span>${label}</span></button>`
+}
+
+/** « Se connecter » ou « Mon compte » : toujours en haut à droite des onglets. */
+export function AccountButton() {
+  if (!community.available) return null
+  const a = community.account
+  return html`<button class=${'head-btn account-btn' + (a ? ' on' : '')} onClick=${() => ui.push({ name: 'account' })} title=${a ? 'Mon compte (' + a.pseudo + ')' : 'Se connecter ou créer un compte (facultatif)'}>
+    <${Icon} n="person" size=${20} /><span>${a ? 'Mon compte' : 'Se connecter'}</span></button>`
 }
 
 export function TopBar({ title, onBack, children }) {

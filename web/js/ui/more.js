@@ -16,31 +16,69 @@ import {
 
 export function MoreScreen() {
   const [report, setReport] = useState(false)
+  const me = community.available ? community.account : null
   return html`<div class="page">
     <${ScreenTitle} title="Plus" />
     <div class="more-grid pad">
-      <div><div class="section-label">Moi</div>
+      ${community.available && html`<div><div class="section-label">Mon compte</div>
         <div class="card" style="padding:4px">
-          <${MenuRow} n="person" color=${C.teal} title="Mon profil et objectifs" subtitle="Poids, objectif (perdre, garder, muscle), allergies, régime" onClick=${() => ui.push({ name: 'profile' })} />
+          <${MenuRow} n="person" color=${C.primary} title=${me ? 'Mon compte · ' + me.pseudo : 'Se connecter ou créer un compte'}
+            subtitle=${me ? 'Pseudo, mot de passe, mes données sur le serveur' : "Facultatif : pour partager des recettes et retrouver mes données ailleurs"} onClick=${() => ui.push({ name: 'account' })} />
+        </div></div>`}
+      <div><div class="section-label">Ma santé</div>
+        <div class="card" style="padding:4px">
+          <${MenuRow} n="flag" color=${C.teal} title="Mes objectifs" subtitle="Poids, taille, objectif, allergies, régime" onClick=${() => ui.push({ name: 'profile' })} />
           <${MenuRow} n="bulb" color=${C.secondary} title="Conseils pour mon objectif" subtitle="Ce qui manque, idées de repas, aliments à privilégier" onClick=${() => ui.push({ name: 'advice' })} />
-          <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" subtitle="Jour, semaine, mois, année : évolution et comparaisons" onClick=${() => ui.push({ name: 'stats' })} />
-          <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" subtitle="Ce que tu as mangé, sur la période de ton choix, à imprimer ou en PDF" onClick=${() => setReport(true)} />
+          <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" subtitle="Ce que j'ai mangé par jour, semaine, mois, année" onClick=${() => ui.push({ name: 'stats' })} />
+          <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" subtitle="Ce que j'ai mangé, à imprimer ou en PDF" onClick=${() => setReport(true)} />
         </div></div>
       <div><div class="section-label">Cuisine</div>
         <div class="card" style="padding:4px">
-          <${MenuRow} n="pantry" color=${C.primary} title="Mon placard" subtitle="Ce que tu as chez toi : trouve quoi cuisiner avec" onClick=${() => ui.push({ name: 'pantry' })} />
-          <${MenuRow} n="calendar" color=${C.violet} title="Ma semaine" subtitle="Repas prévus, et la liste de courses qui va avec" onClick=${() => ui.push({ name: 'week' })} />
-          <${MenuRow} n="book" color=${C.berry} title="Mes recettes" subtitle="Écrire, importer un fichier, exporter" onClick=${() => ui.push({ name: 'myRecipes' })} />
-          ${community.available && html`<${MenuRow} n="users" color=${C.teal} title="Recettes de la communauté" subtitle="Celles des autres utilisateurs, et partager les tiennes" onClick=${() => ui.push({ name: 'community' })} />`}
+          <${MenuRow} n="pantry" color=${C.primary} title="Mon placard" subtitle="Ce que j'ai chez moi : trouver quoi cuisiner avec" onClick=${() => ui.push({ name: 'pantry' })} />
+          <${MenuRow} n="calendar" color=${C.violet} title="Ma semaine" subtitle="Les repas prévus, et la liste de courses qui va avec" onClick=${() => ui.push({ name: 'week' })} />
+          <${MenuRow} n="book" color=${C.berry} title="Mes recettes" subtitle="Écrire mes propres recettes, les importer, les exporter" onClick=${() => ui.push({ name: 'myRecipes' })} />
+          ${community.available && html`<${MenuRow} n="users" color=${C.teal} title="Recettes de la communauté" subtitle="Celles des autres utilisateurs, et partager les miennes" onClick=${() => ui.push({ name: 'community' })} />`}
         </div></div>
-      <div><div class="section-label">Le site</div>
+      <div><div class="section-label">Aide et réglages</div>
         <div class="card" style="padding:4px">
-          ${community.available && html`<${MenuRow} n="person" color=${C.primary} title=${community.account ? 'Mon compte · ' + community.account.pseudo : 'Mon compte (facultatif)'} subtitle="Retrouver mes données partout, les effacer du serveur" onClick=${() => ui.push({ name: 'account' })} />`}
-          <${MenuRow} n="download" color=${C.teal} title="Sauvegarde" subtitle="Enregistrer ou restaurer un fichier (le même que l'appli Android)" onClick=${() => ui.push({ name: 'backup' })} />
-          <${MenuRow} n="info" color=${C.variant} title="À propos et sources" subtitle="Installer sur l'écran d'accueil, données, licences" onClick=${() => ui.push({ name: 'about' })} />
+          <${MenuRow} n="help" color=${C.secondary} title="Comment ça marche ?" subtitle="Le mode d'emploi, simplement, écran par écran" onClick=${() => ui.push({ name: 'help' })} />
+          <${MenuRow} n="download" color=${C.teal} title="Sauvegarde" subtitle="Garder une copie de mes données dans un fichier, ou la remettre" onClick=${() => ui.push({ name: 'backup' })} />
+          <${MenuRow} n="info" color=${C.variant} title="À propos" subtitle="Installer sur l'écran d'accueil, d'où viennent les données, licences" onClick=${() => ui.push({ name: 'about' })} />
         </div></div>
     </div>
     ${report && html`<${ReportDialog} onClose=${() => setReport(false)} />`}
+  </div>`
+}
+
+/** Mode d'emploi en mots simples, pour quelqu'un qui découvre (ou qui utilise peu un téléphone). */
+export function HelpScreen() {
+  const Q = ({ n, color, title, children }) => html`<div class="card help-card"><div class="row" style="gap:12px;align-items:flex-start"><${Badge} n=${n} color=${color} />
+    <div class="grow"><h3>${title}</h3>${children}</div></div></div>`
+  const go = (tab, then) => html`<button class="btn tonal" style="margin-top:10px" onClick=${() => ui.setTab(tab, then)}>Y aller</button>`
+  return html`<div class="page">
+    <${TopBar} title="Comment ça marche ?" onBack=${() => ui.back()} />
+    <div class="pad20 help" style="max-width:720px">
+      <p>Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les boutons du bas de l'écran (sur ordinateur : la colonne de gauche).</p>
+      <p class="small muted">Pas besoin de compte : tout reste sur cet appareil. Pour revenir en arrière, touche la flèche ← en haut à gauche.</p>
+      <${Q} n="book" color=${C.primary} title="Recettes">
+        <p>Tape le nom d'un plat dans la barre de recherche (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as.</p>${go('RECIPES')}</${Q}>
+      <${Q} n="scan" color=${C.teal} title="Scanner">
+        <p>Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé. Si la caméra ne marche pas, touche « Taper les chiffres du code-barres » et écris les chiffres écrits sous les barres.</p>${go('SCAN')}</${Q}>
+      <${Q} n="today" color=${C.secondary} title="Journal">
+        <p>Note ce que tu as mangé dans la journée : touche le bouton + du repas (petit-déjeuner, déjeuner…), cherche l'aliment, indique la quantité. Nutrifood fait le compte des calories pour toi.</p>${go('JOURNAL')}</${Q}>
+      <${Q} n="cart" color=${C.violet} title="Courses">
+        <p>Ta liste de courses. Ajoute un article, et coche-le quand il est dans ton panier. Les ingrédients d'une recette s'ajoutent d'un seul geste depuis la recette.</p>${go('SHOPPING')}</${Q}>
+      <${Q} n="more" color=${C.berry} title="Plus">
+        <p>Tes objectifs (poids, régime), tes statistiques, ton placard, ta semaine de repas, la sauvegarde, et ton compte si tu en veux un.</p>${go('MORE')}</${Q}>
+      ${community.available && html`<${Q} n="person" color=${C.primary} title="Le compte (facultatif)">
+        <p>Le bouton « Se connecter », en haut à droite, sert seulement si tu veux partager des recettes ou retrouver tes données sur un autre téléphone ou ordinateur. Il faut une adresse e-mail et un mot de passe.</p>
+        <button class="btn tonal" style="margin-top:10px" onClick=${() => ui.push({ name: 'account' })}>${community.account ? 'Mon compte' : 'Se connecter ou créer un compte'}</button></${Q}>`}
+      <${Q} n="download" color=${C.teal} title="Ne rien perdre">
+        <p>Tes données sont gardées par ce navigateur. Si tu changes de téléphone ou effaces l'historique du navigateur, elles peuvent disparaître : fais de temps en temps une « Sauvegarde » (Plus › Sauvegarde), ou crée un compte et active l'envoi de tes données.</p></${Q}>
+      <${Q} n="home" color=${C.secondary} title="Ouvrir Nutrifood comme une appli">
+        <p>Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ». Nutrifood aura alors son icône, comme une appli.</p></${Q}>
+      <p class="small muted">Pour grossir le texte : sur ordinateur, appuie sur Ctrl et + (Cmd et + sur Mac) ; sur téléphone, écarte deux doigts sur l'écran ou règle la taille du texte du téléphone.</p>
+    </div>
   </div>`
 }
 
@@ -57,7 +95,7 @@ export function ProfileScreen() {
   const same = suggested && ['kcal', 'proteins', 'carbs', 'fat'].every(k => suggested[k] === goals[k])
   const inRange = (v, a, b) => (v != null && v >= a && v <= b ? v : null)
   return html`<div class="page">
-    <${TopBar} title="Mon profil et objectifs" onBack=${() => ui.back()} />
+    <${TopBar} title="Mes objectifs" onBack=${() => ui.back()} />
     <div class="pad20 form" style="max-width:720px">
       <p class="small muted" style="margin:0">Ces informations restent sur cet appareil. Elles servent à calculer tes objectifs et à adapter les conseils.</p>
       <${Title}>Objectif</${Title}>

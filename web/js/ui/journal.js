@@ -37,7 +37,7 @@ export function JournalScreen() {
   const protLeft = goals.proteins - (total.p ?? 0)
 
   return html`<div class="page wide">
-    <${ScreenTitle} title="Journal"><${IconBtn} n="chart" cls="tint" label="Statistiques" onClick=${() => ui.push({ name: 'stats' })} /></${ScreenTitle}>
+    <${ScreenTitle} title="Journal" />
     <div class="daypick" style="max-width:720px">
       <${IconBtn} n="left" label="Jour précédent" onClick=${() => setDay(D.add(day, -1))} />
       <label class="mid"><span class="primary" style="display:flex"><${Icon} n="calendar" size=${18} /></span>${dayLabel(day)}<${DateInput} value=${day} onChange=${setDay} /></label>
@@ -64,6 +64,7 @@ export function JournalScreen() {
               <div class="b" style=${`height:${h}px;background:${v <= 0 ? 'var(--c-highest)' : d === day ? col : tint(col, 45)}`}></div>
               <div class="l">${D.fmt(d, { weekday: 'narrow' })}</div></div>`
           })}</div>
+          <button class="btn text" style="margin-top:6px;padding-left:4px" onClick=${() => ui.push({ name: 'stats' })}><${Icon} n="chart" size=${18} />Voir mes statistiques</button>
         </div>
         <div class="card secondary-c click" onClick=${() => ui.push({ name: 'advice' })}>
           <div class="row"><${Badge} n="bulb" color=${C.secondary} />

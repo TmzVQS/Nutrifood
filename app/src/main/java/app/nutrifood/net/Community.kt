@@ -98,7 +98,8 @@ class Community(context: Context) {
             .putString("uid", user.getString("id")).putString("email", user.optString("email")).apply()
         loadProfile()
         // Connexion notée sur le serveur (IP lue par le serveur : sécurité, gardée 12 mois)
-        runCatching { rpc("note_connexion", JSONObject().put("kind", kind).put("client", "android")) }
+        // En arrière-plan : la connexion n'attend pas cet envoi
+        Thread { runCatching { rpc("note_connexion", JSONObject().put("kind", kind).put("client", "android")) } }.start()
     }
 
     /** Relit mon profil (pseudo, rôle, conditions acceptées, suspension). Le profil est créé par le serveur à l'inscription. */
@@ -361,15 +362,22 @@ class Community(context: Context) {
 
     private fun call(method: String, path: String, body: JSONObject?, auth: Boolean = true) = JSONObject(raw(method, path, body?.toString(), auth))
 
-    private fun raw(method: String, path: String, json: String?, auth: Boolean = true, body: RequestBody? = null, prefer: String? = null): String {
+    private fun raw(method: String, path: String, json: String?, auth: Boolean = true, body: RequestBody? = null, prefer: String? = null, retried: Boolean = false): String {
+        val tok = if (auth) token() else null
         val b = Request.Builder().url(base + path).header("apikey", key).header("User-Agent", Http.userAgent)
-            .header("Authorization", "Bearer " + ((if (auth) token() else null) ?: key))
+            .header("Authorization", "Bearer " + (tok ?: key))
         if (prefer != null) b.header("Prefer", prefer)
         else if (path.startsWith("/rest/") && method != "GET" && "/rpc/" !in path) b.header("Prefer", "return=minimal")
         val payload = body ?: json?.toRequestBody("application/json".toMediaType())
         b.method(method, payload ?: if (method == "GET" || method == "DELETE") null else ByteArray(0).toRequestBody())
         Http.client.newCall(b.build()).execute().use { r ->
             val text = r.body.string()
+            // Jeton refusé (mot de passe changé ailleurs, session fermée) : on renouvelle une fois, sinon on déconnecte proprement
+            if (r.code == 401 && tok != null) {
+                if (!retried) { prefs.edit().putLong("expires", 0).apply(); return raw(method, path, json, auth, body, prefer, retried = true) }
+                signOut(); throw IOException("Session expirée : reconnecte-toi.")
+            }
+            if (!r.isSuccessful && auth && tok == null && (r.code == 401 || "permission denied" in text)) throw IOException("Connecte-toi d'abord.")
             if (!r.isSuccessful) throw IOException(message(r.code, text))
             return text.ifBlank { "{}" }
         }
@@ -385,7 +393,7 @@ class Community(context: Context) {
             "Password should be" in m -> "Mot de passe trop court (6 caractères au moins)."
             "duplicate key" in m && "pseudo" in m -> "Ce pseudo est déjà pris."
             "duplicate key" in m -> "Déjà fait."
-            code == 401 || "permission denied" in m -> "Connexion expirée : déconnecte-toi puis reconnecte-toi."
+            code == 401 || "permission denied" in m -> "Connexion expirée : reconnecte-toi."
             "row-level security" in m -> "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
             "Réservé" in m || "non acceptée" in m -> m
             code == 429 -> "Trop de tentatives, réessaie dans un moment."

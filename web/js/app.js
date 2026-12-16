@@ -11,18 +11,42 @@ import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen, EditRecipeScr
 import { JournalScreen, AddFoodScreen } from './ui/journal.js'
 import { ScanScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
-import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen } from './ui/more.js'
+import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen, HelpScreen } from './ui/more.js'
 import { StatsScreen, ReportScreen } from './ui/stats.js'
 import { CommunityScreen, AccountScreen, AdminScreen, SuggestScreen } from './ui/community.js'
 import { shortcuts } from './shortcuts.js'
 import { ShortcutsDialog } from './ui/more.js'
 
 applyTheme()
+watchKeyboard()
+
+/** Clavier à l'écran : sa hauteur (--kb) sert à garder au-dessus les boutons du bas, les fenêtres et le champ où l'on écrit. */
+function watchKeyboard() {
+  const root = document.documentElement
+  const typing = () => !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select, [contenteditable]')
+  const vv = window.visualViewport
+  const update = () => {
+    const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0
+    root.style.setProperty('--kb', (typing() && kb > 80 ? kb : 0) + 'px')
+    root.style.setProperty('--vvh', (vv ? vv.height : window.innerHeight) + 'px')
+    root.classList.toggle('typing', typing())
+  }
+  if (vv) { vv.addEventListener('resize', update); vv.addEventListener('scroll', update) }
+  window.addEventListener('resize', update)
+  document.addEventListener('focusin', e => {
+    update()
+    if (!typing() || !matchMedia('(pointer: coarse)').matches) return
+    // Une fois le clavier ouvert, le champ est ramené au milieu de ce qui reste visible
+    setTimeout(() => { update(); e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' }) }, 350)
+  })
+  document.addEventListener('focusout', () => setTimeout(update, 120))
+  update()
+}
 
 const SCREENS = {
   recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
   addFood: AddFoodScreen, product: ProductScreen, stores: StoresScreen,
-  profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen,
+  profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen, help: HelpScreen,
   stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen, suggest: SuggestScreen,
 }
 const TAB_SCREENS = { RECIPES: RecipesScreen, SCAN: ScanScreen, JOURNAL: JournalScreen, SHOPPING: ShoppingScreen, MORE: MoreScreen }
@@ -51,6 +75,7 @@ function App() {
       ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: sc.id })}><${Icon} n=${sc.icon} />${sc.label}</button>`)}
       ${!shortcuts().length && html`<button class="muted" onClick=${() => setEditShortcuts(true)}><${Icon} n="plus" />Ajouter un raccourci</button>`}
       <div style="flex:1"></div>
+      <button class=${cur?.name === 'help' ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: 'help' })}><${Icon} n="help" />Aide</button>
       ${sync.on && html`<div class="sync-state" style="padding:8px 14px"><span class="dot" style=${`background:${sync.state === 'error' ? 'var(--error)' : 'var(--good)'}`}></span>${sync.state === 'error' ? 'Données non envoyées' : 'Données sur mon compte'}</div>`}
     </nav>
     <main class="main"><${Guard} key=${key}><${Screen} ...${cur || {}} /></${Guard}></main>

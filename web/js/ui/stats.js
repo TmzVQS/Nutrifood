@@ -223,7 +223,7 @@ function WeightCard({ weights, from, to }) {
         ${pts.map(x => { const [a, b] = xy(x); return html`<line x1=${a} y1=${b} x2=${a} y2=${b} stroke="var(--teal)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" />` })}</svg>
       <div class="xsmall muted">${n1(min)} – ${n1(max)} kg</div>`
   } else body = html`<div class="small muted">${pts.length === 1 ? `Une seule pesée (${n1(pts[0].kg)} kg le ${dm(pts[0].day)}) : il en faut deux pour voir l'évolution.`
-    : 'Note ton poids dans Plus › Mon profil : chaque changement est gardé ici.'}</div>`
+    : 'Note ton poids dans Plus › Mes objectifs : chaque changement est gardé ici.'}</div>`
   return html`<div class="card stats-card"><${Title} t="Poids" sub=${pts.length ? `${pts.length} pesée${pts.length > 1 ? 's' : ''}` : null} />${body}</div>`
 }
 

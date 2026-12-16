@@ -1,6 +1,6 @@
 /* Recettes : accueil, recherche par nom ou par ingrédients, une recette, mode cuisine, mes recettes. */
 import { html, useState, useMemo, useEffect, useRef } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch } from './kit.js'
+import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle } from './kit.js'
 import { SharedPanel, useSharedRecipe } from './community.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
@@ -61,7 +61,7 @@ export function RecipesScreen() {
   useEffect(() => { if (!home) window.scrollTo(0, 0) }, [resetKey])
 
   return html`<div class="page wide">
-    <div class="screen-title"><h1>Recettes</h1><${IconBtn} n="person" label="Mon profil et objectifs" onClick=${() => ui.push({ name: 'profile' })} /></div>
+    <${ScreenTitle} title="Recettes" />
     <div class="pad" style="padding-top:10px;padding-bottom:10px;max-width:720px">
       <${Segmented} options=${[[false, 'Par nom'], [true, 'Avec mes ingrédients']]} value=${s.byIngredients} onChange=${v => set({ byIngredients: v, query: '' })} />
     </div>

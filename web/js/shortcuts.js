@@ -8,7 +8,7 @@ export const SHORTCUTS = [
   { id: 'week', label: 'Ma semaine', icon: 'calendar' },
   { id: 'community', label: 'Communauté', icon: 'users', when: () => community.available },
   { id: 'myRecipes', label: 'Mes recettes', icon: 'book' },
-  { id: 'profile', label: 'Profil et objectifs', icon: 'person' },
+  { id: 'profile', label: 'Mes objectifs', icon: 'flag' },
   { id: 'advice', label: 'Conseils', icon: 'bulb' },
   { id: 'account', label: 'Mon compte', icon: 'person', when: () => community.available },
   { id: 'backup', label: 'Sauvegarde', icon: 'download' },

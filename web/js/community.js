@@ -23,7 +23,7 @@ function message(code, text) {
   if (m.includes('Password should be')) return 'Mot de passe trop court (6 caractères au moins).'
   if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
   if (m.includes('duplicate key')) return 'Déjà fait.'
-  if (code === 401 || m.includes('permission denied')) return 'Connexion expirée : déconnecte-toi puis reconnecte-toi.'
+  if (code === 401 || m.includes('permission denied')) return 'Connexion expirée : reconnecte-toi.'
   if (m.includes('row-level security')) return "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
   if (m.includes('Réservé') || m.includes('non acceptée')) return m
   if (code === 429) return 'Trop de tentatives, réessaie dans un moment.'
@@ -47,7 +47,7 @@ export const community = {
   get staff() { const r = this.account?.role; return r === 'moderator' || r === 'admin' },
   client: 'site',
 
-  async raw(method, path, body, { auth = true, type = 'application/json', prefer = null, headers: extra = {} } = {}) {
+  async raw(method, path, body, { auth = true, type = 'application/json', prefer = null, headers: extra = {}, retried = false } = {}) {
     if (!this.available) throw new Error('Partage de recettes pas encore activé.')
     const token = auth ? await this.token() : null
     const headers = { apikey: key, Authorization: 'Bearer ' + (token || key), ...extra }
@@ -57,6 +57,13 @@ export const community = {
     let r
     try { r = await fetch(base + path, { method, headers, body: body == null ? undefined : (type === 'application/json' ? JSON.stringify(body) : body) }) } catch { throw new Error('Pas de connexion au serveur.') }
     const text = await r.text()
+    // Jeton refusé (mot de passe changé ailleurs, session fermée) : on renouvelle une fois, sinon on déconnecte proprement
+    if (r.status === 401 && token && !retried) {
+      if (store.community) { store.community = { ...store.community, expires: 0 } }
+      return this.raw(method, path, body, { auth, type, prefer, headers: extra, retried: true })
+    }
+    if (r.status === 401 && token) { this.signOut(); throw new Error('Session expirée : reconnecte-toi.') }
+    if (!r.ok && auth && !token && (r.status === 401 || text.includes('permission denied'))) throw new Error("Connecte-toi d'abord.")
     if (!r.ok) throw new Error(message(r.status, text))
     try { return text ? JSON.parse(text) : {} } catch { return {} }
   },

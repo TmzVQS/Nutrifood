@@ -1,6 +1,6 @@
 /* Courses : la liste, et « Où faire mes courses ? » (magasins proches et disponibilité habituelle des articles). */
 import { html, useState, useEffect, useMemo } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, Badge, EmojiBadge, Bar, Dialog, ScreenTitle, TopBar, Spinner } from './kit.js'
+import { Icon, IconBtn, C, Badge, EmojiBadge, Bar, Dialog, ScreenTitle, TopBar, Spinner, HeadBtn } from './kit.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { Chains, itemNameOf, distanceKm, fr1 } from '../core.js'
@@ -19,7 +19,7 @@ export function ShoppingScreen() {
   for (const i of todo) { const k = i.recipe ?? null; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i) }
   const ordered = [...groups].sort((a, b) => (a[0] == null) - (b[0] == null))
   return html`<div class="page">
-    <${ScreenTitle} title="Courses">${items.length > 0 && html`<${IconBtn} n="share" cls="tint" label="Partager la liste" onClick=${share} />`}</${ScreenTitle}>
+    <${ScreenTitle} title="Courses">${items.length > 0 && html`<${HeadBtn} n="share" label="Partager" onClick=${share} />`}</${ScreenTitle}>
     <div class="col pad">
       <div class="row">
         <div class="search grow"><span class="primary" style="display:flex"><${Icon} n="cartplus" /></span>

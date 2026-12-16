@@ -137,7 +137,6 @@ export function ScanScreen() {
   return html`<div class="page wide">
     <${ScreenTitle} title="Scanner">
       ${on && hasTorch && html`<${IconBtn} n="flash" label=${torch ? 'Éteindre la lampe' : 'Allumer la lampe'} fill=${torch} onClick=${() => setTorch(!torch)} />`}
-      <button class="btn text" onClick=${() => setManual(true)}>Taper le code</button>
     </${ScreenTitle}>
     ${on && !ui.current ? html`<${Camera} torch=${torch} onTorchAvailable=${setHasTorch} onCode=${c => ui.onBarcode(c)} />`
       : html`<div class="camera"><div class="msg">Nutrifood a besoin de la caméra pour lire les codes-barres. Les images restent sur ton appareil.
@@ -145,6 +144,7 @@ export function ScanScreen() {
     <p class=${'small pad20 ' + (slow ? 'primary' : 'muted')} style="margin:0">${slow
       ? "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
       : "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule."}</p>
+    <div class="pad20" style="padding-top:10px"><button class="btn outline" onClick=${() => setManual(true)}><${Icon} n="edit" size=${18} />Taper les chiffres du code-barres</button></div>
     ${history.length > 0 && html`<div class="section">Déjà scannés</div>
       <div class="rlist grid">${history.map(([p, fav]) => html`<${ProductRow} key=${p.b} p=${p} fav=${fav} />`)}</div>`}
     ${manual && html`<${ManualDialog} onClose=${() => setManual(false)} />`}

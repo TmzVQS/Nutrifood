@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -115,11 +117,11 @@ private fun App(vm: AppViewModel) {
         },
     ) { pad ->
         // Grand écran (pliant ouvert, tablette) : contenu centré, pas plus large qu'un grand téléphone
-        Box(Modifier.fillMaxSize().padding(pad), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
         Box(Modifier.widthIn(max = androidx.compose.ui.unit.Dp(720f)).fillMaxSize().then(
             if (current == null) Modifier.statusBarsPadding()
             else if (current is Screen.RecipeView || current is Screen.Cook) Modifier
-            else Modifier.navigationBarsPadding())) {
+            else Modifier.navigationBarsPadding()).imePadding()) {   // le clavier ne cache jamais le bas de l'écran
             // Chaque écran garde son état (recherche, ingrédients, défilement) quand on y revient avec « retour »
             stateHolder.SaveableStateProvider(current?.let { "s${vm.stack.size}:$it" } ?: "tab:${vm.tab}") {
             when (current) {
