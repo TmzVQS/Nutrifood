@@ -718,6 +718,9 @@ function SuggestionCard({ sg, reload }) {
       : keys.map(k => html`<div class="sugg-field" key=${k}><div class="xsmall bold">${FIELDS[k]}</div>
         <${Diff} before=${current ? asText(k, current[k]) : ''} after=${asText(k, sg.data[k])} /></div>`)}
     ${sg.reply && html`<p class="xsmall muted" style="margin:0">Réponse : ${sg.reply}</p>`}
+    ${sg.status !== 'pending' && community.admin && html`<div class="row wrap admin-actions"><button class="btn text" disabled=${busy} onClick=${async () => {
+      setBusy(true); try { await community.deleteSuggestion(sg.id); ui.say('Proposition effacée de l\'historique'); reload() } catch (e) { ui.say(e.message) } setBusy(false)
+    }}>Effacer de l'historique</button></div>`}
     ${sg.status === 'pending' && html`
       <label class="field" style="margin:0"><span class="lab">Réponse à l'auteur (facultatif)</span><input maxlength="300" value=${reply} onInput=${e => setReply(e.target.value)} /></label>
       <div class="row wrap admin-actions">

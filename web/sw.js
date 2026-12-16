@@ -2,7 +2,7 @@
  * Nutrifood hors connexion : le site, les recettes et la table Ciqual sont gardés dans le navigateur.
  * VERSION et FILES sont écrits par tools/build-data.mjs (à relancer après chaque modification du site).
  */
-const VERSION = '743244af4239'
+const VERSION = '55141e898b51'
 const FILES = ["./","confidentialite.html","css/app.css","data/ciqual.tsv.gz","data/facts.json.gz","data/recipes-alias.json","data/recipes.json.gz","icons/favicon.svg","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","js/aliases.gen.js","js/app-state.js","js/app.js","js/community.js","js/config.js","js/core.js","js/data.js","js/shortcuts.js","js/store.js","js/sync.js","js/theme.js","js/ui/community.js","js/ui/journal.js","js/ui/kit.js","js/ui/more.js","js/ui/recipes.js","js/ui/scan.js","js/ui/shopping.js","js/ui/stats.js","js/vendor/preact-htm.js","js/vendor/zxing.min.js","manifest.webmanifest"]
 const SHELL = 'nutrifood-' + VERSION
 const IMAGES = 'nutrifood-images'

@@ -912,6 +912,16 @@ end $$;
 revoke all on function public.admin_suggestions(boolean), public.handle_suggestion(uuid, boolean, text), public.reset_base_override(text) from public, anon;
 grant execute on function public.admin_suggestions(boolean), public.handle_suggestion(uuid, boolean, text), public.reset_base_override(text) to authenticated;
 
+-- Effacer une proposition (déjà traitée, ou de test) de l'historique ; la correction acceptée reste appliquée
+create or replace function public.admin_delete_suggestion(suggestion_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Réservé aux administrateurs'; end if;
+  delete from suggestions where id = suggestion_id;
+end $$;
+revoke all on function public.admin_delete_suggestion(uuid) from public, anon;
+grant execute on function public.admin_delete_suggestion(uuid) to authenticated;
+
 -- Le tableau de bord compte aussi les propositions en attente
 create or replace function public.admin_stats() returns jsonb
 language plpgsql stable security definer set search_path = public as $$

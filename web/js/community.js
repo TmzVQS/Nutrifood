@@ -138,7 +138,14 @@ export const community = {
     const me = this.account; if (!me) return
     try {
       const files = await this.raw('POST', '/storage/v1/object/list/photos', { prefix: me.id, limit: 1000 })
-      if (files.length) await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: files.map(f => `${me.id}/${f.name}`) })
+      // Les photos proposées et acceptées restent : elles illustrent des recettes de tout le monde
+      const kept = new Set()
+      if (files.some(f => f.name.startsWith('sugg-'))) {
+        for (const o of await this.overrides()) if (o.photo) kept.add(o.photo)
+        for (const o of await this.raw('GET', `/rest/v1/recipe_photos?select=path&path=like.${me.id}/sugg-*`)) kept.add(o.path)
+      }
+      const gone = files.map(f => `${me.id}/${f.name}`).filter(p => !kept.has(p))
+      if (gone.length) await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: gone })
     } catch { /* pas de photo */ }
     await this.rpc('delete_my_account')
     localStorage.removeItem(PUBLISHED)
@@ -236,6 +243,7 @@ export const community = {
   adminSuggestions(all = false) { return this.rpc('admin_suggestions', { only_pending: !all }) },
   async handleSuggestion(id, accept, reply) { await this.rpc('handle_suggestion', { suggestion_id: id, accept, reply: reply || null }) },
   async resetOverride(recipeId) { await this.rpc('reset_base_override', { recipe_id: recipeId }) },
+  async deleteSuggestion(id) { await this.rpc('admin_delete_suggestion', { suggestion_id: id }) },
 
   async removePhoto(path) {
     await this.raw('DELETE', '/rest/v1/recipe_photos?path=eq.' + encodeURIComponent(path))

@@ -142,8 +142,17 @@ class Community(context: Context) {
         val me = account ?: return@io
         runCatching {
             val files = JSONArray(raw("POST", "/storage/v1/object/list/photos", JSONObject().put("prefix", me.id).put("limit", 1000).toString()))
-            if (files.length() > 0) raw("DELETE", "/storage/v1/object/photos",
-                JSONObject().put("prefixes", JSONArray((0 until files.length()).map { "${me.id}/${files.getJSONObject(it).getString("name")}" })).toString())
+            val names = (0 until files.length()).map { files.getJSONObject(it).getString("name") }
+            // Les photos proposées et acceptées restent : elles illustrent des recettes de tout le monde
+            val kept = mutableSetOf<String>()
+            if (names.any { it.startsWith("sugg-") }) {
+                val o = JSONArray(raw("GET", "/rest/v1/base_overrides?select=photo", null, auth = false))
+                for (k in 0 until o.length()) o.getJSONObject(k).str("photo")?.let { kept += it }
+                val p = JSONArray(raw("GET", "/rest/v1/recipe_photos?select=path&path=like.${me.id}/sugg-*", null))
+                for (k in 0 until p.length()) kept += p.getJSONObject(k).getString("path")
+            }
+            val gone = names.map { "${me.id}/$it" }.filter { it !in kept }
+            if (gone.isNotEmpty()) raw("DELETE", "/storage/v1/object/photos", JSONObject().put("prefixes", JSONArray(gone)).toString())
         }
         rpc("delete_my_account", JSONObject())
         published.edit().clear().apply()
