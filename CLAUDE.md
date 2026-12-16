@@ -9,7 +9,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
   - `PantryTest` → `app/build/pantry.txt` (placard : « riz seul » ne doit rien proposer qui manque).
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (16/12/2026) — dernière version publiée : 1.1.34
+## État (16/12/2026) — dernière version publiée : 1.1.35
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.
@@ -21,6 +21,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
   - Ne jamais utiliser ni demander la clé service_role/secret (sauf restauration, faite par l'utilisateur).
   - E-mails : SMTP Brevo (compte sur l'adresse d'expéditeur, clé SMTP « Supabase » sans expiration, collée par l'utilisateur), expéditeur « Nutrifood Apps » sur une adresse hotmail.com dédiée (pas Proton : DMARC strict), modèles d'e-mails traduits en français. Ne jamais activer le blocage IP des clés SMTP chez Brevo.
   - Panneau d'administration sur le site (Plus › Mon compte › Administration, écran `moderation` = `AdminScreen`) : aperçu, signalements, masqués, comptes (admin), journal. TmzVQS est admin.
+  - Propositions de correction (site et appli, bouton crayon sur une recette qu'on n'a pas écrite) : table `suggestions`, relues dans Administration › Propositions. Acceptées : recette de base → `base_overrides` (appliquée au démarrage par le site `data.applyOverrides` et l'appli `RecipeStore.setOverrides`, fichier `corrections.json`) ; recette partagée → modifiée directement. Avant une version : `python3 scripts/supabase/integrer-corrections.py` (les inscrit dans recipes.dat) puis `node web/tools/build-data.mjs`.
   - Reste à l'utilisateur : mot de passe de la base dans le trousseau pour les sauvegardes.
   - Sauvegardes sur le Mac vers le NAS : `scripts/supabase/sauvegarde-base.sh`, `restaurer-base.sh`, `sauvegarde-auto.sh installer` (LaunchAgent `com.tmzvqs.nutrifood.sauvegarde-base`, 4 h 15). Secrets dans le trousseau (créés par l'utilisateur, ne jamais lancer `security find-generic-password` soi-même).
   - Synchro des données personnelles (`user_data`) : site (`web/js/sync.js`) et appli (`data/Sync.kt`, depuis 1.1.31 : reprise à l'ouverture, envoi 4 s après un changement et en quittant). Jamais testée contre un vrai serveur.
@@ -35,6 +36,9 @@ Dossier de travail durable : `~/Downloads/APPS/Nutrifood-recettes/work/` (copie 
 - `nf2/step_fix.json` : corrections d'étapes faites à la main (id, n° d'étape).
 - `nf2/assemble.py` : fusionne tout (llm.json < llm_fix.json < llm_imper.json < traductions Apple d'avant), glossaire, retrait des pages modèles et doublons (3 passes sans enchaînement : titre, nom traduit, ingrédients), écrit `nf2/recipes.new.json` + `nf2/recipes-alias.json`.
 - Installer : `gzip -9 -c nf2/recipes.new.json > ~/Downloads/APPS/Nutrifood/app/src/main/assets/recipes.dat` et copier `recipes-alias.json` dans les assets.
+
+## Photos des recettes sans image (1.1.35)
+Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img/` (copie des scripts dans `tools/recettes/`) : `dishes.py` (plats Wikidata avec image, par SPARQL) → `match.py` (titre ↔ nom du plat) → `fetch_thumbs.py` (vignettes upload.wikimedia.org) → `classify.swift` (étiquettes Vision de macOS, compiler avec `swiftc -O`) → `select.py` (garde le plat reconnu ; variantes partielles seulement si les mots en plus sont des qualificatifs ; `block.json` = refusées à la relecture ; planche `review.html`). 125 photos ajoutées, relues une à une ; les correspondances partielles donnaient trop d'erreurs (variante différente, bouteilles de marque).
 
 ## Défauts connus restants
 - Quelques recettes d'origine confuses restent mal traduites (ex. olives « sans casser l'os » = noyau).
