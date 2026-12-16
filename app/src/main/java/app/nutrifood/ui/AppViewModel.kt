@@ -94,6 +94,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Valeurs, allergènes et régime de chaque recette (calculés une fois, puis gardés)
         viewModelScope.launch { runCatching { app.facts.ensure() } }
         if (app.prefs.getBoolean("autoUpdate", true)) viewModelScope.launch { updater.check() }
+        // Compte de la communauté : profil à jour (pseudo, rôle, suspension) et visite notée
+        viewModelScope.launch { app.community.opened() }
     }
 
     // ------------------------------------------------------------------ recettes
