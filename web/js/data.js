@@ -1,6 +1,11 @@
 /* Recettes, table Ciqual et valeurs des recettes : chargées une fois (puis gardées hors connexion par sw.js). */
-import { decodeRecipe, parseCiqual, CiqualIndex, Indexed, RecipeSearch, recipeFacts, Text } from './core.js'
+import { decodeRecipe, encodeRecipe, parseCiqual, CiqualIndex, Indexed, RecipeSearch, recipeFacts, Text } from './core.js'
 import { store } from './store.js'
+import { CONFIG } from './config.js'
+
+const OVERRIDES = 'nutrifood.overrides'
+const PHOTO_BASE = () => (CONFIG.supabaseUrl || '').replace(/\/$/, '') + '/storage/v1/object/public/photos/'
+function readOverrides() { try { return JSON.parse(localStorage.getItem(OVERRIDES) || '[]') } catch { return [] } }
 
 async function gunzipText(url) {
   const r = await fetch(url)
@@ -44,8 +49,30 @@ export const data = {
     // Favoris enregistrés sous un ancien identifiant (recette fusionnée avec son doublon)
     const favs = store.prefs.favorites.map(id => aliases[id] || id)
     if (favs.some((id, i) => id !== store.prefs.favorites[i])) { store.prefs.favorites = [...new Set(favs)]; store.changed('prefs') }
+    this.applyOverrides(readOverrides(), false)
     this.refresh()
     this.ready = true
+  },
+
+  /** Corrections acceptées (base_overrides) : remplacent titre, texte ou photo des recettes de base. Gardées hors connexion. */
+  applyOverrides(list, save = true) {
+    if (!Array.isArray(list)) return
+    if (save) try { localStorage.setItem(OVERRIDES, JSON.stringify(list)) } catch { /* plein */ }
+    this._original ||= new Map()
+    for (const [id, r] of this._original) { const i = this.builtIn.findIndex(x => x.id === id); if (i >= 0) this.builtIn[i] = r }
+    this._original.clear()
+    for (const o of list) {
+      const i = this.builtIn.findIndex(x => x.id === o.recipe)
+      if (i < 0) continue
+      const orig = this.builtIn[i]
+      const merged = decodeRecipe({ ...encodeRecipe(orig), ...(o.data || {}), id: orig.id, src: orig.source })
+      if (o.photo) merged.image = o.photo.startsWith('http') ? o.photo : PHOTO_BASE() + o.photo
+      merged.corrected = true
+      this._original.set(orig.id, orig)
+      this.builtIn[i] = merged
+      if (o.data?.i) this.facts.set(orig.id, recipeFacts(merged, this.ciqual))
+    }
+    this._vocab = null
   },
 
   /** Recettes incluses + les miennes (les miennes remplacent celles du même identifiant), triées par nom. */

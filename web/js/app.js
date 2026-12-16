@@ -13,7 +13,7 @@ import { ScanScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
 import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen } from './ui/more.js'
 import { StatsScreen, ReportScreen } from './ui/stats.js'
-import { CommunityScreen, AccountScreen, AdminScreen } from './ui/community.js'
+import { CommunityScreen, AccountScreen, AdminScreen, SuggestScreen } from './ui/community.js'
 import { shortcuts } from './shortcuts.js'
 import { ShortcutsDialog } from './ui/more.js'
 
@@ -23,7 +23,7 @@ const SCREENS = {
   recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
   addFood: AddFoodScreen, product: ProductScreen, stores: StoresScreen,
   profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen,
-  stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen,
+  stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen, suggest: SuggestScreen,
 }
 const TAB_SCREENS = { RECIPES: RecipesScreen, SCAN: ScanScreen, JOURNAL: JournalScreen, SHOPPING: ShoppingScreen, MORE: MoreScreen }
 // Écrans plein écran (sans barre d'onglets en bas)
@@ -86,7 +86,11 @@ async function start() {
   const link = community.available ? community.readLink() : null
   openFromHash()
   sync.onRestored = () => { data.refresh(); ui.redraw() }
-  if (community.available) { sync.init(); community.opened() }
+  if (community.available) {
+    sync.init(); community.opened()
+    // Corrections acceptées des recettes de base (appliquées aussi hors connexion grâce à la copie locale)
+    community.overrides().then(list => { data.applyOverrides(list); data.refresh(); ui.redraw() }).catch(() => {})
+  }
   render(html`<${App} />`, root)
   if (link) openLink(link)
   window.addEventListener('pagehide', () => store.flush())

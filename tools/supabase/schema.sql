@@ -798,3 +798,138 @@ revoke all on function public.admin_stats(), public.admin_reports(), public.admi
   public.admin_accounts(), public.admin_delete_user(uuid, text), public.set_role(uuid, text) from public, anon;
 grant execute on function public.admin_stats(), public.admin_reports(), public.admin_hidden(), public.admin_log(int),
   public.admin_accounts(), public.admin_delete_user(uuid, text), public.set_role(uuid, text) to authenticated;
+
+-- =====================================================================================================
+-- Propositions de correction (texte ou photo), pour les recettes de base comme pour celles de la communauté.
+-- Un membre propose ; la modération accepte ou refuse depuis le panneau d'administration (onglet Propositions).
+-- Une correction acceptée d'une recette de base va dans base_overrides, lu par le site et l'appli au démarrage ;
+-- elle est intégrée pour de bon dans recipes.dat à la version suivante (scripts/supabase/integrer-corrections.py).
+-- =====================================================================================================
+create table if not exists public.suggestions (
+  id uuid primary key default gen_random_uuid(),
+  base_recipe text check (base_recipe ~ '^[a-z0-9][a-z0-9-]{0,119}$'),             -- recette de base (id de recipes.dat)
+  recipe uuid references public.recipes on delete cascade,                           -- ou recette de la communauté
+  author uuid not null default auth.uid() references public.profiles on delete cascade,
+  kind text not null check (kind in ('text', 'photo')),
+  data jsonb check (data is null or octet_length(data::text) < 60000),               -- texte proposé : t, d, i, s, tip (format de l'appli)
+  photo text check (photo ~ '^[0-9a-f-]{36}/[0-9a-zA-Z._-]+\.jpg$'),                 -- photo proposée, dans le stockage « photos »
+  note text check (char_length(note) <= 500),
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'rejected')),
+  reply text check (char_length(reply) <= 300),
+  created_at timestamptz not null default now(),
+  handled_at timestamptz,
+  handled_by uuid references auth.users on delete set null,
+  check ((base_recipe is null) <> (recipe is null)),
+  check ((kind = 'text' and data is not null) or (kind = 'photo' and photo is not null))
+);
+create index if not exists suggestions_pending on public.suggestions (created_at) where status = 'pending';
+alter table public.suggestions enable row level security;
+drop policy if exists "mes propositions" on public.suggestions;
+create policy "mes propositions" on public.suggestions for select using (author = auth.uid() or public.is_staff());
+drop policy if exists "proposer" on public.suggestions;
+create policy "proposer" on public.suggestions for insert with check (
+  author = auth.uid() and public.can_post() and status = 'pending' and handled_at is null
+  and (photo is null or split_part(photo, '/', 1) = auth.uid()::text)
+  and (recipe is null or public.recipe_visible(recipe))
+  and (select count(*) from public.suggestions s where s.author = auth.uid() and s.status = 'pending') < 20);
+drop policy if exists "retirer ma proposition" on public.suggestions;
+create policy "retirer ma proposition" on public.suggestions for delete using (author = auth.uid() and status = 'pending');
+revoke all on public.suggestions from anon;
+grant select, insert, delete on public.suggestions to authenticated;
+
+-- Corrections acceptées des recettes de base : lues par tous (site et appli) et appliquées par-dessus recipes.dat
+create table if not exists public.base_overrides (
+  recipe text primary key check (recipe ~ '^[a-z0-9][a-z0-9-]{0,119}$'),
+  data jsonb not null default '{}'::jsonb,     -- champs remplacés : t, d, i, s, tip
+  photo text,                                  -- photo acceptée (chemin dans « photos »)
+  updated_at timestamptz not null default now()
+);
+alter table public.base_overrides enable row level security;
+drop policy if exists "corrections lisibles" on public.base_overrides;
+create policy "corrections lisibles" on public.base_overrides for select using (true);
+grant select on public.base_overrides to anon, authenticated;
+
+-- Garde seulement les champs autorisés d'une proposition de texte, sous la forme attendue
+create or replace function public.suggestion_fields(d jsonb) returns jsonb language sql immutable as $$
+  select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) from jsonb_each(coalesce(d, '{}'::jsonb)) e(k, v)
+  where (k in ('t', 'd') and jsonb_typeof(v) = 'string' and char_length(v #>> '{}') between 1 and case k when 't' then 120 else 2000 end)
+     or (k in ('i', 's', 'tip') and jsonb_typeof(v) = 'array' and jsonb_array_length(v) between 1 and 80)
+$$;
+
+-- Propositions pour la modération, avec la recette visée et l'auteur
+create or replace function public.admin_suggestions(only_pending boolean default true) returns table (
+  id uuid, base_recipe text, recipe uuid, recipe_title text, recipe_data jsonb, author uuid, author_pseudo text, kind text,
+  data jsonb, photo text, note text, status text, reply text, created_at timestamptz, handled_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return query select s.id, s.base_recipe, s.recipe, r.title,
+      case when r.id is not null then jsonb_build_object('t', r.title, 'd', r.description, 'i', r.ingredients, 's', r.steps, 'tip', to_jsonb(r.tips)) end,
+      s.author, p.pseudo, s.kind, s.data, s.photo, s.note, s.status, s.reply, s.created_at, s.handled_at
+    from suggestions s left join recipes r on r.id = s.recipe left join profiles p on p.id = s.author
+    where not only_pending or s.status = 'pending'
+    order by s.status = 'pending' desc, s.created_at desc limit 300;
+end $$;
+
+-- Accepter ou refuser une proposition (accepter l'applique tout de suite)
+create or replace function public.handle_suggestion(suggestion_id uuid, accept boolean, reply text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare s suggestions; f jsonb; n int;
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  select * into s from suggestions where id = suggestion_id for update;
+  if not found then raise exception 'Proposition introuvable'; end if;
+  if s.status <> 'pending' then raise exception 'Proposition déjà traitée'; end if;
+  if accept then
+    f := public.suggestion_fields(s.data);
+    if s.base_recipe is not null then
+      insert into base_overrides (recipe, data, photo) values (s.base_recipe, coalesce(f, '{}'), case when s.kind = 'photo' then s.photo end)
+      on conflict (recipe) do update set data = base_overrides.data || coalesce(excluded.data, '{}'),
+        photo = coalesce(excluded.photo, base_overrides.photo), updated_at = now();
+    elsif s.kind = 'text' then
+      update recipes set title = coalesce(f ->> 't', title), description = coalesce(f ->> 'd', description),
+        ingredients = coalesce(f -> 'i', ingredients), steps = coalesce(f -> 's', steps),
+        tips = coalesce((select array_agg(left(v, 500)) from jsonb_array_elements_text(f -> 'tip') v), tips)
+      where id = s.recipe;
+    else
+      select count(*) into n from recipe_photos where recipe = s.recipe;
+      if n >= 6 then raise exception 'Cette recette a déjà 6 photos'; end if;
+      insert into recipe_photos (recipe, author, path, position) values (s.recipe, s.author, s.photo, n);
+    end if;
+  end if;
+  update suggestions set status = case when accept then 'accepted' else 'rejected' end, reply = left(handle_suggestion.reply, 300),
+    handled_at = now(), handled_by = auth.uid() where id = suggestion_id;
+end $$;
+
+-- Annuler une correction acceptée d'une recette de base (revenir au texte d'origine)
+create or replace function public.reset_base_override(recipe_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  delete from base_overrides where recipe = recipe_id;
+end $$;
+
+revoke all on function public.admin_suggestions(boolean), public.handle_suggestion(uuid, boolean, text), public.reset_base_override(text) from public, anon;
+grant execute on function public.admin_suggestions(boolean), public.handle_suggestion(uuid, boolean, text), public.reset_base_override(text) to authenticated;
+
+-- Le tableau de bord compte aussi les propositions en attente
+create or replace function public.admin_stats() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
+  return jsonb_build_object(
+    'accounts', (select count(*) from profiles),
+    'new_7d', (select count(*) from profiles where created_at > now() - interval '7 days'),
+    'active_7d', (select count(*) from profiles where last_seen_at > now() - interval '7 days'),
+    'banned', (select count(*) from profiles where banned_until > now()),
+    'staff', (select count(*) from profiles where role <> 'user'),
+    'recipes', (select count(*) from recipes where status = 'published'),
+    'recipes_7d', (select count(*) from recipes where status = 'published' and created_at > now() - interval '7 days'),
+    'recipes_hidden', (select count(*) from recipes where status in ('hidden', 'removed')),
+    'comments', (select count(*) from recipe_comments where status = 'visible'),
+    'comments_hidden', (select count(*) from recipe_comments where status in ('hidden', 'removed')),
+    'reports', (select count(*) from reports where handled_at is null),
+    'suggestions', (select count(*) from suggestions where status = 'pending'),
+    'overrides', (select count(*) from base_overrides),
+    'synced', (select count(*) from user_data));
+end $$;

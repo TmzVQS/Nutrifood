@@ -251,6 +251,7 @@ export function RecipeScreen({ id }) {
       <${IconBtn} n="share" label="Partager" onClick=${share} />
       ${r.own && community.available && html`<${IconBtn} n="upload" label=${community.publishedId(r.id) ? 'Mettre à jour sur la communauté' : 'Publier pour la communauté'} onClick=${() => setDialog('publish')} />`}
       ${r.own && html`<${IconBtn} n="edit" label="Modifier" onClick=${() => ui.push({ name: 'editRecipe', id: r.id })} />`}
+      ${!r.own && community.available && html`<${IconBtn} n="edit" label="Proposer une correction" onClick=${() => ui.push({ name: 'suggest', id: r.id })} />`}
       ${r.own && html`<${IconBtn} n="trash" label="Supprimer" onClick=${() => setDialog('delete')} />`}
     </div>
     <div class="recipe-cols pad">
@@ -289,6 +290,8 @@ export function RecipeScreen({ id }) {
         ${r.tips.length > 0 && html`<h2 style="font-size:20px;font-weight:600;margin:16px 0 4px">Conseils</h2>${r.tips.map(t => html`<p style="margin:4px 0;font-size:15px">• ${t}</p>`)}`}
         ${src && !r.shared && html`<p style="margin-top:16px;font-size:13px"><a href=${src} target="_blank" rel="noopener">${srcText}</a></p>`}
         ${r.shared && html`<${SharedPanel} r=${r} key=${r.shared.id} />`}
+        ${r.corrected && html`<p class="xsmall muted" style="margin-top:12px">Recette corrigée grâce aux propositions de la communauté.
+          ${community.staff && html` <button class="btn text" style="padding:0 4px;height:auto" onClick=${() => community.resetOverride(r.id).then(async () => { data.applyOverrides(await community.overrides()); data.refresh(); ui.say("Recette remise à l'origine"); ui.redraw() }, e => ui.say(e.message))}>Annuler les corrections</button>`}</p>`}
         <div style="height:100px"></div>
       </div>
     </div>

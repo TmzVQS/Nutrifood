@@ -207,6 +207,36 @@ export const community = {
       }
     }
   },
+  // ------------------------------------------------------------------ propositions de correction
+
+  /** URL publique d'une photo du stockage. */
+  photoUrl(path) { return `${base}/storage/v1/object/public/photos/${path}` },
+  /** Corrections acceptées des recettes de base (lisibles sans compte). */
+  async overrides() { return this.raw('GET', '/rest/v1/base_overrides?select=recipe,data,photo,updated_at', null, { auth: false }) },
+  /** Propose une correction : texte (champs t, d, i, s, tip au format de l'appli) ou photo, pour une recette de base ou partagée. */
+  async suggest(r, { data = null, file = null, note = '' }) {
+    const me = this.account
+    if (!me) throw new Error("Connecte-toi d'abord.")
+    const target = r.shared ? { recipe: r.shared.id } : { base_recipe: r.id }
+    let photo = null
+    if (file) {
+      const { blob } = await jpeg(file)
+      photo = `${me.id}/sugg-${crypto.randomUUID()}.jpg`
+      await this.raw('POST', '/storage/v1/object/photos/' + photo, blob, { type: 'image/jpeg' })
+    }
+    try {
+      await this.raw('POST', '/rest/v1/suggestions', { ...target, kind: photo ? 'photo' : 'text', data: photo ? null : data, photo, note: note.trim().slice(0, 500) || null })
+    } catch (e) {
+      if (photo) await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: [photo] }).catch(() => {})
+      throw e
+    }
+  },
+  async mySuggestions() { return this.raw('GET', '/rest/v1/suggestions?select=id,base_recipe,recipe,kind,status,reply,created_at,handled_at&order=created_at.desc&limit=50') },
+  async cancelSuggestion(id) { await this.raw('DELETE', '/rest/v1/suggestions?id=eq.' + id) },
+  adminSuggestions(all = false) { return this.rpc('admin_suggestions', { only_pending: !all }) },
+  async handleSuggestion(id, accept, reply) { await this.rpc('handle_suggestion', { suggestion_id: id, accept, reply: reply || null }) },
+  async resetOverride(recipeId) { await this.rpc('reset_base_override', { recipe_id: recipeId }) },
+
   async removePhoto(path) {
     await this.raw('DELETE', '/rest/v1/recipe_photos?path=eq.' + encodeURIComponent(path))
     await this.raw('DELETE', '/storage/v1/object/photos', { prefixes: [path] }).catch(() => {})

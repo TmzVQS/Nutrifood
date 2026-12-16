@@ -5,6 +5,7 @@ import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
 import { community, TERMS_VERSION } from '../community.js'
+import { encodeRecipe } from '../core.js'
 import { sync } from '../sync.js'
 
 const when = (d, style = 'medium') => new Date(d).toLocaleString('fr-FR', { dateStyle: style, timeStyle: 'short' })
@@ -234,6 +235,7 @@ export function AccountScreen({ newPassword = false }) {
         ${me.banned && html`<div class="card" style="border:1px solid var(--error)"><div class="bold" style="color:var(--error)">Compte suspendu jusqu'au ${when(me.banned.until, 'long')}</div>
           ${me.banned.reason && html`<p class="small">Raison : ${me.banned.reason}</p>`}<p class="small muted" style="margin-bottom:0">Tu peux toujours lire les recettes et utiliser tes données, mais pas publier, noter ni commenter.</p></div>`}
         ${community.staff && html`<div class="card" style="padding:0"><${MenuRow} n="flag" color=${C.error} title=${community.admin ? 'Administration' : 'Modération'} subtitle=${community.admin ? 'Aperçu, signalements, contenus masqués, comptes et journal' : 'Signalements, contenus masqués et journal'} onClick=${() => ui.push({ name: 'moderation' })} /></div>`}
+        <${MySuggestionsCard} />
         <${ConnectionsCard} />
       </div>
       <div class="col">
@@ -417,22 +419,23 @@ export function AdminScreen({ tab: start = 'home' }) {
   const [busy, setBusy] = useState(false)
   const [ban, setBan] = useState(null)
   const [del, setDel] = useState(null)
+  const [allSugg, setAllSugg] = useState(false)
   const load = async (which = tab) => {
     setBusy(true); setError(null)
     try {
       const get = { home: () => community.adminStats(), reports: () => community.adminReports(), hidden: () => community.adminHidden(),
-        accounts: () => community.adminAccounts(), log: () => community.adminLog() }[which]
+        accounts: () => community.adminAccounts(), log: () => community.adminLog(), suggestions: () => community.adminSuggestions(allSugg) }[which]
       const [v, stats] = await Promise.all([get(), which === 'home' ? null : community.adminStats().catch(() => null)])
       setD(o => ({ ...o, [which]: v, ...(stats ? { home: stats } : {}) }))
     } catch (e) { setError(e.message) }
     setBusy(false)
   }
-  useEffect(() => { if (community.staff) load(tab) }, [tab])
+  useEffect(() => { if (community.staff) load(tab) }, [tab, allSugg])
   if (!community.staff) return html`<div class="page"><${TopBar} title="Administration" onBack=${() => ui.back()} /><div class="pad"><${Hint}>Réservé à la modération.</${Hint}></div></div>`
   const act = async (fn, msg) => { try { await fn(); ui.say(msg); load() } catch (e) { ui.say(e.message) } }
   const moderate = (type, id, action, msg) => act(() => community.moderate(type, id, action), msg)
   const st = d.home
-  const tabs = [['home', 'Aperçu'], ['reports', 'Signalements' + (st?.reports ? ` (${st.reports})` : '')], ['hidden', 'Masqués'],
+  const tabs = [['home', 'Aperçu'], ['reports', 'Signalements' + (st?.reports ? ` (${st.reports})` : '')], ['suggestions', 'Propositions' + (st?.suggestions ? ` (${st.suggestions})` : '')], ['hidden', 'Masqués'],
     ...(community.admin ? [['accounts', 'Comptes']] : []), ['log', 'Journal']]
   const list = d[tab]
   return html`<div class="page wide admin">
@@ -444,6 +447,7 @@ export function AdminScreen({ tab: start = 'home' }) {
       ${list == null ? (busy && html`<div class="center pad"><${Spinner} /></div>`)
         : tab === 'home' ? html`<${AdminHome} st=${list} go=${setTab} />`
         : tab === 'reports' ? html`<${AdminReports} list=${list} moderate=${moderate} onBan=${setBan} />`
+        : tab === 'suggestions' ? html`<${AdminSuggestions} list=${list} reload=${() => load()} all=${allSugg} setAll=${setAllSugg} />`
         : tab === 'hidden' ? html`<${AdminHidden} list=${list} moderate=${moderate} onBan=${setBan} />`
         : tab === 'accounts' ? html`<${AdminAccounts} list=${list} act=${act} onBan=${setBan} onDelete=${setDel} />`
         : html`<${AdminLog} list=${list} />`}
@@ -461,6 +465,7 @@ function Kpi({ n, label, sub, color = C.primary, icon, onClick }) {
 function AdminHome({ st, go }) {
   return html`<div class="kpis">
     <${Kpi} icon="flag" color=${st.reports ? C.error : C.teal} n=${st.reports} label="Signalements en attente" sub=${st.reports ? 'À traiter' : 'Rien à traiter'} onClick=${() => go('reports')} />
+    <${Kpi} icon="edit" color=${st.suggestions ? C.secondary : C.teal} n=${st.suggestions} label="Propositions de correction" sub=${`${st.overrides} recette${st.overrides > 1 ? 's' : ''} de base corrigée${st.overrides > 1 ? 's' : ''}`} onClick=${() => go('suggestions')} />
     <${Kpi} icon="users" n=${st.accounts} label="Comptes" sub=${`+${st.new_7d} cette semaine · ${st.active_7d} actifs en 7 j`} onClick=${community.admin ? () => go('accounts') : null} />
     <${Kpi} icon="book" color=${C.teal} n=${st.recipes} label="Recettes publiées" sub=${`+${st.recipes_7d} cette semaine`} />
     <${Kpi} icon="info" color=${C.teal} n=${st.comments} label="Commentaires visibles" />
@@ -577,4 +582,158 @@ function DeleteDialog({ who, onClose }) {
     <label class="field"><span class="lab">Raison (pour le journal)</span><input maxlength="200" value=${reason} onInput=${e => setReason(e.target.value)} /></label>
     <label class="field"><span class="lab">Tape « ${who.pseudo} » pour confirmer</span><input value=${typed} onInput=${e => setTyped(e.target.value)} /></label>
   </${Dialog}>`
+}
+
+// ---------------------------------------------------------------------------------------------- propositions de correction
+
+const linesToText = list => (list || []).map(l => (l && typeof l === 'object' ? '## ' + (l.h ?? '') : l?.x ?? String(l ?? ''))).join('\n')
+const textToIng = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => (x.startsWith('## ') ? { h: x.slice(3).trim() } : { x }))
+const textToSteps = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => (x.startsWith('## ') ? { h: x.slice(3).trim() } : x))
+const FIELDS = { t: 'Titre', d: 'Présentation', i: 'Ingrédients', s: 'Préparation', tip: 'Conseils' }
+
+/** Champs d'une recette au format de l'appli, pour comparer avant / après. */
+function fieldsOf(r) { const o = encodeRecipe(r); return { t: o.t, d: o.d || '', i: o.i || [], s: o.s || [], tip: o.tip || [] } }
+const asText = (k, v) => (k === 'i' || k === 's' ? linesToText(v) : k === 'tip' ? (v || []).join('\n') : v || '')
+
+/** Proposer une correction du texte ou une photo, pour une recette de base ou de la communauté. */
+export function SuggestScreen({ id }) {
+  const r = data.get(id)
+  const [mode, setMode] = useState('text')
+  const orig = r ? fieldsOf(r) : null
+  const [f, setF] = useState(() => orig && { t: orig.t, d: orig.d, i: linesToText(orig.i), s: linesToText(orig.s), tip: orig.tip.join('\n') })
+  const [note, setNote] = useState('')
+  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview])
+  const back = html`<${TopBar} title="Proposer une correction" onBack=${() => ui.back()} />`
+  if (!r || r.own) return html`<div class="page">${back}<div class="pad"><${Hint}>Cette recette ne peut pas être corrigée ici.</${Hint}></div></div>`
+  if (!community.account) return html`<div class="page">${back}<div class="pad narrow"><div class="card"><p style="margin-top:0">Pour proposer une correction, connecte-toi ou crée un compte (gratuit, e-mail + pseudo).</p>
+    <button class="btn" onClick=${() => ui.push({ name: 'account' })}>Mon compte</button></div></div></div>`
+  const set = k => e => setF({ ...f, [k]: e.target.value })
+  const changes = () => {
+    const out = {}
+    if (f.t.trim() && f.t.trim() !== orig.t) out.t = f.t.trim()
+    if (f.d.trim() !== (orig.d || '').trim() && f.d.trim()) out.d = f.d.trim()
+    if (f.i.trim() !== linesToText(orig.i).trim()) out.i = textToIng(f.i)
+    if (f.s.trim() !== linesToText(orig.s).trim()) out.s = textToSteps(f.s)
+    const tips = f.tip.split('\n').map(x => x.trim()).filter(Boolean)
+    if (tips.join('\n') !== orig.tip.join('\n') && tips.length) out.tip = tips
+    return out
+  }
+  const send = async () => {
+    setErr(null)
+    let payload
+    if (mode === 'photo') { if (!file) return setErr('Choisis une photo.'); payload = { file, note } }
+    else {
+      const d = changes()
+      if (!Object.keys(d).length) return setErr("Tu n'as rien changé.")
+      if ((d.i && !d.i.some(l => l.x)) || (d.s && !d.s.some(x => typeof x === 'string'))) return setErr('Une recette doit garder au moins un ingrédient et une étape.')
+      payload = { data: d, note }
+    }
+    setBusy(true)
+    try { await community.suggest(r, payload); ui.say('Merci ! Ta proposition sera relue par la modération.'); ui.back() }
+    catch (e) { setErr(e.message) }
+    setBusy(false)
+  }
+  return html`<div class="page">
+    ${back}
+    <div class="pad suggest">
+      <p class="small muted" style="margin-top:0">« ${r.title} » · ${r.shared ? 'recette de ' + r.shared.pseudo : 'recette de base'}. Ta proposition sera relue avant d'être appliquée${r.shared ? '' : ', pour tout le monde'}.</p>
+      <${Segmented} options=${[['text', 'Corriger le texte'], ['photo', 'Proposer une photo']]} value=${mode} onChange=${setMode} />
+      ${mode === 'text' ? html`
+        <label class="field"><span class="lab">Titre</span><input maxlength="120" value=${f.t} onInput=${set('t')} /></label>
+        <label class="field"><span class="lab">Présentation</span><textarea rows="3" maxlength="2000" value=${f.d} onInput=${set('d')}></textarea></label>
+        <label class="field"><span class="lab">Ingrédients (un par ligne ; « ## » devant un intertitre)</span><textarea rows="10" value=${f.i} onInput=${set('i')}></textarea></label>
+        <label class="field"><span class="lab">Préparation (une étape par ligne)</span><textarea rows="10" value=${f.s} onInput=${set('s')}></textarea></label>
+        <label class="field"><span class="lab">Conseils (un par ligne)</span><textarea rows="3" value=${f.tip} onInput=${set('tip')}></textarea></label>`
+      : html`
+        <div class="card suggest-photo">
+          ${preview ? html`<img src=${preview} alt="Photo proposée" />` : html`<p class="small muted" style="margin:0">Une photo du plat terminé, prise par toi (pas trouvée sur Internet : elle doit être libre de droits). Elle sera réduite à 1080 px.</p>`}
+          <label class="btn outline" style="align-self:flex-start"><${Icon} n="camera" size=${18} />${file ? 'Changer de photo' : 'Choisir une photo'}
+            <input type="file" accept="image/*" style="display:none" onChange=${e => { const x = e.target.files[0]; if (x) { setFile(x); setPreview(URL.createObjectURL(x)) } }} /></label>
+        </div>`}
+      <label class="field"><span class="lab">Un mot pour la modération (facultatif)</span><input maxlength="500" value=${note} onInput=${e => setNote(e.target.value)} placeholder="Ex. : la cuisson indiquée était trop longue" /></label>
+      ${err && html`<p class="err">${err}</p>`}
+      <div class="row" style="gap:8px;justify-content:flex-end;margin:8px 0 32px">
+        <button class="btn text" onClick=${() => ui.back()}>Annuler</button>
+        <button class="btn" disabled=${busy} onClick=${send}>${busy ? 'Envoi…' : 'Envoyer la proposition'}</button></div>
+    </div>
+  </div>`
+}
+
+/** Mes propositions et leur suite (dans Mon compte). */
+function MySuggestionsCard() {
+  const [list, setList] = useState(null)
+  const load = () => community.mySuggestions().then(setList).catch(() => setList([]))
+  useEffect(() => { load() }, [])
+  if (!list?.length) return null
+  const title = s => (s.base_recipe ? data.get(s.base_recipe)?.title || s.base_recipe : 'une recette de la communauté')
+  const st = { pending: ['en attente', C.secondary], accepted: ['acceptée', C.primary], rejected: ['refusée', C.error] }
+  return html`<div class="card"><h3 class="form-title" style="margin-top:0">Mes propositions de correction</h3>
+    ${list.map(s => html`<div class="sugg-mine" key=${s.id}>
+      <div class="grow" style="min-width:0"><div class="small bold clip">${s.kind === 'photo' ? 'Photo' : 'Correction'} · ${title(s)}</div>
+        <div class="xsmall muted">${ago(s.created_at)} · <span style=${`color:${st[s.status][1]}`}>${st[s.status][0]}</span>${s.reply ? ' · « ' + s.reply + ' »' : ''}</div></div>
+      ${s.status === 'pending' && html`<button class="btn text" onClick=${() => community.cancelSuggestion(s.id).then(load, e => ui.say(e.message))}>Retirer</button>`}
+    </div>`)}</div>`
+}
+
+/** Onglet « Propositions » du panneau d'administration. */
+function AdminSuggestions({ list, reload, all, setAll }) {
+  return html`<div class="admin-list one">
+    <div class="card admin-filters"><${Switch} checked=${all} onChange=${setAll} title="Afficher aussi les propositions traitées" /></div>
+    ${!list.length && html`<div class="card"><${Hint}>Aucune proposition ${all ? '' : 'en attente'}.</${Hint}></div>`}
+    ${list.map(sg => html`<${SuggestionCard} key=${sg.id} sg=${sg} reload=${reload} />`)}
+  </div>`
+}
+
+function SuggestionCard({ sg, reload }) {
+  const [reply, setReply] = useState('')
+  const [busy, setBusy] = useState(false)
+  const base = sg.base_recipe ? (data._original?.get(sg.base_recipe) || data.get(sg.base_recipe)) : null
+  const current = base ? fieldsOf(data.get(sg.base_recipe) || base) : sg.recipe_data ? { t: sg.recipe_data.t, d: sg.recipe_data.d || '', i: sg.recipe_data.i || [], s: sg.recipe_data.s || [], tip: sg.recipe_data.tip || [] } : null
+  const title = base ? (data.get(sg.base_recipe) || base).title : sg.recipe_title || '(recette supprimée)'
+  const openId = sg.base_recipe ? sg.base_recipe : 'c-' + sg.recipe
+  const go = async accept => {
+    setBusy(true)
+    try {
+      await community.handleSuggestion(sg.id, accept, reply)
+      if (accept && sg.base_recipe) { data.applyOverrides(await community.overrides()); data.refresh() }
+      ui.say(accept ? 'Proposition acceptée et appliquée' : 'Proposition refusée'); reload()
+    } catch (e) { ui.say(e.message) }
+    setBusy(false)
+  }
+  const keys = sg.kind === 'text' ? Object.keys(sg.data || {}).filter(k => FIELDS[k]) : []
+  return html`<div class="card admin-item">
+    <div class="row" style="align-items:flex-start"><${Badge} n=${sg.kind === 'photo' ? 'image' : 'edit'} color=${sg.status === 'pending' ? C.secondary : sg.status === 'accepted' ? C.primary : C.berry} size=${36} />
+      <div class="grow" style="min-width:0"><div class="bold clamp2">${title}</div>
+        <div class="xsmall muted">${sg.kind === 'photo' ? 'Photo' : 'Correction'} proposée par ${sg.author_pseudo || 'compte supprimé'} · ${ago(sg.created_at)} · ${sg.base_recipe ? 'recette de base' : 'recette de la communauté'}${sg.status !== 'pending' ? ' · ' + (sg.status === 'accepted' ? 'acceptée' : 'refusée') : ''}</div></div>
+      <button class="btn text" onClick=${() => ui.push({ name: 'recipe', id: openId })}>Voir</button></div>
+    ${sg.note && html`<p class="small admin-body quote">${sg.note}</p>`}
+    ${sg.kind === 'photo' ? html`<div class="sugg-photos">
+        <figure><figcaption class="xsmall muted">Proposée</figcaption><img src=${community.photoUrl(sg.photo)} alt="Photo proposée" loading="lazy" /></figure>
+        ${base && imageOf(data.get(sg.base_recipe) || base) && html`<figure><figcaption class="xsmall muted">Actuelle</figcaption><img src=${imageOf(data.get(sg.base_recipe) || base)} alt="Photo actuelle" loading="lazy" /></figure>`}
+      </div>`
+      : keys.map(k => html`<div class="sugg-field" key=${k}><div class="xsmall bold">${FIELDS[k]}</div>
+        <${Diff} before=${current ? asText(k, current[k]) : ''} after=${asText(k, sg.data[k])} /></div>`)}
+    ${sg.reply && html`<p class="xsmall muted" style="margin:0">Réponse : ${sg.reply}</p>`}
+    ${sg.status === 'pending' && html`
+      <label class="field" style="margin:0"><span class="lab">Réponse à l'auteur (facultatif)</span><input maxlength="300" value=${reply} onInput=${e => setReply(e.target.value)} /></label>
+      <div class="row wrap admin-actions">
+        <button class="btn" disabled=${busy} onClick=${() => go(true)}>Accepter et appliquer</button>
+        <button class="btn outline" disabled=${busy} onClick=${() => go(false)}>Refuser</button></div>`}
+  </div>`
+}
+
+const imageOf = r => (r.image ? (r.image.startsWith('http') ? r.image : 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(r.image.replaceAll(' ', '_')) + '?width=500') : null)
+
+/** Avant / après, ligne par ligne : retirées en rouge, ajoutées en vert. */
+function Diff({ before, after }) {
+  const a = before.split('\n'), b = after.split('\n')
+  const inA = new Set(a), inB = new Set(b)
+  return html`<div class="diff">
+    <div><div class="xsmall muted">Avant</div>${a.map((l, i) => html`<div key=${i} class=${inB.has(l) ? '' : 'del'}>${l || ' '}</div>`)}</div>
+    <div><div class="xsmall muted">Après</div>${b.map((l, i) => html`<div key=${i} class=${inA.has(l) ? '' : 'add'}>${l || ' '}</div>`)}</div>
+  </div>`
 }
