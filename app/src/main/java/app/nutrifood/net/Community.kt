@@ -42,7 +42,8 @@ class Community(context: Context) {
         private const val CARD = "id,author,pseudo,status,created_at,data,photos,likes,rating,ratings,comments,liked,my_stars"
     }
 
-    val available: Boolean get() = base.startsWith("https://") && key.isNotBlank()
+    // Version de test : un serveur Supabase local (http://127.0.0.1) est aussi accepté
+    val available: Boolean get() = (base.startsWith("https://") || (BuildConfig.DEBUG && base.startsWith("http://127.0.0.1:"))) && key.isNotBlank()
 
     data class Account(val id: String, val email: String, val pseudo: String, val role: String, val terms: Int, val bannedUntil: String?, val banReason: String?) {
         val staff get() = role == "moderator" || role == "admin"
