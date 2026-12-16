@@ -9,7 +9,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
   - `PantryTest` → `app/build/pantry.txt` (placard : « riz seul » ne doit rien proposer qui manque).
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (16/12/2026) — dernière version publiée : 1.1.31
+## État (16/12/2026) — dernière version publiée : 1.1.32
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.

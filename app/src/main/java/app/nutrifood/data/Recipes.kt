@@ -56,7 +56,9 @@ object RecipeJson {
     }
 
     fun decode(o: JSONObject): Recipe {
-        fun strings(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+        // Liste, ou un seul texte (certaines recettes ont « tip » en texte simple : 2 040 conseils n'étaient pas affichés)
+        fun strings(k: String) = o.optJSONArray(k)?.let { a -> (0 until a.length()).map { a.getString(it) } }
+            ?: o.optString(k).takeIf { it.isNotBlank() && !o.isNull(k) }?.let { listOf(it) }.orEmpty()
         val lines = o.optJSONArray("i")?.let { a ->
             (0 until a.length()).map { a.getJSONObject(it) }.map { l ->
                 if (l.has("h")) IngLine(l.getString("h"), header = true)
