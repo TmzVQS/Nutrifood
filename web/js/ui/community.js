@@ -203,7 +203,7 @@ function ReportDialog({ target, onClose }) {
 // ---------------------------------------------------------------------------------------------- compte
 
 /** Après le lien « mot de passe oublié » : la personne est connectée, elle choisit son nouveau mot de passe. */
-function NewPasswordCard({ onDone }) {
+function NewPasswordCard({ onDone, email = '' }) {
   const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
   const save = async e => {
     e.preventDefault(); setBusy(true); setError('')
@@ -212,10 +212,11 @@ function NewPasswordCard({ onDone }) {
   }
   return html`<form class="card" style="border:2px solid var(--primary-c)" onSubmit=${save}>
     <div class="bold">Choisis ton nouveau mot de passe</div>
+    <input type="email" name="username" autocomplete="username" value=${email} readonly hidden />
     <label class="field" style="margin-top:10px"><span class="lab">Nouveau mot de passe (6 caractères min.)</span>
       <input type="password" autocomplete="new-password" value=${password} onInput=${e => setPassword(e.target.value)} /></label>
     ${error && html`<p class="small" style="color:var(--error);margin-bottom:0">${error}</p>`}
-    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" disabled=${password.length < 6 || busy}>Enregistrer</button></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn text" onClick=${onDone}>Annuler</button><button class="btn" disabled=${password.length < 6 || busy}>Enregistrer</button></div>
   </form>`
 }
 
@@ -229,8 +230,8 @@ export function AccountScreen({ newPassword = false }) {
     <${TopBar} title="Mon compte" onBack=${() => ui.back()} />
     <div class="account-grid pad">
       <div class="col">
-        ${askPassword && html`<${NewPasswordCard} onDone=${() => setAskPassword(false)} />`}
-        <${ProfileCard} me=${me} />
+        ${askPassword && html`<${NewPasswordCard} email=${me.email} onDone=${() => setAskPassword(false)} />`}
+        <${ProfileCard} me=${me} onPassword=${() => setAskPassword(true)} />
         ${community.needsTerms && html`<${TermsCard} />`}
         ${me.banned && html`<div class="card" style="border:1px solid var(--error)"><div class="bold" style="color:var(--error)">Compte suspendu jusqu'au ${when(me.banned.until, 'long')}</div>
           ${me.banned.reason && html`<p class="small">Raison : ${me.banned.reason}</p>`}<p class="small muted" style="margin-bottom:0">Tu peux toujours lire les recettes et utiliser tes données, mais pas publier, noter ni commenter.</p></div>`}
@@ -246,7 +247,7 @@ export function AccountScreen({ newPassword = false }) {
   </div>`
 }
 
-function ProfileCard({ me }) {
+function ProfileCard({ me, onPassword }) {
   const [edit, setEdit] = useState(false); const [pseudo, setPseudo] = useState(me.pseudo); const [busy, setBusy] = useState(false); const [error, setError] = useState(null)
   const save = async e => {
     e.preventDefault(); setBusy(true); setError(null)
@@ -262,6 +263,7 @@ function ProfileCard({ me }) {
       <div class="row" style="gap:8px;justify-content:flex-end"><button type="button" class="btn text" onClick=${() => setEdit(false)}>Annuler</button><button class="btn" disabled=${busy || pseudo.trim() === me.pseudo}>Enregistrer</button></div></form>`}
     <p class="xsmall muted">Ton e-mail n'est jamais affiché : seul ton pseudo apparaît sur tes recettes et commentaires.</p>
     <div class="row wrap" style="gap:8px"><button class="btn outline" onClick=${() => ui.push({ name: 'community' })}><${Icon} n="users" size=${18} />Communauté</button>
+      <button class="btn text" onClick=${onPassword}><${Icon} n="lock" size=${18} />Changer de mot de passe</button>
       <button class="btn text" onClick=${() => { community.signOut(); ui.say('Déconnecté') }}><${Icon} n="logout" size=${18} />Se déconnecter</button></div>
   </div>`
 }
