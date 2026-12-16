@@ -65,7 +65,13 @@ export const data = {
       const i = this.builtIn.findIndex(x => x.id === o.recipe)
       if (i < 0) continue
       const orig = this.builtIn[i]
-      const merged = decodeRecipe({ ...encodeRecipe(orig), ...(o.data || {}), id: orig.id, src: orig.source })
+      const enc = encodeRecipe(orig), fix = { ...(o.data || {}) }
+      // Les lignes d'ingrédients inchangées gardent leurs aliments reconnus (placard, valeurs nutritionnelles)
+      if (Array.isArray(fix.i)) {
+        const keys = new Map((enc.i || []).filter(l => l.x && l.k).map(l => [l.x, l.k]))
+        fix.i = fix.i.map(l => (l && l.x && !l.k && keys.has(l.x) ? { ...l, k: keys.get(l.x) } : l))
+      }
+      const merged = decodeRecipe({ ...enc, ...fix, id: orig.id, src: orig.source })
       if (o.photo) merged.image = o.photo.startsWith('http') ? o.photo : PHOTO_BASE() + o.photo
       merged.corrected = true
       this._original.set(orig.id, orig)

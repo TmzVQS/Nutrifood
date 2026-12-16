@@ -736,7 +736,7 @@ function Diff({ before, after }) {
   const a = before.split('\n'), b = after.split('\n')
   const inA = new Set(a), inB = new Set(b)
   return html`<div class="diff">
-    <div><div class="xsmall muted">Avant</div>${a.map((l, i) => html`<div key=${i} class=${inB.has(l) ? '' : 'del'}>${l || ' '}</div>`)}</div>
-    <div><div class="xsmall muted">Après</div>${b.map((l, i) => html`<div key=${i} class=${inA.has(l) ? '' : 'add'}>${l || ' '}</div>`)}</div>
+    <div><div class="xsmall muted">Avant</div>${before.trim() ? a.map((l, i) => html`<div key=${i} class=${inB.has(l) ? '' : 'del'}>${l || ' '}</div>`) : html`<div class="muted">(vide)</div>`}</div>
+    <div><div class="xsmall muted">Après</div>${after.trim() ? b.map((l, i) => html`<div key=${i} class=${inA.has(l) ? '' : 'add'}>${l || ' '}</div>`) : html`<div class="muted">(vide)</div>`}</div>
   </div>`
 }

@@ -96,6 +96,14 @@ window.addEventListener('popstate', e => {
   if (ui._then && depth === 0) { const s = ui._then; ui._then = null; ui.push(s) }
 })
 
+// Lien de recette ou de produit ouvert alors que le site est déjà affiché (pas de rechargement)
+window.addEventListener('hashchange', () => {
+  const h = decodeURIComponent(location.hash.slice(1)), top = ui.stack[ui.stack.length - 1]
+  if (!h.startsWith('recette/') && !h.startsWith('produit/')) return
+  if (top && hashOf(top) === '#' + h.replace(/^recette\/(.*)$/, (_, id) => 'recette/' + encodeURIComponent(id))) return
+  openFromHash(); ui.redraw?.()
+})
+
 /** Lien direct vers une recette ou un produit (#recette/…, #produit/…), ou un onglet. */
 export function openFromHash() {
   const h = decodeURIComponent(location.hash.slice(1))

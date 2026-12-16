@@ -123,7 +123,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Compte de la communauté : profil à jour (pseudo, rôle, suspension) et visite notée
         viewModelScope.launch { app.community.opened() }
         // Corrections acceptées des recettes de base (gardées pour le hors-connexion)
-        if (app.community.available) viewModelScope.launch { runCatching { recipes.setOverrides(app.community.overrides()) } }
+        if (app.community.available) viewModelScope.launch {
+            runCatching {
+                val before = recipes.overridesStamp
+                recipes.setOverrides(app.community.overrides())
+                if (recipes.overridesStamp != before) { app.facts.invalidate(); app.facts.ensure() }   // ingrédients corrigés : valeurs à refaire
+            }
+        }
     }
 
     // ------------------------------------------------------------------ recettes

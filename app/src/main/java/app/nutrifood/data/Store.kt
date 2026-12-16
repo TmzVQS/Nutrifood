@@ -72,6 +72,8 @@ class RecipeStore(private val context: Context) {
         publish()
     }
 
+    // Même verrou que setOverrides : des corrections arrivées pendant le chargement ne sont jamais perdues
+    @Synchronized
     private fun publish() {
         val own = _own.value
         val ids = own.map { it.id }.toSet()
@@ -96,6 +98,10 @@ class RecipeStore(private val context: Context) {
     private fun corrected(r: Recipe, o: JSONObject): Recipe = runCatching {
         val merged = RecipeJson.encode(r)
         o.optJSONObject("data")?.let { d -> d.keys().forEach { k -> if (k in setOf("t", "d", "i", "s", "tip")) merged.put(k, d.get(k)) } }
+        // Les lignes d'ingrédients inchangées gardent leurs aliments reconnus (placard, valeurs nutritionnelles)
+        val keys = r.lines.filter { !it.header && it.keys.isNotEmpty() }.associate { it.text to it.keys }
+        merged.optJSONArray("i")?.let { a -> for (n in 0 until a.length()) a.optJSONObject(n)?.let { l ->
+            if (l.has("x") && !l.has("k")) keys[l.getString("x")]?.let { l.put("k", JSONArray(it)) } } }
         RecipeJson.decode(merged).copy(id = r.id, source = r.source, image = o.optString("photo").ifBlank { null } ?: r.image)
     }.getOrDefault(r)
 
@@ -108,6 +114,9 @@ class RecipeStore(private val context: Context) {
         overrides = readOverrides(text)
         if (_all.value != null) publish()
     }
+
+    /** Empreinte des corrections d'ingrédients : les valeurs des recettes sont recalculées quand elles changent. */
+    val overridesStamp: Int get() = overrides.entries.sumOf { (id, o) -> (id + (o.optJSONObject("data")?.optJSONArray("i")?.toString() ?: "")).hashCode() }
 
     /** Vrai si la recette de base a été corrigée grâce à la communauté. */
     fun isCorrected(id: String): Boolean = id in overrides
@@ -181,7 +190,7 @@ class RecipeFactsStore(private val context: Context, private val recipes: Recipe
             recipes.load()
             val list = recipes.all.value.orEmpty()
             // Change seulement si les recettes ou la façon de calculer changent (pas à chaque version de l'appli)
-            val version = "$CALC_VERSION-${list.size}-${list.sumOf { it.id.hashCode().toLong() }}"
+            val version = "$CALC_VERSION-${list.size}-${list.sumOf { it.id.hashCode().toLong() }}-${recipes.overridesStamp}"
             val file = File(context.filesDir, "recettes-valeurs.json")
             val cached = runCatching { JSONObject(file.readText()).takeIf { it.optString("v") == version } }.getOrNull()
             val map = HashMap<String, RecipeFacts>()

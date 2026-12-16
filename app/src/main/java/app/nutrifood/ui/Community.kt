@@ -615,7 +615,8 @@ fun SuggestScreen(vm: AppViewModel, id: String) {
             Text("« ${r.title} » · ta proposition sera relue avant d'être appliquée${if (r.id.startsWith("c-")) "" else ", pour tout le monde"}.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (c.account == null) {
-                Text("Pour proposer une correction, connecte-toi ou crée un compte : Plus › Recettes de la communauté, puis l'icône de compte en haut.")
+                Text("Pour proposer une correction, connecte-toi ou crée un compte (gratuit) : l'icône de compte en haut de l'écran Communauté.")
+                Button(onClick = { vm.back(); vm.push(Screen.Community) }) { Text("Aller à la communauté") }
                 return@Column
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
