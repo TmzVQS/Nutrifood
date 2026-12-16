@@ -532,3 +532,12 @@ h1, h2, h3 { margin: 0; }
 .admin-log-row { display: grid; grid-template-columns: 136px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--outline-v); align-items: baseline; }
 .admin-log-row:last-child { border-bottom: 0; }
 @container (max-width: 480px) { .admin-log-row { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Raccourcis */
+.sidebar .label .side-edit { border: 0; background: none; color: var(--on-variant); cursor: pointer; padding: 4px; border-radius: 8px; display: grid; place-items: center; width: auto; margin: 0; }
+.sidebar .label .side-edit:hover { background: var(--c-high); color: var(--primary); }
+.sc-list { display: flex; flex-direction: column; gap: 2px; }
+.sc-row { display: flex; align-items: center; gap: 12px; padding: 2px 0 2px 4px; border-bottom: 1px solid var(--outline-v); }
+.sc-row:last-child { border-bottom: 0; }
+.icon-btn.rot90 svg { transform: rotate(90deg); }
+.sc-add { display: flex; flex-wrap: wrap; gap: 8px; }

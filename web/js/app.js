@@ -14,6 +14,8 @@ import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
 import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen } from './ui/more.js'
 import { StatsScreen, ReportScreen } from './ui/stats.js'
 import { CommunityScreen, AccountScreen, AdminScreen } from './ui/community.js'
+import { shortcuts } from './shortcuts.js'
+import { ShortcutsDialog } from './ui/more.js'
 
 applyTheme()
 
@@ -29,6 +31,7 @@ const FULL = new Set(['recipe', 'cook', 'report'])
 
 function App() {
   const [, setV] = useState(0)
+  const [editShortcuts, setEditShortcuts] = useState(false)
   useEffect(() => {
     const a = ui.subscribe(v => setV(v)); const b = store.subscribe(() => setV(x => x + 1)); const c = sync.subscribe(() => setV(x => x + 1))
     return () => { a(); b(); c() }
@@ -44,17 +47,16 @@ function App() {
       ${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
         <${Icon} n=${icon} />${label}${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount}</span>`}</button>`)}
       <div class="sep"></div>
-      <div class="label">Raccourcis</div>
-      <button onClick=${() => { ui.setTab('MORE', { name: 'stats' }) }}><${Icon} n="chart" />Statistiques</button>
-      <button onClick=${() => { ui.setTab('MORE', { name: 'pantry' }) }}><${Icon} n="pantry" />Mon placard</button>
-      <button onClick=${() => { ui.setTab('MORE', { name: 'week' }) }}><${Icon} n="calendar" />Ma semaine</button>
-      ${community.available && html`<button onClick=${() => { ui.setTab('MORE', { name: 'community' }) }}><${Icon} n="users" />Communauté</button>`}
+      <div class="label row" style="justify-content:space-between">Raccourcis<button class="side-edit" aria-label="Choisir mes raccourcis" title="Choisir mes raccourcis" onClick=${() => setEditShortcuts(true)}><${Icon} n="edit" size=${16} /></button></div>
+      ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: sc.id })}><${Icon} n=${sc.icon} />${sc.label}</button>`)}
+      ${!shortcuts().length && html`<button class="muted" onClick=${() => setEditShortcuts(true)}><${Icon} n="plus" />Ajouter un raccourci</button>`}
       <div style="flex:1"></div>
       ${sync.on && html`<div class="sync-state" style="padding:8px 14px"><span class="dot" style=${`background:${sync.state === 'error' ? 'var(--error)' : 'var(--good)'}`}></span>${sync.state === 'error' ? 'Données non envoyées' : 'Données sur mon compte'}</div>`}
     </nav>
     <main class="main"><${Guard} key=${key}><${Screen} ...${cur || {}} /></${Guard}></main>
     ${!full && html`<nav class="bottomnav" aria-label="Onglets">${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
       <span class="pill"><${Icon} n=${icon} />${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount > 99 ? '99+' : shopCount}</span>`}</span>${label}</button>`)}</nav>`}
+    ${editShortcuts && html`<${ShortcutsDialog} onClose=${() => setEditShortcuts(false)} />`}
     ${ui.message && html`<div class=${'snack' + (full ? ' low' : '')} role="status"><span class="grow">${ui.message.text}</span>
       ${ui.message.action && html`<button onClick=${() => { ui.message.onAction(); ui.message = null; ui.redraw() }}>${ui.message.action}</button>`}</div>`}
   </div>`

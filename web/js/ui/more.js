@@ -7,6 +7,7 @@ import { data } from '../data.js'
 import { community } from '../community.js'
 import { download } from './recipes.js'
 import { theme, setTheme } from '../theme.js'
+import { SHORTCUTS, chosen, setShortcuts } from '../shortcuts.js'
 import { Segmented } from './kit.js'
 import { ReportDialog } from './stats.js'
 import {
@@ -270,6 +271,7 @@ export function BackupScreen() {
 // ---------------------------------------------------------------------------------------------- à propos
 
 export function AboutScreen() {
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
   const sources = [
@@ -289,6 +291,10 @@ export function AboutScreen() {
           : "Dans le menu du navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil ». Sur Android, l'appli complète est aussi disponible sur GitHub."}</div></div>`}
       <h3 class="form-title">Apparence</h3>
       <${Segmented} options=${[['auto', 'Système'], ['light', 'Clair'], ['dark', 'Sombre']]} value=${theme()} onChange=${v => { setTheme(v); ui.redraw() }} />
+      <h3 class="form-title">Raccourcis</h3>
+      <p class="small muted" style="margin-top:0">Affichés dans la barre de gauche, sur ordinateur et tablette.</p>
+      <button class="btn outline" onClick=${() => setShortcutsOpen(true)}><${Icon} n="edit" size=${18} />Choisir mes raccourcis</button>
+      ${shortcutsOpen && html`<${ShortcutsDialog} onClose=${() => setShortcutsOpen(false)} />`}
       <h3 class="form-title">Confidentialité</h3>
       <p style="font-size:14px">Nutrifood ne contient ni publicité ni pistage, et ne demande aucun compte. Ton journal, tes recettes et tes listes restent dans ce navigateur.
         Internet sert seulement à lire les fiches produits (Open Food Facts), afficher les photos des recettes et trouver les magasins proches${community.available ? ', et aux recettes de la communauté si tu crées un compte' : ''}.</p>
@@ -299,4 +305,24 @@ export function AboutScreen() {
       <div style="height:32px"></div>
     </div>
   </div>`
+}
+
+/** Choix et ordre des raccourcis de la barre de gauche. */
+export function ShortcutsDialog({ onClose }) {
+  const [ids, setIds] = useState(chosen)
+  const avail = SHORTCUTS.filter(s => !s.when || s.when())
+  const on = avail.filter(s => ids.includes(s.id)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  const off = avail.filter(s => !ids.includes(s.id))
+  const save = next => { setIds(next); setShortcuts(next); ui.redraw() }
+  const move = (id, d) => { const i = ids.indexOf(id), j = i + d; if (j < 0 || j >= ids.length) return; const n = [...ids]; [n[i], n[j]] = [n[j], n[i]]; save(n) }
+  return html`<${Dialog} title="Mes raccourcis" onClose=${onClose} actions=${html`<button class="btn text" onClick=${() => save(['stats', 'pantry', 'week', 'community'])}>Par défaut</button><button class="btn text" onClick=${onClose}>Terminé</button>`}>
+    <p class="small muted" style="margin-top:0">Ils s'affichent dans la barre de gauche, dans cet ordre.</p>
+    <div class="sc-list">${on.map((s, i) => html`<div class="sc-row" key=${s.id}><${Icon} n=${s.icon} /><span class="grow">${s.label}</span>
+      <${IconBtn} n="left" label="Monter" cls="rot90" disabled=${i === 0} onClick=${() => move(s.id, -1)} />
+      <${IconBtn} n="right" label="Descendre" cls="rot90" disabled=${i === on.length - 1} onClick=${() => move(s.id, 1)} />
+      <${IconBtn} n="close" label="Retirer" onClick=${() => save(ids.filter(x => x !== s.id))} /></div>`)}
+      ${!on.length && html`<p class="small muted">Aucun raccourci.</p>`}</div>
+    ${off.length > 0 && html`<div class="lab small" style="margin:14px 0 8px">Ajouter</div>
+      <div class="sc-add">${off.map(s => html`<button class="chip" key=${s.id} onClick=${() => save([...ids, s.id])}><${Icon} n="plus" size=${16} />${s.label}</button>`)}</div>`}
+  </${Dialog}>`
 }
