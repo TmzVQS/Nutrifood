@@ -384,6 +384,7 @@ class Community(context: Context) {
             "Password should be" in m -> "Mot de passe trop court (6 caractères au moins)."
             "duplicate key" in m && "pseudo" in m -> "Ce pseudo est déjà pris."
             "duplicate key" in m -> "Déjà fait."
+            code == 401 || "permission denied" in m -> "Connexion expirée : déconnecte-toi puis reconnecte-toi."
             "row-level security" in m -> "Action refusée (compte suspendu, conditions non acceptées, ou ce n'est pas à toi)."
             "Réservé" in m || "non acceptée" in m -> m
             code == 429 -> "Trop de tentatives, réessaie dans un moment."
