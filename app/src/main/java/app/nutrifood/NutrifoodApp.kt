@@ -16,6 +16,15 @@ class NutrifoodApp : Application(), coil3.SingletonImageLoader.Factory {
      */
     override fun newImageLoader(context: coil3.PlatformContext): coil3.ImageLoader {
         val client = okhttp3.OkHttpClient.Builder()
+            // Le serveur de photos d'Open Food Facts met parfois plus de 20 s à répondre (10 s par défaut : photo jamais affichée)
+            .readTimeout(45, java.util.concurrent.TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                // Il coupe aussi parfois la connexion sans répondre : un deuxième essai
+                try { chain.proceed(chain.request()) } catch (e: java.io.IOException) {
+                    if (chain.call().isCanceled() || chain.request().url.host != "images.openfoodfacts.org") throw e
+                    chain.proceed(chain.request())
+                }
+            }
             .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", app.nutrifood.net.Http.userAgent).build()) }
             .addInterceptor { chain ->
                 // Vignette directe absente (photo plus petite que demandé, renommée) : deuxième essai par l'adresse générale de Commons
