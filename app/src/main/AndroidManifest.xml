@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Minuteurs du mode cuisine : sonner à l'heure, même écran éteint ou dans une autre appli -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <!-- Santé Connect : lire seulement le poids et la taille (pour calculer les objectifs) -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_HEIGHT" />
@@ -103,15 +107,12 @@
             android:exported="false" />
 
         <receiver
-            android:name=".data.EveningReceiver"
+            android:name=".data.CookTimerReceiver"
             android:exported="false" />
 
         <receiver
-            android:name=".data.UpdatedReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
+            android:name=".data.EveningReceiver"
+            android:exported="false" />
+
     </application>
 </manifest>

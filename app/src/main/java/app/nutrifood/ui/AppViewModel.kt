@@ -115,7 +115,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Après une reprise des données du compte : écrans relus, sans renvoyer la copie. */
     suspend fun afterRestore() { withContext(Dispatchers.IO) { app.facts.invalidate(); runCatching { app.facts.ensure() } }; revision++ }
     /** En quittant l'appli : envoie la copie (aussi les réglages, profil et objectifs, qui ne passent pas par changed()). */
-    fun syncFlush() { if (app.sync.on && !app.sync.applying) { syncJob?.cancel(); viewModelScope.launch { app.sync.push() } } }
+    fun syncFlush() { if (app.sync.on && !app.sync.applying) { syncJob?.cancel(); viewModelScope.launch { app.sync.pushIfChanged() } } }
 
     init {
         viewModelScope.launch { recipes.load() }
@@ -150,7 +150,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Valeurs d'une portion (estimation à partir des ingrédients). */
-    suspend fun nutrition(r: Recipe): RecipeNutrition.Estimate = withContext(Dispatchers.Default) { RecipeNutrition.estimate(r, app.foods.all) }
+    suspend fun nutrition(r: Recipe): RecipeNutrition.Estimate = withContext(Dispatchers.Default) { RecipeNutrition.estimate(r, app.foods.index) }
 
     fun ateRecipe(r: Recipe, day: LocalDate, meal: Int, portions: Double) = viewModelScope.launch {
         val e = nutrition(r)

@@ -33,7 +33,7 @@ fi
 
 sed -i '' -E "s/^nutrifoodVersion=.*/nutrifoodVersion=$VERSION/" gradle.properties
 
-./gradlew --quiet clean :app:assembleRelease
+./gradlew --quiet clean :app:testDebugUnitTest :app:assembleRelease
 
 mkdir -p release
 rm -f release/*.apk

@@ -303,7 +303,7 @@ fun StatsScreen(vm: AppViewModel) {
                             }
                         }
                     }
-                    if (s.ultraProcessed > 0) Text("Dont ${s.ultraProcessed} ultra-transformés (NOVA 4).", fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+                    if (s.ultraProcessed > 0) Text("Dont ${s.ultraProcessed} ultra-transformé${if (s.ultraProcessed > 1) "s" else ""} (NOVA 4).", fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
                 }
             }
 

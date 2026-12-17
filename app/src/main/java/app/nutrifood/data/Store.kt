@@ -58,6 +58,7 @@ class RecipeStore(private val context: Context) {
     /** Relit mes recettes et mes favoris (après une restauration). */
     @Synchronized
     fun reload() {
+        ownRead = true
         _favorites.value = favs()
         _own.value = runCatching { RecipeJson.decodeAll(ownFile.readText()) }.getOrDefault(emptyList())
         if (_all.value != null) publish()
@@ -68,8 +69,17 @@ class RecipeStore(private val context: Context) {
 
     private fun loadOnce() {
         if (_all.value != null) return
-        _own.value = runCatching { RecipeJson.decodeAll(ownFile.readText()) }.getOrDefault(emptyList())
+        readOwn()
         publish()
+    }
+
+    private var ownRead = false
+    /** Mes recettes, lues avant toute écriture : un fichier ouvert dès le lancement ne doit jamais les remplacer. */
+    @Synchronized
+    private fun readOwn() {
+        if (ownRead) return
+        ownRead = true
+        _own.value = runCatching { RecipeJson.decodeAll(ownFile.readText()) }.getOrDefault(emptyList())
     }
 
     // Même verrou que setOverrides : des corrections arrivées pendant le chargement ne sont jamais perdues
@@ -118,6 +128,9 @@ class RecipeStore(private val context: Context) {
     /** Empreinte des corrections d'ingrédients : les valeurs des recettes sont recalculées quand elles changent. */
     val overridesStamp: Int get() = overrides.entries.sumOf { (id, o) -> (id + (o.optJSONObject("data")?.optJSONArray("i")?.toString() ?: "")).hashCode() }
 
+    /** Vrai si la correction change les ingrédients (les valeurs livrées avec l'appli ne valent plus). */
+    fun ingredientsCorrected(id: String): Boolean = overrides[id]?.optJSONObject("data")?.has("i") == true
+
     /** Vrai si la recette de base a été corrigée grâce à la communauté. */
     fun isCorrected(id: String): Boolean = id in overrides
 
@@ -131,6 +144,7 @@ class RecipeStore(private val context: Context) {
     /** Ajoute ou remplace des recettes à soi. Renvoie le nombre ajouté. */
     @Synchronized
     fun saveOwn(list: List<Recipe>): Int {
+        readOwn()
         val incoming = list.map { it.copy(own = true) }
         val ids = incoming.map { it.id }.toSet()
         _own.value = _own.value.filter { it.id !in ids } + incoming
@@ -140,6 +154,7 @@ class RecipeStore(private val context: Context) {
 
     @Synchronized
     fun deleteOwn(id: String) {
+        readOwn()
         _own.value = _own.value.filter { it.id != id }
         writeOwn(); publish()
     }
@@ -171,66 +186,78 @@ class RecipeStore(private val context: Context) {
     }
 }
 
+/** Calcul et format des valeurs par portion, allergènes et régime d'une recette. */
+object RecipeFactsFormat {
+    /** À augmenter quand le calcul (RecipeNutrition, Dietary) change : valeurs de mes recettes refaites, et valeurs.dat à refaire (ValeursTest). */
+    const val CALC_VERSION = 5
+
+    fun compute(r: Recipe, index: CiqualIndex): RecipeFacts {
+        val e = RecipeNutrition.estimate(r, index)
+        val lines = r.ingredients.map { it.text + " " + it.keys.joinToString(" ") }
+        return RecipeFacts(e.perServing.kcal, e.perServing.proteins, e.perServing.carbs, e.perServing.fat,
+            e.reliable, Dietary.allergensIn(lines),
+            Dietary.fitsDiet(lines, r.tags, Diet.VEGETARIAN), Dietary.fitsDiet(lines, r.tags, Diet.VEGAN))
+    }
+
+    fun encode(f: RecipeFacts): JSONArray {
+        fun n(v: Double?): Any = if (v == null) JSONObject.NULL else Math.round(v * 100) / 100.0
+        return JSONArray().put(n(f.kcal)).put(n(f.proteins)).put(n(f.carbs)).put(n(f.fat)).put(f.reliable)
+            .put(f.allergens.sorted().joinToString(",") { it.name }).put(f.vegetarian).put(f.vegan)
+    }
+
+    fun decode(a: JSONArray): RecipeFacts {
+        fun d(i: Int) = if (a.isNull(i)) null else a.getDouble(i)
+        return RecipeFacts(d(0), d(1), d(2), d(3), a.getBoolean(4),
+            a.getString(5).split(',').mapNotNull { n -> Allergen.entries.firstOrNull { it.name == n } }.toSet(), a.getBoolean(6), a.getBoolean(7))
+    }
+
+    /** Tout ce dont dépend le calcul : la valeur gardée est refaite quand ça change. */
+    fun stamp(r: Recipe): Int = listOf(CALC_VERSION, r.title, r.servings, r.kinds, r.tags, r.ingredients.map { it.text to it.keys }).hashCode()
+}
+
 /**
- * Valeurs par portion, allergènes et régime de chaque recette : calculés une fois en arrière-plan
- * (quelques secondes), puis gardés dans un fichier jusqu'au prochain changement des recettes.
+ * Valeurs par portion, allergènes et régime de chaque recette. Celles des recettes incluses sont calculées à la
+ * fabrication de l'appli (assets/valeurs.dat) : sur le téléphone, ça prenait plusieurs minutes à plein régime.
+ * Seules mes recettes et celles corrigées par la communauté sont calculées ici, puis gardées dans un fichier.
  */
 class RecipeFactsStore(private val context: Context, private val recipes: RecipeStore, private val foods: Foods) {
     private val _facts = MutableStateFlow<Map<String, RecipeFacts>?>(null)
     val facts: StateFlow<Map<String, RecipeFacts>?> = _facts.asStateFlow()
     private val mutex = kotlinx.coroutines.sync.Mutex()
 
-    /**
-     * Valeurs de toutes les recettes. Lues tout de suite dans le fichier quand il est à jour ; sinon
-     * calculées (sur un seul fil, et après [wait] secondes pour laisser la liste s'afficher d'abord).
-     */
-    suspend fun ensure(wait: Boolean = true): Map<String, RecipeFacts> = mutex.withLock {
+    suspend fun ensure(): Map<String, RecipeFacts> = mutex.withLock {
         _facts.value?.let { return it }
         withContext(Dispatchers.Default.limitedParallelism(1)) {
             recipes.load()
             val list = recipes.all.value.orEmpty()
-            // Change seulement si les recettes ou la façon de calculer changent (pas à chaque version de l'appli)
-            val version = "$CALC_VERSION-${list.size}-${list.sumOf { it.id.hashCode().toLong() }}-${recipes.overridesStamp}"
-            val file = File(context.filesDir, "recettes-valeurs.json")
-            val cached = runCatching { JSONObject(file.readText()).takeIf { it.optString("v") == version } }.getOrNull()
             val map = HashMap<String, RecipeFacts>()
-            if (cached != null) {
-                val o = cached.getJSONObject("r")
-                o.keys().forEach { id ->
-                    val a = o.getJSONArray(id)
-                    fun d(i: Int) = if (a.isNull(i)) null else a.getDouble(i)
-                    map[id] = RecipeFacts(d(0), d(1), d(2), d(3), a.getBoolean(4),
-                        a.getString(5).split(',').mapNotNull { n -> Allergen.entries.firstOrNull { it.name == n } }.toSet(), a.getBoolean(6), a.getBoolean(7))
+            runCatching {
+                val o = JSONObject(context.assets.open("valeurs.dat").use { GZIPInputStream(it).bufferedReader().readText() })
+                o.keys().forEach { id -> map[id] = RecipeFactsFormat.decode(o.getJSONArray(id)) }
+            }
+            val mine = list.filter { it.own || it.id !in map || recipes.ingredientsCorrected(it.id) }
+            if (mine.isNotEmpty()) {
+                val file = File(context.filesDir, "mes-valeurs.json")
+                val kept = runCatching { JSONObject(file.readText()) }.getOrDefault(JSONObject())
+                val out = JSONObject()
+                var computed = false
+                mine.forEach { r ->
+                    val stamp = RecipeFactsFormat.stamp(r)
+                    val known = kept.optJSONObject(r.id)?.takeIf { it.optInt("e") == stamp }?.let { k -> runCatching { RecipeFactsFormat.decode(k.getJSONArray("v")) }.getOrNull() }
+                    val f = known ?: RecipeFactsFormat.compute(r, foods.index).also { computed = true }
+                    map[r.id] = f
+                    out.put(r.id, JSONObject().put("e", stamp).put("v", RecipeFactsFormat.encode(f)))
+                }
+                if (computed) runCatching {
+                    val tmp = File(file.parentFile, file.name + ".tmp")
+                    tmp.writeText(out.toString())
+                    tmp.renameTo(file)
                 }
             }
-            val missing = list.filter { it.id !in map }
-            if (missing.isNotEmpty() && wait) kotlinx.coroutines.delay(3000)
-            val index = if (missing.isEmpty()) null else CiqualIndex(foods.all)
-            missing.forEach { r ->
-                val e = RecipeNutrition.estimate(r, index!!)
-                val lines = r.ingredients.map { it.text + " " + it.keys.joinToString(" ") }
-                map[r.id] = RecipeFacts(e.perServing.kcal, e.perServing.proteins, e.perServing.carbs, e.perServing.fat,
-                    e.reliable, Dietary.allergensIn(lines),
-                    Dietary.fitsDiet(lines, r.tags, Diet.VEGETARIAN), Dietary.fitsDiet(lines, r.tags, Diet.VEGAN))
-            }
-            if (missing.isNotEmpty()) runCatching {
-                val o = JSONObject()
-                map.forEach { (id, f) ->
-                    o.put(id, JSONArray().put(f.kcal ?: JSONObject.NULL).put(f.proteins ?: JSONObject.NULL).put(f.carbs ?: JSONObject.NULL).put(f.fat ?: JSONObject.NULL)
-                        .put(f.reliable).put(f.allergens.joinToString(",") { it.name }).put(f.vegetarian).put(f.vegan))
-                }
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(JSONObject().put("v", version).put("r", o).toString())
-                tmp.renameTo(file)
-            }
+            File(context.filesDir, "recettes-valeurs.json").delete() // ancien fichier de toutes les valeurs
             _facts.value = map
             map
         }
-    }
-
-    companion object {
-        /** À augmenter quand le calcul (RecipeNutrition, Dietary) change : les valeurs gardées sont alors refaites. */
-        const val CALC_VERSION = 4
     }
 
     /** Une recette ajoutée ou modifiée : ses valeurs sont recalculées. */
@@ -242,6 +269,8 @@ class Foods(private val context: Context) {
     val all: List<CiqualFood> by lazy {
         context.assets.open("ciqual.dat").use { GZIPInputStream(it).bufferedReader().readText() }.let { Ciqual.parse(it) }
     }
+    /** Recherche rapide de l'aliment d'un ingrédient. */
+    val index: CiqualIndex by lazy { CiqualIndex(all) }
 }
 
 /** Une ligne du journal : ce qu'on a mangé, et ses valeurs pour la quantité mangée. */

@@ -1,9 +1,6 @@
 package app.nutrifood.ui
 
 import android.content.Intent
-import android.media.RingtoneManager
-import android.os.VibrationEffect
-import android.os.Vibrator
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -79,6 +76,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.nutrifood.data.CookTimer
 import app.nutrifood.data.Meals
 import app.nutrifood.data.Quantities
 import app.nutrifood.data.Recipe
@@ -336,13 +334,14 @@ fun CookScreen(vm: AppViewModel, id: String, servings: Int) {
     }
     val pager = rememberPagerState { pages.size + 1 }
     val scope = rememberCoroutineScope()
-    val timers = remember { mutableStateListOf<CookTimer>() }
+    val timers = vm.app.timers.running
+    val askNotify = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
     val c = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text(r.title, maxLines = 1) }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Quitter") } })
         if (timers.isNotEmpty()) FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            timers.forEach { t -> TimerChip(t) { timers.remove(t) } }
+            timers.forEach { t -> TimerChip(t) { vm.app.timers.stop(t) } }
         }
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
@@ -360,7 +359,11 @@ fun CookScreen(vm: AppViewModel, id: String, servings: Int) {
                     val durations = remember(text) { Quantities.durations(text) }
                     FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         durations.forEach { d ->
-                            AssistChip(onClick = { timers += CookTimer("Étape $page", d) }, label = { Text("Minuteur ${Quantities.formatDuration(d)}") },
+                            AssistChip(onClick = {
+                                vm.app.timers.start("Étape $page", r.title, d)
+                                if (android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                                    askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            }, label = { Text("Minuteur ${Quantities.formatDuration(d)}") },
                                 leadingIcon = { Icon(Icons.Rounded.Timer, null) })
                         }
                     }
@@ -377,25 +380,15 @@ fun CookScreen(vm: AppViewModel, id: String, servings: Int) {
     }
 }
 
-class CookTimer(val label: String, val seconds: Int) { val start = System.currentTimeMillis() }
-
 @Composable
 private fun TimerChip(t: CookTimer, onClose: () -> Unit) {
-    val context = LocalContext.current
-    var left by remember { mutableIntStateOf(t.seconds) }
-    var rang by remember { mutableStateOf(false) }
+    var left by remember(t) { mutableIntStateOf(t.left) }
+    // Une seule mise à jour par seconde, arrêtée une fois l'heure passée (la sonnerie vient de CookTimerReceiver)
     LaunchedEffect(t) {
         while (true) {
-            left = (t.seconds - (System.currentTimeMillis() - t.start) / 1000).toInt()
-            if (left <= 0 && !rang) {
-                rang = true
-                runCatching {
-                    context.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 300, 500, 300, 500), -1))
-                    RingtoneManager.getRingtone(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))?.play()
-                }
-            }
-            delay(250)
+            left = t.left
+            if (left <= 0) break
+            delay(((t.end - System.currentTimeMillis()) % 1000).coerceAtLeast(0) + 20)
         }
     }
     val c = MaterialTheme.colorScheme

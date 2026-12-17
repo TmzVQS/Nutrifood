@@ -38,17 +38,20 @@ class NutrifoodApp : Application(), coil3.SingletonImageLoader.Factory {
     val backup by lazy { app.nutrifood.data.Backup(this, db, recipes, profile, goals) }
     val sync by lazy { app.nutrifood.data.Sync(this, community, backup) }
 
-    override fun onCreate() {
-        super.onCreate()
-        // Recettes chargées dès le lancement, avant même l'écran
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            recipes.load()
-            // Puis, sans gêner l'affichage : valeurs des recettes (fichier gardé) et table des aliments
-            facts.ensure()
-            foods.all
-        }
-        // Et en arrière-plan, même si l'appli est fermée (après une installation ou une mise à jour)
-        app.nutrifood.data.PrepareWorker.enqueue(this)
+    val timers by lazy { app.nutrifood.data.CookTimers(this) }
+    private var opened = false
+
+    /**
+     * À l'ouverture de l'écran seulement : Android réveille aussi l'appli en arrière-plan (sauvegarde), et charger
+     * les recettes à ce moment-là userait la batterie pour rien.
+     */
+    fun onOpened() {
+        if (opened) return
+        opened = true
+        // Recettes chargées dès le lancement, avant même l'écran (la suite est demandée par AppViewModel)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { recipes.load() }
+        // Ancienne préparation en arrière-plan (valeurs désormais livrées avec l'appli) : annulée
+        runCatching { androidx.work.WorkManager.getInstance(this).cancelUniqueWork("preparation") }
         // Sauvegarde du jour (si elle manque) : planifiée toutes les 6 h et vérifiée maintenant
         if (backup.folder != null) app.nutrifood.data.BackupWorker.schedule(this, true)
     }

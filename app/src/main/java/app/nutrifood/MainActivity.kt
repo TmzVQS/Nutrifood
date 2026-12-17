@@ -67,7 +67,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handle(intent)
+        (application as NutrifoodApp).onOpened()
+        // Écran tourné ou recréé : le fichier ou le lien a déjà été traité
+        if (savedInstanceState == null) handle(intent)
         setContent {
             // Les couleurs de NutriFood (et non celles du fond d'écran, souvent ternes)
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) app.nutrifood.ui.NutriDark else app.nutrifood.ui.NutriLight) { App(vm) }

@@ -34,7 +34,8 @@ class MealVision(private val context: Context) {
     private val env = OrtEnvironment.getEnvironment()
     private var mapped: ByteBuffer? = null
 
-    private val session: OrtSession by lazy {
+    private var opened: OrtSession? = null
+    private fun session(): OrtSession = opened ?: run {
         val buf = context.assets.openFd("models/clip_image.onnx").use { fd ->
             java.io.FileInputStream(fd.fileDescriptor).channel.use { ch -> ch.map(java.nio.channels.FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length) }
         }
@@ -42,8 +43,12 @@ class MealVision(private val context: Context) {
         env.createSession(buf, OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(Runtime.getRuntime().availableProcessors().coerceIn(1, 4))
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-        })
+        }).also { opened = it }
     }
+
+    /** Écran photo quitté : le modèle est déchargé (plusieurs dizaines de Mo). */
+    @Synchronized
+    fun release() { opened?.close(); opened = null; mapped = null }
 
     /** Vecteurs des aliments (float16) et leurs noms. */
     private val dishes: Pair<Array<FloatArray>, List<Pair<String, String>>> by lazy {
@@ -84,7 +89,7 @@ class MealVision(private val context: Context) {
             buf.put(2 * plane + i, (p and 0xFF) / 255f)
         }
         OnnxTensor.createTensor(env, buf, longArrayOf(1, 3, size.toLong(), size.toLong())).use { t ->
-            session.run(mapOf("pixel_values" to t)).use { r ->
+            session().run(mapOf("pixel_values" to t)).use { r ->
                 @Suppress("UNCHECKED_CAST")
                 val v = (r[0].value as Array<FloatArray>)[0]
                 val n = sqrt(v.sumOf { (it * it).toDouble() }).toFloat().coerceAtLeast(1e-6f)

@@ -29,9 +29,21 @@ class Sync(private val context: Context, private val community: Community, priva
     /** Envoie la copie de cet appareil (remplace celle du serveur). */
     suspend fun push() {
         if (!on) return
-        runCatching { community.pushUserData(withContext(Dispatchers.IO) { JSONObject(backup.export()) }, device) }
-            .onSuccess { prefs.edit().putString("stamp", it).putBoolean("dirty", false).apply(); lastError = null }
+        runCatching {
+            val data = withContext(Dispatchers.IO) { JSONObject(backup.export()) }
+            community.pushUserData(data, device) to fingerprint(data)
+        }.onSuccess { (stamp, f) -> prefs.edit().putString("stamp", stamp).putInt("empreinte", f).putBoolean("dirty", false).apply(); lastError = null }
             .onFailure { lastError = it.message }
+    }
+
+    /** Contenu de la copie, sans la date à laquelle elle a été faite. */
+    private fun fingerprint(o: JSONObject): Int { val date = o.remove("date"); return o.toString().hashCode().also { o.put("date", date) } }
+
+    /** En quittant l'appli : envoie la copie seulement si quelque chose a changé depuis le dernier envoi. */
+    suspend fun pushIfChanged() {
+        if (!on) return
+        val same = !dirty && withContext(Dispatchers.IO) { runCatching { fingerprint(JSONObject(backup.export())) == prefs.getInt("empreinte", 0) }.getOrDefault(false) }
+        if (!same) push()
     }
 
     /** Reprend la copie du serveur si elle a changé ailleurs ; sinon envoie ce qui attend. Renvoie true si les données ont été remplacées. */

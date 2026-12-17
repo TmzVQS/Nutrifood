@@ -346,6 +346,7 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
     var guesses by remember { mutableStateOf<List<MealVision.Guess>?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { kotlin.concurrent.thread { vm.app.vision.release() } } }
     val photoFile = remember { File(context.cacheDir, "repas.jpg") }
     val photoUri = remember { FileProvider.getUriForFile(context, context.packageName + ".files", photoFile) }
     fun analyze(b: Bitmap) {

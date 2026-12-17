@@ -91,8 +91,13 @@ private class BarcodeAnalyzer(private val onCode: (String) -> Unit) : ImageAnaly
     private val decoder = app.nutrifood.data.BarcodeDecoder()
     private var last: String? = null
     private var count = 0
+    private var at = 0L
 
     override fun analyze(image: ImageProxy) {
+        // 10 images par seconde suffisent pour lire un code ; 30 faisaient chauffer le téléphone pour rien
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - at < 95) { image.close(); return }
+        at = now
         try {
             val plane = image.planes[0]
             val buf = plane.buffer
@@ -118,20 +123,30 @@ fun ScanScreen(vm: AppViewModel) {
     var torch by remember { mutableStateOf(false) }
     // Rien de lu après un moment : conseils
     var slow by remember { mutableStateOf(false) }
-    LaunchedEffect(allowed, vm.current) { slow = false; if (allowed && vm.current == null) { kotlinx.coroutines.delay(10_000); slow = true } }
+    // Oublié sur cet écran : la caméra s'éteint au bout d'une minute et demie (batterie, chauffe)
+    var paused by remember { mutableStateOf(false) }
+    LaunchedEffect(allowed, vm.current, paused) {
+        slow = false
+        if (allowed && vm.current == null && !paused) { kotlinx.coroutines.delay(10_000); slow = true; kotlinx.coroutines.delay(80_000); torch = false; paused = true }
+    }
     val history = remember(vm.revision) { vm.db.products(favFirst = true) }
     val c = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Scanner", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (allowed) IconButton(onClick = { torch = !torch }) {
+            if (allowed && !paused) IconButton(onClick = { torch = !torch }) {
                 Icon(if (torch) Icons.Rounded.FlashlightOff else Icons.Rounded.FlashlightOn, if (torch) "Éteindre la lampe" else "Allumer la lampe")
             }
             TextButton(onClick = { manual = true }) { Text("Taper le code") }
         }
         Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(16.dp).clip(RoundedCornerShape(20.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
-            if (allowed && vm.current == null) CameraPreview(torch) {
+            if (allowed && paused) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                Text("Caméra en pause pour économiser la batterie", color = Color.White)
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { paused = false }) { Text("Reprendre") }
+            }
+            else if (allowed && vm.current == null) CameraPreview(torch) {
                 runCatching { context.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createOneShot(60, 120)) }
                 vm.onBarcode(it)
             }
@@ -141,7 +156,7 @@ fun ScanScreen(vm: AppViewModel) {
                 Button(onClick = { ask.launch(Manifest.permission.CAMERA) }) { Text("Autoriser la caméra") }
             }
             // Cadre de visée
-            Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)))
+            if (!paused) Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)))
         }
         Text(if (slow) "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
             else "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule.", fontSize = 13.sp,

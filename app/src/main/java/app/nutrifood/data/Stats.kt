@@ -200,7 +200,7 @@ object Stats {
         }
         if (s.products > 0 && s.nutriScores.isNotEmpty()) {
             val good = (s.nutriScores["a"] ?: 0) + (s.nutriScores["b"] ?: 0)
-            out += "Produits scannés mangés : ${s.products}, dont $good notés A ou B" + (if (s.ultraProcessed > 0) " et ${s.ultraProcessed} ultra-transformés." else ".")
+            out += "Produits scannés mangés : ${s.products}, dont $good noté${if (good > 1) "s" else ""} A ou B" + (if (s.ultraProcessed > 0) " et ${s.ultraProcessed} ultra-transformé${if (s.ultraProcessed > 1) "s" else ""}." else ".")
         }
         val w = weights.filter { it.first in s.from..s.to }
         val start = weights.lastOrNull { it.first < s.from }?.second ?: w.firstOrNull()?.second
