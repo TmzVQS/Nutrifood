@@ -2,7 +2,7 @@
 import { html, useState, useMemo, useEffect, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle, LinkBtn } from './kit.js'
 import { SharedPanel, useSharedRecipe } from './community.js'
-import { ui } from '../app-state.js'
+import { ui, ideasSeed } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
 import { community } from '../community.js'
@@ -162,8 +162,8 @@ function RecipesHome({ onKind, onVeg, onFav, onCuisine, onPickCuisine, onAll }) 
   const profile = store.profile; const goals = store.goals
   const today = N.sum(store.entries(D.today()).map(e => e.values))
   const kcalLeft = goals.kcal - (today.kcal ?? 0); const protLeft = goals.proteins - (today.p ?? 0)
-  const ideas = useMemo(() => Advice.recipes(data.all, data.facts, profile, kcalLeft, protLeft, 12).map(x => x[0]),
-    [data.all, profile, Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
+  const ideas = useMemo(() => Advice.recipes(data.all, data.facts, profile, kcalLeft, protLeft, D.today(), ideasSeed(), 12).map(x => x[0]),
+    [data.all, profile, D.today(), Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
   const cuisines = useMemo(() => {
     const m = new Map(); for (const r of data.all) { const o = r.origins[0]; if (o) m.set(o, (m.get(o) || 0) + 1) }
     return [...m].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0])
@@ -178,6 +178,7 @@ function RecipesHome({ onKind, onVeg, onFav, onCuisine, onPickCuisine, onAll }) 
             : "Aujourd'hui : " + (kcalLeft >= 0 ? `encore ${Math.trunc(kcalLeft)} kcal` : `${Math.trunc(-kcalLeft)} kcal de plus`) + (protLeft > 0 ? ` et ${Math.trunc(protLeft)} g de protéines` : ', protéines atteintes')}</div></div>
         <${Icon} n="right" /></div></div></div>
     <div class="section">${profile.goal === 'MAINTAIN' ? "Idées pour aujourd'hui" : 'Idées pour ' + GOAL[profile.goal].charAt(0).toLowerCase() + GOAL[profile.goal].slice(1)}</div>
+    ${ideas.length > 0 && html`<div class="small muted pad20" style="margin-bottom:8px">De nouvelles idées chaque jour, choisies pour toi.</div>`}
     ${ideas.length ? html`<div class="hscroll">${ideas.map(r => html`<${RecipeCard} key=${r.id} r=${r} kcal=${data.facts.get(r.id)?.kcal} />`)}</div>`
       : html`<div class="small muted pad20">Pas d'idée qui tienne dans ce qu'il reste aujourd'hui.</div>`}
     <div class="section">Parcourir</div>
@@ -219,9 +220,8 @@ export function RecipeScreen({ id }) {
   const factor = servings / base
   const fav = store.isFavorite(r.id)
   const profile = store.profile
-  const lines = ingredientsOf(r).map(l => l.text + ' ' + l.keys.join(' '))
-  const mine = [...Dietary.allergensIn(lines)].filter(a => profile.all.includes(a))
-  const dietOk = Dietary.fitsDiet(lines, r.tags, profile.diet)
+  const mine = [...Dietary.allergensOf(r)].filter(a => profile.all.includes(a))
+  const dietOk = Dietary.fits(r, profile.diet)
   const toggle = i => setChecked(old => { const n = new Set(old); n.has(i) ? n.delete(i) : n.add(i); return n })
 
   const share = async () => {

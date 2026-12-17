@@ -5,6 +5,7 @@
  * Quand un calcul change dans l'appli, il doit changer ici aussi (tools/build-data.mjs le vérifie).
  */
 import { ALIAS_SOURCE } from './aliases.gen.js'
+import { DIET_SOURCE } from './dietwords.gen.js'
 
 // Limites de mot comme Java (\b connaît les lettres accentuées) : « g » ne doit pas trouver « gâteau »
 const WB = '(?<![\\p{L}\\p{N}_])'
@@ -576,22 +577,10 @@ export const GOAL = { LOSE: 'Perdre du poids', MAINTAIN: 'Garder mon poids', MUS
 export const DIET = { ALL: 'Tout', VEGETARIAN: 'Végétarien', VEGAN: 'Végétalien' }
 
 export const ALLERGENS = {
-  GLUTEN: ['Gluten', ['gluten'], ['farine', 'ble', 'pain', 'pate', 'pates', 'semoule', 'couscous', 'boulgour', 'orge', 'seigle', 'epeautre', 'chapelure',
-    'biscuit', 'brioche', 'spaghetti', 'nouille', 'lasagne', 'tortilla', 'crepe', 'gaufre', 'pita', 'baguette', 'biere', 'avoine']],
-  MILK: ['Lait', ['milk'], ['lait', 'beurre', 'creme', 'fromage', 'yaourt', 'yogourt', 'mozzarella', 'parmesan', 'gruyere', 'emmental', 'comte', 'feta',
-    'mascarpone', 'ricotta', 'chantilly', 'camembert', 'chevre', 'cheddar', 'babeurre', 'ghee', 'lactose', 'beurre']],
-  EGGS: ['Œufs', ['eggs'], ['oeuf', 'mayonnaise', 'meringue']],
-  NUTS: ['Fruits à coque', ['nuts'], ['noix', 'amande', 'noisette', 'cajou', 'pistache', 'pecan', 'macadamia', 'praline', 'nougat', 'frangipane', 'massepain']],
-  PEANUTS: ['Arachides', ['peanuts'], ['arachide', 'cacahuete', 'beurre cacahuete']],
-  SOY: ['Soja', ['soybeans'], ['soja', 'tofu', 'miso', 'edamame', 'tempeh', 'tamari']],
-  FISH: ['Poisson', ['fish'], ['poisson', 'saumon', 'thon', 'cabillaud', 'morue', 'anchois', 'sardine', 'maquereau', 'truite', 'colin', 'merlu', 'hareng', 'dorade', 'nuoc mam']],
-  CRUSTACEANS: ['Crustacés', ['crustaceans'], ['crevette', 'crabe', 'homard', 'langouste', 'langoustine', 'ecrevisse', 'gambas']],
-  MOLLUSCS: ['Mollusques', ['molluscs'], ['moule', 'huitre', 'calmar', 'calamar', 'seiche', 'poulpe', 'palourde', 'coquille', 'escargot', 'encornet']],
-  SESAME: ['Sésame', ['sesame-seeds'], ['sesame', 'tahini', 'tahin']],
-  MUSTARD: ['Moutarde', ['mustard'], ['moutarde']],
-  CELERY: ['Céleri', ['celery'], ['celeri']],
-  SULPHITES: ['Sulfites', ['sulphur-dioxide-and-sulphites'], ['vin', 'vinaigre', 'sulfite']],
-  LUPIN: ['Lupin', ['lupin'], ['lupin']],
+  GLUTEN: ['Gluten', ['gluten']], MILK: ['Lait', ['milk']], EGGS: ['Œufs', ['eggs']], NUTS: ['Fruits à coque', ['nuts']], PEANUTS: ['Arachides', ['peanuts']],
+  SOY: ['Soja', ['soybeans']], FISH: ['Poisson', ['fish']], CRUSTACEANS: ['Crustacés', ['crustaceans']], MOLLUSCS: ['Mollusques', ['molluscs']],
+  SESAME: ['Sésame', ['sesame-seeds']], MUSTARD: ['Moutarde', ['mustard']], CELERY: ['Céleri', ['celery']],
+  SULPHITES: ['Sulfites', ['sulphur-dioxide-and-sulphites']], LUPIN: ['Lupin', ['lupin']],
 }
 export const ALLERGEN_IDS = Object.keys(ALLERGENS)
 export const allergenLabel = a => ALLERGENS[a][0]
@@ -630,44 +619,66 @@ export const Targets = {
   bmi(p) { if (p.w == null || p.h == null) return null; const h = p.h / 100; return p.w / (h * h) },
 }
 
-const MEAT = ['poulet', 'boeuf', 'porc', 'agneau', 'veau', 'jambon', 'lard', 'lardon', 'bacon', 'saucisse', 'saucisson', 'viande', 'canard',
-  'dinde', 'lapin', 'chorizo', 'merguez', 'foie', 'gelatine', 'steak', 'cote', 'escalope', 'magret', 'pancetta', 'prosciutto', 'salami', 'mouton',
-  'chevreuil', 'sanglier', 'caille', 'pintade', 'oie', 'rognon', 'boudin', 'andouille', 'poitrine', 'hachis', 'gigot', 'filet mignon', 'bouillon poulet',
-  'bouillon boeuf', 'anchois', ...ALLERGENS.FISH[2], ...ALLERGENS.CRUSTACEANS[2], ...ALLERGENS.MOLLUSCS[2]]
-const ANIMAL = ['miel', ...ALLERGENS.MILK[2], ...ALLERGENS.EGGS[2]]
-const NOT_REALLY = {
-  MILK: ['beurre cacahuete', 'beurre arachide', 'lait coco', 'creme coco', 'lait amande', 'lait soja', 'lait avoine', 'lait riz', 'beurre karite'],
-  NUTS: ['noix coco', 'noix muscade'],
-  GLUTEN: ['pate arachide', 'pate amande', 'pate curry', 'pate tomate'],
+// Mots des ingrédients : table de l'appli (data/DietWords.kt), copiée par tools/build-data.mjs
+const DIET_NOT = new Map(), DIET_FIRST = new Map()
+for (const line of DIET_SOURCE.split('\n')) {
+  const at = line.indexOf(':'), key = line.slice(0, at)
+  for (const part of line.slice(at + 1).split(',')) {
+    const w = Text.words(part)
+    if (!w.length) continue
+    const [map, k, v] = key.endsWith('!') ? [DIET_NOT, key.slice(0, -1), w] : [DIET_FIRST, w[0], { key, words: w }]
+    if (!map.has(k)) map.set(k, [])
+    map.get(k).push(v)
+  }
 }
-const PHRASES = new Map()
-const ph = w => { let p = PHRASES.get(w); if (!p) { p = Text.words(w); PHRASES.set(w, p) } return p }
-const hasPhrase = (lineWords, word) => Text.containsPhrase(lineWords, ph(word))
+const PLANT_BASED = new Set(['vegetal', 'vegetale', 'vegetarien', 'vegetarienne', 'vegetalien', 'vegetalienne', 'vegan', 'vegane', 'veggie'])
+const ANIMALS = new Set(['MEAT', 'FISH', 'CRUSTACEANS', 'MOLLUSCS'])
+/** Ce que contient une ligne d'ingrédient : allergènes, MEAT (viande, poisson, fruits de mer) et HONEY. */
+function dietFind(line) {
+  const w = Text.words(line), out = new Set()
+  w.forEach((first, i) => {
+    for (const e of DIET_FIRST.get(first) || []) {
+      if (!Text.matchesAt(w, e.words, i)) continue
+      if ((DIET_NOT.get(e.key) || []).some(ex => ex.some((_, k) => Text.matchesAt(w, ex, i - k)))) continue
+      const end = i + e.words.length
+      if (ANIMALS.has(e.key) && w.slice(end, end + 2).some(x => PLANT_BASED.has(x))) continue
+      out.add(e.key)
+      if (ANIMALS.has(e.key)) out.add('MEAT')
+    }
+  })
+  return out
+}
+/** Texte et mots-clés d'un ingrédient ; un mot-clé déjà dans le texte (« poulet » pour « œufs de poulet ») n'ajoute rien et tromperait. */
+export function dietLine(l) {
+  const w = new Set(Text.words(l.text))
+  return [l.text, ...l.keys.filter(k => !Text.words(k).every(x => w.has(x)))].join(' ; ')
+}
+/** Le titre trahit parfois ce que la liste d'ingrédients oublie. Pas le gluten (« pain de viande »), ni les plats qui imitent la viande. */
+const dietTitle = t => { if (/sans viande|seitan|tofu|soja|falafel|agar|v[ée]g[ée]t|vegan|cioccolato|chocolat/i.test(t)) return new Set(); const f = dietFind(t); f.delete('GLUTEN'); return f }
+const bannedBy = diet => (diet === 'VEGETARIAN' ? ['MEAT'] : ['MEAT', 'HONEY', 'MILK', 'EGGS'])
+/** « bouillon de poulet ou de légumes », « jambon (facultatif) » : on peut s'en passer. */
+const avoidable = line => /\b(ou|facultati[fv]e?s?|optionnel(le)?s?|option)\b/i.test(line)
 
 export const Dietary = {
   allergensIn(lines) {
-    const out = new Set()
-    for (const line of lines) {
-      const w = Text.words(line)
-      for (const a of ALLERGEN_IDS) {
-        if (out.has(a)) continue
-        const ok = ALLERGENS[a][2].some(word => {
-          const p = ph(word)
-          for (let i = 0; i <= w.length - p.length; i++) if (Text.matchesAt(w, p, i) && (NOT_REALLY[a] || []).every(ex => !Text.matchesAt(w, ph(ex), i))) return true
-          return false
-        })
-        if (ok) out.add(a)
-      }
-    }
-    return out
+    const found = new Set(lines.flatMap(l => [...dietFind(l)]))
+    return new Set(ALLERGEN_IDS.filter(a => found.has(a)))
+  },
+  allergensOf(r) {
+    const title = dietTitle(r.title), found = Dietary.allergensIn(ingredientsOf(r).map(dietLine))
+    return new Set(ALLERGEN_IDS.filter(a => found.has(a) || title.has(a)))
+  },
+  fits(r, diet) {
+    if (diet === 'ALL') return true
+    if (!Dietary.fitsDiet(ingredientsOf(r).map(dietLine), r.tags, diet)) return false
+    const title = dietTitle(r.title)
+    return r.tags.includes('Végétarien') || r.tags.includes('Végétalien') || !bannedBy(diet).some(b => title.has(b))
   },
   fitsDiet(lines, tags, diet) {
     if (diet === 'ALL') return true
-    if (diet === 'VEGETARIAN') return tags.includes('Végétarien') || lines.every(l => { const w = Text.words(l); return !MEAT.some(m => hasPhrase(w, m)) })
-    return tags.includes('Végétalien') || lines.every(l => {
-      const w = Text.words(l)
-      return !([...MEAT, ...ANIMAL].some(m => hasPhrase(w, m)) && !hasPhrase(w, 'lait coco') && !hasPhrase(w, 'lait soja') && !hasPhrase(w, 'lait amande'))
-    })
+    const banned = bannedBy(diet)
+    const tagged = tags.includes('Végétalien') || (diet === 'VEGETARIAN' && tags.includes('Végétarien'))
+    return lines.every(l => { const f = dietFind(l); return !banned.some(b => f.has(b)) || (tagged && avoidable(l)) })
   },
   /** Allergènes d'un produit (déclarés, puis en traces) qui me concernent. */
   productAlerts(p, mine) {
@@ -680,10 +691,9 @@ export const Dietary = {
 /** Faits d'une recette : valeurs d'une portion, allergènes, régimes (calculés une fois). */
 export function recipeFacts(r, index) {
   const e = RecipeNutrition.estimate(r, index)
-  const lines = ingredientsOf(r).map(l => l.text + ' ' + l.keys.join(' '))
   return {
     kcal: e.perServing.kcal ?? null, p: e.perServing.p ?? null, g: e.perServing.g ?? null, l: e.perServing.l ?? null, reliable: e.reliable,
-    allergens: [...Dietary.allergensIn(lines)], veg: Dietary.fitsDiet(lines, r.tags, 'VEGETARIAN'), vegan: Dietary.fitsDiet(lines, r.tags, 'VEGAN'),
+    allergens: [...Dietary.allergensOf(r)], veg: Dietary.fits(r, 'VEGETARIAN'), vegan: Dietary.fits(r, 'VEGAN'),
   }
 }
 
@@ -748,6 +758,10 @@ export const Levels = {
 // ---------------------------------------------------------------------------------------------- conseils
 
 const r0 = v => Math.round(v)
+/** Ce qui ne fait pas un repas, même riche en protéines : pas dans les idées. */
+const NOT_A_MEAL = new Set(['Boisson', 'Sauce', 'Dessert', 'Pain'])
+const NOT_A_MEAL_WORDS = new Set(['epice', 'sauce', 'marinade', 'biere', 'bouillon', 'fumet', 'fond', 'lait', 'leche', 'vinaigrette', 'confiture', 'gateau', 'biscuit',
+  'cookie', 'croissant', 'sorbet', 'glace', 'pain', 'sirop', 'liqueur', 'boisson', 'dip', 'assaisonnement', 'assaisonne', 'beurre', 'yaourt', 'dessert', 'mousse', 'muffin', 'smoothie'])
 export const Advice = {
   product(p, profile) {
     const out = []
@@ -796,20 +810,40 @@ export const Advice = {
     return ranked.filter(f => { const k = f.words[0]; if (seen.has(k)) return false; seen.add(k); return true }).slice(0, limit)
   },
 
-  /** Idées de recettes pour ce qu'il reste à manger aujourd'hui. */
-  recipes(all, facts, profile, kcalLeft, proteinLeft, limit = 15) {
+  /**
+   * Idées de recettes pour ce qu'il reste à manger aujourd'hui : les plus adaptées forment une réserve, dont le tirage
+   * dépend du jour et de la personne (seed). Même liste toute la journée, une autre le lendemain. Comme Advice.kt.
+   */
+  recipes(all, facts, profile, kcalLeft, proteinLeft, day, seed, limit = 15) {
     const budget = Math.min(Math.max(kcalLeft, 250), 900)
     const list = []
     for (const r of all) {
       const f = facts.get(r.id)
-      if (!f || !f.reliable || f.kcal == null || f.kcal < 120 || f.kcal > budget) continue
+      if (!f || !f.reliable || f.kcal == null || f.kcal < 120 || f.kcal > budget || (f.p ?? 0) > 80) continue
       if (f.allergens.some(a => profile.all.includes(a))) continue
       if (!(profile.diet === 'ALL' || (profile.diet === 'VEGETARIAN' && f.veg) || (profile.diet === 'VEGAN' && f.vegan))) continue
-      if (r.kinds.includes('Boisson') || r.kinds.includes('Sauce')) continue
+      if (r.kinds.some(k => NOT_A_MEAL.has(k)) || Text.words(r.title).some(w => NOT_A_MEAL_WORDS.has(w))) continue
       list.push([r, f])
     }
     const score = ([, f]) => { const p = f.p ?? 0; return proteinLeft > 15 ? p * 4 / f.kcal : -f.kcal / 1000 + p * 4 / f.kcal }
-    return list.map((x, i) => [x, score(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, limit).map(x => x[0])
+    const pool = list.map((x, i) => [x, score(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2])
+      .slice(0, Math.min(300, Math.max(60, Math.trunc(list.length / 4)))).map(x => x[0])
+    const drawn = pool.map((x, i) => [x, Advice.draw(`${seed}|${day}|${x[0].id}`), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0])
+    // Variété : pas plus de deux « Poulet… » ou « Soupe… » à la fois
+    const seen = new Map(), out = [], rest = []
+    for (const x of drawn) {
+      const k = Text.words(x[0].title)[0] || '', n = seen.get(k) || 0
+      seen.set(k, n + 1); (n < 2 ? out : rest).push(x)
+    }
+    return [...out, ...rest].slice(0, limit)
+  },
+
+  /** Nombre tiré d'un texte (FNV-1a puis mélange), toujours le même pour le même texte. */
+  draw(s) {
+    let h = 0x811c9dc5
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193)
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+    return (h ^ (h >>> 16)) >>> 0
   },
 
   week(totals, goals) {

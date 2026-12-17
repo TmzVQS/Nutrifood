@@ -2,6 +2,7 @@
 /*
  * Prépare les données du site à partir de celles de l'appli (une seule source) :
  *   - js/aliases.gen.js      : la table des correspondances ingrédient → aliment Ciqual (lue dans Aliases.kt)
+ *   - js/dietwords.gen.js    : les mots des allergènes et régimes (lus dans DietWords.kt)
  *   - data/recipes.json.gz   : les recettes (copie de recipes.dat)
  *   - data/recipes-alias.json, data/ciqual.tsv.gz
  *   - data/facts.json.gz     : valeurs par portion, allergènes et régimes de chaque recette (calculés ici une fois)
@@ -25,6 +26,10 @@ const m = /private val SOURCE = """([\s\S]*?)"""/.exec(kt)
 if (!m) throw new Error('SOURCE introuvable dans Aliases.kt')
 const rules = m[1].split('\n').map(l => l.trim()).filter(Boolean).join('\n')
 writeFileSync(join(web, 'js/aliases.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Aliases.kt : ne pas modifier à la main.\nexport const ALIAS_SOURCE = ' + JSON.stringify(rules) + '\n')
+
+const dw = /private val SOURCE = """([\s\S]*?)"""/.exec(readFileSync(join(app, 'java/app/nutrifood/data/DietWords.kt'), 'utf8'))
+if (!dw) throw new Error('SOURCE introuvable dans DietWords.kt')
+writeFileSync(join(web, 'js/dietwords.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/DietWords.kt : ne pas modifier à la main.\nexport const DIET_SOURCE = ' + JSON.stringify(dw[1].trim()) + '\n')
 
 const core = await import(join(web, 'js/core.js'))
 
@@ -50,7 +55,7 @@ for (const r of recipes) {
   facts[r.id] = [r1(f.kcal), r1(f.p), r1(f.g), r1(f.l), f.reliable ? 1 : 0, f.allergens.join(','), f.veg ? 1 : 0, f.vegan ? 1 : 0]
 }
 console.log(`${recipes.length} recettes calculées en ${Date.now() - t0} ms, ${Object.values(facts).filter(f => f[4]).length} fiables`)
-const version = createHash('sha256').update(readFileSync(join(app, 'assets/recipes.dat'))).update(readFileSync(join(web, 'js/core.js'))).update(rules).digest('hex').slice(0, 12)
+const version = createHash('sha256').update(readFileSync(join(app, 'assets/recipes.dat'))).update(readFileSync(join(web, 'js/core.js'))).update(rules).update(dw[1]).digest('hex').slice(0, 12)
 writeFileSync(join(web, 'data/facts.json.gz'), gzipSync(JSON.stringify({ v: version, r: facts }), { level: 9 }))
 
 // 4. Cache hors connexion : liste des fichiers du site, et version = empreinte de leur contenu

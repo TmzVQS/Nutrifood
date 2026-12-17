@@ -189,14 +189,12 @@ class RecipeStore(private val context: Context) {
 /** Calcul et format des valeurs par portion, allergènes et régime d'une recette. */
 object RecipeFactsFormat {
     /** À augmenter quand le calcul (RecipeNutrition, Dietary) change : valeurs de mes recettes refaites, et valeurs.dat à refaire (ValeursTest). */
-    const val CALC_VERSION = 5
+    const val CALC_VERSION = 6
 
     fun compute(r: Recipe, index: CiqualIndex): RecipeFacts {
         val e = RecipeNutrition.estimate(r, index)
-        val lines = r.ingredients.map { it.text + " " + it.keys.joinToString(" ") }
         return RecipeFacts(e.perServing.kcal, e.perServing.proteins, e.perServing.carbs, e.perServing.fat,
-            e.reliable, Dietary.allergensIn(lines),
-            Dietary.fitsDiet(lines, r.tags, Diet.VEGETARIAN), Dietary.fitsDiet(lines, r.tags, Diet.VEGAN))
+            e.reliable, Dietary.allergensOf(r), Dietary.fits(r, Diet.VEGETARIAN), Dietary.fits(r, Diet.VEGAN))
     }
 
     fun encode(f: RecipeFacts): JSONArray {

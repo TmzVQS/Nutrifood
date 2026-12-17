@@ -61,7 +61,9 @@ function App() {
   useEffect(() => {
     // Toujours +1 (jamais ui.version, qui pouvait retomber sur la valeur déjà affichée : l'écran ne changeait pas)
     const a = ui.subscribe(() => setV(x => x + 1)); const b = store.subscribe(() => setV(x => x + 1)); const c = sync.subscribe(() => setV(x => x + 1))
-    return () => { a(); b(); c() }
+    const back = () => { if (document.visibilityState === 'visible') ui.followToday() }
+    document.addEventListener('visibilitychange', back)
+    return () => { a(); b(); c(); document.removeEventListener('visibilitychange', back) }
   }, [])
   const cur = ui.current
   const Screen = cur ? SCREENS[cur.name] : TAB_SCREENS[ui.tab]

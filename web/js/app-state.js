@@ -8,12 +8,22 @@ import { Quantities, RecipeNutrition, D, N, Levels } from './core.js'
 
 export const TABS = [['RECIPES', 'Recettes', 'book'], ['SCAN', 'Scanner', 'scan'], ['JOURNAL', 'Journal', 'today'], ['SHOPPING', 'Courses', 'cart'], ['MORE', 'Plus', 'more']]
 
+/** Tiré une fois par navigateur : deux personnes n'ont pas les mêmes idées de recettes. */
+let seed = null
+export function ideasSeed() {
+  if (seed) return seed
+  try { seed = localStorage.getItem('nutrifood-idees') } catch { /* navigation privée */ }
+  if (!seed) { seed = Math.random().toString(36).slice(2, 10); try { localStorage.setItem('nutrifood-idees', seed) } catch { /* idem */ } }
+  return seed
+}
+
 const listeners = new Set()
 export const ui = {
   tab: 'RECIPES',
   stack: [],            // écrans au-dessus des onglets : { name, ...paramètres, scroll }
   tabScroll: {},
   message: null,        // { text, action, onAction }
+  openedOn: D.today(),
   day: D.today(),       // jour affiché dans le journal
   weekStart: D.monday(D.today()),
   pantrySearch: null,   // « Que cuisiner avec mon placard ? »
@@ -21,6 +31,15 @@ export const ui = {
 
   get current() { return this.stack[this.stack.length - 1] || null },
   subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
+  /** Site laissé ouvert la nuit : le journal et les idées suivent la date. */
+  followToday() {
+    const now = D.today()
+    if (now === this.openedOn) return
+    if (this.day === this.openedOn) this.day = now
+    if (this.weekStart === D.monday(this.openedOn)) this.weekStart = D.monday(now)
+    this.openedOn = now
+    this.redraw()
+  },
   redraw() { this.version++; listeners.forEach(f => f(this.version)) },
 
   push(screen) {

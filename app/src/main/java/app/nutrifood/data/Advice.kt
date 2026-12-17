@@ -100,20 +100,42 @@ object Advice {
         return ranked.distinctBy { it.words.firstOrNull() }.take(limit)
     }
 
+    /** Ce qui ne fait pas un repas, même riche en protéines : pas dans les idées. */
+    private val notAMeal = setOf("Boisson", "Sauce", "Dessert", "Pain")
+    private val notAMealWords = setOf("epice", "sauce", "marinade", "biere", "bouillon", "fumet", "fond", "lait", "leche", "vinaigrette", "confiture", "gateau", "biscuit",
+        "cookie", "croissant", "sorbet", "glace", "pain", "sirop", "liqueur", "boisson", "dip", "assaisonnement", "assaisonne", "beurre", "yaourt", "dessert", "mousse", "muffin", "smoothie")
+
     /**
      * Idées de recettes pour ce qu'il reste à manger aujourd'hui : dans les calories restantes, riches
-     * en protéines s'il en manque, sans mes allergènes ni ce que mon régime exclut.
+     * en protéines s'il en manque, sans mes allergènes ni ce que mon régime exclut. Les plus adaptées forment une réserve,
+     * dont le tirage dépend du jour et de la personne ([seed]) : même liste toute la journée, une autre le lendemain.
      */
-    fun recipes(all: List<Recipe>, facts: Map<String, RecipeFacts>, profile: Profile, kcalLeft: Double, proteinLeft: Double, limit: Int = 15): List<Pair<Recipe, RecipeFacts>> {
+    fun recipes(all: List<Recipe>, facts: Map<String, RecipeFacts>, profile: Profile, kcalLeft: Double, proteinLeft: Double, day: java.time.LocalDate, seed: String, limit: Int = 15): List<Pair<Recipe, RecipeFacts>> {
         val budget = kcalLeft.coerceIn(250.0, 900.0)
-        return all.mapNotNull { r -> facts[r.id]?.let { r to it } }.filter { (r, f) ->
-            f.reliable && f.kcal != null && f.kcal in 120.0..budget && f.allergens.none { it in profile.allergies } &&
+        val fit = all.mapNotNull { r -> facts[r.id]?.let { r to it } }.filter { (r, f) ->
+            f.reliable && f.kcal != null && f.kcal in 120.0..budget && (f.proteins ?: 0.0) <= 80 && f.allergens.none { it in profile.allergies } &&
                 (profile.diet == Diet.ALL || (profile.diet == Diet.VEGETARIAN && f.vegetarian) || (profile.diet == Diet.VEGAN && f.vegan)) &&
-                "Boisson" !in r.kinds && "Sauce" !in r.kinds
-        }.sortedByDescending { (_, f) ->
+                r.kinds.none { it in notAMeal } && Text.words(r.title).none { it in notAMealWords }
+        }
+        val pool = fit.sortedByDescending { (_, f) ->
             val p = f.proteins ?: 0.0
             if (proteinLeft > 15) p * 4 / f.kcal!! else -f.kcal!! / 1000 + p * 4 / f.kcal
-        }.take(limit)
+        }.take(minOf(300, maxOf(60, fit.size / 4)))
+        // Variété : pas plus de deux « Poulet… » ou « Soupe… » à la fois
+        val seen = HashMap<String, Int>()
+        val (out, rest) = pool.sortedBy { (r, _) -> draw("$seed|$day|${r.id}") }.partition { (r, _) ->
+            seen.merge(Text.words(r.title).firstOrNull().orEmpty(), 1, Int::plus)!! <= 2
+        }
+        return (out + rest).take(limit)
+    }
+
+    /** Nombre tiré d'un texte (FNV-1a puis mélange), toujours le même pour le même texte. Comme le site. */
+    fun draw(s: String): Long {
+        var h = 0x811c9dc5.toInt()
+        s.forEach { h = (h xor it.code) * 0x01000193 }
+        h = (h xor (h ushr 16)) * 0x85ebca6b.toInt()
+        h = (h xor (h ushr 13)) * 0xc2b2ae35.toInt()
+        return (h xor (h ushr 16)).toLong() and 0xffffffffL
     }
 
     /** Écarts de la semaine (moyenne par jour) par rapport aux objectifs, en pourcentage. */

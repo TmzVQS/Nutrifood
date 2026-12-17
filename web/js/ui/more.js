@@ -1,7 +1,7 @@
 /* Plus : profil et objectifs, conseils, placard, semaine, sauvegarde, à propos. */
 import { html, useState, useMemo, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, Badge, MenuRow, Tag, Bar, Hint, Chip, Radio, Switch, NumberField, Dialog, ScreenTitle, TopBar, RecipeThumb, TipRow } from './kit.js'
-import { ui } from '../app-state.js'
+import { ui, ideasSeed } from '../app-state.js'
 import { store, Backup } from '../store.js'
 import { data } from '../data.js'
 import { community } from '../community.js'
@@ -211,7 +211,7 @@ export function AdviceScreen() {
   const today = N.sum(store.entries(D.today()).map(e => e.values))
   const week = store.totalsByDay(D.add(D.today(), -7), D.add(D.today(), -1))
   const kcalLeft = goals.kcal - (today.kcal ?? 0); const protLeft = goals.proteins - (today.p ?? 0)
-  const ideas = useMemo(() => Advice.recipes(data.all, data.facts, p, kcalLeft, protLeft), [p, Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
+  const ideas = useMemo(() => Advice.recipes(data.all, data.facts, p, kcalLeft, protLeft, D.today(), ideasSeed()), [p, D.today(), Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
   const foods = useMemo(() => Advice.foods(data.foods, p), [p])
   const gap = Advice.week([...week.values()], goals)
   const pct = g => Math.round(g * 100)
@@ -244,6 +244,7 @@ export function AdviceScreen() {
           <${GapRow} label="Glucides" g=${gap.g} color=${C.carbs} /><${GapRow} label="Lipides" g=${gap.l} color=${C.fat} />
           <div style="margin-top:6px"><${TipRow} tip=${Advice.weekTip(gap, p.goal)} /></div>`}</div>
       <h3 class="head">Idées de repas pour la suite de ta journée</h3>
+      ${ideas.length > 0 && html`<div class="small muted">De nouvelles idées chaque jour, choisies pour toi.</div>`}
       ${!ideas.length && html`<span class="muted">Aucune recette ne correspond pour l'instant.</span>`}
       <div class="grid2">${ideas.map(([r, f]) => html`<div class="card click" style="padding:10px" onClick=${() => ui.push({ name: 'recipe', id: r.id })}>
         <div class="row"><${RecipeThumb} r=${r} size=${56} /><div class="grow"><div class="clamp2" style="font-weight:500">${r.title}</div>

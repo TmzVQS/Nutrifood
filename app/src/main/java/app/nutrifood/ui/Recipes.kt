@@ -343,9 +343,9 @@ private fun RecipesHome(
     }
     val kcalLeft = goals.kcal - (today.kcal ?: 0.0)
     val protLeft = goals.proteins - (today.proteins ?: 0.0)
-    val ideas by produceState<List<Recipe>?>(null, all, facts, profile, kcalLeft.toInt() / 50, protLeft.toInt() / 10) {
+    val ideas by produceState<List<Recipe>?>(null, all, facts, profile, vm.openedOn, kcalLeft.toInt() / 50, protLeft.toInt() / 10) {
         val f = facts ?: return@produceState
-        value = withContext(Dispatchers.Default) { app.nutrifood.data.Advice.recipes(all, f, profile, kcalLeft, protLeft, limit = 12).map { it.first } }
+        value = withContext(Dispatchers.Default) { app.nutrifood.data.Advice.recipes(all, f, profile, kcalLeft, protLeft, vm.openedOn, vm.ideasSeed, limit = 12).map { it.first } }
     }
     val cuisines = remember(all) {
         all.mapNotNull { it.origins.firstOrNull() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(12).map { it.key }
@@ -374,6 +374,8 @@ private fun RecipesHome(
         item {
             Section(if (profile.goal == app.nutrifood.data.Goal.MAINTAIN) "Idées pour aujourd'hui" else "Idées pour ${profile.goal.label.replaceFirstChar { it.lowercase() }}")
             val list = ideas
+            if (!list.isNullOrEmpty()) Text("De nouvelles idées chaque jour, choisies pour toi.", fontSize = 13.sp, color = c.onSurfaceVariant,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp))
             when {
                 list == null -> Text("Calcul des valeurs des recettes…", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 list.isEmpty() -> Text("Pas d'idée qui tienne dans ce qu'il reste aujourd'hui.", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))

@@ -212,6 +212,35 @@ class LogicTest {
         assertTrue(D.fitsDiet(listOf("40 cl de lait de coco", "tofu"), emptyList(), app.nutrifood.data.Diet.VEGAN))
     }
 
+    @Test fun dietWords() {
+        fun has(l: String) = app.nutrifood.data.Dietary.allergensIn(listOf(l)).map { it.name }.toSet()
+        fun ok(l: String, d: app.nutrifood.data.Diet, vararg tags: String) = app.nutrifood.data.Dietary.fitsDiet(listOf(l), tags.toList(), d)
+        val veg = app.nutrifood.data.Diet.VEGETARIAN; val vegan = app.nutrifood.data.Diet.VEGAN
+        assertEquals(setOf("MILK"), has("400 g d'Emmenthal"))
+        assertEquals(setOf("MOLLUSCS"), has("½ kg de coques fraîches"))
+        assertEquals(setOf("FISH"), has("12 filets de perche"))
+        assertEquals(emptySet<String>(), has("20 cl de lait de coco"))
+        assertEquals(emptySet<String>(), has("200 g de farine de riz"))
+        assertEquals(setOf("MILK"), has("Du beurre pour le moule"))
+        listOf("1 filet de volaille", "4 cervelas", "4 pigeons entiers", "½ kg de coques", "12 filets de perche", "1 os à moelle").forEach { assertFalse(it, ok(it, veg)) }
+        listOf("3 œufs de poulet", "pois pigeon", "2 côtes de céleri", "4 saucisses végétales", "un morceau de 5 cm de côté").forEach { assertTrue(it, ok(it, veg)) }
+        assertFalse(ok("1 cuillère de miel", vegan)); assertTrue(ok("lait d'amande", vegan)); assertTrue(ok("beurre de cacahuète", vegan))
+        // L'étiquette ne l'emporte que si l'ingrédient est au choix
+        assertFalse(ok("455 g de steak", veg, "Végétarien")); assertTrue(ok("jambon (facultatif)", veg, "Végétarien")); assertFalse(ok("jambon (facultatif)", veg))
+    }
+
+    @Test fun ideasChangeEachDayAndPerPerson() {
+        val all = (1..400).map { Recipe("r$it", "Plat$it", kinds = listOf("Plat"), tags = emptyList(), origins = emptyList(), lines = emptyList(), steps = emptyList()) }
+        val facts = all.associate { it.id to app.nutrifood.data.RecipeFacts(400.0, 30.0, 10.0, 10.0, true, emptySet(), true, true) }
+        fun ideas(day: String, seed: String) = app.nutrifood.data.Advice.recipes(all, facts, app.nutrifood.data.Profile(), 600.0, 40.0, java.time.LocalDate.parse(day), seed, 12).map { it.first.id }
+        val a = ideas("2026-12-17", "a")
+        assertEquals(12, a.size)
+        assertEquals(a, ideas("2026-12-17", "a"))
+        assertTrue(a.intersect(ideas("2026-12-18", "a").toSet()).size < 6)
+        assertTrue(a.intersect(ideas("2026-12-17", "b").toSet()).size < 6)
+        assertEquals(2656487847L, app.nutrifood.data.Advice.draw("abc|2026-12-17|aligot"))
+    }
+
     @Test fun productAdvice() {
         val nutella = Product("1", "Pâte à tartiner", null, null, null, "e", 4,
             app.nutrifood.data.Nutrients(539.0, 6.3, 57.5, 56.3, 30.9, 10.6, 0.0, 0.1), null, emptyList(), emptyList(), emptyList(), null,

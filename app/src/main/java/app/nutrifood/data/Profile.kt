@@ -23,23 +23,21 @@ enum class Goal(val label: String) { LOSE("Perdre du poids"), MAINTAIN("Garder m
 enum class Diet(val label: String) { ALL("Tout"), VEGETARIAN("Végétarien"), VEGAN("Végétalien") }
 
 /** Les 14 allergènes à déclarer en Europe. */
-enum class Allergen(val label: String, val off: List<String>, val words: List<String>) {
-    GLUTEN("Gluten", listOf("gluten"), listOf("farine", "ble", "pain", "pate", "pates", "semoule", "couscous", "boulgour", "orge", "seigle", "epeautre", "chapelure",
-        "biscuit", "brioche", "spaghetti", "nouille", "lasagne", "tortilla", "crepe", "gaufre", "pita", "baguette", "biere", "avoine")),
-    MILK("Lait", listOf("milk"), listOf("lait", "beurre", "creme", "fromage", "yaourt", "yogourt", "mozzarella", "parmesan", "gruyere", "emmental", "comte", "feta",
-        "mascarpone", "ricotta", "chantilly", "camembert", "chevre", "cheddar", "babeurre", "ghee", "lactose", "beurre")),
-    EGGS("Œufs", listOf("eggs"), listOf("oeuf", "mayonnaise", "meringue")),
-    NUTS("Fruits à coque", listOf("nuts"), listOf("noix", "amande", "noisette", "cajou", "pistache", "pecan", "macadamia", "praline", "nougat", "frangipane", "massepain")),
-    PEANUTS("Arachides", listOf("peanuts"), listOf("arachide", "cacahuete", "beurre cacahuete")),
-    SOY("Soja", listOf("soybeans"), listOf("soja", "tofu", "miso", "edamame", "tempeh", "tamari")),
-    FISH("Poisson", listOf("fish"), listOf("poisson", "saumon", "thon", "cabillaud", "morue", "anchois", "sardine", "maquereau", "truite", "colin", "merlu", "hareng", "dorade", "nuoc mam")),
-    CRUSTACEANS("Crustacés", listOf("crustaceans"), listOf("crevette", "crabe", "homard", "langouste", "langoustine", "ecrevisse", "gambas")),
-    MOLLUSCS("Mollusques", listOf("molluscs"), listOf("moule", "huitre", "calmar", "calamar", "seiche", "poulpe", "palourde", "coquille", "escargot", "encornet")),
-    SESAME("Sésame", listOf("sesame-seeds"), listOf("sesame", "tahini", "tahin")),
-    MUSTARD("Moutarde", listOf("mustard"), listOf("moutarde")),
-    CELERY("Céleri", listOf("celery"), listOf("celeri")),
-    SULPHITES("Sulfites", listOf("sulphur-dioxide-and-sulphites"), listOf("vin", "vinaigre", "sulfite")),
-    LUPIN("Lupin", listOf("lupin"), listOf("lupin")),
+enum class Allergen(val label: String, val off: List<String>) {
+    GLUTEN("Gluten", listOf("gluten")),
+    MILK("Lait", listOf("milk")),
+    EGGS("Œufs", listOf("eggs")),
+    NUTS("Fruits à coque", listOf("nuts")),
+    PEANUTS("Arachides", listOf("peanuts")),
+    SOY("Soja", listOf("soybeans")),
+    FISH("Poisson", listOf("fish")),
+    CRUSTACEANS("Crustacés", listOf("crustaceans")),
+    MOLLUSCS("Mollusques", listOf("molluscs")),
+    SESAME("Sésame", listOf("sesame-seeds")),
+    MUSTARD("Moutarde", listOf("mustard")),
+    CELERY("Céleri", listOf("celery")),
+    SULPHITES("Sulfites", listOf("sulphur-dioxide-and-sulphites")),
+    LUPIN("Lupin", listOf("lupin")),
 }
 
 data class Profile(
@@ -107,38 +105,31 @@ object Targets {
 
 /** Allergènes et régime : dans une recette, un produit, un aliment. */
 object Dietary {
-    private val meat = listOf("poulet", "boeuf", "porc", "agneau", "veau", "jambon", "lard", "lardon", "bacon", "saucisse", "saucisson", "viande", "canard",
-        "dinde", "lapin", "chorizo", "merguez", "foie", "gelatine", "steak", "cote", "escalope", "magret", "pancetta", "prosciutto", "salami", "mouton",
-        "chevreuil", "sanglier", "caille", "pintade", "oie", "rognon", "boudin", "andouille", "poitrine", "hachis", "gigot", "filet mignon", "bouillon poulet",
-        "bouillon boeuf", "anchois") + Allergen.FISH.words + Allergen.CRUSTACEANS.words + Allergen.MOLLUSCS.words
-    private val animal = listOf("miel") + Allergen.MILK.words + Allergen.EGGS.words
+    /** Allergènes présents dans des lignes d'ingrédients (mots de [DietWords]). */
+    fun allergensIn(lines: List<String>): Set<Allergen> {
+        val found = lines.flatMapTo(HashSet()) { DietWords.find(it) }
+        return Allergen.entries.filterTo(LinkedHashSet()) { it.name in found }
+    }
 
-    private val phrases = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
-    private fun ph(word: String): List<String> = phrases.getOrPut(word) { Text.words(word) }
-    private fun has(lineWords: List<String>, word: String): Boolean = Text.containsPhrase(lineWords, ph(word))
+    fun allergensOf(r: Recipe): Set<Allergen> {
+        val title = DietWords.findInTitle(r.title)
+        return allergensIn(r.ingredients.map(DietWords::line)) + Allergen.entries.filter { it.name in title }
+    }
 
-    /** Ce qui ressemble à un allergène sans en être (« lait de coco » n'est pas du lait). */
-    private val notReally = mapOf(
-        Allergen.MILK to listOf("beurre cacahuete", "beurre arachide", "lait coco", "creme coco", "lait amande", "lait soja", "lait avoine", "lait riz", "beurre karite"),
-        Allergen.NUTS to listOf("noix coco", "noix muscade"),
-        Allergen.GLUTEN to listOf("pate arachide", "pate amande", "pate curry", "pate tomate"),
-    )
+    fun fits(r: Recipe, diet: Diet): Boolean = diet == Diet.ALL || fitsDiet(r.ingredients.map(DietWords::line), r.tags, diet) &&
+        ("Végétarien" in r.tags || "Végétalien" in r.tags || DietWords.findInTitle(r.title).none { it in banned(diet) })
 
-    /** Allergènes présents dans des lignes d'ingrédients. */
-    fun allergensIn(lines: List<String>): Set<Allergen> = lines.flatMap { line ->
-        val w = Text.words(line)
-        Allergen.entries.filter { a ->
-            a.words.any { word ->
-                val p = ph(word)
-                (0..w.size - p.size).any { i -> Text.matchesAt(w, p, i) && notReally[a].orEmpty().none { ex -> Text.matchesAt(w, ph(ex), i) } }
-            }
-        }
-    }.toSet()
+    private fun banned(diet: Diet) = if (diet == Diet.VEGETARIAN) setOf(DietWords.MEAT) else setOf(DietWords.MEAT, DietWords.HONEY, Allergen.MILK.name, Allergen.EGGS.name)
 
-    fun fitsDiet(lines: List<String>, tags: List<String>, diet: Diet): Boolean = when (diet) {
-        Diet.ALL -> true
-        Diet.VEGETARIAN -> "Végétarien" in tags || lines.none { l -> val w = Text.words(l); meat.any { has(w, it) } }
-        Diet.VEGAN -> "Végétalien" in tags || lines.none { l -> val w = Text.words(l); (meat + animal).any { has(w, it) } && !has(w, "lait coco") && !has(w, "lait soja") && !has(w, "lait amande") }
+    /**
+     * Compatible avec mon régime ? L'étiquette « Végétarien » d'une recette ne suffit pas si un ingrédient la contredit,
+     * sauf s'il est au choix ou facultatif.
+     */
+    fun fitsDiet(lines: List<String>, tags: List<String>, diet: Diet): Boolean {
+        if (diet == Diet.ALL) return true
+        val banned = banned(diet)
+        val tagged = "Végétalien" in tags || (diet == Diet.VEGETARIAN && "Végétarien" in tags)
+        return lines.none { l -> DietWords.find(l).any { it in banned } && !(tagged && DietWords.avoidable(l)) }
     }
 
     /** Allergènes d'un produit (déclarés ou en traces) qui me concernent. */

@@ -218,7 +218,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ------------------------------------------------------------------ journal
 
     var day by mutableStateOf(LocalDate.now())
-    private var openedOn = LocalDate.now()
+    /** Le jour en cours (suit la date si l'appli est restée ouverte la nuit). */
+    var openedOn by mutableStateOf(LocalDate.now())
+        private set
+    /** Tiré une fois par téléphone : deux personnes n'ont pas les mêmes idées de recettes. */
+    val ideasSeed: String by lazy {
+        app.prefs.getString("idees", null) ?: java.util.UUID.randomUUID().toString().take(8).also { app.prefs.edit().putString("idees", it).apply() }
+    }
 
     /** Appli laissée ouverte la nuit : si le journal montrait « aujourd'hui » (ou cette semaine), il suit la date. */
     fun followToday() {

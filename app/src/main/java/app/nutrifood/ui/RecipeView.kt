@@ -159,9 +159,8 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                 }
                 // Mes allergies et mon régime
                 val profile by vm.app.profile.profile.collectAsStateWithLifecycle()
-                val lines = remember(r) { r.ingredients.map { it.text + " " + it.keys.joinToString(" ") } }
-                val mine = remember(r, profile) { app.nutrifood.data.Dietary.allergensIn(lines).intersect(profile.allergies) }
-                val dietOk = remember(r, profile) { app.nutrifood.data.Dietary.fitsDiet(lines, r.tags, profile.diet) }
+                val mine = remember(r, profile) { app.nutrifood.data.Dietary.allergensOf(r).intersect(profile.allergies) }
+                val dietOk = remember(r, profile) { app.nutrifood.data.Dietary.fits(r, profile.diet) }
                 if (mine.isNotEmpty()) app.nutrifood.ui.TipRow(app.nutrifood.data.Tip(app.nutrifood.data.Tip.Level.BAD,
                     "Contient : " + mine.joinToString(", ") { it.label.lowercase() } + " (tes allergies)"))
                 if (!dietOk) app.nutrifood.ui.TipRow(app.nutrifood.data.Tip(app.nutrifood.data.Tip.Level.WARN, "Pas ${profile.diet.label.lowercase()} d'après ses ingrédients"))

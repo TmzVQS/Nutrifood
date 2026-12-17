@@ -93,9 +93,9 @@ fun AdviceScreen(vm: AppViewModel) {
     androidx.compose.runtime.LaunchedEffect(Unit) { vm.app.facts.ensure() }
     val kcalLeft = goals.kcal - (today.kcal ?: 0.0)
     val protLeft = goals.proteins - (today.proteins ?: 0.0)
-    val ideas by produceState<List<Pair<Recipe, RecipeFacts>>?>(null, facts, all, profile, kcalLeft, protLeft) {
+    val ideas by produceState<List<Pair<Recipe, RecipeFacts>>?>(null, facts, all, profile, vm.openedOn, kcalLeft, protLeft) {
         val f = facts ?: return@produceState; val list = all ?: return@produceState
-        value = withContext(Dispatchers.Default) { Advice.recipes(list, f, profile, kcalLeft, protLeft) }
+        value = withContext(Dispatchers.Default) { Advice.recipes(list, f, profile, kcalLeft, protLeft, vm.openedOn, vm.ideasSeed) }
     }
     val foods by produceState<List<CiqualFood>?>(null, profile) { value = withContext(Dispatchers.Default) { Advice.foods(vm.app.foods.all, profile) } }
 
@@ -146,6 +146,7 @@ fun AdviceScreen(vm: AppViewModel) {
                 Head("Idées de repas pour la suite de ta journée")
                 if (ideas == null) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  Calcul des valeurs des recettes…") }
                 else if (ideas!!.isEmpty()) Text("Aucune recette ne correspond pour l'instant.", color = c.onSurfaceVariant)
+                else Text("De nouvelles idées chaque jour, choisies pour toi.", fontSize = 13.sp, color = c.onSurfaceVariant)
             }
             items(ideas.orEmpty(), key = { "r" + it.first.id }) { (r, f) ->
                 NutriCard(onClick = { vm.push(Screen.RecipeView(r.id)) }, padding = 10.dp) {
