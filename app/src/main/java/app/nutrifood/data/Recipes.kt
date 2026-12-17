@@ -22,6 +22,7 @@ data class Recipe(
     val servings: Int? = null,
     val description: String? = null,
     val image: String? = null,                  // nom de fichier Wikimedia Commons ou adresse complète
+    val similar: Boolean = false,               // photo d'un plat semblable, pas de cette recette précise
     val tips: List<String> = emptyList(),
     val source: String? = null,                 // page d'origine (Wikilivres, site, livre…)
     val own: Boolean = false,                   // recette ajoutée par l'utilisateur
@@ -31,12 +32,22 @@ data class Recipe(
 ) {
     val ingredients: List<IngLine> get() = lines.filter { !it.header }
 
-    /** Adresse de la photo (Wikimedia Commons en taille raisonnable), ou null. */
-    val imageUrl: String?
-        get() = image?.let {
-            if (it.startsWith("http")) it
-            else "https://commons.wikimedia.org/wiki/Special:FilePath/" + java.net.URLEncoder.encode(it.replace(' ', '_'), "UTF-8").replace("+", "%20") + "?width=800"
-        }
+    /**
+     * Adresse de la photo, ou null : la vignette de Wikimedia Commons en direct (sans leurs redirections), dans l'une
+     * des tailles toujours prêtes chez eux. Si elle ne répond pas : deuxième essai dans [app.nutrifood.NutrifoodApp].
+     */
+    fun imageUrl(width: Int = 960): String? = image?.let {
+        if (it.startsWith("http")) return it
+        val f = it.replace(' ', '_')
+        val h = java.security.MessageDigest.getInstance("MD5").digest(f.toByteArray()).joinToString("") { b -> "%02x".format(b) }
+        val w = listOf(250, 500, 960, 1280).firstOrNull { s -> s >= width } ?: 1280
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.take(2)}/${enc(f)}/${w}px-${enc(f)}" + if (f.endsWith(".webp", true)) ".jpg" else ""
+    }
+
+    /** Page de la photo (auteur et licence), ou null. */
+    val imagePage: String? get() = image?.takeIf { !it.startsWith("http") }?.let { "https://commons.wikimedia.org/wiki/File:" + enc(it.replace(' ', '_')) }
+
+    private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     /** Adresse de la source quand c'est une page Wikilivres. */
     val sourceUrl: String?
@@ -73,7 +84,7 @@ object RecipeJson {
             id = o.optString("id").ifBlank { Text.slug(title) }, title = title,
             kinds = strings("k"), tags = strings("tg"), origins = strings("o"), lines = lines, steps = steps,
             servings = o.optInt("n").takeIf { it > 0 }, description = o.optString("d").ifBlank { null },
-            image = o.optString("img").ifBlank { null }, tips = strings("tip"),
+            image = o.optString("img").ifBlank { null }, similar = o.optInt("ill") == 1, tips = strings("tip"),
             source = o.optString("src").ifBlank { null } ?: if (o.optBoolean("own")) null else title,
             own = o.optBoolean("own"), minutes = o.optInt("min").takeIf { it > 0 },
             altTitle = o.optString("at").ifBlank { null },
@@ -92,6 +103,7 @@ object RecipeJson {
         r.servings?.let { put("n", it) }
         r.description?.let { put("d", it) }
         r.image?.let { put("img", it) }
+        if (r.similar) put("ill", 1)
         if (r.tips.isNotEmpty()) put("tip", JSONArray(r.tips))
         r.source?.let { put("src", it) }
         if (r.own) put("own", true)

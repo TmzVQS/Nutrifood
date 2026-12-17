@@ -15,7 +15,7 @@ import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, Back
 import { StatsScreen, ReportScreen } from './ui/stats.js'
 import { CommunityScreen, AccountScreen, AdminScreen, SuggestScreen } from './ui/community.js'
 import { shortcuts } from './shortcuts.js'
-import { ShortcutsDialog } from './ui/more.js'
+import { ShortcutsDialog, WelcomeDialog } from './ui/more.js'
 
 applyTheme()
 watchKeyboard()
@@ -56,8 +56,11 @@ const FULL = new Set(['recipe', 'cook', 'report'])
 function App() {
   const [, setV] = useState(0)
   const [editShortcuts, setEditShortcuts] = useState(false)
+  // Première visite (rien de noté, pas venu par un lien de recette) : fenêtre de bienvenue, une seule fois
+  const [welcome, setWelcome] = useState(() => !store.prefs.welcomed && !ui.current && !store.prefs.favorites.length && Object.values(store.tables).every(t => !t.length))
   useEffect(() => {
-    const a = ui.subscribe(v => setV(v)); const b = store.subscribe(() => setV(x => x + 1)); const c = sync.subscribe(() => setV(x => x + 1))
+    // Toujours +1 (jamais ui.version, qui pouvait retomber sur la valeur déjà affichée : l'écran ne changeait pas)
+    const a = ui.subscribe(() => setV(x => x + 1)); const b = store.subscribe(() => setV(x => x + 1)); const c = sync.subscribe(() => setV(x => x + 1))
     return () => { a(); b(); c() }
   }, [])
   const cur = ui.current
@@ -82,6 +85,7 @@ function App() {
     ${!full && html`<nav class="bottomnav" aria-label="Onglets">${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
       <span class="pill"><${Icon} n=${icon} />${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount > 99 ? '99+' : shopCount}</span>`}</span>${label}</button>`)}</nav>`}
     ${editShortcuts && html`<${ShortcutsDialog} onClose=${() => setEditShortcuts(false)} />`}
+    ${welcome && !ui.current && html`<${WelcomeDialog} onClose=${() => { store.prefs.welcomed = true; store.changed('prefs'); setWelcome(false) }} />`}
     ${ui.message && html`<div class=${'snack' + (full ? ' low' : '')} role="status"><span class="grow">${ui.message.text}</span>
       ${ui.message.action && html`<button onClick=${() => { ui.message.onAction(); ui.message = null; ui.redraw() }}>${ui.message.action}</button>`}</div>`}
   </div>`

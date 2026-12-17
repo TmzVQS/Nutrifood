@@ -2,10 +2,10 @@
  * Nutrifood hors connexion : le site, les recettes et la table Ciqual sont gardés dans le navigateur.
  * VERSION et FILES sont écrits par tools/build-data.mjs (à relancer après chaque modification du site).
  */
-const VERSION = 'e853f6ae6c58'
+const VERSION = '546965982ffb'
 const FILES = ["./","confidentialite.html","css/app.css","data/ciqual.tsv.gz","data/facts.json.gz","data/recipes-alias.json","data/recipes.json.gz","icons/favicon.svg","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","js/aliases.gen.js","js/app-state.js","js/app.js","js/community.js","js/config.js","js/core.js","js/data.js","js/shortcuts.js","js/store.js","js/sync.js","js/theme.js","js/ui/community.js","js/ui/journal.js","js/ui/kit.js","js/ui/more.js","js/ui/recipes.js","js/ui/scan.js","js/ui/shopping.js","js/ui/stats.js","js/vendor/preact-htm.js","js/vendor/zxing.min.js","manifest.webmanifest"]
 const SHELL = 'nutrifood-' + VERSION
-const IMAGES = 'nutrifood-images'
+const IMAGES = 'nutrifood-images-2'
 const MAX_IMAGES = 400
 
 self.addEventListener('install', e => {
@@ -41,8 +41,10 @@ self.addEventListener('fetch', e => {
       const hit = await c.match(req)
       if (hit) return hit
       try {
-        const res = await fetch(req)
-        if (res.ok || res.type === 'opaque') { c.put(req, res.clone()); trim(c) }
+        // Réponse lisible (cors) : seule une vraie photo est gardée. Sinon un refus passager de Wikimedia
+        // serait gardé comme une photo, et la recette resterait sans image.
+        const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(req))
+        if (res.ok) { c.put(req, res.clone()); trim(c) }
         return res
       } catch { return Response.error() }
     }))

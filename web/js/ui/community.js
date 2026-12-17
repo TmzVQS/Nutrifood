@@ -5,7 +5,7 @@ import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
 import { community, TERMS_VERSION } from '../community.js'
-import { encodeRecipe } from '../core.js'
+import { encodeRecipe, imageUrl } from '../core.js'
 import { sync } from '../sync.js'
 
 const when = (d, style = 'medium') => new Date(d).toLocaleString('fr-FR', { dateStyle: style, timeStyle: 'short' })
@@ -68,7 +68,8 @@ export function CommunityScreen() {
       <div class="search"><${Icon} n="search" /><input placeholder="Chercher (titre, ingrédient, cuisine…)" value=${query} onInput=${e => setQuery(e.target.value)} aria-label="Chercher une recette" /></div>
       <div class="sort-seg"><${Segmented} options=${sorts} value=${sort} onChange=${setSort} /></div>
       <p class="small muted" style="margin:0">${me ? `Connecté : ${me.pseudo}. Pour partager une de tes recettes : Mes recettes › la recette › « Publier ».`
-        : html`Parcourir est libre. Pour publier, aimer, noter ou commenter, <a href="#" onClick=${e => { e.preventDefault(); ui.push({ name: 'account' }) }}>crée un compte</a> (e-mail + pseudo).`}</p>
+        : html`Parcourir est libre. Pour publier, aimer, noter ou commenter, il faut un compte (e-mail + pseudo).`}</p>
+      ${!me && html`<div><button class="btn text" onClick=${() => ui.push({ name: 'account' })}><${Icon} n="person" size=${18} />Créer un compte ou me connecter</button></div>`}
       ${error && html`<p class="err">${error}</p>`}
       ${!busy && !error && !items.length && html`<${Hint}>${query ? 'Rien trouvé.' : sort === 'mine' ? "Tu n'as encore rien publié." : "Aucune recette partagée pour l'instant : sois le premier !"}</${Hint}>`}
     </div>
@@ -173,8 +174,8 @@ export function SharedPanel({ r }) {
         <textarea rows="2" maxlength="1000" placeholder="Ton avis, une astuce, une variante…" value=${text} onInput=${e => setText(e.target.value)} aria-label="Commentaire"></textarea>
         <div class="row" style="gap:8px;justify-content:flex-end">${editing && html`<button type="button" class="btn text" onClick=${() => { setEditing(null); setText('') }}>Annuler</button>`}
           <button class="btn" disabled=${!text.trim() || busy}>${editing ? 'Enregistrer' : 'Commenter'}</button></div></form>`
-      : html`<p class="small muted">${!me ? html`<a href="#" onClick=${e => { e.preventDefault(); needAccount() }}>Connecte-toi</a> pour commenter.`
-        : me.banned ? 'Ton compte est suspendu : tu ne peux pas commenter pour le moment.' : 'Accepte les conditions (Mon compte) pour commenter.'}</p>`}
+      : !me ? html`<button class="btn text" onClick=${needAccount}><${Icon} n="person" size=${18} />Me connecter pour commenter</button>`
+        : html`<p class="small muted">${me.banned ? 'Ton compte est suspendu : tu ne peux pas commenter pour le moment.' : 'Accepte les conditions (Mon compte) pour commenter.'}</p>`}
 
     ${reporting && html`<${ReportDialog} target=${reporting} onClose=${() => setReporting(null)} />`}
     ${ask === 'remove' && html`<${Dialog} title="Retirer ma recette ?" onClose=${() => setAsk(null)} actions=${html`
@@ -395,7 +396,7 @@ function DangerZone() {
     <p class="small muted">Rien n'est effacé de cet appareil : seulement du serveur.</p>
     <div class="col"><button class="btn danger" onClick=${() => setAsk('data')}><${Icon} n="trash" size=${18} />Effacer mes données du serveur</button>
       <button class="btn danger" onClick=${() => setAsk('account')}><${Icon} n="trash" size=${18} />Supprimer mon compte</button></div>
-    <p class="xsmall muted" style="margin-bottom:0"><a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité et conditions</a></p>
+    <div style="margin-top:10px"><a class="btn text" href="confidentialite.html" target="_blank" rel="noopener"><${Icon} n="file" size=${18} />Confidentialité et conditions</a></div>
     ${ask && html`<${Dialog} title=${ask === 'data' ? 'Effacer mes données du serveur ?' : 'Supprimer mon compte ?'} onClose=${() => !busy && setAsk(null)} actions=${html`
       <button class="btn text" disabled=${busy} onClick=${() => setAsk(null)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" disabled=${busy} onClick=${run}>${busy ? 'Un instant…' : ask === 'data' ? 'Effacer' : 'Supprimer'}</button>`}>
@@ -731,7 +732,7 @@ function SuggestionCard({ sg, reload }) {
   </div>`
 }
 
-const imageOf = r => (r.image ? (r.image.startsWith('http') ? r.image : 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(r.image.replaceAll(' ', '_')) + '?width=500') : null)
+const imageOf = r => imageUrl(r, 500)
 
 /** Avant / après, ligne par ligne : retirées en rouge, ajoutées en vert. */
 function Diff({ before, after }) {

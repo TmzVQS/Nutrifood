@@ -17,6 +17,15 @@ class NutrifoodApp : Application(), coil3.SingletonImageLoader.Factory {
     override fun newImageLoader(context: coil3.PlatformContext): coil3.ImageLoader {
         val client = okhttp3.OkHttpClient.Builder()
             .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", app.nutrifood.net.Http.userAgent).build()) }
+            .addInterceptor { chain ->
+                // Vignette directe absente (photo plus petite que demandé, renommée) : deuxième essai par l'adresse générale de Commons
+                val r = chain.proceed(chain.request())
+                val m = if (r.code in 400..404) Regex("""^https://thumb\.wikimedia\.org/wikipedia/commons/thumb/\w/\w\w/([^/]+)/(\d+)px-""").find(chain.request().url.toString()) else null
+                if (m == null) r else {
+                    r.close()
+                    chain.proceed(chain.request().newBuilder().url("https://commons.wikimedia.org/wiki/Special:FilePath/${m.groupValues[1]}?width=${m.groupValues[2]}").build())
+                }
+            }
             .build()
         return coil3.ImageLoader.Builder(context)
             .components { add(coil3.network.okhttp.OkHttpNetworkFetcherFactory(callFactory = { client })) }

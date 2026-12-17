@@ -1,6 +1,6 @@
 /* Les petites briques visuelles de Nutrifood (ui/Kit.kt) : icônes, cartes, pastilles, anneau, barres, fenêtres. */
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
-import { imageUrl, kindLook } from '../core.js'
+import { imageUrl, imageFallback, kindLook } from '../core.js'
 import { community } from '../community.js'
 import { ui } from '../app-state.js'
 
@@ -92,7 +92,7 @@ export function EmojiBadge({ emoji, color, size = 42 }) {
 
 /** Titre d'un onglet ; à droite, ses boutons puis, partout au même endroit, le bouton du compte. */
 export function ScreenTitle({ title, children }) {
-  return html`<div class="screen-title"><h1>${title}</h1><div class="head-actions">${children}<${AccountButton} /></div></div>`
+  return html`<div class="screen-title"><h1>${title}</h1><div class="head-actions">${children}<${IconBtn} n="help" cls="help-btn" label="Aide : comment ça marche" onClick=${() => ui.push({ name: 'help' })} /><${AccountButton} /></div></div>`
 }
 
 /** Bouton écrit en toutes lettres (icône + mot), plus clair qu'une icône seule. */
@@ -173,20 +173,26 @@ export function TipRow({ tip }) {
     <span style=${tip.level === 'BAD' ? 'font-weight:600' : ''}>${tip.text}</span></div>`
 }
 
+/** Lien vers un autre site, présenté comme un bouton (l'icône montre qu'il s'ouvre à part). */
+export function LinkBtn({ href, children, n = 'link' }) {
+  return html`<a class="btn text wrap" href=${href} target="_blank" rel="noopener"><${Icon} n=${n} size=${18} />${children}</a>`
+}
+
 /** Photo d'une recette, ou son émoji sur la couleur de son type. */
 export function RecipeThumb({ r, size = 56, width = 200 }) {
   const [bg, emoji] = kindLook(r.kinds[0])
-  const [failed, setFailed] = useState(false)
   const url = imageUrl(r, width)
   return html`<div class="thumb" style=${`width:${size}px;height:${size}px;background:${tint(bg, 45)}`}>
     <span class="emo" style=${`font-size:${size / 2.4}px`}>${emoji}</span>
-    ${url && !failed && html`<img src=${url} alt="" loading="lazy" decoding="async" onError=${() => setFailed(true)} />`}</div>`
+    <${Img} src=${url} /></div>`
 }
 
 export function Img({ src, cls = '', alt = '' }) {
-  const [failed, setFailed] = useState(false)
-  if (!src || failed) return null
-  return html`<img class=${cls} src=${src} alt=${alt} loading="lazy" decoding="async" onError=${() => setFailed(true)} />`
+  const [tried, setTried] = useState(0)   // 0 : adresse directe, 1 : deuxième essai, 2 : pas de photo
+  useEffect(() => setTried(0), [src])
+  const url = tried === 0 ? src : tried === 1 ? imageFallback(src) : null
+  if (!url) return null
+  return html`<img class=${cls} src=${url} alt=${alt} loading="lazy" decoding="async" onError=${() => setTried(tried + 1)} />`
 }
 
 // ---------------------------------------------------------------------------------------------- fenêtres

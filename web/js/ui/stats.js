@@ -73,7 +73,7 @@ export function StatsScreen() {
       <div class="card stats-card"><div class="stats-title">Récapitulatif</div>
           <ul class="recap">${d.recap.map(l => html`<li>${l}</li>`)}</ul>
           ${s.loggedDays === 0 && d.firstDay && d.firstDay > to && html`<div class="small muted" style="margin-top:6px">Ton journal commence le ${dmy(d.firstDay)}.</div>`}
-          ${(period === 'DAY' || s.loggedDays > 0) && html`<button class="btn text" style="padding-left:0;margin-top:6px" onClick=${openJournal}>${period === 'DAY' ? 'Voir ce jour dans le journal' : 'Ouvrir le journal'}</button>`}
+          ${(period === 'DAY' || s.loggedDays > 0) && html`<button class="btn text" style="margin-top:6px" onClick=${openJournal}>${period === 'DAY' ? 'Voir ce jour dans le journal' : 'Ouvrir le journal'}</button>`}
         </div>
       ${s.loggedDays > 0 && html`
         <div class="card stats-card">

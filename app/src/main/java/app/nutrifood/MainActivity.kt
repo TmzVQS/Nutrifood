@@ -38,6 +38,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -157,5 +159,8 @@ private fun App(vm: AppViewModel) {
         }
         }
     }
+    // Premier lancement seulement (pas après une mise à jour : il y a déjà des données ou des favoris)
+    var welcome by remember { androidx.compose.runtime.mutableStateOf(vm.needsWelcome()) }
+    if (welcome && current == null && vm.sharedLink == null) app.nutrifood.ui.WelcomeDialog(vm) { welcome = false; vm.app.prefs.edit().putBoolean("welcomed", true).apply() }
     vm.sharedLink?.let { link -> ImportLinkDialog(vm, link) { vm.sharedLink = null } }
 }

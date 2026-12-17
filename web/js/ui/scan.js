@@ -1,6 +1,6 @@
 /* Scanner : code-barres par la caméra (ou tapé), fiche Open Food Facts, produits mieux notés. */
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, Hint, Dialog, NutriScore, TipRow, Spinner, Radio, ScreenTitle, TopBar, Img } from './kit.js'
+import { Icon, IconBtn, C, Hint, Dialog, NutriScore, TipRow, Spinner, Radio, ScreenTitle, TopBar, Img, LinkBtn } from './kit.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { productFromOff, Levels, Advice, GOAL, MEALS, mealNow, D, fr1 } from '../core.js'
@@ -244,7 +244,8 @@ function ProductDetails({ p, onAdd }) {
     <${NLine} label="Fibres" v=${n.f} unit="g" />
     <${NLine} label="Protéines" v=${n.p} unit="g" />
     <${NLine} label="Sel" v=${n.sel} unit="g" level=${n.sel != null && Levels.salt(n.sel)} />
-    <a class="btn text" style="padding-left:0;margin-top:4px" href=${`https://world.openfoodfacts.org/product/${p.b}`} target="_blank" rel="noopener">Valeurs fausses ? Corriger sur Open Food Facts</a>
+    <div style="margin-top:12px"><${LinkBtn} n="edit" href=${`https://world.openfoodfacts.org/product/${p.b}`}>Valeurs fausses ? Corriger sur Open Food Facts</${LinkBtn}></div>
+    <p class="xsmall muted" style="margin:6px 0 0">Ouvre la fiche de ce produit sur Open Food Facts, l'encyclopédie libre des aliments d'où viennent ces valeurs.</p>
     ${p.all?.length > 0 && html`<div class="section-label" style="padding-left:0">Allergènes</div><p class="err" style="margin:0">${p.all.join(', ').replace(/^./, c => c.toUpperCase())}</p>`}
     ${p.add?.length > 0 && html`<div class="section-label" style="padding-left:0">Additifs (${p.add.length})</div><p style="margin:0">${p.add.join(', ')}</p>`}
     ${p.ing && html`<div class="section-label" style="padding-left:0">Ingrédients</div><p style="font-size:14px;margin:0">${p.ing}</p>`}
@@ -272,8 +273,8 @@ function Better({ p }) {
   return html`<div><div class="section-label" style="padding-left:0">Mieux notés dans la même catégorie</div>
     ${!res ? html`<${Spinner} />` : res.error ? html`<p class="muted">Recherche indisponible pour l'instant : ${res.error}</p>`
       : !res.list.length ? html`<p class="muted">Aucun produit mieux noté dans cette catégorie.</p>`
-      : res.list.slice(0, 10).map(b => html`<div class="row" style="padding:6px 0;cursor:pointer" onClick=${() => ui.push({ name: 'product', barcode: b.b })}>
-          <${NutriScore} grade=${b.ns} size=${28} /><span class="clip">${b.name}${b.brand ? ' · ' + b.brand : ''}</span></div>`)}</div>`
+      : res.list.slice(0, 10).map(b => html`<button class="link-row" style="width:100%;cursor:pointer;text-align:left" onClick=${() => ui.push({ name: 'product', barcode: b.b })}>
+          <${NutriScore} grade=${b.ns} size=${28} /><span class="clip grow">${b.name}${b.brand ? ' · ' + b.brand : ''}</span><${Icon} n="right" size=${18} /></button>`)}</div>`
 }
 
 /** Quantité mangée d'un produit (portion indiquée sur l'emballage proposée). */

@@ -89,9 +89,25 @@ const FAQ = [
  ],
  [
   "Une recette contient une erreur.",
-  "Ouvre la recette et touche le crayon « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde."
+  "Ouvre la recette et touche le bouton « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde."
  ]
 ]
+
+/** Première visite : à quoi sert Nutrifood, et par où commencer. */
+export function WelcomeDialog({ onClose }) {
+  const go = (tab, then) => { onClose(); ui.setTab(tab, then) }
+  const rows = [
+    ['book', C.primary, 'Trouver une recette', "Par son nom, ou avec ce que j'ai dans la cuisine", () => go('RECIPES')],
+    ['scan', C.teal, 'Scanner un produit', "Savoir s'il est bon pour la santé, grâce à son code-barres", () => go('SCAN')],
+    ['today', C.secondary, 'Noter ce que je mange', 'Les calories et les protéines sont comptées pour moi', () => go('JOURNAL')],
+    ['cart', C.violet, 'Faire ma liste de courses', 'À la main, ou en un geste depuis une recette', () => go('SHOPPING')],
+  ]
+  return html`<${Dialog} title="Bienvenue dans Nutrifood" onClose=${onClose} actions=${html`
+    <button class="btn text" onClick=${() => go('MORE', { name: 'help' })}><${Icon} n="help" size=${18} />Mode d'emploi</button><button class="btn" onClick=${onClose}>Commencer</button>`}>
+    <p style="margin:0 0 12px">Gratuit, sans publicité et sans compte : ce que tu notes reste sur cet appareil. Que veux-tu faire ?</p>
+    <div class="welcome">${rows.map(([n, color, t, s, f]) => html`<button onClick=${f}><${Badge} n=${n} color=${color} /><span class="grow"><div class="t">${t}</div><div class="s">${s}</div></span><${Icon} n="right" size=${20} /></button>`)}</div>
+  </${Dialog}>`
+}
 
 /** Mode d'emploi en mots simples, pour quelqu'un qui découvre (ou qui utilise peu un téléphone). */
 export function HelpScreen() {
@@ -123,7 +139,7 @@ export function HelpScreen() {
       <h2 class="help-h2">Questions fréquentes</h2>
       <p class="small muted" style="margin-top:0">Touche une question pour lire la réponse.</p>
       <div class="card faq" style="padding:4px 0">${FAQ.map(([q, r]) => html`<details><summary>${q}</summary><p>${r}</p></details>`)}</div>
-      <p class="small"><a href="confidentialite.html" target="_blank" rel="noopener">Lire la politique de confidentialité complète</a></p>
+      <p><a class="btn text wrap" href="confidentialite.html" target="_blank" rel="noopener"><${Icon} n="file" size=${18} />Lire la politique de confidentialité complète</a></p>
       <p class="small muted">Pour grossir le texte : sur ordinateur, appuie sur Ctrl et + (Cmd et + sur Mac) ; sur téléphone, écarte deux doigts sur l'écran ou règle la taille du texte du téléphone.</p>
     </div>
   </div>`
@@ -285,7 +301,7 @@ export function WeekScreen() {
       <div class="daypick"><${IconBtn} n="left" label="Semaine précédente" onClick=${() => setStart(D.add(start, -7))} />
         <span class="mid">Semaine du ${D.fmt(start, { day: 'numeric', month: 'long' })}</span>
         <${IconBtn} n="right" label="Semaine suivante" onClick=${() => setStart(D.add(start, 7))} /></div>
-      ${!plan.length ? html`<${Hint}>Rien de prévu. Depuis une recette, touche le calendrier pour la prévoir un jour de la semaine.</${Hint}>`
+      ${!plan.length ? html`<${Hint}>Rien de prévu. Ouvre une recette et touche « Prévoir un jour » : elle apparaîtra ici, et tu pourras faire la liste de courses de la semaine.</${Hint}>`
         : html`<div class="pad" style="margin-top:12px"><button class="btn tonal block" onClick=${toShopping}>Ajouter tous les ingrédients aux courses</button></div>`}
       <div class="cards" style="margin-top:12px">${[0, 1, 2, 3, 4, 5, 6].map(i => {
         const d = D.add(start, i); const list = plan.filter(p => p.day === d)
@@ -340,7 +356,7 @@ export function BackupScreen() {
         <button class="btn outline" style="margin-top:10px" onClick=${() => file.current.click()}><${Icon} n="file" size=${18} />Choisir un fichier</button>
         <input type="file" accept=".json,application/json" class="hidden" ref=${file} onChange=${e => { const f = e.target.files[0]; if (f) open(f); e.target.value = '' }} />
         ${error && html`<p class="err small">${error}</p>`}
-        ${undo && html`<button class="btn text" style="padding-left:0;margin-top:6px" onClick=${() => setPending({ ...JSON.parse(undo), undo: true })}>Revenir à l'état d'avant la dernière restauration</button>`}
+        ${undo && html`<button class="btn text" style="margin-top:6px" onClick=${() => setPending({ ...JSON.parse(undo), undo: true })}>Revenir à l'état d'avant la dernière restauration</button>`}
       </div>
       <div class="card low"><div class="small">Sur iPhone, Safari peut effacer les données d'un site non utilisé depuis 7 jours. Ajoute Nutrifood à l'écran d'accueil (Partager › Sur l'écran d'accueil) pour les garder, et fais une sauvegarde de temps en temps.</div></div>
     </div>
@@ -386,7 +402,7 @@ export function AboutScreen() {
       <h3 class="form-title">Ce que seule l'appli Android fait</h3>
       <p style="font-size:14px">Reconnaître un plat en photo, importer une recette depuis un lien, ajouter un produit à Open Food Facts depuis l'appli (ici : un lien vers leur site), Santé Connect, la sauvegarde automatique dans un dossier, l'envoi chiffré du relevé.</p>
       <h3 class="form-title">Sources</h3>
-      ${sources.map(([t, u]) => html`<a class="link-row" style="display:block;padding:6px 0" href=${u} target="_blank" rel="noopener">${t}</a>`)}
+      ${sources.map(([t, u]) => html`<a class="link-row" href=${u} target="_blank" rel="noopener"><${Icon} n="link" size=${16} /><span>${t}</span></a>`)}
       <div style="height:32px"></div>
     </div>
   </div>`

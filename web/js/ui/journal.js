@@ -64,7 +64,7 @@ export function JournalScreen() {
               <div class="b" style=${`height:${h}px;background:${v <= 0 ? 'var(--c-highest)' : d === day ? col : tint(col, 45)}`}></div>
               <div class="l">${D.fmt(d, { weekday: 'narrow' })}</div></div>`
           })}</div>
-          <button class="btn text" style="margin-top:6px;padding-left:4px" onClick=${() => ui.push({ name: 'stats' })}><${Icon} n="chart" size=${18} />Voir mes statistiques</button>
+          <button class="btn text" style="margin-top:6px" onClick=${() => ui.push({ name: 'stats' })}><${Icon} n="chart" size=${18} />Voir mes statistiques</button>
         </div>
         <div class="card secondary-c click" onClick=${() => ui.push({ name: 'advice' })}>
           <div class="row"><${Badge} n="bulb" color=${C.secondary} />
@@ -179,6 +179,6 @@ function EditEntryDialog({ e, onClose, onSave, onDelete }) {
     ${a != null && html`<p class="small" style="margin:8px 0 0">${nutriText(EntryEdit.apply(e, name, meal, a).values)}</p>`}
     <div class="bold" style="margin:12px 0 4px">Repas</div>
     ${MEALS.map((n, i) => html`<${Radio} name="m" checked=${meal === i} onChange=${() => setMeal(i)}>${n}</${Radio}>`)}
-    <button class="btn text" style="color:var(--error);margin-top:4px;padding-left:4px" onClick=${onDelete}><${Icon} n="trash" size=${18} />Retirer du journal</button>
+    <button class="btn text" style="color:var(--error);margin-top:4px" onClick=${onDelete}><${Icon} n="trash" size=${18} />Retirer du journal</button>
   </${Dialog}>`
 }

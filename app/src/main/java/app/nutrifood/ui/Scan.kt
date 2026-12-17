@@ -1,5 +1,7 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Edit
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -52,7 +54,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -344,9 +345,11 @@ private fun ProductDetails(vm: AppViewModel, p: Product, onAdd: () -> Unit) {
         NutriLine("Protéines", p.per100.proteins, "g", null)
         NutriLine("Sel", p.per100.salt, "g", p.per100.salt?.let { Levels.salt(it) })
         // Valeurs fausses ou manquantes : corrigées sur Open Food Facts, pour soi et pour tout le monde
-        TextButton(onClick = { vm.push(Screen.OffAdd(p.barcode, edit = true)) }, modifier = Modifier.padding(top = 4.dp)) {
-            Text("Valeurs fausses ? Corriger sur Open Food Facts")
+        TextButton(onClick = { vm.push(Screen.OffAdd(p.barcode, edit = true)) }, modifier = Modifier.padding(top = 10.dp)) {
+            Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Valeurs fausses ? Corriger sur Open Food Facts")
         }
+        Text("Open Food Facts est l'encyclopédie libre des aliments d'où viennent ces valeurs : ta correction sert à tout le monde.", fontSize = 12.sp, color = c.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp))
         if (p.allergens.isNotEmpty()) { Section0("Allergènes"); Text(p.allergens.joinToString(", ").replaceFirstChar { it.uppercase() }, color = c.error) }
         if (p.additives.isNotEmpty()) { Section0("Additifs (${p.additives.size})"); Text(p.additives.joinToString(", ")) }
         p.ingredients?.let { Section0("Ingrédients"); Text(it, fontSize = 14.sp) }
@@ -371,10 +374,9 @@ private fun Better(vm: AppViewModel, p: Product) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         list.isEmpty() -> Text("Aucun produit mieux noté dans cette catégorie.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> list.take(10).forEach { b ->
-            Row(Modifier.fillMaxWidth().clickable { vm.push(Screen.ProductView(b.barcode)) }.padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
+            LinkCard({ vm.push(Screen.ProductView(b.barcode)) }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
                 NutriScoreBadge(b.nutriScore, 28); Spacer(Modifier.width(10.dp))
-                Text(b.name + (b.brand?.let { " · $it" } ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(b.name + (b.brand?.let { " · $it" } ?: ""), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
         }
     }

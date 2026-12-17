@@ -81,6 +81,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val stack = mutableStateListOf<Screen>()
     val current: Screen? get() = stack.lastOrNull()
 
+    /** Vient d'être installée (jamais mise à jour) et bienvenue pas encore montrée. */
+    fun needsWelcome(): Boolean = !app.prefs.getBoolean("welcomed", false) &&
+        runCatching { app.packageManager.getPackageInfo(app.packageName, 0).let { it.firstInstallTime == it.lastUpdateTime } }.getOrDefault(false)
+
     fun push(s: Screen) { stack += s }
     fun back(): Boolean = if (stack.isNotEmpty()) { stack.removeAt(stack.lastIndex); true } else false
 

@@ -35,7 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -198,13 +197,13 @@ private fun ChainCard(shop: Shop, n: Int, withInfo: List<String>, items: List<St
             val missing = withInfo.filter { known[it]?.chains?.containsKey(shop.chain) != true }
             if (expanded) {
                 if (missing.isNotEmpty()) {
-                    Text("Pas vus chez ${chain?.label ?: shop.name} (touche pour chercher sur leur site) :", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                    Text("Pas vus chez ${chain?.label ?: shop.name} : chercher sur leur site", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                     missing.forEach { m -> LinkRow(m) { open(Chains.searchUrl(shop.chain, it)) } }
                 }
-                Text("Vérifier un prix sur leur site :", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                Text("Vérifier un prix sur leur site", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 items.filter { it !in missing }.take(30).forEach { m -> LinkRow(m) { open(Chains.searchUrl(shop.chain, it)) } }
-            } else if (missing.isNotEmpty()) Text("Pas vus chez eux : ${missing.size} · touche pour le détail", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-            else Text("Touche pour vérifier les prix sur leur site", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            } else if (missing.isNotEmpty()) Text("Pas vus chez eux : ${missing.size}", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.padding(top = 8.dp)) { Text(if (expanded) "Masquer le détail" else "Voir le détail et les prix") }
         }
     }
 }
@@ -212,13 +211,12 @@ private fun ChainCard(shop: Shop, n: Int, withInfo: List<String>, items: List<St
 @Composable
 private fun LinkRow(line: String, onOpen: (String) -> Unit) {
     val name = remember(line) { app.nutrifood.data.Shops.itemNameOf(line) }
-    Row(Modifier.fillMaxWidth().clickable { onOpen(name) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    LinkCard({ onOpen(name) }) {
         Column(Modifier.weight(1f)) {
             Text(name.replaceFirstChar { it.uppercase() }, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             if (!line.equals(name, ignoreCase = true)) Text(line, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Chercher sur le site", Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
 

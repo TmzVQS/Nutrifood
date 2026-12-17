@@ -1,13 +1,13 @@
 /* Recettes : accueil, recherche par nom ou par ingrédients, une recette, mode cuisine, mes recettes. */
 import { html, useState, useMemo, useEffect, useRef } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle } from './kit.js'
+import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle, LinkBtn } from './kit.js'
 import { SharedPanel, useSharedRecipe } from './community.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
 import { community } from '../community.js'
 import {
-  RecipeSearch, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, sourceUrl, ingredientsOf, capitalize, allergenLabel,
+  RecipeSearch, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, imagePage, sourceUrl, ingredientsOf, capitalize, allergenLabel,
   profileComplete, GOAL, DIET, MEALS, mealNow, D, N, encodeRecipe, parseRecipeFile,
 } from '../core.js'
 
@@ -191,7 +191,7 @@ function RecipesHome({ onKind, onVeg, onFav, onCuisine, onPickCuisine, onAll }) 
       ${cuisines.map(k => html`<button class="chip" onClick=${() => onCuisine(k)}>${capitalize(k)}</button>`)}
       <button class="chip" onClick=${onPickCuisine}><${Icon} n="search" size=${16} />Toutes les cuisines…</button>
     </div>
-    <div style="padding:12px 8px"><button class="btn text" onClick=${onAll}>Voir toutes les recettes (${data.all.length})</button></div>
+    <div style="padding:16px"><button class="btn text" onClick=${onAll}><${Icon} n="book" size=${18} />Voir toutes les recettes (${data.all.length})</button></div>
   </div>`
 }
 
@@ -238,30 +238,34 @@ export function RecipeScreen({ id }) {
   let stepNo = 0
   const src = sourceUrl(r)
   const srcText = r.own ? 'Source : ' + src
-    : r.id.startsWith('en-') ? "Recette du Cookbook de Wikibooks (licence CC BY-SA), traduite automatiquement de l'anglais : voir l'original"
-    : r.id.startsWith('es-') ? "Recette de Wikilibros (licence CC BY-SA), traduite automatiquement de l'espagnol : voir l'original"
-    : r.id.startsWith('it-') ? "Recette de Wikibooks en italien (licence CC BY-SA), traduite automatiquement : voir l'original"
-    : r.id.startsWith('de-') ? "Recette du Kochbuch de Wikibooks (licence CC BY-SA), traduite automatiquement de l'allemand : voir l'original"
-    : "Recette de Wikilivres (licence CC BY-SA) : voir la page d'origine"
+    : r.id.startsWith('en-') ? "Recette du Cookbook de Wikibooks (licence CC BY-SA), traduite automatiquement de l'anglais."
+    : r.id.startsWith('es-') ? "Recette de Wikilibros (licence CC BY-SA), traduite automatiquement de l'espagnol."
+    : r.id.startsWith('it-') ? "Recette de Wikibooks en italien (licence CC BY-SA), traduite automatiquement."
+    : r.id.startsWith('de-') ? "Recette du Kochbuch de Wikibooks (licence CC BY-SA), traduite automatiquement de l'allemand."
+    : "Recette de Wikilivres (licence CC BY-SA)."
 
   return html`<div class="page wide full">
     <div class="topbar"><${IconBtn} n="back" label="Retour" onClick=${() => ui.back()} /><h2></h2>
       <${IconBtn} n="heart" cls=${fav ? 'fav' : ''} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick=${() => store.toggleFavorite(r.id)} />
-      <${IconBtn} n="calendar" label="Prévoir dans la semaine" onClick=${() => setDialog('plan')} />
-      <${IconBtn} n="share" label="Partager" onClick=${share} />
       ${r.own && community.available && html`<${IconBtn} n="upload" label=${community.publishedId(r.id) ? 'Mettre à jour sur la communauté' : 'Publier pour la communauté'} onClick=${() => setDialog('publish')} />`}
       ${r.own && html`<${IconBtn} n="edit" label="Modifier" onClick=${() => ui.push({ name: 'editRecipe', id: r.id })} />`}
-      ${!r.own && community.available && html`<${IconBtn} n="edit" label="Proposer une correction" onClick=${() => ui.push({ name: 'suggest', id: r.id })} />`}
       ${r.own && html`<${IconBtn} n="trash" label="Supprimer" onClick=${() => setDialog('delete')} />`}
     </div>
     <div class="recipe-cols pad">
       <div class="sticky">
-        <${Img} src=${imageUrl(r, 1000)} cls="hero" />
+        <${Img} src=${imageUrl(r, 900)} cls="hero" />
+        ${imagePage(r) && html`<div class="photo-note"><span>${r.similar ? "Photo d'un plat semblable" : 'Photo : Wikimedia Commons'}</span>
+          <a class="mini-btn" href=${imagePage(r)} target="_blank" rel="noopener"><${Icon} n="image" size=${16} />Auteur de la photo</a></div>`}
         <div class="recipe-head">
           <h1>${r.title}</h1>
           ${r.altTitle && html`<div class="muted" style="font-style:italic;font-size:14px">≈ ${r.altTitle} (traduction automatique du nom)</div>`}
           ${meta.length > 0 && html`<div class="muted" style="font-size:14px">${meta.join(' · ')}</div>`}
           ${r.description && html`<p style="font-size:15px;margin:8px 0 0">${r.description}</p>`}
+          <div class="actions-row">
+            <button class="mini-btn" onClick=${() => setDialog('plan')}><${Icon} n="calendar" size=${16} />Prévoir un jour</button>
+            <button class="mini-btn" onClick=${share}><${Icon} n="share" size=${16} />Partager</button>
+            ${!r.own && community.available && html`<button class="mini-btn" onClick=${() => ui.push({ name: 'suggest', id: r.id })}><${Icon} n="edit" size=${16} />Proposer une correction</button>`}
+          </div>
         </div>
         ${mine.length > 0 && html`<${TipRow} tip=${{ level: 'BAD', text: 'Contient : ' + mine.map(a => allergenLabel(a).toLowerCase()).join(', ') + ' (tes allergies)' }} />`}
         ${!dietOk && html`<${TipRow} tip=${{ level: 'WARN', text: `Pas ${DIET[profile.diet].toLowerCase()} d'après ses ingrédients` }} />`}
@@ -288,10 +292,11 @@ export function RecipeScreen({ id }) {
         ${r.steps.map(s => (s.header ? html`<div class="subhead">${s.text}</div>`
           : html`<div class="step"><div class="num">${++stepNo}</div><div class="txt">${s.text}</div></div>`))}
         ${r.tips.length > 0 && html`<h2 style="font-size:20px;font-weight:600;margin:16px 0 4px">Conseils</h2>${r.tips.map(t => html`<p style="margin:4px 0;font-size:15px">• ${t}</p>`)}`}
-        ${src && !r.shared && html`<p style="margin-top:16px;font-size:13px"><a href=${src} target="_blank" rel="noopener">${srcText}</a></p>`}
+        ${src && !r.shared && html`<div style="margin-top:20px"><p class="xsmall muted" style="margin:0 0 8px">${srcText}</p>
+          <${LinkBtn} href=${src}>${r.own ? "Ouvrir la page d'origine" : "Voir la recette d'origine"}</${LinkBtn}></div>`}
         ${r.shared && html`<${SharedPanel} r=${r} key=${r.shared.id} />`}
         ${r.corrected && html`<p class="xsmall muted" style="margin-top:12px">Recette corrigée grâce aux propositions de la communauté.
-          ${community.staff && html` <button class="btn text" style="padding:0 4px;height:auto" onClick=${() => community.resetOverride(r.id).then(async () => { data.applyOverrides(await community.overrides()); data.refresh(); ui.say("Recette remise à l'origine"); ui.redraw() }, e => ui.say(e.message))}>Annuler les corrections</button>`}</p>`}
+          ${community.staff && html` <button class="btn text" style="margin-top:6px" onClick=${() => community.resetOverride(r.id).then(async () => { data.applyOverrides(await community.overrides()); data.refresh(); ui.say("Recette remise à l'origine"); ui.redraw() }, e => ui.say(e.message))}>Annuler les corrections</button>`}</p>`}
         <div style="height:100px"></div>
       </div>
     </div>

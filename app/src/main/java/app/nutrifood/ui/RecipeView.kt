@@ -1,5 +1,6 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.rounded.Image
 import android.content.Intent
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -52,7 +53,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -109,6 +109,17 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
     var publishing by remember { mutableStateOf(false) }
     val estimate by produceState<RecipeNutrition.Estimate?>(null, r) { value = vm.nutrition(r) }
 
+    val share = {
+        val text = buildString {
+            appendLine(r.title); appendLine()
+            appendLine("Ingrédients (pour $servings) :"); r.lines.forEach { appendLine(if (it.header) "\n${it.text} :" else "• " + Quantities.scale(it.text, factor)) }
+            appendLine(); appendLine("Préparation :")
+            var n = 0; r.steps.forEach { appendLine(if (it.header) "\n${it.text} :" else "${++n}. ${it.text}") }
+            r.sourceUrl?.let { appendLine(); appendLine(it) }
+        }
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), r.title))
+    }
+
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
             title = {},
@@ -117,18 +128,6 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                 IconButton(onClick = { vm.recipes.toggleFavorite(r.id) }) {
                     if (r.id in favorites) Icon(Icons.Rounded.Favorite, "Retirer des favoris", tint = c.primary) else Icon(Icons.Rounded.FavoriteBorder, "Ajouter aux favoris")
                 }
-                IconButton(onClick = { planning = true }) { Icon(Icons.Rounded.CalendarMonth, "Prévoir dans la semaine") }
-                IconButton(onClick = {
-                    val text = buildString {
-                        appendLine(r.title); appendLine()
-                        appendLine("Ingrédients (pour $servings) :"); r.lines.forEach { appendLine(if (it.header) "\n${it.text} :" else "• " + Quantities.scale(it.text, factor)) }
-                        appendLine(); appendLine("Préparation :")
-                        var n = 0; r.steps.forEach { appendLine(if (it.header) "\n${it.text} :" else "${++n}. ${it.text}") }
-                        r.sourceUrl?.let { appendLine(); appendLine(it) }
-                    }
-                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), r.title))
-                }) { Icon(Icons.Rounded.Share, "Partager") }
-                if (!r.own && vm.app.community.available) IconButton(onClick = { vm.push(Screen.Suggest(r.id)) }) { Icon(Icons.Rounded.Edit, "Proposer une correction") }
                 if (r.own) {
                     if (vm.app.community.available && !r.id.startsWith("c-")) IconButton(onClick = { publishing = true }) { Icon(Icons.Rounded.CloudUpload, "Publier pour la communauté") }
                     IconButton(onClick = { vm.push(Screen.EditRecipe(r.id)) }) { Icon(Icons.Rounded.Edit, "Modifier") }
@@ -137,16 +136,27 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
             },
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            r.imageUrl?.let { url ->
+            r.imageUrl()?.let { url ->
                 AsyncImage(url, null, Modifier.fillMaxWidth().heightIn(max = 320.dp).aspectRatio(16f / 10f, matchHeightConstraintsFirst = true).padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp)),
                     contentScale = ContentScale.Crop)
             }
+            r.imagePage?.let { page ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (r.similar) "Photo d'un plat semblable" else "Photo : Wikimedia Commons", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    SmallAction(Icons.Rounded.Image, "Auteur de la photo") { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(page))) }
+                }
+            }
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(r.title, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                Text(r.title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
                 r.altTitle?.let { Text("≈ $it (traduction automatique du nom)", fontSize = 14.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = c.onSurfaceVariant) }
                 val meta = listOfNotNull(r.kinds.firstOrNull(), r.origins.firstOrNull()?.let { "Cuisine $it" + (r.origins.getOrNull(1)?.let { reg -> " ($reg)" } ?: "") }, r.minutes?.let { Quantities.formatDuration(it * 60) }) + r.tags
                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), fontSize = 14.sp, color = c.onSurfaceVariant)
                 r.description?.let { Text(it, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)) }
+                FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SmallAction(Icons.Rounded.CalendarMonth, "Prévoir un jour") { planning = true }
+                    SmallAction(Icons.Rounded.Share, "Partager") { share() }
+                    if (!r.own && vm.app.community.available) SmallAction(Icons.Rounded.Edit, "Proposer une correction") { vm.push(Screen.Suggest(r.id)) }
+                }
                 // Mes allergies et mon régime
                 val profile by vm.app.profile.profile.collectAsStateWithLifecycle()
                 val lines = remember(r) { r.ingredients.map { it.text + " " + it.keys.joinToString(" ") } }
@@ -222,13 +232,14 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                 r.sourceUrl?.let { url ->
                     Text(when {
                         r.own -> "Source : $url"
-                        r.id.startsWith("en-") -> "Recette du Cookbook de Wikibooks (licence CC BY-SA), traduite automatiquement de l'anglais : voir l'original"
-                        r.id.startsWith("es-") -> "Recette de Wikilibros (licence CC BY-SA), traduite automatiquement de l'espagnol : voir l'original"
-                        r.id.startsWith("it-") -> "Recette de Wikibooks en italien (licence CC BY-SA), traduite automatiquement : voir l'original"
-                        r.id.startsWith("de-") -> "Recette du Kochbuch de Wikibooks (licence CC BY-SA), traduite automatiquement de l'allemand : voir l'original"
-                        else -> "Recette de Wikilivres (licence CC BY-SA) : voir la page d'origine"
-                    }, fontSize = 13.sp, color = c.primary,
-                        modifier = Modifier.padding(top = 16.dp).clickable { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) })
+                        r.id.startsWith("en-") -> "Recette du Cookbook de Wikibooks (licence CC BY-SA), traduite automatiquement de l'anglais"
+                        r.id.startsWith("es-") -> "Recette de Wikilibros (licence CC BY-SA), traduite automatiquement de l'espagnol"
+                        r.id.startsWith("it-") -> "Recette de Wikibooks en italien (licence CC BY-SA), traduite automatiquement"
+                        r.id.startsWith("de-") -> "Recette du Kochbuch de Wikibooks (licence CC BY-SA), traduite automatiquement de l'allemand"
+                        else -> "Recette de Wikilivres (licence CC BY-SA)"
+                    }, fontSize = 13.sp, color = c.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 20.dp))
+                    LinkButton(if (r.own) "Ouvrir la page d'origine" else "Voir la recette d'origine", url, Modifier.padding(top = 4.dp))
                 }
                 if (vm.recipes.isCorrected(r.id)) Text("Recette corrigée grâce aux propositions de la communauté.", fontSize = 12.sp,
                     color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
@@ -396,4 +407,13 @@ private fun TimerChip(t: CookTimer, onClose: () -> Unit) {
         label = { Text(if (left > 0) "${t.label} · ${Quantities.formatDuration(left)}" else "${t.label} · terminé !",
             color = if (left > 0) c.onSurface else c.error, fontWeight = if (left > 0) FontWeight.Normal else FontWeight.Bold) },
         leadingIcon = { Icon(Icons.Rounded.Timer, null) }, trailingIcon = { Text("✕", textAlign = TextAlign.Center) })
+}
+
+/** Petit bouton écrit en toutes lettres, sous le titre d'une recette. */
+@Composable
+private fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+    val p = MaterialTheme.colorScheme.primary
+    androidx.compose.material3.AssistChip(onClick, { Text(text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }, leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) },
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, p.copy(alpha = 0.4f)),
+        colors = androidx.compose.material3.AssistChipDefaults.assistChipColors(containerColor = p.copy(alpha = 0.09f), labelColor = p, leadingIconContentColor = p))
 }

@@ -1,5 +1,11 @@
 package app.nutrifood.ui
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.foundation.layout.PaddingValues
+import android.net.Uri
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -185,6 +191,39 @@ fun DangerButton(text: String, icon: ImageVector, modifier: Modifier = Modifier,
     OutlinedButton(onClick, modifier, border = BorderStroke(1.dp, c.error.copy(alpha = 0.6f)), shape = RoundedCornerShape(14.dp),
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = c.error)) {
         Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(text)
+    }
+}
+
+/**
+ * Bouton secondaire : fond teinté et contour, pour qu'on voie qu'on peut appuyer (jamais un simple texte coloré).
+ * Remplace le TextButton de Material partout dans l'appli.
+ */
+@Composable
+fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    val p = MaterialTheme.colorScheme.primary
+    val a = if (enabled) 1f else 0.4f
+    OutlinedButton(onClick, modifier, enabled, border = BorderStroke(1.dp, p.copy(alpha = 0.4f * a)), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = p.copy(alpha = 0.09f), contentColor = p, disabledContainerColor = p.copy(alpha = 0.04f)), content = content)
+}
+
+/** Lien vers un autre site, présenté comme un bouton (l'icône montre qu'il s'ouvre à part). */
+@Composable
+fun LinkButton(text: String, url: String, modifier: Modifier = Modifier, icon: ImageVector = Icons.AutoMirrored.Rounded.OpenInNew) {
+    val context = LocalContext.current
+    TextButton(onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }, modifier = modifier) {
+        Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(text)
+    }
+}
+
+/** Ligne qu'on peut toucher, dans un cadre avec une icône : source, produit, article à chercher… */
+@Composable
+fun LinkCard(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector = Icons.AutoMirrored.Rounded.OpenInNew, content: @Composable RowScope.() -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(14.dp)
+    Row(modifier.fillMaxWidth().padding(vertical = 4.dp).clip(shape).background(c.surfaceContainerLowest).border(1.dp, c.outlineVariant, shape)
+        .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        content()
+        Spacer(Modifier.width(10.dp)); Icon(icon, null, Modifier.size(18.dp), tint = c.primary)
     }
 }
 

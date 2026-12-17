@@ -46,7 +46,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -95,7 +94,7 @@ fun RecipeThumb(r: Recipe, size: Int) {
     val (bg, emoji) = recipeLook(r)
     Box(Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(bg.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
         Text(emoji, fontSize = (size / 2.4).sp)
-        r.imageUrl?.let { AsyncImage(it, null, Modifier.size(size.dp), contentScale = ContentScale.Crop) }
+        r.imageUrl(if (size > 80) 500 else 250)?.let { AsyncImage(it, null, Modifier.size(size.dp), contentScale = ContentScale.Crop) }
     }
 }
 
@@ -402,7 +401,7 @@ private fun RecipesHome(
             }
         }
         item {
-            TextButton(onClick = onAll, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { Text("Voir toutes les recettes (${all.size})") }
+            TextButton(onClick = onAll, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { Text("Voir toutes les recettes (${all.size})") }
         }
     }
 }
@@ -422,7 +421,7 @@ private fun RecipeCard(vm: AppViewModel, r: Recipe, kcal: Double?) {
     Column(Modifier.width(150.dp).clip(RoundedCornerShape(14.dp)).clickable { vm.push(Screen.RecipeView(r.id)) }) {
         Box(Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(18.dp)).background(bg.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
             Text(emoji, fontSize = 40.sp)
-            r.imageUrl?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+            r.imageUrl(500)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
         Text(r.altTitle ?: r.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
         kcal?.let { Box(Modifier.padding(top = 4.dp)) { Tag("≈ ${it.toInt()} kcal / pers.", MaterialTheme.colorScheme.primary) } }

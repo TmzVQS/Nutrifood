@@ -1,5 +1,8 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,7 +66,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -301,7 +303,7 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
                     modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 IconButton(onClick = { vm.weekStart = vm.weekStart.plusWeeks(1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Semaine suivante") }
             }
-            if (plan.isEmpty()) Hint("Rien de prévu. Depuis une recette, touche le calendrier pour la prévoir un jour de la semaine.")
+            if (plan.isEmpty()) Hint("Rien de prévu. Ouvre une recette et touche « Prévoir un jour » : elle apparaîtra ici, et tu pourras faire la liste de courses de la semaine.")
             else FilledTonalButton(onClick = { vm.weekToShopping() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                 Text("Ajouter tous les ingrédients aux courses")
             }
@@ -452,8 +454,7 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Réglages") {
     val context = LocalContext.current
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Section0("Objectifs")
-        Text("Objectifs, profil, allergies et régime : Plus › Mes objectifs.", fontSize = 14.sp,
-            color = c.primary, modifier = Modifier.clickable { vm.push(Screen.Profile) }.padding(vertical = 6.dp))
+        TextButton(onClick = { vm.push(Screen.Profile) }) { Text("Objectifs, profil, allergies et régime") }
         Section0("Mises à jour de Nutrifood")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -503,9 +504,7 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Réglages") {
             "Code source de Nutrifood (GPL 3.0)" to "https://github.com/TmzVQS/Nutrifood",
         )
         sources.forEach { (t, u) ->
-            Text(t, fontSize = 14.sp, color = c.primary, modifier = Modifier.fillMaxWidth().clickable {
-                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)))
-            }.padding(vertical = 6.dp))
+            LinkCard({ context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))) }) { Text(t, fontSize = 14.sp, modifier = Modifier.weight(1f)) }
         }
         Spacer(Modifier.height(32.dp))
     }
@@ -535,8 +534,32 @@ private val FAQ = listOf(
     "Comment tout effacer ?" to "Dans Mon compte, tu peux effacer du serveur les données que tu y as envoyées (elles restent sur ton appareil), ou supprimer ton compte : il part avec tes recettes, commentaires et notes. Une photo déjà acceptée pour une recette y reste. Pour effacer ce qui est sur le téléphone : désinstalle l'appli (et supprime le dossier de sauvegarde si tu en as choisi un).",
     "J'ai oublié mon mot de passe." to "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte.",
     "Les calories sont-elles exactes ?" to "Ce sont des estimations, calculées avec la table Ciqual (ANSES) et les fiches Open Food Facts. Elles aident à se repérer, mais ne remplacent pas l'avis d'un médecin ou d'un diététicien.",
-    "Une recette contient une erreur." to "Ouvre la recette et touche le crayon « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde.",
+    "Une recette contient une erreur." to "Ouvre la recette et touche le bouton « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde.",
 )
+
+/** Premier lancement : à quoi sert Nutrifood, et par où commencer. */
+@Composable
+fun WelcomeDialog(vm: AppViewModel, onClose: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    @Composable
+    fun Choice(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color, title: String, text: String, tab: Tab) =
+        LinkCard({ onClose(); vm.tab = tab }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
+            IconBadge(icon, tint, 38.dp); Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) { Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp); Text(text, fontSize = 13.sp, color = c.onSurfaceVariant) }
+        }
+    AlertDialog(onDismissRequest = onClose, title = { Text("Bienvenue dans Nutrifood") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Gratuit, sans publicité et sans compte : ce que tu notes reste sur ce téléphone. Que veux-tu faire ?", modifier = Modifier.padding(bottom = 8.dp))
+                Choice(Icons.AutoMirrored.Rounded.MenuBook, c.primary, "Trouver une recette", "Par son nom, ou avec ce que j'ai dans la cuisine", Tab.RECIPES)
+                Choice(Icons.Rounded.QrCodeScanner, Nutri.teal(), "Scanner un produit", "Savoir s'il est bon pour la santé, grâce à son code-barres", Tab.SCAN)
+                Choice(Icons.Rounded.Today, c.secondary, "Noter ce que je mange", "Les calories et les protéines sont comptées pour moi", Tab.JOURNAL)
+                Choice(Icons.Rounded.ShoppingCart, Nutri.violet(), "Faire ma liste de courses", "À la main, ou en un geste depuis une recette", Tab.SHOPPING)
+            }
+        },
+        confirmButton = { Button(onClick = onClose) { Text("Commencer") } },
+        dismissButton = { TextButton(onClick = { onClose(); vm.tab = Tab.MORE; vm.push(Screen.Help) }) { Text("Mode d'emploi") } })
+}
 
 /** Mode d'emploi en mots simples et questions sur les données : pour quelqu'un qui découvre. */
 @Composable

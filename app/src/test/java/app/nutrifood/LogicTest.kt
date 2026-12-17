@@ -72,7 +72,10 @@ class LogicTest {
             listOf(IngLine("Pâte", header = true), IngLine("200 g de farine", listOf("farine"))), listOf(Step("Jour 1", true), Step("Mélanger")),
             servings = 6, description = "Bon", image = "G.jpg", tips = listOf("Astuce"), source = "Gâteau", minutes = 45)
         assertEquals(a, RecipeJson.decodeAll(RecipeJson.encodeAll(listOf(a)))[0])
-        assertTrue(a.imageUrl!!.startsWith("https://commons.wikimedia.org/wiki/Special:FilePath/G.jpg"))
+        assertEquals("500px-Bol_d%27aligot.jpg",
+            a.copy(image = "Bol d'aligot.jpg").imageUrl(400)!!.substringAfterLast('/'))
+        assertTrue(a.imageUrl()!!.startsWith("https://thumb.wikimedia.org/wikipedia/commons/thumb/"))
+        assertEquals(true, RecipeJson.decodeAll(RecipeJson.encodeAll(listOf(a.copy(similar = true))))[0].similar)
         assertEquals("https://fr.wikibooks.org/wiki/Livre_de_cuisine/G%C3%A2teau", a.sourceUrl)
     }
 

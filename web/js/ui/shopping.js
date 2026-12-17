@@ -202,9 +202,10 @@ function ChainCard({ shop, n, withInfo, items, known }) {
     ${!withInfo.length ? html`<div class="small muted">Recherche en cours…</div>`
       : html`<div style="margin-top:2px">D'habitude : ${n} article${n > 1 ? 's' : ''} sur ${withInfo.length}</div><${Bar} progress=${n / withInfo.length} color=${C.primary} style="margin-top:6px" />`}
     ${open ? html`
-      ${missing.length > 0 && html`<div class="small muted" style="margin-top:8px">Pas vus chez ${chain?.label ?? shop.n} (touche pour chercher sur leur site) :</div>${missing.map(link)}`}
-      <div class="small muted" style="margin-top:8px">Vérifier un prix sur leur site :</div>${items.filter(i => !missing.includes(i)).slice(0, 30).map(link)}`
-      : html`<div class="small muted" style="margin-top:6px">${missing.length ? `Pas vus chez eux : ${missing.length} · touche pour le détail` : 'Touche pour vérifier les prix sur leur site'}</div>`}
+      ${missing.length > 0 && html`<div class="small muted" style="margin-top:8px">Pas vus chez ${chain?.label ?? shop.n} : chercher sur leur site</div>${missing.map(link)}`}
+      <div class="small muted" style="margin-top:8px">Vérifier un prix sur leur site</div>${items.filter(i => !missing.includes(i)).slice(0, 30).map(link)}`
+      : missing.length > 0 && html`<div class="small muted" style="margin-top:6px">Pas vus chez eux : ${missing.length}</div>`}
+    <button class="btn text" style="margin-top:10px" onClick=${e => { e.stopPropagation(); setOpen(!open) }}>${open ? 'Masquer le détail' : 'Voir le détail et les prix'}</button>
   </div>`
 }
 

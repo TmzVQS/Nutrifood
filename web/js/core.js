@@ -64,7 +64,7 @@ export function decodeRecipe(o) {
   const title = o.t
   return {
     id: o.id || Text.slug(title), title, kinds: list(o.k), tags: list(o.tg), origins: list(o.o), lines, steps,
-    servings: o.n > 0 ? o.n : null, description: o.d || null, image: o.img || null, tips: list(o.tip).map(String),
+    servings: o.n > 0 ? o.n : null, description: o.d || null, image: o.img || null, similar: o.ill === 1, tips: list(o.tip).map(String),
     source: o.src || (o.own ? null : title), own: !!o.own, minutes: o.min > 0 ? o.min : null, altTitle: o.at || null,
   }
 }
@@ -79,6 +79,7 @@ export function encodeRecipe(r) {
   if (r.servings != null) o.n = r.servings
   if (r.description != null) o.d = r.description
   if (r.image != null) o.img = r.image
+  if (r.similar) o.ill = 1
   if (r.tips?.length) o.tip = r.tips
   if (r.source != null) o.src = r.source
   if (r.own) o.own = true
@@ -89,12 +90,45 @@ export function encodeRecipe(r) {
 
 export const ingredientsOf = r => r.lines.filter(l => !l.header)
 
-/** Adresse de la photo (Wikimedia Commons en taille [width]), ou null. */
+/** MD5 d'un texte (le rangement des fichiers de Wikimedia Commons en dépend). */
+function md5(text) {
+  const b = new TextEncoder().encode(text), n = b.length, words = new Int32Array((((n + 8) >> 6) + 1) * 16)
+  for (let i = 0; i < n; i++) words[i >> 2] |= b[i] << ((i % 4) * 8)
+  words[n >> 2] |= 0x80 << ((n % 4) * 8); words[words.length - 2] = n * 8
+  const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21]
+  let h = [0x67452301, 0xefcdab89 | 0, 0x98badcfe | 0, 0x10325476]
+  for (let o = 0; o < words.length; o += 16) {
+    let [a, x, c, d] = h
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 4
+      const f = r === 0 ? (x & c) | (~x & d) : r === 1 ? (d & x) | (~d & c) : r === 2 ? x ^ c ^ d : c ^ (x | ~d)
+      const g = [i, 5 * i + 1, 3 * i + 5, 7 * i][r] % 16
+      const t = (a + f + Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) + words[o + g]) | 0
+      const k = S[r * 4 + (i % 4)]
+      a = d; d = c; c = x; x = (x + ((t << k) | (t >>> (32 - k)))) | 0
+    }
+    h = [(h[0] + a) | 0, (h[1] + x) | 0, (h[2] + c) | 0, (h[3] + d) | 0]
+  }
+  return h.map(v => [0, 8, 16, 24].map(k => ((v >>> k) & 255).toString(16).padStart(2, '0')).join('')).join('')
+}
+
+const commonsName = i => i.replaceAll(' ', '_')
+/** Page de la photo sur Wikimedia Commons (auteur et licence), ou null. */
+export const imagePage = r => (r.image && !r.image.startsWith('http') ? 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(commonsName(r.image)) : null)
+
+/** Adresse de la photo, ou null : la vignette de Wikimedia Commons, en direct (sans leurs redirections : 3 fois moins d'attente). */
 export function imageUrl(r, width = 800) {
   const i = r.image
   if (!i) return null
   if (i.startsWith('http')) return i
-  return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(i.replaceAll(' ', '_')) + '?width=' + width
+  const f = commonsName(i), h = md5(f), q = encodeURIComponent(f)
+  const w = [250, 500, 960, 1280].find(x => x >= width) || 1280   // les tailles toujours prêtes chez eux
+  return `https://thumb.wikimedia.org/wikipedia/commons/thumb/${h[0]}/${h.slice(0, 2)}/${q}/${w}px-${q}${/\.webp$/i.test(f) ? '.jpg' : ''}`
+}
+/** Deuxième essai quand la vignette directe ne répond pas (photo plus petite que demandé, renommée…). */
+export function imageFallback(url) {
+  const m = /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\/\w\/\w\w\/([^/]+)\/(\d+)px-/.exec(url || '')
+  return m ? `https://commons.wikimedia.org/wiki/Special:FilePath/${m[1]}?width=${m[2]}` : null
 }
 
 export function sourceUrl(r) {
