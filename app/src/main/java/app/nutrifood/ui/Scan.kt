@@ -157,7 +157,7 @@ fun ScanScreen(vm: AppViewModel) {
                 Button(onClick = { ask.launch(Manifest.permission.CAMERA) }) { Text("Autoriser la caméra") }
             }
             // Cadre de visée
-            if (!paused) Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)))
+            if (allowed && !paused) Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)))
         }
         Text(if (slow) "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
             else "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule.", fontSize = 13.sp,

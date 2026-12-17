@@ -10,7 +10,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (17/12/2026) — dernière version publiée : 1.1.44
+## État (17/12/2026) — dernière version publiée : 1.1.45
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.
@@ -43,7 +43,7 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img/` (copie des scripts dans 
 
 ## Une photo pour chaque recette (1.1.44)
 Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans `tools/recettes/photos/`). 4 150 recettes n'avaient pas de photo dans les livres d'origine.
-- `search.py` (recherche Commons, lente : une seule copie à la fois, sinon 429) et `fetch.py pool|cands` (vignettes) → `embed.py` (empreintes SigLIP2) → `match2.py` (nom, ingrédients et type de plat ↔ photo) → `choix.json` ; `sheet.py` = planches de relecture ; `corrections.py` = remplacements décidés à l'œil ; `apply.py` écrit `recipes.dat`.
+- `search.py` (recherche Commons, lente : une seule copie à la fois, sinon 429) et `fetch.py pool|cands` (vignettes) → `embed.py` (empreintes SigLIP2) → `match2.py` (nom, ingrédients et type de plat ↔ photo) → `choix.json` ; `sheet.py` = planches de relecture ; `corrections.py` puis `corr2.py` = remplacements décidés à l’œil ; `apply.py` écrit `recipes.dat`.
 - Champ `ill: 1` (`similar` dans le code) = photo d'un plat semblable : la fiche l'écrit sous la photo. Ne jamais retirer cette mention.
 - Photos chargées directement sur `thumb.wikimedia.org` (tailles permises : 250, 500, 960, 1280), repli sur Special:FilePath.
 - Après tout changement de `recipes.dat` : `MAJ_VALEURS=1 … --tests "*ValeursTest"`, puis `node web/tools/build-data.mjs`.
