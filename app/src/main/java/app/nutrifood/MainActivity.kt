@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    override fun onStart() { super.onStart(); vm.updater.onAppVisible(); vm.syncPull() }
+    override fun onStart() { super.onStart(); vm.followToday(); vm.updater.onAppVisible(); vm.syncPull() }
     override fun onStop() { super.onStop(); vm.updater.onAppHidden(); vm.syncFlush() }
 
     /** « Partager » un lien de recette vers Nutrifood, ou ouvrir un fichier de recettes. */

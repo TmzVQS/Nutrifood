@@ -214,6 +214,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     // ------------------------------------------------------------------ journal
 
     var day by mutableStateOf(LocalDate.now())
+    private var openedOn = LocalDate.now()
+
+    /** Appli laissée ouverte la nuit : si le journal montrait « aujourd'hui » (ou cette semaine), il suit la date. */
+    fun followToday() {
+        val now = LocalDate.now()
+        if (now == openedOn) return
+        if (day == openedOn) day = now
+        if (weekStart == openedOn.with(DayOfWeek.MONDAY)) weekStart = now.with(DayOfWeek.MONDAY)
+        openedOn = now
+    }
 
     fun addFood(day: LocalDate, meal: Int, name: String, grams: Double, per100: Nutrients, source: String?) = viewModelScope.launch(Dispatchers.IO) {
         db.addEntry(day, meal, name, grams, per100.times(grams), source)
