@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#FF1B2420</color>
+    <color name="w_text">#FFE3EBE6</color>
+    <color name="w_text2">#FFA9B6AF</color>
+    <color name="w_track">#FF3A4842</color>
+    <color name="w_primary">#FF72D196</color>
+    <color name="w_error">#FFFF9F94</color>
+    <color name="w_proteins">#FF86AEF2</color>
+    <color name="w_carbs">#FFFFB27A</color>
+    <color name="w_fat">#FFF0CB5E</color>
+    <color name="w_water">#FF74D3CF</color>
+    <color name="w_button">#2E72D196</color>
+</resources>

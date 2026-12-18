@@ -6,32 +6,63 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-/** Valeurs nutritionnelles pour 100 g (null : inconnue). */
+/**
+ * Vitamines et minéraux suivis (table Ciqual), avec leur unité et le repère d'un adulte (ANSES, références
+ * nutritionnelles 2021 : RNP, sinon apport satisfaisant). [key] : nom court dans le JSON et ciqual.dat.
+ */
+enum class Micro(val key: String, val label: String, val unit: String, val off: String, val offFactor: Double) {
+    IRON("fer", "Fer", "mg", "iron_100g", 1000.0),
+    CALCIUM("ca", "Calcium", "mg", "calcium_100g", 1000.0),
+    MAGNESIUM("mg", "Magnésium", "mg", "magnesium_100g", 1000.0),
+    ZINC("zn", "Zinc", "mg", "zinc_100g", 1000.0),
+    POTASSIUM("k", "Potassium", "mg", "potassium_100g", 1000.0),
+    IODINE("iode", "Iode", "µg", "iodine_100g", 1_000_000.0),
+    VIT_D("vd", "Vitamine D", "µg", "vitamin-d_100g", 1_000_000.0),
+    VIT_B12("b12", "Vitamine B12", "µg", "vitamin-b12_100g", 1_000_000.0),
+    FOLATE("b9", "Vitamine B9 (folates)", "µg", "vitamin-b9_100g", 1_000_000.0),
+    VIT_C("vc", "Vitamine C", "mg", "vitamin-c_100g", 1000.0),
+    VIT_A("va", "Vitamine A", "µg", "vitamin-a_100g", 1_000_000.0);
+
+    companion object {
+        private val byKey = entries.associateBy { it.key }
+        fun of(key: String): Micro? = byKey[key]
+    }
+}
+
+/** Valeurs nutritionnelles pour 100 g (null : inconnue). [micro] : vitamines et minéraux connus (absents : inconnus). */
 data class Nutrients(
     val kcal: Double? = null, val proteins: Double? = null, val carbs: Double? = null, val sugars: Double? = null,
     val fat: Double? = null, val saturated: Double? = null, val fiber: Double? = null, val salt: Double? = null,
+    val micro: Map<Micro, Double> = emptyMap(),
 ) {
     /** Pour [grams] g. */
     fun times(grams: Double): Nutrients {
         val f = grams / 100.0
-        return Nutrients(kcal?.times(f), proteins?.times(f), carbs?.times(f), sugars?.times(f), fat?.times(f), saturated?.times(f), fiber?.times(f), salt?.times(f))
+        return Nutrients(kcal?.times(f), proteins?.times(f), carbs?.times(f), sugars?.times(f), fat?.times(f), saturated?.times(f), fiber?.times(f), salt?.times(f),
+            if (micro.isEmpty()) micro else micro.mapValues { it.value * f })
     }
 
     operator fun plus(o: Nutrients) = Nutrients(add(kcal, o.kcal), add(proteins, o.proteins), add(carbs, o.carbs), add(sugars, o.sugars),
-        add(fat, o.fat), add(saturated, o.saturated), add(fiber, o.fiber), add(salt, o.salt))
+        add(fat, o.fat), add(saturated, o.saturated), add(fiber, o.fiber), add(salt, o.salt),
+        if (o.micro.isEmpty()) micro else if (micro.isEmpty()) o.micro else (micro.keys + o.micro.keys).associateWith { (micro[it] ?: 0.0) + (o.micro[it] ?: 0.0) })
 
     private fun add(a: Double?, b: Double?) = if (a == null && b == null) null else (a ?: 0.0) + (b ?: 0.0)
 
     fun toJson(): JSONObject = JSONObject().apply {
         kcal?.let { put("kcal", it) }; proteins?.let { put("p", it) }; carbs?.let { put("g", it) }; sugars?.let { put("s", it) }
         fat?.let { put("l", it) }; saturated?.let { put("ags", it) }; fiber?.let { put("f", it) }; salt?.let { put("sel", it) }
+        // Vitamines et minéraux arrondis (4 chiffres utiles suffisent) : le journal reste léger
+        if (micro.isNotEmpty()) put("m", JSONObject().apply { micro.forEach { (k, v) -> put(k.key, round4(v)) } })
     }
 
     companion object {
+        private fun round4(v: Double): Double = if (v == 0.0) 0.0 else java.math.BigDecimal(v).round(java.math.MathContext(4)).toDouble()
+
         fun fromJson(o: JSONObject?): Nutrients {
             if (o == null) return Nutrients()
             fun d(k: String) = if (o.has(k) && !o.isNull(k)) o.optDouble(k).takeIf { !it.isNaN() } else null
-            return Nutrients(d("kcal"), d("p"), d("g"), d("s"), d("l"), d("ags"), d("f"), d("sel"))
+            val m = o.optJSONObject("m")?.let { mo -> mo.keys().asSequence().mapNotNull { k -> Micro.of(k)?.let { x -> mo.optDouble(k).takeIf { !it.isNaN() }?.let { x to it } } }.toMap() }.orEmpty()
+            return Nutrients(d("kcal"), d("p"), d("g"), d("s"), d("l"), d("ags"), d("f"), d("sel"), m)
         }
     }
 }
@@ -45,8 +76,10 @@ object Ciqual {
     fun parse(tsv: String): List<CiqualFood> = tsv.lineSequence().drop(1).filter { it.isNotBlank() }.mapNotNull { l ->
         val c = l.split('\t')
         if (c.size < 12) return@mapNotNull null
-        fun d(i: Int) = c[i].takeIf { it.isNotBlank() }?.toDoubleOrNull()
-        CiqualFood(c[0], c[1], c[2], c[3], Nutrients(d(4), d(5), d(6), d(7), d(8), d(9), d(10), d(11)))
+        fun d(i: Int) = c.getOrNull(i)?.takeIf { it.isNotBlank() }?.toDoubleOrNull()
+        // Colonnes 12 et suivantes : vitamines et minéraux, dans l'ordre de [Micro]
+        val micro = if (c.size <= 12) emptyMap() else Micro.entries.mapIndexedNotNull { j, m -> d(12 + j)?.let { m to it } }.toMap()
+        CiqualFood(c[0], c[1], c[2], c[3], Nutrients(d(4), d(5), d(6), d(7), d(8), d(9), d(10), d(11), micro))
     }.toList()
 
     /**
@@ -158,7 +191,9 @@ data class Product(
                 nutriScore = p.optString("nutriscore_grade").lowercase(Locale.ROOT).takeIf { it in setOf("a", "b", "c", "d", "e") },
                 nova = p.optInt("nova_group").takeIf { it in 1..4 },
                 per100 = Nutrients(kcal, d("proteins_100g"), d("carbohydrates_100g"), d("sugars_100g"), d("fat_100g"),
-                    d("saturated-fat_100g"), d("fiber_100g"), d("salt_100g")),
+                    d("saturated-fat_100g"), d("fiber_100g"), d("salt_100g"),
+                    // Vitamines et minéraux (rarement remplis ; en grammes chez Open Food Facts)
+                    Micro.entries.mapNotNull { m -> d(m.off)?.takeIf { it >= 0 }?.let { m to it * m.offFactor } }.toMap()),
                 ingredients = (p.optString("ingredients_text_fr").ifBlank { p.optString("ingredients_text") }).trim().ifBlank { null },
                 allergens = tags("allergens_tags").map { it.substringAfter(':') }.map { allergenNames[it] ?: it.replace('-', ' ') }.distinct(),
                 additives = tags("additives_tags").map { it.substringAfter(':').uppercase(Locale.ROOT) },

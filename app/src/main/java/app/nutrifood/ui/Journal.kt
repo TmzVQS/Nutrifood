@@ -33,6 +33,10 @@ import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -105,7 +109,20 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
     val entries = remember(day, vm.revision) { vm.db.entries(day) }
     val goals by vm.app.goals.values.collectAsStateWithLifecycle()
     val total = entries.fold(Nutrients()) { a, e -> a + e.values }
+    // Activité du jour (Santé Connect, si activée) : lue à l'affichage, au plus toutes les 15 min
+    androidx.compose.runtime.LaunchedEffect(day) { if (day == LocalDate.now()) vm.refreshActivity() }
+    val bonus = remember(day, vm.revision) { vm.app.health.bonusKcal(day) }
+    val budget = goals.kcal + bonus
     val week = remember(day, vm.revision) { vm.db.kcalByDay(day.minusDays(6), day) }
+    val yesterday = remember(day, vm.revision) { vm.db.entries(day.minusDays(1)) }
+    val habits = remember(vm.revision) { vm.habits() }
+    val water = remember(day, vm.revision) { vm.water(day) }
+    var savingHabit by remember { mutableStateOf<Int?>(null) }
+    savingHabit?.let { meal ->
+        HabitNameDialog(Meals.names[meal], onDismiss = { savingHabit = null }) { name ->
+            vm.saveHabit(name, meal, entries.filter { it.meal == meal }); savingHabit = null
+        }
+    }
     val scope = rememberCoroutineScope()
     val c = MaterialTheme.colorScheme
     var editing by remember { mutableStateOf<JournalEntry?>(null) }
@@ -142,20 +159,21 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
         item(key = "jour") {
             NutriCard(Modifier.padding(horizontal = 16.dp)) {
                 val kcal = total.kcal ?: 0.0
-                val over = kcal > goals.kcal * 1.1
+                val over = kcal > budget * 1.1
                 val ring = if (over) c.error else c.primary
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Ring((kcal / goals.kcal).toFloat(), ring, size = 132.dp) {
+                    Ring((kcal / budget).toFloat(), ring, size = 132.dp) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("${kcal.roundToInt()}", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                            Text("sur ${goals.kcal} kcal", fontSize = 12.sp, color = c.onSurfaceVariant)
+                            Text("sur $budget kcal", fontSize = 12.sp, color = c.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.width(18.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val left = goals.kcal - kcal.roundToInt()
+                        val left = budget - kcal.roundToInt()
                         Text(if (left >= 0) "Encore $left kcal" else "${-left} kcal de plus", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
                             color = if (left >= 0) c.onSurface else c.error)
+                        if (bonus > 0) Text("dont +$bonus kcal d'activité", fontSize = 12.sp, color = c.primary)
                         Macro("Protéines", total.proteins, goals.proteins, Nutri.proteins())
                         Macro("Glucides", total.carbs, goals.carbs, Nutri.carbs())
                         Macro("Lipides", total.fat, goals.fat, Nutri.fat())
@@ -177,6 +195,7 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                 }
             }
         }
+        item(key = "eau") { WaterCard(water) { vm.setWater(day, it) } }
         item(key = "conseils") {
             val totals = remember(day, vm.revision) { vm.db.totalsByDay(day.minusDays(7), day.minusDays(1)) }
             val gap = app.nutrifood.data.Advice.week(totals.values, goals)
@@ -213,7 +232,25 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                         }
                         androidx.compose.material3.FilledTonalIconButton(onClick = { vm.push(Screen.AddFood(day, meal)) },
                             colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = tint.copy(alpha = 0.16f), contentColor = tint)) {
-                            Icon(Icons.Rounded.Add, "Ajouter au $name")
+                            Icon(Icons.Rounded.Add, if (name.endsWith("s")) "Ajouter aux ${name.lowercase()}" else "Ajouter au ${name.lowercase()}")
+                        }
+                    }
+                    // Ajouter en un geste : le même repas qu'hier, ou un repas habituel
+                    val before = yesterday.filter { it.meal == meal }
+                    val mine = habits.filter { it.meal == meal }.take(3)
+                    if (list.isEmpty() && (before.isNotEmpty() || mine.isNotEmpty())) {
+                        androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 54.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (before.isNotEmpty()) TextButton(onClick = { vm.copyMeal(day.minusDays(1), day, meal) }) {
+                                Icon(Icons.Rounded.Replay, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                                Text("Comme hier · ${before.sumOf { it.values.kcal ?: 0.0 }.roundToInt()} kcal", fontSize = 13.sp)
+                            }
+                            mine.forEach { h ->
+                                TextButton(onClick = { vm.useHabit(h, day, meal) }) {
+                                    Icon(Icons.Rounded.Star, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                                    Text("${h.name} · ${h.kcal.roundToInt()} kcal", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                         }
                     }
                     list.forEach { e ->
@@ -231,6 +268,12 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                                     if (snack.showSnackbar("« ${e.name} » retiré", "Annuler", duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) vm.restoreEntry(e)
                                 }
                             }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
+                        }
+                    }
+                    if (list.isNotEmpty() && habits.none { h -> h.meal == meal && h.items.map { it.name } == list.map { it.name } }) {
+                        TextButton(onClick = { savingHabit = meal }, modifier = Modifier.padding(start = 54.dp, top = 6.dp)) {
+                            Icon(Icons.Rounded.StarOutline, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                            Text("Garder comme repas habituel", fontSize = 13.sp)
                         }
                     }
                 }
@@ -271,8 +314,16 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
             0 -> FoodSearch(vm) { f -> source = "ciqual:${f.code}"; picked = Triple(f.name, f.per100, null) }
             1 -> {
                 val recent = remember(vm.revision) { vm.db.recentFoods() }
-                if (recent.isEmpty()) Hint("Ce que tu ajoutes au journal apparaîtra ici pour le rajouter en un geste.")
-                LazyColumn { items(recent, key = { it.id }) { e -> RecentRow(e) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } } }
+                val habits = remember(vm.revision) { vm.habits().sortedBy { if (it.meal == meal) 0 else 1 } }
+                if (recent.isEmpty() && habits.isEmpty()) Hint("Ce que tu ajoutes au journal apparaîtra ici pour le rajouter en un geste.")
+                LazyColumn {
+                    if (habits.isNotEmpty()) {
+                        item { SectionLabel("Mes repas habituels") }
+                        items(habits, key = { "h" + it.id }) { h -> HabitRow(h, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
+                        if (recent.isNotEmpty()) item { SectionLabel("Ajoutés récemment") }
+                    }
+                    items(recent, key = { it.id }) { e -> RecentRow(e) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } }
+                }
             }
             2 -> {
                 val products = remember(vm.revision) { vm.db.products(favFirst = true) }
@@ -301,6 +352,63 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
 
 /** Valeurs pour 100 g d'une ligne du journal (pour la rajouter avec une autre quantité). */
 private fun perHundred(e: JournalEntry): Nutrients = if (e.grams > 0) e.values.times(100.0 / e.grams) else e.values.times(100.0)
+
+@Composable
+private fun HabitRow(h: app.nutrifood.data.Habit, onDelete: () -> Unit, onClick: () -> Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Oublier « ${h.name} » ?") },
+        text = { Text("Le repas habituel est retiré de la liste. Le journal ne change pas.") },
+        confirmButton = { TextButton(onClick = { confirm = false; onDelete() }) { Text("Oublier") } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Annuler") } })
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(h.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${Meals.names[h.meal]} · ${h.kcal.roundToInt()} kcal · " + h.items.joinToString(", ") { it.name }, fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        IconButton(onClick = { confirm = true }) { Icon(Icons.Rounded.Delete, "Oublier ce repas habituel", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** Nom d'un repas habituel (« Mon petit-déjeuner »). */
+@Composable
+private fun HabitNameDialog(meal: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf("Mon ${meal.lowercase()}") }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Repas habituel") },
+        text = {
+            Column {
+                Text("Ces aliments pourront être rajoutés d'un geste, depuis le journal ou « Ajouter ».", fontSize = 14.sp)
+                OutlinedTextField(name, { name = it.take(60) }, label = { Text("Nom") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+            }
+        },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) }) { Text("Enregistrer") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+}
+
+/** Verres d'eau du jour (25 cl chacun) : une goutte par verre, + et −. */
+@Composable
+private fun WaterCard(glasses: Int, onSet: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val tint = Nutri.teal()
+    NutriCard(Modifier.padding(horizontal = 16.dp), padding = 12.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            EmojiBadge("💧", tint)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Eau", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (glasses == 0) "Aucun verre noté" else "$glasses verre${if (glasses > 1) "s" else ""} · ${app.nutrifood.data.Water.liters(glasses)} L sur ${app.nutrifood.data.Water.liters(app.nutrifood.data.Water.GOAL)} L",
+                    fontSize = 13.sp, color = c.onSurfaceVariant)
+            }
+            IconButton(onClick = { onSet(glasses - 1) }, enabled = glasses > 0) { Icon(Icons.Rounded.Remove, "Un verre de moins") }
+            androidx.compose.material3.FilledTonalIconButton(onClick = { onSet(glasses + 1) },
+                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = tint.copy(alpha = 0.16f), contentColor = tint)) {
+                Icon(Icons.Rounded.Add, "Un verre d'eau de plus")
+            }
+        }
+        ColorBar(glasses.toFloat() / app.nutrifood.data.Water.GOAL, tint, Modifier.padding(start = 54.dp, top = 8.dp, end = 8.dp), height = 7.dp)
+    }
+}
 
 @Composable
 private fun RecentRow(e: JournalEntry, onClick: () -> Unit) {

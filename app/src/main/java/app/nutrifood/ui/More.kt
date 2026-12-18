@@ -1,5 +1,9 @@
 package app.nutrifood.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -293,8 +297,14 @@ fun PantryScreen(vm: AppViewModel) = Page(vm, "Mon placard") {
 @Composable
 fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
     val plan = remember(vm.revision, vm.weekStart) { vm.plan() }
+    val facts by vm.app.facts.facts.collectAsStateWithLifecycle()
+    val goals by vm.app.goals.values.collectAsStateWithLifecycle()
     val fmt = remember { DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH) }
     val c = MaterialTheme.colorScheme
+    var compose by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(vm.revision) { busy = false }
+    if (compose) ComposeWeekDialog(vm.menuOptions, onDismiss = { compose = false }) { opt -> compose = false; busy = true; vm.composeWeek(opt) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -303,25 +313,55 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
                     modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 IconButton(onClick = { vm.weekStart = vm.weekStart.plusWeeks(1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Semaine suivante") }
             }
-            if (plan.isEmpty()) Hint("Rien de prévu. Ouvre une recette et touche « Prévoir un jour » : elle apparaîtra ici, et tu pourras faire la liste de courses de la semaine.")
-            else FilledTonalButton(onClick = { vm.weekToShopping() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                Text("Ajouter tous les ingrédients aux courses")
+            val ended = vm.weekStart.plusDays(6) < java.time.LocalDate.now()
+            if (!ended) NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = c.primaryContainer) {
+                Text("Composer ma semaine", fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer)
+                Text("Déjeuners et dîners choisis pour ton objectif, tes allergies et ton régime, avec ce qu'il y a dans ton placard et ce qui t'a manqué ces derniers jours. " +
+                    "Ce qui est déjà prévu est gardé.", fontSize = 13.sp, color = c.onPrimaryContainer)
+                Button(onClick = { compose = true }, enabled = !busy, modifier = Modifier.padding(top = 8.dp)) {
+                    if (busy) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
+                    Text(if (plan.isEmpty()) "Composer le menu" else "Compléter le menu")
+                }
+            }
+            if (plan.isEmpty()) Hint("Rien de prévu. Compose le menu, ou ouvre une recette et touche « Prévoir un jour ».")
+            else {
+                Row(Modifier.fillMaxWidth().clickable { vm.weekShoppingAuto = !vm.weekShoppingAuto; vm.reread() }.padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Courses qui suivent le menu", fontWeight = FontWeight.Medium)
+                        Text("Les ingrédients des repas à venir sont dans la liste de courses (sauf ce qui est au placard) et changent avec le menu.",
+                            fontSize = 12.sp, color = c.onSurfaceVariant)
+                    }
+                    val on = remember(vm.revision) { vm.weekShoppingAuto }
+                    androidx.compose.material3.Switch(on, { vm.weekShoppingAuto = it; if (it) vm.refreshWeekShopping() else vm.reread() })
+                }
+                if (!remember(vm.revision) { vm.weekShoppingAuto }) FilledTonalButton(onClick = { vm.weekToShopping() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    Text("Ajouter tous les ingrédients aux courses")
+                }
             }
         }
         (0..6).map { vm.weekStart.plusDays(it.toLong()) }.forEach { d ->
             val list = plan.filter { it.day == d }
             item(key = d.toString()) {
-                Text(fmt.format(d).replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold, color = c.primary,
-                    modifier = Modifier.padding(start = 20.dp, top = 14.dp))
+                val kcal = list.sumOf { p -> facts?.get(vm.recipe(p.recipeId)?.id ?: p.recipeId)?.kcal ?: 0.0 }
+                Row(Modifier.padding(start = 20.dp, top = 14.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(fmt.format(d).replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold, color = c.primary, modifier = Modifier.weight(1f))
+                    if (kcal > 0) Text("Repas prévus ≈ ${kcal.roundToInt()} kcal / pers.", fontSize = 12.sp, color = c.onSurfaceVariant)
+                }
                 if (list.isEmpty()) Text("—", color = c.onSurfaceVariant, modifier = Modifier.padding(start = 20.dp))
                 list.forEach { p ->
                     val r = vm.recipe(p.recipeId)
+                    val f = r?.let { facts?.get(it.id) }
                     Row(Modifier.fillMaxWidth().clickable(enabled = r != null) { vm.push(Screen.RecipeView(p.recipeId)) }.padding(start = 20.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
+                        if (r != null) { RecipeThumb(r, 44); Spacer(Modifier.width(10.dp)) }
                         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                            Text(r?.title ?: "Recette supprimée")
-                            Text("${Meals.names[p.meal]} · ${p.servings} pers.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                            Text(r?.title ?: "Recette supprimée", maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(listOfNotNull("${Meals.names[p.meal]} · ${p.servings} pers.", f?.kcal?.let { "${it.roundToInt()} kcal/pers." },
+                                f?.proteins?.let { "${it.roundToInt()} g prot." }, r?.let { "${app.nutrifood.data.MenuPlanner.minutes(it)} min" }).joinToString(" · "),
+                                fontSize = 13.sp, color = c.onSurfaceVariant)
                         }
+                        if (d >= java.time.LocalDate.now()) IconButton(onClick = { vm.replacePlanned(p) }) { Icon(Icons.Rounded.Refresh, "Une autre recette", tint = c.primary) }
                         IconButton(onClick = { vm.deletePlan(p) }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
                     }
                 }
@@ -329,6 +369,43 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
         }
         item { Spacer(Modifier.height(24.dp)) }
     }
+}
+
+/** Réglages du menu composé : repas, nombre de personnes, temps de préparation, placard. */
+@Composable
+private fun ComposeWeekDialog(initial: app.nutrifood.data.MenuPlanner.Options, onDismiss: () -> Unit, onGo: (app.nutrifood.data.MenuPlanner.Options) -> Unit) {
+    var meals by remember { mutableStateOf(initial.meals) }
+    var servings by remember { mutableStateOf(initial.servings) }
+    var minutes by remember { mutableStateOf(initial.maxMinutes) }
+    var pantry by remember { mutableStateOf(initial.usePantry) }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Composer ma semaine") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text("Repas", fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1 to "Déjeuners", 2 to "Dîners").forEach { (m, l) ->
+                        FilterChip(m in meals, { meals = if (m in meals && meals.size > 1) meals - m else meals + m }, label = { Text(l) })
+                    }
+                }
+                Text("Pour combien de personnes", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { servings = (servings - 1).coerceAtLeast(1) }) { Icon(Icons.Rounded.Remove, "Une personne de moins") }
+                    Text("$servings", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = { servings = (servings + 1).coerceAtMost(12) }) { Icon(Icons.Rounded.Add, "Une personne de plus") }
+                }
+                Text("Temps de préparation", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(null to "Peu importe", 30 to "30 min", 45 to "45 min", 60 to "1 h").forEach { (v, l) -> FilterChip(minutes == v, { minutes = v }, label = { Text(l) }) }
+                }
+                Row(Modifier.fillMaxWidth().clickable { pantry = !pantry }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(pantry, { pantry = it }); Text("Utiliser d'abord ce qu'il y a dans mon placard")
+                }
+                Text("Les calories visées : 35 % de ton objectif au déjeuner, 30 % au dîner (le reste pour le petit-déjeuner et les collations).",
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { onGo(initial.copy(meals = meals, servings = servings, maxMinutes = minutes, usePantry = pantry, seed = initial.seed + 1)) }) { Text("Composer") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }
 
 // ---------------------------------------------------------------------- Mes recettes
@@ -449,7 +526,7 @@ fun EditRecipeScreen(vm: AppViewModel, id: String?) {
 @Composable
 fun SettingsScreen(vm: AppViewModel) = Page(vm, "Réglages") {
     val update by vm.updater.state.collectAsStateWithLifecycle()
-    var auto by remember { mutableStateOf(vm.app.prefs.getBoolean("autoUpdate", true)) }
+    var auto by remember { mutableStateOf(vm.app.prefs.getBoolean("autoUpdate", !vm.updater.fromStore)) }
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {

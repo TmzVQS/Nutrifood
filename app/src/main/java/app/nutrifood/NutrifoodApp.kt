@@ -55,6 +55,7 @@ class NutrifoodApp : Application(), coil3.SingletonImageLoader.Factory {
     val prefs by lazy { getSharedPreferences("reglages", MODE_PRIVATE) }
     val backup by lazy { app.nutrifood.data.Backup(this, db, recipes, profile, goals) }
     val sync by lazy { app.nutrifood.data.Sync(this, community, backup) }
+    val health by lazy { app.nutrifood.data.Health(this) }
 
     val timers by lazy { app.nutrifood.data.CookTimers(this) }
     private var opened = false

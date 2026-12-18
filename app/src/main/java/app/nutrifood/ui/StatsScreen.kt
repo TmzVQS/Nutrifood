@@ -120,6 +120,8 @@ fun StatsScreen(vm: AppViewModel) {
         }
     }
     val c = MaterialTheme.colorScheme
+    // Eau : verres notés sur la période (moyenne des jours où il y en a)
+    val water = remember(from, to, vm.revision) { vm.db.waterByDay(from, minOf(to, today)).values.filter { it > 0 } }
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Statistiques") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
@@ -244,6 +246,23 @@ fun StatsScreen(vm: AppViewModel) {
                     Meals.names.forEachIndexed { i, name ->
                         ShareRow(name, if (tot > 0) s.kcalByMeal[i] / tot else 0.0, "${n0(s.kcalByMeal[i] / s.loggedDays.coerceAtLeast(1))} kcal" +
                             if (period == Period.DAY) "" else " / jour")
+                    }
+                }
+            }
+
+            // Eau, vitamines et minéraux
+            item {
+                Card {
+                    Title("Eau", null)
+                    if (water.isEmpty()) Text("Note tes verres d'eau dans le journal (ou d'un geste depuis le widget).", fontSize = 14.sp, color = c.onSurfaceVariant)
+                    else {
+                        val avg = water.average()
+                        ShareRow("Verres de 25 cl", avg / app.nutrifood.data.Water.GOAL, "${n1(avg)} / jour")
+                        Text("${water.size} jour${if (water.size > 1) "s" else ""} noté${if (water.size > 1) "s" else ""} · repère : ${app.nutrifood.data.Water.GOAL} verres (2 L)",
+                            fontSize = 12.sp, color = c.onSurfaceVariant)
+                    }
+                    LinkCard(onClick = { vm.push(Screen.Micros) }, Modifier.padding(top = 8.dp), icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
+                        Text("Vitamines et minéraux : ce qui manque en moyenne", Modifier.weight(1f), fontSize = 14.sp)
                     }
                 }
             }

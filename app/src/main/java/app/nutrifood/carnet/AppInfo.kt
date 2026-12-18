@@ -25,6 +25,8 @@ object AppInfo {
             s("lipides", "Lipides", "g", 0, r.goals.fat.toDouble()) { it.fat },
             s("fibres", "Fibres", "g", 0, null) { it.fiber },
             s("sel", "Sel", "g", 1, null) { it.salt },
+            Carnet.Serie("eau", "Eau", "L", 1, "barres", app.nutrifood.data.Water.GOAL * app.nutrifood.data.Water.GLASS_ML / 1000.0,
+                r.water.filterValues { it > 0 }.mapValues { it.value * app.nutrifood.data.Water.GLASS_ML / 1000.0 }),
             Carnet.Serie("poids", "Poids", "kg", 1, "courbe", null, r.weights.toMap()),
         )
     }

@@ -15,8 +15,12 @@ import java.time.LocalDateTime
  */
 object BackupFormat {
     const val KIND = "nutrifood-sauvegarde"
-    const val VERSION = 1
-    val TABLES = listOf("journal", "shopping", "pantry", "plan", "product", "weight")
+    /**
+     * 2 (Nutrifood 2.0) : repas habituels et eau ; les valeurs des lignes du journal peuvent porter des vitamines et
+     * minéraux. Les sauvegardes 1 se lisent toujours (les tables absentes gardent leur contenu).
+     */
+    const val VERSION = 2
+    val TABLES = listOf("journal", "shopping", "pantry", "plan", "product", "weight", "habit", "water")
     /** Réglages sauvegardés (fichiers SharedPreferences). */
     val PREFS = listOf("profil", "objectifs", "recettes")
 
@@ -56,6 +60,8 @@ object BackupFormat {
             n("plan").takeIf { it > 0 }?.let { pl(it, "repas prévu", "repas prévus") },
             n("product").takeIf { it > 0 }?.let { pl(it, "produit scanné", "produits scannés") },
             n("weight").takeIf { it > 0 }?.let { pl(it, "pesée", "pesées") },
+            n("habit").takeIf { it > 0 }?.let { pl(it, "repas habituel", "repas habituels") },
+            n("water").takeIf { it > 0 }?.let { pl(it, "jour d'eau noté", "jours d'eau notés") },
             recipes.takeIf { it > 0 }?.let { pl(it, "recette à moi", "recettes à moi") },
         ).joinToString(" · ")
     }

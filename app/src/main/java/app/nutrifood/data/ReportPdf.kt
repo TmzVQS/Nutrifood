@@ -74,6 +74,7 @@ class ReportPdf private constructor(private val r: Report) {
             energy()
             chart()
             weight()
+            waterAndMicros()
             quality()
             topFoods()
             notes()
@@ -379,6 +380,26 @@ class ReportPdf private constructor(private val r: Report) {
                 (if (d > 0) "+" else if (d < 0) "−" else "") + "${Reports.n1(abs(d))} kg."
         }
         paragraph(txt + if (w.size > 1) " ${w.size} pesées sur la période." else "")
+    }
+
+    /** Eau notée, puis vitamines et minéraux par rapport aux repères de l'ANSES. */
+    private fun waterAndMicros() {
+        val w = r.water.values.filter { it > 0 }
+        if (w.isNotEmpty()) {
+            section("Eau", keep = 30f)
+            val avg = w.average()
+            paragraph("${w.size} jour${if (w.size > 1) "s" else ""} avec de l'eau notée : ${Reports.n1(avg)} verres de 25 cl en moyenne " +
+                "(${Reports.n1(avg * Water.GLASS_ML / 1000)} L), pour un repère d'environ ${Water.GOAL} verres de boissons par jour.")
+        }
+        val m = r.micros ?: return
+        section("Vitamines et minéraux", "moyenne de ${m.days} jour${if (m.days > 1) "s" else ""} assez notés")
+        table(listOf(Col("Nutriment", 0.4f, false), Col("Par jour", 0.2f), Col("Repère ANSES", 0.2f), Col("Part", 0.2f)),
+            Micros.gaps(m, r.microRefs).map { (x, share) ->
+                Row(listOf(x.label, Micros.format(x, m.perDay[x] ?: 0.0), Micros.format(x, r.microRefs.getValue(x)), Reports.pct(share)),
+                    warn = if (share < 0.7) setOf(3) else emptySet())
+            })
+        paragraph("Estimation d'après la table Ciqual : seules les lignes dont la composition est connue comptent, et chaque jour est complété " +
+            "dans la même proportion. Les compléments alimentaires et le soleil (vitamine D) ne sont pas comptés.", small)
     }
 
     private fun quality() {

@@ -52,6 +52,18 @@ class Updater(private val context: Context) {
     @Volatile private var attempt = 0
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
 
+    /**
+     * Installée par un magasin d'applis libre (F-Droid, IzzyOnDroid par Droid-ify, Neo Store…) : c'est lui qui
+     * propose les mises à jour, Nutrifood ne vérifie plus GitHub de lui-même (réglable dans Plus › Réglages).
+     */
+    val fromStore: Boolean by lazy {
+        runCatching {
+            val src = if (android.os.Build.VERSION.SDK_INT >= 30) context.packageManager.getInstallSourceInfo(context.packageName).let { it.initiatingPackageName ?: it.installingPackageName }
+            else null
+            src != null && src in STORES
+        }.getOrDefault(false)
+    }
+
     suspend fun check() = withContext(Dispatchers.IO) {
         if (!enabled) return@withContext
         _state.value = State.Checking
@@ -242,6 +254,9 @@ class Updater(private val context: Context) {
     }
 
     companion object {
+        /** Magasins libres connus : ils mettent l'appli à jour eux-mêmes. */
+        val STORES = setOf("org.fdroid.fdroid", "org.fdroid.basic", "com.looker.droidify", "com.machiav3lli.fdroid", "in.sunilpaulmathew.izzyondroid", "dev.imranr.obtainium", "com.aurora.store")
+
         private const val INSTALL_TIMEOUT_MS = 45_000L
         private const val RETURN_GRACE_MS = 2_500L
 

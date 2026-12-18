@@ -15,6 +15,10 @@
     <!-- Santé Connect : lire seulement le poids et la taille (pour calculer les objectifs) -->
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_HEIGHT" />
+    <!-- Santé Connect (sur demande, chacune coupable dans le profil) : y écrire les repas, y lire l'activité du jour -->
+    <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- Entrepôt : prévenu juste après chaque sauvegarde pour l'envoyer à l'ordinateur -->
@@ -113,6 +117,21 @@
         <receiver
             android:name=".data.EveningReceiver"
             android:exported="false" />
+
+        <!-- Widget « Mon jour » (redessiné quand le journal change, et une fois après minuit) -->
+        <receiver
+            android:name=".widget.DayWidget"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_jour_info" />
+        </receiver>
 
     </application>
 </manifest>

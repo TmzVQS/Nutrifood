@@ -85,11 +85,7 @@ object Advice {
 
     /** Aliments à privilégier selon l'objectif (sans mes allergènes ni ce que mon régime exclut). */
     fun foods(foods: List<CiqualFood>, profile: Profile, limit: Int = 30): List<CiqualFood> {
-        val ok = foods.filter { f ->
-            f.group !in skipGroups && "boissons" !in f.group && (f.per100.kcal ?: 0.0) > 0 && !notAdvice.containsMatchIn(f.name) &&
-                (!readyMade.containsMatchIn(f.name) && f.group != "entrées et plats composés" || substitute.containsMatchIn(f.name) && profile.diet != Diet.ALL) &&
-                foodAllergens(f).none { it in profile.allergies } && foodFits(f, profile.diet)
-        }
+        val ok = foods.filter { eligible(it, profile) }
         val n = { f: CiqualFood -> f.per100 }
         val ranked = when (profile.goal) {
             Goal.MUSCLE -> ok.filter { (n(it).proteins ?: 0.0) >= 15 }.sortedByDescending { (n(it).proteins ?: 0.0) / (n(it).kcal ?: 1.0) }
@@ -100,6 +96,12 @@ object Advice {
         // Variété : un seul aliment par premier mot (pas dix sortes de thon)
         return ranked.distinctBy { it.words.firstOrNull() }.take(limit)
     }
+
+    /** Un aliment qu'on peut conseiller tel quel à cette personne (pas un ingrédient, ni ses allergènes, ni hors de son régime). */
+    fun eligible(f: CiqualFood, profile: Profile): Boolean =
+        f.group !in skipGroups && "boissons" !in f.group && (f.per100.kcal ?: 0.0) > 0 && !notAdvice.containsMatchIn(f.name) &&
+            (!readyMade.containsMatchIn(f.name) && f.group != "entrées et plats composés" || substitute.containsMatchIn(f.name) && profile.diet != Diet.ALL) &&
+            foodAllergens(f).none { it in profile.allergies } && foodFits(f, profile.diet)
 
     /** Pas des aliments à conseiller tels quels : crus, secs (valeurs avant cuisson), poudres, feuilles de thé, café moulu, farines. */
     private val notAdvice = Regex("""\bcrue?s?\b|poudre|déshydraté|lyophilisé|\bs[eè]c(he)?s?\b|\bfeuille\b|moulu|farine|graine entière|pâte (brisée|feuilletée|sablée)|biscuit""", RegexOption.IGNORE_CASE)

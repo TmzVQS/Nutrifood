@@ -76,7 +76,8 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
     val account = remember { OffAccount(context) }
     var user by remember { mutableStateOf(account.user.orEmpty()) }
     var pw by remember { mutableStateOf(account.password.orEmpty()) }
-    val known = remember(barcode, edit) { if (edit) vm.db.product(barcode) else null }
+    // Fiche connue (correction), ou produit déjà noté sur le téléphone d'après la photo de son tableau
+    val known = remember(barcode, edit) { vm.db.product(barcode) }
     var name by remember { mutableStateOf(known?.name.orEmpty()) }
     var brand by remember { mutableStateOf(known?.brand.orEmpty()) }
     var quantity by remember { mutableStateOf(known?.quantity.orEmpty()) }
@@ -167,7 +168,22 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
             // 4. Valeurs nutritionnelles
             NutriCard {
                 Text("4. Valeurs pour 100 g", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Text("Recopie le tableau de l'emballage (colonne « pour 100 g »). Laisse vide ce qui n'y est pas.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                Text("Recopie le tableau de l'emballage (colonne « pour 100 g »), ou lis-le en photo. Laisse vide ce qui n'y est pas.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                val (shootLabel, reading) = rememberLabelCapture(vm, barcode) { r ->
+                    photosVersion++
+                    if (r == null) vm.say("Tableau illisible : essaie de plus près, bien à plat et éclairé")
+                    else {
+                        fun f(v: Double?) = v?.let { if (it == Math.floor(it)) it.toLong().toString() else "%.2f".format(java.util.Locale.FRENCH, it).trimEnd('0').trimEnd(',') }
+                        val n = r.per100
+                        val got = listOf(f(n.kcal), f(n.fat), f(n.saturated), f(n.carbs), f(n.sugars), f(n.fiber), f(n.proteins), f(n.salt))
+                        values.value = values.value.mapIndexed { i, old -> got[i] ?: old }
+                        vm.say("${r.found} valeurs lues : vérifie-les avec l'emballage")
+                    }
+                }
+                TextButton(onClick = shootLabel, enabled = !reading, modifier = Modifier.padding(top = 6.dp)) {
+                    Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Lire le tableau en photo")
+                }
+                if (reading) ReadingLabel()
                 labels.chunked(2).forEachIndexed { row, pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEachIndexed { col, label ->

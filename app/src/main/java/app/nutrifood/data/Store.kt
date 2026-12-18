@@ -259,7 +259,24 @@ class RecipeFactsStore(private val context: Context, private val recipes: Recipe
     }
 
     /** Une recette ajoutée ou modifiée : ses valeurs sont recalculées. */
-    fun invalidate() { _facts.value = null }
+    fun invalidate() { _facts.value = null; ownMicros = null }
+
+    /** Vitamines et minéraux par part des recettes incluses (micros.dat, lu seulement quand on en a besoin). */
+    private val builtInMicros: Map<String, Map<Micro, Double>> by lazy {
+        runCatching {
+            val o = JSONObject(context.assets.open("micros.dat").use { GZIPInputStream(it).bufferedReader().readText() })
+            o.keys().asSequence().associateWith { Micros.decodeRow(o.getJSONArray(it)) }
+        }.getOrDefault(emptyMap())
+    }
+    @Volatile private var ownMicros: Map<String, Map<Micro, Double>>? = null
+
+    /** Toutes les recettes : celles livrées, plus les miennes et les corrigées (calculées ici, peu nombreuses). À appeler hors du fil principal. */
+    fun micros(): Map<String, Map<Micro, Double>> {
+        val own = ownMicros ?: recipes.all.value.orEmpty().filter { it.own || recipes.ingredientsCorrected(it.id) }.mapNotNull { r ->
+            RecipeNutrition.estimate(r, foods.index).takeIf { it.reliable && it.perServing.micro.isNotEmpty() }?.let { r.id to it.perServing.micro }
+        }.toMap().also { ownMicros = it }
+        return if (own.isEmpty()) builtInMicros else builtInMicros + own
+    }
 }
 
 /** Table Ciqual, chargée à la première recherche. */
@@ -274,6 +291,24 @@ class Foods(private val context: Context) {
 /** Une ligne du journal : ce qu'on a mangé, et ses valeurs pour la quantité mangée. */
 data class JournalEntry(val id: Long, val day: LocalDate, val meal: Int, val name: String, val grams: Double, val values: Nutrients, val source: String?)
 
+/** Un repas habituel : plusieurs lignes du journal ajoutées d'un geste (« Mon petit-déj »). */
+data class Habit(val id: Long, val name: String, val meal: Int, val items: List<JournalEntry>) {
+    val kcal: Double get() = items.sumOf { it.values.kcal ?: 0.0 }
+
+    companion object {
+        fun encode(items: List<JournalEntry>): String = JSONArray().apply {
+            items.forEach { e -> put(JSONObject().put("n", e.name).put("g", e.grams).put("v", e.values.toJson()).apply { e.source?.let { put("src", it) } }) }
+        }.toString()
+
+        fun decode(text: String): List<JournalEntry> = runCatching {
+            val a = JSONArray(text)
+            (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
+                JournalEntry(0, LocalDate.MIN, 0, o.getString("n"), o.optDouble("g", 0.0), Nutrients.fromJson(o.optJSONObject("v")), o.optString("src").ifBlank { null })
+            } }
+        }.getOrDefault(emptyList())
+    }
+}
+
 /** Une ligne de la liste de courses. */
 data class ShoppingItem(val id: Long, val text: String, val checked: Boolean, val recipe: String?)
 
@@ -282,6 +317,15 @@ data class Planned(val id: Long, val day: LocalDate, val meal: Int, val recipeId
 
 object Meals {
     val names = listOf("Petit-déjeuner", "Déjeuner", "Dîner", "Collations")
+    val short = listOf("Petit-déj", "Déjeuner", "Dîner", "Collation")
+
+    /** Le repas qu'on est sans doute en train de noter, d'après l'heure. */
+    fun byHour(t: java.time.LocalTime): Int = when (t.hour) {
+        in 4..10 -> 0
+        in 11..14 -> 1
+        in 18..23 -> 2
+        else -> if (t.hour in 15..17) 3 else 2
+    }
 }
 
 /** Modifier une ligne du journal : en grammes, ou en portions pour une recette (« Tajine (×1,5) »). */
@@ -310,7 +354,7 @@ object EntryEdit {
 }
 
 /** Base locale : produits scannés, journal, courses, placard, semaine. */
-class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) {
+class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 3) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE product (barcode TEXT PRIMARY KEY, json TEXT NOT NULL, seen INTEGER NOT NULL, fav INTEGER DEFAULT 0)")
         db.execSQL("CREATE TABLE journal (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, meal INTEGER NOT NULL, name TEXT NOT NULL, grams REAL NOT NULL, json TEXT NOT NULL, source TEXT, added INTEGER NOT NULL)")
@@ -319,12 +363,20 @@ class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) 
         db.execSQL("CREATE TABLE pantry (name TEXT PRIMARY KEY, added INTEGER NOT NULL)")
         db.execSQL("CREATE TABLE plan (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, meal INTEGER NOT NULL, recipe TEXT NOT NULL, servings INTEGER NOT NULL)")
         createWeight(db)
+        createV3(db)
+    }
+
+    /** Repas habituels (plusieurs aliments ajoutés d'un geste) et verres d'eau du jour. */
+    private fun createV3(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS habit (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, meal INTEGER NOT NULL, items TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS water (day TEXT PRIMARY KEY, glasses INTEGER NOT NULL)")
     }
 
     private fun createWeight(db: SQLiteDatabase) = db.execSQL("CREATE TABLE IF NOT EXISTS weight (day TEXT PRIMARY KEY, kg REAL NOT NULL)")
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createWeight(db)
+        if (oldVersion < 3) createV3(db)
     }
 
     // ------------------------------------------------------------------ sauvegarde
@@ -377,6 +429,16 @@ class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) 
 
     fun weights(): List<Pair<LocalDate, Double>> = readableDatabase.rawQuery("SELECT day, kg FROM weight ORDER BY day", null).use { c ->
         val out = ArrayList<Pair<LocalDate, Double>>(); while (c.moveToNext()) out += LocalDate.parse(c.getString(0)) to c.getDouble(1); out
+    }
+
+    /** Le journal entre deux jours inclus. */
+    fun entriesBetween(from: LocalDate, to: LocalDate): List<JournalEntry> {
+        val out = ArrayList<JournalEntry>()
+        readableDatabase.rawQuery("SELECT id, day, meal, name, grams, json, source FROM journal WHERE day BETWEEN ? AND ? ORDER BY day, meal, added", arrayOf(from.toString(), to.toString())).use { c ->
+            while (c.moveToNext()) out += JournalEntry(c.getLong(0), LocalDate.parse(c.getString(1)), c.getInt(2), c.getString(3), c.getDouble(4),
+                Nutrients.fromJson(runCatching { JSONObject(c.getString(5)) }.getOrNull()), c.getString(6))
+        }
+        return out
     }
 
     /** Tout le journal (pour les statistiques). */
@@ -478,6 +540,42 @@ class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) 
         return out
     }
 
+    /** Recopie des lignes (repas d'hier, repas habituel) sur un jour et un repas, en une seule transaction. */
+    fun addEntries(day: LocalDate, meal: Int, items: List<JournalEntry>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try { items.forEach { addEntry(day, meal, it.name, it.grams, it.values, it.source) }; db.setTransactionSuccessful() } finally { db.endTransaction() }
+    }
+
+    // ------------------------------------------------------------------ repas habituels
+
+    fun habits(): List<Habit> {
+        val out = ArrayList<Habit>()
+        readableDatabase.rawQuery("SELECT id, name, meal, items FROM habit ORDER BY used DESC, name COLLATE NOCASE", null).use { c ->
+            while (c.moveToNext()) out += Habit(c.getLong(0), c.getString(1), c.getInt(2), Habit.decode(c.getString(3)))
+        }
+        return out
+    }
+
+    fun saveHabit(name: String, meal: Int, items: List<JournalEntry>): Long = writableDatabase.insert("habit", null, ContentValues().apply {
+        put("name", name); put("meal", meal); put("items", Habit.encode(items)); put("used", System.currentTimeMillis())
+    })
+
+    fun usedHabit(id: Long) { writableDatabase.execSQL("UPDATE habit SET used = ? WHERE id = ?", arrayOf<Any>(System.currentTimeMillis(), id)) }
+    fun deleteHabit(id: Long) { writableDatabase.delete("habit", "id = ?", arrayOf(id.toString())) }
+
+    // ------------------------------------------------------------------ eau
+
+    fun water(day: LocalDate): Int = readableDatabase.rawQuery("SELECT glasses FROM water WHERE day = ?", arrayOf(day.toString())).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+
+    fun setWater(day: LocalDate, glasses: Int) {
+        if (glasses <= 0) writableDatabase.delete("water", "day = ?", arrayOf(day.toString()))
+        else writableDatabase.insertWithOnConflict("water", null, ContentValues().apply { put("day", day.toString()); put("glasses", glasses) }, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun waterByDay(from: LocalDate, to: LocalDate): Map<LocalDate, Int> = readableDatabase.rawQuery("SELECT day, glasses FROM water WHERE day BETWEEN ? AND ?",
+        arrayOf(from.toString(), to.toString())).use { c -> val m = HashMap<LocalDate, Int>(); while (c.moveToNext()) m[LocalDate.parse(c.getString(0))] = c.getInt(1); m }
+
     // ------------------------------------------------------------------ courses
 
     fun shopping(): List<ShoppingItem> {
@@ -503,6 +601,8 @@ class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) 
     fun deleteShopping(id: Long) { writableDatabase.delete("shopping", "id = ?", arrayOf(id.toString())) }
     fun clearChecked() { writableDatabase.delete("shopping", "checked = 1", null) }
     fun clearShopping() { writableDatabase.delete("shopping", null, null) }
+    /** Retire les lignes non cochées venues d'une source (ex. le menu d'une semaine). */
+    fun deleteShoppingFrom(prefix: String) { writableDatabase.delete("shopping", "checked = 0 AND recipe LIKE ?", arrayOf("$prefix%")) }
 
     // ------------------------------------------------------------------ placard
 
@@ -530,15 +630,17 @@ class Db(context: Context) : SQLiteOpenHelper(context, "nutrifood.db", null, 2) 
         return out
     }
 
-    fun addPlan(day: LocalDate, meal: Int, recipe: String, servings: Int) {
+    fun addPlan(day: LocalDate, meal: Int, recipe: String, servings: Int): Long =
         writableDatabase.insert("plan", null, ContentValues().apply { put("day", day.toString()); put("meal", meal); put("recipe", recipe); put("servings", servings) })
-    }
+
+    fun replacePlan(id: Long, recipe: String) { writableDatabase.execSQL("UPDATE plan SET recipe = ? WHERE id = ?", arrayOf<Any>(recipe, id)) }
 
     fun deletePlan(id: Long) { writableDatabase.delete("plan", "id = ?", arrayOf(id.toString())) }
 }
 
 /** Objectifs du jour. */
 class Goals(context: Context) {
+    private val appContext = context.applicationContext
     private val sp = context.getSharedPreferences("objectifs", Context.MODE_PRIVATE)
     data class Values(val kcal: Int, val proteins: Int, val carbs: Int, val fat: Int)
 
@@ -548,10 +650,11 @@ class Goals(context: Context) {
     fun set(v: Values) {
         sp.edit().putInt("kcal", v.kcal).putInt("p", v.proteins).putInt("g", v.carbs).putInt("l", v.fat).apply()
         _values.value = v
+        app.nutrifood.widget.DayWidgets.refresh(appContext)
     }
 
     /** Relit les objectifs enregistrés (après une restauration). */
-    fun reload() { _values.value = Values(sp.getInt("kcal", 2000), sp.getInt("p", 75), sp.getInt("g", 250), sp.getInt("l", 70)) }
+    fun reload() { _values.value = Values(sp.getInt("kcal", 2000), sp.getInt("p", 75), sp.getInt("g", 250), sp.getInt("l", 70)); app.nutrifood.widget.DayWidgets.refresh(appContext) }
 }
 
 /** Open Food Facts : fiche d'un produit, et produits mieux notés de la même catégorie. */
@@ -601,4 +704,11 @@ object OpenFoodFacts {
         }
         best?.second ?: emptyList()
     }
+}
+
+/** Eau bue : en verres de 25 cl. Objectif : 8 verres (2 L de boissons, repère de l'EFSA avec l'eau des aliments). */
+object Water {
+    const val GLASS_ML = 250
+    const val GOAL = 8
+    fun liters(glasses: Int): String = Quantities.format(glasses * GLASS_ML / 1000.0)
 }

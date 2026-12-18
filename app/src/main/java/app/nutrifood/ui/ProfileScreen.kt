@@ -65,6 +65,9 @@ fun ProfileScreen(vm: AppViewModel) {
     val scope = rememberCoroutineScope()
     fun update(p: Profile) = vm.setProfile(p)
     val health = rememberLauncherForActivityResult(vm.healthPermissionContract()) { granted -> scope.launch { vm.importFromHealth(granted) } }
+    val askWrite = rememberLauncherForActivityResult(vm.healthPermissionContract()) { granted -> vm.setHealthWrite(true, granted) }
+    val askActivity = rememberLauncherForActivityResult(vm.healthPermissionContract()) { granted -> vm.setHealthActivity(true, granted) }
+    val rev = vm.revision
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Mon profil et objectifs") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
@@ -93,6 +96,35 @@ fun ProfileScreen(vm: AppViewModel) {
                 modifier = Modifier.padding(top = 8.dp)) { Text("Importer poids et taille de Santé Connect") }
             Text("MyFitnessPal et les applis de santé peuvent y enregistrer ton poids (Réglages Android › Santé Connect). Leurs objectifs, eux, ne sont pas partagés : Nutrifood calcule les siens.",
                 fontSize = 12.sp, color = c.onSurfaceVariant)
+
+            Title("Santé Connect")
+            val writeOn = remember(rev) { vm.app.health.writeMeals }
+            val activityOn = remember(rev) { vm.app.health.useActivity }
+            fun ask(launch: () -> Unit) { if (vm.healthAvailable()) launch() else vm.say("Santé Connect n'est pas disponible sur ce téléphone.") }
+            Row(Modifier.fillMaxWidth().clickable { if (writeOn) vm.setHealthWrite(false) else ask { askWrite.launch(vm.healthWritePermissions) } }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Envoyer mes repas", fontWeight = FontWeight.Medium)
+                    Text("Calories, protéines, glucides, lipides, vitamines et minéraux de chaque repas du journal, pour les autres applis de santé. Envoyés quelques secondes après un changement, l'appli ouverte.",
+                        fontSize = 12.sp, color = c.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(writeOn, { on -> if (on) ask { askWrite.launch(vm.healthWritePermissions) } else vm.setHealthWrite(false) })
+            }
+            Row(Modifier.fillMaxWidth().clickable { if (activityOn) vm.setHealthActivity(false) else ask { askActivity.launch(vm.healthActivityPermissions) } }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Ajuster mon budget à mon activité", fontWeight = FontWeight.Medium)
+                    Text("Calories dépensées (sinon les pas) lues dans Santé Connect. Seule l'activité en plus de ton niveau habituel compte, à moitié (montres et téléphones la surestiment souvent).",
+                        fontSize = 12.sp, color = c.onSurfaceVariant)
+                    if (activityOn) {
+                        val today = java.time.LocalDate.now()
+                        val a = vm.app.health.activeKcal(today); val st = vm.app.health.steps(today); val b = vm.app.health.bonusKcal(today)
+                        Text(listOfNotNull(a?.let { "$it kcal dépensées" }, st?.let { "$it pas" }).joinToString(" · ").ifEmpty { "Rien de lu pour aujourd'hui" } +
+                            " → budget +$b kcal", fontSize = 12.sp, color = c.primary)
+                    }
+                }
+                androidx.compose.material3.Switch(activityOn, { on -> if (on) ask { askActivity.launch(vm.healthActivityPermissions) } else vm.setHealthActivity(false) })
+            }
             Targets.bmi(profile)?.let { b ->
                 Text("IMC : ${"%.1f".format(java.util.Locale.FRENCH, b)} (" + when { b < 18.5 -> "maigreur"; b < 25 -> "corpulence normale"; b < 30 -> "surpoids"; else -> "obésité" } + ")",
                     fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))

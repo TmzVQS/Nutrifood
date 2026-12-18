@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -277,6 +278,21 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
                     modifier = Modifier.padding(top = 8.dp))
                 Button(onClick = { vm.push(Screen.OffAdd(barcode)) }, modifier = Modifier.padding(top = 12.dp)) {
                     Text("Ajouter ce produit")
+                }
+                // Le noter tout de suite, sans compte : le tableau nutritionnel lu en photo, sur le téléphone
+                var read by remember { mutableStateOf<app.nutrifood.data.NutritionLabel.Result?>(null) }
+                val (shoot, busy) = rememberLabelCapture(vm, barcode) { r -> if (r == null) vm.say("Tableau illisible : essaie de plus près, bien à plat et éclairé") else read = r }
+                Text("Pour le noter tout de suite dans ton journal :", modifier = Modifier.padding(top = 20.dp), fontSize = 14.sp)
+                TextButton(onClick = shoot, enabled = !busy, modifier = Modifier.padding(top = 6.dp)) {
+                    Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Lire le tableau nutritionnel en photo")
+                }
+                if (busy) ReadingLabel()
+                read?.let { r ->
+                    LabelProductDialog(barcode, r.per100, onDismiss = { read = null }) { prod ->
+                        read = null
+                        vm.db.saveProduct(prod); vm.changed(); refresh++
+                        vm.say("Produit enregistré sur ton téléphone : tu peux le noter")
+                    }
                 }
             }
             else -> ProductDetails(vm, p) { adding = true }

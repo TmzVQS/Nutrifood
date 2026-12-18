@@ -17,6 +17,14 @@ import app.nutrifood.data.EntryInfo
 import app.nutrifood.data.Stats
 import app.nutrifood.data.CiqualFood
 import app.nutrifood.data.JournalEntry
+import app.nutrifood.data.Habit
+import app.nutrifood.data.Micro
+import app.nutrifood.data.Micros
+import app.nutrifood.data.MenuPlanner
+import app.nutrifood.data.RecipeSearch
+import app.nutrifood.data.Health
+import app.nutrifood.widget.DayWidgets
+import app.nutrifood.data.Meals
 import app.nutrifood.data.Levels
 import app.nutrifood.data.Nutrients
 import app.nutrifood.data.OpenFoodFacts
@@ -60,6 +68,7 @@ sealed interface Screen {
     data object Profile : Screen
     data object Advice : Screen
     data object Stats : Screen
+    data object Micros : Screen
     data object Backup : Screen
     data object Help : Screen
     data object Stores : Screen
@@ -95,7 +104,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Change à chaque modification de la base : les écrans relisent. */
     var revision by mutableStateOf(0)
         private set
-    fun changed() { revision++; syncSoon() }
+    /** Retour dans l'appli : relire ce que le widget a pu changer (eau), sans rien renvoyer. */
+    fun reread() { revision++ }
+
+    fun changed() { revision++; syncSoon(); DayWidgets.refresh(app); healthSoon() }
+
+    // ------------------------------------------------------------------ Santé Connect
+
+    private var healthJob: kotlinx.coroutines.Job? = null
+    /** Repas envoyés à Santé Connect 5 s après le dernier changement (seulement les jours modifiés). */
+    private fun healthSoon() {
+        if (!app.health.writeMeals) return
+        healthJob?.cancel()
+        healthJob = viewModelScope.launch { kotlinx.coroutines.delay(5000); runCatching { app.health.pushMeals(db) } }
+    }
+
+    /** Activité du jour (Santé Connect) : au plus toutes les 15 min, l'appli ouverte. Le budget du jour et le widget suivent. */
+    fun refreshActivity(force: Boolean = false) = viewModelScope.launch {
+        val changed = runCatching { app.health.refreshActivity(app.profile.profile.value, force) }.getOrDefault(false)
+        if (changed) { revision++; DayWidgets.refresh(app) }
+    }
+
+    /** Calories du jour : l'objectif, plus le bonus d'activité s'il est activé. */
+    fun kcalBudget(day: LocalDate): Int = app.goals.values.value.kcal + app.health.bonusKcal(day)
 
     // ------------------------------------------------------------------ mes données sur mon compte (facultatif)
 
@@ -117,16 +148,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (replaced) { afterRestore(); say("Données reprises de ton compte (modifiées ailleurs)") }
     }
     /** Après une reprise des données du compte : écrans relus, sans renvoyer la copie. */
-    suspend fun afterRestore() { withContext(Dispatchers.IO) { app.facts.invalidate(); runCatching { app.facts.ensure() } }; revision++ }
+    suspend fun afterRestore() { withContext(Dispatchers.IO) { app.facts.invalidate(); runCatching { app.facts.ensure() } }; revision++; DayWidgets.refresh(app) }
     /** En quittant l'appli : envoie la copie (aussi les réglages, profil et objectifs, qui ne passent pas par changed()). */
-    fun syncFlush() { if (app.sync.on && !app.sync.applying) { syncJob?.cancel(); viewModelScope.launch { app.sync.pushIfChanged() } } }
+    fun syncFlush() {
+        if (app.sync.on && !app.sync.applying) { syncJob?.cancel(); viewModelScope.launch { app.sync.pushIfChanged() } }
+        if (app.health.writeMeals) { healthJob?.cancel(); viewModelScope.launch { runCatching { app.health.pushMeals(db) } } }
+    }
 
     init {
         viewModelScope.launch { recipes.load() }
         viewModelScope.launch(Dispatchers.Default) { runCatching { app.foods.all } } // préchargé pour la recherche
         // Valeurs, allergènes et régime de chaque recette (calculés une fois, puis gardés)
         viewModelScope.launch { runCatching { app.facts.ensure() } }
-        if (app.prefs.getBoolean("autoUpdate", true)) viewModelScope.launch { updater.check() }
+        if (app.prefs.getBoolean("autoUpdate", !updater.fromStore)) viewModelScope.launch { updater.check() }
         // Compte de la communauté : profil à jour (pseudo, rôle, suspension) et visite notée
         viewModelScope.launch { app.community.opened() }
         // Corrections acceptées des recettes de base (gardées pour le hors-connexion)
@@ -248,6 +282,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun restoreEntry(e: JournalEntry) = viewModelScope.launch(Dispatchers.IO) { db.restoreEntry(e); withContext(Dispatchers.Main) { changed() } }
 
+    /** Recopie le même repas d'un autre jour (« comme hier »). */
+    fun copyMeal(from: LocalDate, to: LocalDate, meal: Int) = viewModelScope.launch(Dispatchers.IO) {
+        val items = db.entries(from).filter { it.meal == meal }
+        if (items.isNotEmpty()) db.addEntries(to, meal, items)
+        withContext(Dispatchers.Main) { changed(); say(if (items.isEmpty()) "Rien à recopier" else "${Meals.names[meal]} recopié (${items.size} aliment${if (items.size > 1) "s" else ""})") }
+    }
+
+    fun habits(): List<Habit> = db.habits()
+
+    /** Garde les aliments d'un repas pour les rajouter d'un geste. */
+    fun saveHabit(name: String, meal: Int, items: List<JournalEntry>) = viewModelScope.launch(Dispatchers.IO) {
+        db.saveHabit(name.trim().take(60), meal, items)
+        withContext(Dispatchers.Main) { changed(); say("Repas habituel enregistré") }
+    }
+
+    fun useHabit(h: Habit, day: LocalDate, meal: Int) = viewModelScope.launch(Dispatchers.IO) {
+        db.addEntries(day, meal, h.items); db.usedHabit(h.id)
+        withContext(Dispatchers.Main) { changed(); say("« ${h.name} » ajouté") }
+    }
+
+    fun deleteHabit(h: Habit) = viewModelScope.launch(Dispatchers.IO) { db.deleteHabit(h.id); withContext(Dispatchers.Main) { changed() } }
+
+    // ------------------------------------------------------------------ eau
+
+    fun water(day: LocalDate): Int = db.water(day)
+    fun setWater(day: LocalDate, glasses: Int) { db.setWater(day, glasses.coerceIn(0, 40)); changed() }
+
     fun searchFoods(q: String): List<CiqualFood> = Ciqual.search(app.foods.all, q)
 
     suspend fun guessMeal(b: Bitmap): List<MealVision.Guess> = withContext(Dispatchers.Default) { app.vision.guess(b) }
@@ -270,7 +331,84 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var weekStart by mutableStateOf(LocalDate.now().with(DayOfWeek.MONDAY))
     fun plan(): List<Planned> = db.plan(weekStart, weekStart.plusDays(6))
     fun addPlan(day: LocalDate, meal: Int, recipe: Recipe, servings: Int) { db.addPlan(day, meal, recipe.id, servings); changed(); say("Ajouté à la semaine") }
-    fun deletePlan(p: Planned) { db.deletePlan(p.id); changed() }
+    fun deletePlan(p: Planned) { db.deletePlan(p.id); changed(); if (weekShoppingAuto) refreshWeekShopping() }
+
+    // ------------------------------------------------------------------ menu de la semaine composé par l'appli
+
+    /** Liste de courses tenue à jour avec le menu de la semaine (après un menu composé par l'appli). */
+    var weekShoppingAuto: Boolean
+        get() = app.prefs.getBoolean("semaineCourses", true)
+        set(v) { app.prefs.edit().putBoolean("semaineCourses", v).apply() }
+
+    var menuOptions by mutableStateOf(MenuPlanner.Options(servings = app.prefs.getInt("semainePersonnes", 2),
+        maxMinutes = app.prefs.getInt("semaineMinutes", 0).takeIf { it > 0 }))
+        private set
+
+    private suspend fun planner(opt: MenuPlanner.Options): Triple<List<MenuPlanner.Candidate>, Map<Micro, Double>, Map<Micro, Double>> = withContext(Dispatchers.Default) {
+        recipes.load()
+        val facts = app.facts.ensure()
+        val index = recipes.index(recipes.all.value.orEmpty())
+        val profile = app.profile.profile.value
+        val refs = Micros.reference(profile)
+        val intake = runCatching { microIntake(14) }.getOrNull()
+        Triple(MenuPlanner.candidates(index, facts, app.facts.micros(), profile, db.pantry(), opt), MenuPlanner.gaps(intake, refs), refs)
+    }
+
+    /** Compose les repas libres de la semaine affichée (ce qui est déjà prévu est gardé). */
+    fun composeWeek(opt: MenuPlanner.Options) = viewModelScope.launch {
+        menuOptions = opt
+        app.prefs.edit().putInt("semainePersonnes", opt.servings).putInt("semaineMinutes", opt.maxMinutes ?: 0).apply()
+        val week = weekStart
+        val n = withContext(Dispatchers.IO) {
+            val (cands, gaps, refs) = planner(opt)
+            val existing = db.plan(week, week.plusDays(6))
+            val free = (0..6).flatMap { d -> opt.meals.map { m -> MenuPlanner.Slot(week.plusDays(d.toLong()), m) } }
+                .filter { s -> existing.none { it.day == s.day && it.meal == s.meal } && s.day >= LocalDate.now() }
+            val taken = existing.map { MenuPlanner.Slot(it.day, it.meal) to it.recipeId }
+            val chosen = MenuPlanner.plan(free, cands, app.goals.values.value, gaps, refs, taken, "${ideasSeed}|$week|${opt.seed}")
+            chosen.forEach { (slot, c) -> db.addPlan(slot.day, slot.meal, c.recipe.id, opt.servings) }
+            chosen.size
+        }
+        changed()
+        if (weekShoppingAuto) refreshWeekShopping()
+        say(when (n) { 0 -> "Tous les repas de la semaine sont déjà prévus (ou passés)"; 1 -> "1 repas proposé"; else -> "$n repas proposés" })
+    }
+
+    /** Une autre recette pour ce repas, sans toucher au reste de la semaine. */
+    fun replacePlanned(p: Planned) = viewModelScope.launch {
+        val week = weekStart
+        val opt = menuOptions.copy(seed = (System.currentTimeMillis() % 100000).toInt())
+        val ok = withContext(Dispatchers.IO) {
+            val (cands, gaps, refs) = planner(opt)
+            val others = db.plan(week, week.plusDays(6)).filter { it.id != p.id }
+            val slot = MenuPlanner.Slot(p.day, p.meal)
+            val pick = MenuPlanner.plan(listOf(slot), cands.filter { it.recipe.id != p.recipeId }, app.goals.values.value, gaps, refs,
+                others.map { MenuPlanner.Slot(it.day, it.meal) to it.recipeId }, "${ideasSeed}|$week|${opt.seed}")[slot]
+            if (pick != null) db.replacePlan(p.id, pick.recipe.id)
+            pick != null
+        }
+        changed()
+        if (weekShoppingAuto) refreshWeekShopping()
+        if (!ok) say("Pas d'autre recette qui convienne")
+    }
+
+    /** Courses de la semaine refaites d'après le menu : lignes non cochées remplacées, ce qui est au placard laissé de côté. */
+    fun refreshWeekShopping() = viewModelScope.launch(Dispatchers.IO) {
+        val week = weekStart
+        val tag = "Semaine du ${java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.FRENCH).format(week)} · "
+        db.deleteShoppingFrom(tag)
+        val have = RecipeSearch.prepare(db.pantry())
+        var n = 0
+        for (p in db.plan(week, week.plusDays(6)).filter { it.day >= LocalDate.now() }) {
+            val r = recipes.get(p.recipeId) ?: continue
+            val ix = RecipeSearch.Indexed(r)
+            val skip = RecipeSearch.inPantry(ix, have)
+            val f = p.servings.toDouble() / RecipeNutrition.base(r, nutrition(r)).count
+            n += db.addShopping(r.ingredients.filterIndexed { i, _ -> i !in skip }.map { Quantities.scale(it.text, f) }, tag + r.title)
+        }
+        if (n > 0) ShopsWorker.enqueue(app)
+        withContext(Dispatchers.Main) { changed() }
+    }
 
     /** Liste de courses de toute la semaine (quantités ajustées au nombre de personnes prévu). */
     fun weekToShopping() = viewModelScope.launch(Dispatchers.IO) {
@@ -298,6 +436,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         androidx.health.connect.client.permission.HealthPermission.getReadPermission(androidx.health.connect.client.records.WeightRecord::class),
         androidx.health.connect.client.permission.HealthPermission.getReadPermission(androidx.health.connect.client.records.HeightRecord::class),
     )
+
+    /** Envoyer mes repas, et lire mon activité : demandées seulement quand on active l'option. */
+    val healthWritePermissions = setOf(Health.WRITE)
+    val healthActivityPermissions = setOf(Health.READ_ACTIVE, Health.READ_STEPS)
+
+    fun setHealthWrite(on: Boolean, granted: Set<String>? = null) {
+        if (on && granted != null && Health.WRITE !in granted) { say("Autorisation refusée : les repas ne sont pas envoyés."); return }
+        app.health.writeMeals = on; revision++
+        if (on) viewModelScope.launch { runCatching { app.health.pushMeals(db) }.onFailure { say("Santé Connect : ${it.message}") }; say("Les repas des 7 derniers jours sont dans Santé Connect") }
+    }
+
+    fun setHealthActivity(on: Boolean, granted: Set<String>? = null) {
+        if (on && granted != null && healthActivityPermissions.none { it in granted }) { say("Autorisation refusée : l'activité n'est pas lue."); return }
+        app.health.useActivity = on; revision++
+        DayWidgets.refresh(app)
+        if (on) refreshActivity(force = true)
+    }
 
     fun healthAvailable(): Boolean = androidx.health.connect.client.HealthConnectClient.getSdkStatus(app) == androidx.health.connect.client.HealthConnectClient.SDK_AVAILABLE
 
@@ -387,7 +542,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     data class ReportRequest(val from: LocalDate, val to: LocalDate, val name: String, val notes: String, val detail: Boolean)
 
     private fun buildReport(q: ReportRequest) = Reports.build(db.allEntries(), db.weights(), q.from, q.to, LocalDate.now(),
-        app.profile.profile.value, app.goals.values.value, entryInfo(), q.name, q.notes, q.detail)
+        app.profile.profile.value, app.goals.values.value, entryInfo(), q.name, q.notes, q.detail, entryMicros(), db.waterByDay(q.from, q.to))
+
+    /**
+     * Vitamines et minéraux d'une ligne notée avant la 2.0 (ou sans eux) : retrouvés d'après l'aliment Ciqual, la recette
+     * ou le produit d'où elle vient. Hors du fil principal.
+     */
+    fun entryMicros(): (JournalEntry) -> Map<Micro, Double>? {
+        val foods = app.foods.all
+        val byCode = foods.associateBy { it.code }
+        val byName = foods.associateBy { it.name.lowercase() }
+        val micros by lazy { app.facts.micros() }
+        val facts = app.facts.facts.value
+        val products = HashMap<String, Product?>()
+        return { e ->
+            val src = e.source.orEmpty()
+            fun scaled(per100: Map<Micro, Double>, grams: Double) = per100.mapValues { it.value * grams / 100 }.takeIf { it.isNotEmpty() }
+            when {
+                src.startsWith("recette:") -> {
+                    val id = src.removePrefix("recette:")
+                    val per = micros[id]; val kcal = facts?.get(id)?.kcal
+                    if (per == null || kcal == null || kcal <= 0) null else { val f = (e.values.kcal ?: 0.0) / kcal; per.mapValues { it.value * f } }
+                }
+                src.startsWith("produit:") -> if (e.grams <= 0) null else products.getOrPut(src) { db.product(src.removePrefix("produit:")) }?.per100?.micro?.let { scaled(it, e.grams) }
+                e.grams > 0 -> (byCode[src.removePrefix("ciqual:")] ?: byName[e.name.lowercase()])?.per100?.micro?.let { scaled(it, e.grams) }
+                else -> null
+            }
+        }
+    }
+
+    /** Vitamines et minéraux des [days] derniers jours, par rapport à mes repères. */
+    suspend fun microIntake(days: Int): Micros.Intake? = withContext(Dispatchers.Default) {
+        runCatching { app.facts.ensure() }
+        val to = LocalDate.now(); val from = to.minusDays(days.toLong() - 1)
+        val entries = db.entriesBetween(from, to)
+        Micros.average(entries, entryMicros())
+    }
 
     private fun writeReport(q: ReportRequest, out: java.io.OutputStream) = ReportPdf.write(buildReport(q), out)
 

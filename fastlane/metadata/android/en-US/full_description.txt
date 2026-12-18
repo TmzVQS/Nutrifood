@@ -1,0 +1,9 @@
+<p>Eat better and learn to cook: thousands of recipes, a food scanner, a food diary, weekly menus and a shopping list. No account, no ads, no tracking. Everything runs on the phone. The app is in French.</p>
+<ul>
+<li>About 7,000 recipes from 103 cuisines (Wikibooks), offline, searchable by name or by the ingredients you have.</li>
+<li>Weekly menu built around your goals, allergies, diet, pantry and what you lacked recently; the shopping list follows.</li>
+<li>Food diary with calories, macros, water, usual meals and "same as yesterday"; Ciqual (ANSES) food table, scanned products, recipes.</li>
+<li>Vitamins and minerals compared with ANSES references, with foods and recipes to fill the gaps.</li>
+<li>Barcode scanner with Open Food Facts; nutrition table read from a photo for unknown products.</li>
+<li>Home screen widget, optional Health Connect (meals out, activity in), statistics, PDF report, backups.</li>
+</ul>

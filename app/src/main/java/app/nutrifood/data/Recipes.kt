@@ -269,6 +269,28 @@ object RecipeSearch {
         }.sortedWith(compareBy<Hit>({ it.missing.size }, { -it.matched.size }, { it.recipe.title }))
     }
 
+    /**
+     * Part des ingrédients d'une recette qu'on a déjà (placard) : lignes trouvées / lignes qui comptent (hors sel,
+     * poivre, eau, huile et facultatifs). [have] : préparé une fois par [prepare].
+     */
+    fun pantryShare(ix: Indexed, have: List<Query>): Double {
+        if (have.isEmpty()) return 0.0
+        var counted = 0; var found = 0
+        ix.recipe.ingredients.forEachIndexed { n, line ->
+            val head = ix.heads[n]
+            if (head.isEmpty() || staples.any { headIs(head, it) } || optional.containsMatchIn(line.text)) return@forEachIndexed
+            counted++
+            if (have.any { headIs(head, it) }) found++
+        }
+        return if (counted == 0) 0.0 else found.toDouble() / counted
+    }
+
+    /** Lignes d'une recette qu'on a déjà au placard (à ne pas racheter). */
+    fun inPantry(ix: Indexed, have: List<Query>): Set<Int> =
+        ix.recipe.ingredients.indices.filterTo(HashSet()) { n -> ix.heads[n].let { h -> h.isNotEmpty() && (have.any { headIs(h, it) } || staples.any { headIs(h, it) }) } }
+
+    fun prepare(have: List<String>): List<Query> = have.map { it.trim() }.filter { it.isNotBlank() }.distinctBy { Text.norm(it) }.map { Query(it) }
+
     /** Recettes dont le nom contient tous les mots tapés (début de mot) ; le nom qui commence par le texte d'abord. */
     fun byName(index: List<Indexed>, query: String): List<Recipe> {
         val q = Text.norm(query)

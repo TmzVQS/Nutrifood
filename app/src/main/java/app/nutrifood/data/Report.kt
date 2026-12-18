@@ -28,6 +28,11 @@ data class Report(
     /** Pesées de la période, et la dernière d'avant pour situer le départ. */
     val weights: List<Pair<LocalDate, Double>>,
     val weightBefore: Pair<LocalDate, Double>?,
+    /** Vitamines et minéraux en moyenne par jour (jours assez notés seulement), et les repères de la personne. */
+    val micros: Micros.Intake? = null,
+    val microRefs: Map<Micro, Double> = emptyMap(),
+    /** Verres d'eau notés par jour sur la période. */
+    val water: Map<LocalDate, Int> = emptyMap(),
 )
 
 object Reports {
@@ -40,6 +45,7 @@ object Reports {
         all: List<JournalEntry>, weights: List<Pair<LocalDate, Double>>, from: LocalDate, to: LocalDate, today: LocalDate,
         profile: Profile, goals: Goals.Values, info: (JournalEntry) -> EntryInfo,
         name: String = "", notes: String = "", detail: Boolean = true,
+        microsOf: ((JournalEntry) -> Map<Micro, Double>?)? = null, water: Map<LocalDate, Int> = emptyMap(),
     ): Report {
         val end = minOf(to, today)
         // Les barres « par jour » de Stats servent ici quelle que soit la longueur de la période
@@ -55,7 +61,8 @@ object Reports {
             ReportFood(Stats.foodName(l.first()), l.size, l.sumOf { it.values.kcal ?: 0.0 })
         }.sortedWith(compareByDescending<ReportFood> { it.times }.thenByDescending { it.kcal }.thenBy { it.name })
         return Report(from, to, today, name.trim(), notes.trim(), detail, profile, goals, stats, days, foods, energy(stats.avg),
-            weights.filter { it.first in from..end }, weights.lastOrNull { it.first < from })
+            weights.filter { it.first in from..end }, weights.lastOrNull { it.first < from },
+            microsOf?.let { Micros.average(inRange, it) }, Micros.reference(profile), water.filterKeys { it in from..end })
     }
 
     /** Protéines et glucides : 4 kcal/g ; lipides : 9 kcal/g. */

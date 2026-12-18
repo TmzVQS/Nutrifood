@@ -1,0 +1,7 @@
+Nutrifood 2.0
+• Menu de la semaine composé par l'appli (objectif, allergies, régime, placard, temps), repas remplaçable, courses qui suivent
+• Vitamines et minéraux : ce qui manque en moyenne et quoi manger
+• Widget « Mon jour », repas habituels, « comme hier », eau
+• Santé Connect : repas envoyés, budget ajusté à l'activité
+• Tableau nutritionnel lu en photo
+• Sauvegarde v2 (lit toujours les anciennes)

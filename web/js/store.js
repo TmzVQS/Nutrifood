@@ -6,7 +6,7 @@
 import { decodeRecipe, encodeRecipe, readProfile, Targets, Text, D, N } from './core.js'
 
 const DB = 'nutrifood'
-const KEYS = ['tables', 'prefs', 'own', 'community', 'shops']
+const KEYS = ['tables', 'prefs', 'own', 'community', 'shops', 'extra']
 
 function idb() {
   return new Promise((resolve, reject) => {
@@ -46,6 +46,7 @@ export const store = {
   own: [],          // mes recettes (objets lisibles)
   community: null,  // session du compte de partage (jamais dans la sauvegarde)
   shops: {},        // magasins : position, liste, disponibilité habituelle
+  extra: {},        // tables de l'appli Android pas encore affichées ici (repas habituels, eau) : gardées pour la synchro
   revision: 0,
   listeners: new Set(),
   dirty: new Set(),
@@ -59,6 +60,7 @@ export const store = {
       if (v.own) this.own = v.own.map(decodeRecipe).map(r => ({ ...r, own: true }))
       this.community = v.community || null
       this.shops = v.shops || {}
+      this.extra = v.extra || {}
     } catch (e) { console.warn('Lecture des données impossible', e) }
     // Le navigateur garde les données même s'il manque de place (quand il l'accepte)
     try { navigator.storage?.persist?.() } catch { /* pas grave */ }
@@ -185,7 +187,7 @@ export const store = {
 // ---------------------------------------------------------------------- sauvegarde (même fichier que l'appli)
 
 export const Backup = {
-  KIND: 'nutrifood-sauvegarde', VERSION: 1,
+  KIND: 'nutrifood-sauvegarde', VERSION: 2,
 
   export() {
     const t = store.tables
@@ -196,6 +198,8 @@ export const Backup = {
       plan: t.plan.map(p => ({ ...p })),
       product: t.product.map(p => ({ barcode: p.barcode, json: JSON.stringify(p.p), seen: p.seen, fav: p.fav })),
       weight: t.weight.map(w => ({ day: w.day, kg: w.kg })),
+      // Tables de l'appli que le site n'affiche pas encore (repas habituels, eau) : gardées telles quelles
+      ...Object.fromEntries(Object.entries(store.extra || {}).map(([k, v]) => [k, v])),
     }
     const g = store.prefs.goals
     const reglages = {
@@ -247,6 +251,7 @@ export const Backup = {
       product: (t.product || []).map(p => ({ barcode: p.barcode, p: parse(p.json), seen: p.seen || 0, fav: p.fav ? 1 : 0 })).filter(p => p.p.b),
       weight: (t.weight || []).map(w => ({ day: w.day, kg: w.kg })),
     }
+    store.extra = Object.fromEntries(['habit', 'water'].filter(k => Array.isArray(t[k])).map(k => [k, t[k]]))
     const r = o.reglages || {}
     const pv = r.profil?.p?.v
     const g = r.objectifs || {}
@@ -258,7 +263,7 @@ export const Backup = {
     const mr = o.mesRecettes
     const list = Array.isArray(mr) ? mr : Array.isArray(mr?.recettes) ? mr.recettes : []
     store.own = list.map(x => { try { return { ...decodeRecipe(x), own: true } } catch { return null } }).filter(Boolean)
-    store.changed('tables', 'prefs', 'own')
+    store.changed('tables', 'prefs', 'own', 'extra')
     await store.flush()
   },
 

@@ -29,7 +29,25 @@ class ValeursTest {
         }
         val actual = JSONObject(asset("valeurs.dat"))
         assertEquals("valeurs.dat n'est plus à jour : voir l'en-tête de ValeursTest", expected, actual.keys().asSequence().associateWith { actual.getJSONArray(it).toString() })
-        // Relu tel qu'écrit
+        // Relu tel qu'écrit (vitamines et minéraux : microsLivresAJour)
         actual.keys().forEach { id -> assertEquals(actual.getJSONArray(id).toString(), RecipeFactsFormat.encode(RecipeFactsFormat.decode(actual.getJSONArray(id))).toString()) }
+    }
+
+    /** assets/micros.dat : vitamines et minéraux par part des recettes aux valeurs fiables (refait avec MAJ_VALEURS=1). */
+    @Test fun microsLivresAJour() {
+        val index = CiqualIndex(Ciqual.parse(asset("ciqual.dat")))
+        val expected = RecipeJson.decodeAll(asset("recipes.dat")).mapNotNull { r ->
+            val e = app.nutrifood.data.RecipeNutrition.estimate(r, index)
+            if (!e.reliable || e.perServing.micro.isEmpty()) null else r.id to app.nutrifood.data.Micros.encodeRow(e.perServing.micro).toString()
+        }.toMap()
+        val file = File("src/main/assets/micros.dat")
+        if (System.getenv("MAJ_VALEURS") == "1") {
+            val o = expected.toSortedMap().entries.joinToString(",", "{", "}") { (id, v) -> JSONObject.quote(id) + ":" + v }
+            GZIPOutputStream(file.outputStream()).bufferedWriter().use { it.write(o) }
+        }
+        val actual = JSONObject(asset("micros.dat"))
+        fun read(a: org.json.JSONArray) = app.nutrifood.data.Micros.decodeRow(a)
+        assertEquals("micros.dat n'est plus à jour : voir l'en-tête de ValeursTest", expected.mapValues { read(org.json.JSONArray(it.value)) },
+            actual.keys().asSequence().associateWith { read(actual.getJSONArray(it)) })
     }
 }

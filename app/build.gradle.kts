@@ -75,7 +75,7 @@ android {
 
     // Modèle d'IA (photo des repas) rangé sans compression : lu directement dans l'APK
     androidResources {
-        noCompress += "onnx"
+        noCompress += listOf("onnx", "traineddata")
     }
 
     packaging {
@@ -114,6 +114,7 @@ dependencies {
     implementation(libs.coil.network)
     implementation(libs.onnxruntime)
     implementation(libs.health.connect)
+    implementation(libs.tesseract)
 
     testImplementation(libs.junit)
     testImplementation(libs.json)

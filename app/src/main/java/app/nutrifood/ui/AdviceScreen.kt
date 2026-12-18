@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -139,6 +140,19 @@ fun AdviceScreen(vm: AppViewModel) {
                         GapRow("Calories", gap.kcal, c.primary); GapRow("Protéines", gap.proteins, Nutri.proteins())
                         GapRow("Glucides", gap.carbs, Nutri.carbs()); GapRow("Lipides", gap.fat, Nutri.fat())
                         Spacer(Modifier.height(6.dp)); TipRow(Advice.weekTip(gap, profile))
+                    }
+                }
+            }
+            item {
+                NutriCard(color = c.secondaryContainer, onClick = { vm.push(Screen.Micros) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        EmojiBadge("🥬", c.secondary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Vitamines et minéraux", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
+                            Text("Fer, calcium, B12, vitamine D… ce qui manque en moyenne, et quoi manger pour le combler", fontSize = 13.sp, color = c.onSecondaryContainer)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
                     }
                 }
             }

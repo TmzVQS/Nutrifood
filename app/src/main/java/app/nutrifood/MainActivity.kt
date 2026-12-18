@@ -83,11 +83,21 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    override fun onStart() { super.onStart(); vm.followToday(); vm.updater.onAppVisible(); vm.syncPull() }
+    override fun onStart() { super.onStart(); vm.followToday(); vm.updater.onAppVisible(); vm.syncPull(); vm.reread() }
     override fun onStop() { super.onStop(); vm.updater.onAppHidden(); vm.syncFlush() }
 
-    /** « Partager » un lien de recette vers Nutrifood, ou ouvrir un fichier de recettes. */
+    /** « Partager » un lien de recette vers Nutrifood, ouvrir un fichier de recettes, ou un bouton du widget. */
     private fun handle(i: Intent?) {
+        i?.getStringExtra(app.nutrifood.widget.DayWidgets.EXTRA_OPEN)?.let { what ->
+            vm.followToday()
+            vm.stack.clear()
+            when (what) {
+                "scanner" -> vm.tab = Tab.SCAN
+                "repas" -> { vm.tab = Tab.JOURNAL; vm.day = java.time.LocalDate.now(); vm.push(app.nutrifood.ui.Screen.AddFood(java.time.LocalDate.now(), i.getIntExtra("repas", 1))) }
+                else -> { vm.tab = Tab.JOURNAL; vm.day = java.time.LocalDate.now() }
+            }
+            return
+        }
         when (i?.action) {
             Intent.ACTION_SEND -> i.getStringExtra(Intent.EXTRA_TEXT)?.let { t ->
                 Regex("""https?://\S+""").find(t)?.value?.let { vm.sharedLink = it; vm.tab = Tab.RECIPES }
@@ -152,6 +162,7 @@ private fun App(vm: AppViewModel) {
                 Screen.Stores -> app.nutrifood.ui.StoresScreen(vm)
                 Screen.Community -> app.nutrifood.ui.CommunityScreen(vm)
                 Screen.Stats -> app.nutrifood.ui.StatsScreen(vm)
+                Screen.Micros -> app.nutrifood.ui.MicrosScreen(vm)
                 Screen.Backup -> app.nutrifood.ui.BackupScreen(vm)
                 is Screen.OffAdd -> app.nutrifood.ui.OffAddScreen(vm, current.barcode, current.edit)
             }

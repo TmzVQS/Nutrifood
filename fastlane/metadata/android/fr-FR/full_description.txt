@@ -1,0 +1,13 @@
+<p>Manger mieux et savoir cuisiner : des milliers de recettes, un scanner de produits, un journal alimentaire, un menu de la semaine et une liste de courses. Sans compte, sans publicité, sans pistage. Tout fonctionne sur le téléphone.</p>
+<ul>
+<li><b>Recettes</b> : près de 7 000 recettes de 103 cuisines (Wikilivres), hors connexion, recherche par nom ou avec tes ingrédients, mode cuisine pas à pas avec minuteurs.</li>
+<li><b>Menu de la semaine</b> composé pour ton objectif, tes allergies et ton régime, avec ce qu'il y a dans ton placard et ce qui t'a manqué ces derniers jours ; un repas se remplace d'un geste et la liste de courses suit.</li>
+<li><b>Journal</b> : calories, protéines, glucides, lipides, eau ; repas habituels et « comme hier » en une touche ; plus de 3 000 aliments de la table Ciqual (ANSES), produits scannés, recettes, photo du repas.</li>
+<li><b>Vitamines et minéraux</b> : fer, calcium, B12, vitamine D… ce qui manque en moyenne face aux repères de l'ANSES, et les aliments et recettes qui le comblent.</li>
+<li><b>Scanner</b> : code-barres lu sur le téléphone, fiche Open Food Facts (Nutri-Score, NOVA, allergènes), produits mieux notés ; tableau nutritionnel lu en photo pour les produits inconnus, envoi possible à Open Food Facts.</li>
+<li><b>Widget</b> « Mon jour » : calories et protéines restantes, boutons Repas, Scanner et verre d'eau.</li>
+<li><b>Santé Connect</b> (facultatif) : poids et taille, repas envoyés aux autres applis de santé, budget ajusté à l'activité du jour.</li>
+<li><b>Statistiques</b> et <b>relevé PDF</b> pour un nutritionniste, envoi chiffré ou vers Carnet.</li>
+<li><b>Sauvegarde</b> dans un fichier, automatique chaque jour dans le dossier de ton choix.</li>
+</ul>
+<p>Données : Ciqual (ANSES, Licence Ouverte), Open Food Facts (ODbL), recettes Wikibooks (CC BY-SA).</p>
