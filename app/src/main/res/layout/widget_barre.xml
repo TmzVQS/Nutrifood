@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Raccourcis » (4 × 1) : ce qui reste, et Repas / Scanner / Eau -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="14dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/w_left" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/w_text" android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:text="— kcal restantes" />
+        <TextView android:id="@+id/w_p" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/w_proteins" android:textSize="11sp" android:maxLines="1" android:text="Protéines" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_add" android:layout_width="44dp" android:layout_height="40dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_button" android:gravity="center" android:contentDescription="Ajouter un repas">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_ic_add" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_scan" android:layout_width="44dp" android:layout_height="40dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_button" android:gravity="center" android:contentDescription="Scanner un produit">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_ic_scan" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_water" android:layout_width="56dp" android:layout_height="40dp" android:layout_marginStart="6dp"
+        android:background="@drawable/widget_button" android:gravity="center" android:orientation="horizontal" android:contentDescription="Un verre d'eau de plus">
+        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/widget_ic_water" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/w_water_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp"
+            android:textColor="@color/w_water" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:text="0/8" />
+    </LinearLayout>
+</LinearLayout>

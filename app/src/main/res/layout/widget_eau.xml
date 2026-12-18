@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Eau » (1 × 1 et plus) : toucher = un verre de plus -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="vertical" android:gravity="center" android:padding="6dp"
+    android:contentDescription="Un verre d'eau de plus">
+    <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/widget_ic_water" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/w_water_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/w_water" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:text="0/8" />
+    <ProgressBar android:id="@+id/w_water_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="44dp"
+        android:layout_height="4dp" android:layout_marginTop="3dp" android:max="1000" android:progressDrawable="@drawable/widget_bar_w" />
+    <TextView android:id="@+id/w_water_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+        android:textColor="@color/w_text2" android:textSize="10sp" android:maxLines="1" android:text="+1 verre" />
+</LinearLayout>

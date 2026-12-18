@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
             vm.stack.clear()
             when (what) {
                 "scanner" -> vm.tab = Tab.SCAN
+                "recette" -> { vm.tab = Tab.RECIPES; i.getStringExtra("recette")?.let { vm.push(app.nutrifood.ui.Screen.RecipeView(it)) } }
                 "repas" -> { vm.tab = Tab.JOURNAL; vm.day = java.time.LocalDate.now(); vm.push(app.nutrifood.ui.Screen.AddFood(java.time.LocalDate.now(), i.getIntExtra("repas", 1))) }
                 else -> { vm.tab = Tab.JOURNAL; vm.day = java.time.LocalDate.now() }
             }

@@ -1,0 +1,1 @@
+Widgets de plusieurs tailles : Eau (1×1), Calories (1×1 à 2×2), Raccourcis (4×1), Mon jour (4×2) et Ma journée (4×4, avec chaque repas du jour et le repas prévu dans Ma semaine).

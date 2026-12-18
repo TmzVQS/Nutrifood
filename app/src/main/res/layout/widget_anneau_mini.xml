@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Calories » en 1 × 1 : l'anneau et le nombre de kcal restantes -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:padding="5dp" android:contentDescription="Ajouter un repas">
+    <ProgressBar android:id="@+id/w_ring" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000"
+        android:indeterminate="false" android:progressDrawable="@drawable/widget_ring" />
+    <ProgressBar android:id="@+id/w_ring_over" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000" android:progress="1000"
+        android:indeterminate="false" android:progressDrawable="@drawable/widget_ring_over" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
+        <TextView android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/w_text" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:text="—" />
+        <TextView android:id="@+id/w_left_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/w_text2" android:textSize="9sp" android:maxLines="1" android:text="kcal" />
+    </LinearLayout>
+</FrameLayout>

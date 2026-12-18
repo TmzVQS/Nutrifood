@@ -4,5 +4,13 @@
     <string name="update_install_canceled">Installation annulée. La mise à jour est déjà téléchargée : appuie sur « Installer » pour la reprendre.</string>
     <string name="update_install_stuck">la fenêtre d\'installation d\'Android ne s\'est pas ouverte. Réessaie, ou installe l\'APK depuis la page GitHub du projet.</string>
     <string name="widget_name">Mon jour</string>
+    <string name="widget_eau_name">Eau</string>
+    <string name="widget_eau_description">Les verres d\'eau du jour : touche pour en ajouter un</string>
+    <string name="widget_anneau_name">Calories</string>
+    <string name="widget_anneau_description">Les calories qui restent aujourd\'hui, en un coup d\'œil</string>
+    <string name="widget_barre_name">Raccourcis</string>
+    <string name="widget_barre_description">Ce qui reste aujourd\'hui, et Repas, Scanner, Eau sur une ligne</string>
+    <string name="widget_grand_name">Ma journée</string>
+    <string name="widget_grand_description">Calories, protéines, glucides, lipides, chaque repas du jour et le repas prévu dans Ma semaine</string>
     <string name="widget_description">Calories et protéines qui restent aujourd\'hui, eau, et boutons pour noter un repas ou scanner</string>
 </resources>

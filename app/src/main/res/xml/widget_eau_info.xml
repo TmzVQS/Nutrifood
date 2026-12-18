@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Eau ». Pas de mise à jour périodique : redessiné quand le journal change, et à minuit (alarme non réveillante) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="40dp" android:minHeight="40dp"
+    android:targetCellWidth="1" android:targetCellHeight="1"
+    android:minResizeWidth="40dp" android:minResizeHeight="40dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_eau"
+    android:previewLayout="@layout/widget_eau"
+    android:description="@string/widget_eau_description"
+    android:widgetCategory="home_screen" />

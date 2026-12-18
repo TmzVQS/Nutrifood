@@ -1,0 +1,1 @@
+Widgets in several sizes: Water (1×1), Calories (1×1 to 2×2), Shortcuts (4×1), My day (4×2) and My full day (4×4, with each meal and the meal planned for today).

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Ma journée ». Pas de mise à jour périodique : redessiné quand le journal change, et à minuit (alarme non réveillante) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="250dp"
+    android:targetCellWidth="4" android:targetCellHeight="4"
+    android:minResizeWidth="180dp" android:minResizeHeight="180dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_grand"
+    android:previewLayout="@layout/widget_grand"
+    android:description="@string/widget_grand_description"
+    android:widgetCategory="home_screen" />

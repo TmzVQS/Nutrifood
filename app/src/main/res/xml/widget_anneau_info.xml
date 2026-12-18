@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget « Calories ». Pas de mise à jour périodique : redessiné quand le journal change, et à minuit (alarme non réveillante) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="40dp" android:minHeight="40dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:minResizeWidth="40dp" android:minResizeHeight="40dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_jour_petit"
+    android:previewLayout="@layout/widget_jour_petit"
+    android:description="@string/widget_anneau_description"
+    android:widgetCategory="home_screen" />
