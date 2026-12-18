@@ -74,7 +74,7 @@ class Health(private val context: Context) {
     }
 
     /** Une ligne du journal en fiche de Santé Connect (heure : celle de l'ajout le jour même, sinon l'heure habituelle du repas). */
-    private fun record(e: JournalEntry, zone: ZoneId): NutritionRecord {
+    internal fun record(e: JournalEntry, zone: ZoneId): NutritionRecord {
         val usual = when (e.meal) { 0 -> LocalTime.of(8, 0); 1 -> LocalTime.of(12, 30); 2 -> LocalTime.of(19, 30); else -> LocalTime.of(16, 0) }
         val start = e.day.atTime(usual).atZone(zone).toInstant()
         val v = e.values
