@@ -52,10 +52,18 @@ class Sync(private val context: Context, private val community: Community, priva
         val r = runCatching { community.userData(false) }.getOrElse { lastError = it.message; return false }
         if (r == null) { push(); return false }
         val stamp = last
-        if (stamp != null && r.updatedAt <= stamp) { if (dirty) push(); return false }
+        if (!changedElsewhere(r.updatedAt, stamp)) { if (dirty) push(); return false }
         val full = community.userData(true) ?: return false
         apply(full)
         return true
+    }
+
+    companion object {
+        /**
+         * La copie du serveur a-t-elle été changée par un autre appareil ? Égalité avec la dernière date connue, pas ordre :
+         * la date vient de l'horloge de l'appareil qui envoie, et un téléphone en retard enverrait une date « plus ancienne ».
+         */
+        fun changedElsewhere(server: String, known: String?): Boolean = known == null || server != known
     }
 
     private suspend fun apply(r: Community.UserData) {

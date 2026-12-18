@@ -3,6 +3,7 @@ package app.nutrifood
 import app.nutrifood.data.Activity
 import app.nutrifood.data.Advice
 import app.nutrifood.data.Sex
+import app.nutrifood.data.Sync
 import app.nutrifood.data.Targets
 import app.nutrifood.data.Allergen
 import app.nutrifood.data.Ciqual
@@ -51,6 +52,14 @@ class AuditTest {
         // Retirées exprès (placenta, cannabis, tortue, aileron de requin, chien…)
         listOf("en-placenta-stew", "en-cannabutter", "en-space-cake", "en-green-turtle-soup", "en-shark-fin-soup", "en-grilled-dog", "cari-tortue")
             .forEach { assertTrue(it, it !in byId) }
+    }
+
+    /** Synchro : un téléphone à l'heure en retard envoie une date « plus ancienne » ; l'autre appareil doit quand même la reprendre. */
+    @Test fun syncSeesChangesFromLateClock() {
+        val known = "2026-12-18T12:05:00.12+00:00"
+        assertTrue(Sync.changedElsewhere("2026-12-18T11:55:15.653+00:00", known))
+        assertTrue(Sync.changedElsewhere(known, null))
+        assertTrue(!Sync.changedElsewhere(known, known))
     }
 
     /** Photos : jamais une carte, un bâtiment, un tableau, une personne ou un animal vivant à la place du plat. */
