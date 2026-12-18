@@ -53,6 +53,21 @@ class AuditTest {
             .forEach { assertTrue(it, it !in byId) }
     }
 
+    /** Photos : jamais une carte, un bâtiment, un tableau, une personne ou un animal vivant à la place du plat. */
+    @Test fun photosShowFood() {
+        val notFood = listOf(
+            "Schwarzwald_-_Deutsche_Mittelgebirge", "Bannock01.png", "Hallstatt_LaTene", "Sehnde_Rathaus", "Nowy_Swiat",
+            "Oryctolagus_cuniculus", "Barca_pescespada", "Arion_rufus", "St.-Jerome-In-His-Study", "Annibale_Carracci",
+            "Arisa_-_Conferenza", "Neustädter_Kirche", "IMG_Lymanda_kirik", "Junge_Fichtenzapfen", "Skmisro", "Tree_of_Baobab",
+            "Ville_de_Millas", "39_Welsh_Row", "Menemen,_İzmir", "Kabalagala_slum", "A_lumberjack", "Wrapping_börek",
+            "Mont_Blanc_depuis", "Pithiviers_place", "Mustering_camp", "FourBeggars", "Kurma_Avatar", "Roses_des_Sables",
+            "Bandiera_tricolore", "C._H._Greenblatt", "Vampirs", "Snejanka-Cave", "Romería_de_Olvera", "Bourbon_and_Custard",
+            "Apéritif_Pommeau", "Skippy_Creamy", "Swiss_-_Vinaigrette", "Frühling_blühender", "Kennedy_Town",
+        )
+        val bad = recipes.filter { r -> r.image != null && notFood.any { r.image!!.contains(it) } }.map { "${it.id} ${it.image}" }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     /** Idées du jour : jamais un de mes allergènes, jamais ce que mon régime exclut, jamais une préparation de base. */
     @Test fun dailyIdeasRespectEveryProfile() {
         for ((name, base) in profiles()) for (goal in Goal.entries) {
