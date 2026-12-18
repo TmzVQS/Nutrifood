@@ -30,7 +30,6 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - **IzzyOnDroid / F-Droid** : fiches dans `fastlane/metadata/android/` (changelog `changelogs/<versionCode>.txt`, versionCode = a×10000+b×100+c) ; mode d'emploi et texte de demande dans `fastlane/INCLUSION.md` (la demande se fait avec le compte GitLab de l'utilisateur). Installée par un magasin libre, l'appli ne vérifie plus GitHub d'elle-même (`Updater.fromStore`).
 
 ## En attente de l'utilisateur
-- **Republier le site** après la 2.0 (sauvegarde v2 et tables `habit`/`water` gardées) : zip de `web/` sur Cloudflare Pages.
 - **Demande d'inclusion IzzyOnDroid** : voir `fastlane/INCLUSION.md`.
 - **Comptes et recettes communautaires (Supabase, gratuit)** : EN SERVICE depuis 1.1.33. Projet « TmzVQS's Project » (id `gcuvdjpjqsmxuqhumnqb`, Irlande), adresse + clé publishable dans `gradle.properties` et `web/js/config.js`. Schéma v2 `tools/supabase/schema.sql` appliqué (avec la liste des messageries acceptées `allowed_email_domains`, le crochet « Before User Created » activé, et les fonctions du panneau d'administration `admin_*`) (relançable ; il accorde explicitement les droits des tables car les nouveaux projets Supabase n'en donnent plus par défaut). Auth : Site URL = adresse du site, liens d'e-mail gérés par le site (`community.readLink`, nouveau mot de passe dans Mon compte). Mode d'emploi : `tools/supabase/LISEZMOI.md`.
   - Ne jamais utiliser ni demander la clé service_role/secret (sauf restauration, faite par l'utilisateur).
