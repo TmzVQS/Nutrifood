@@ -52,6 +52,10 @@ export function MoreScreen() {
 
 const FAQ = [
  [
+  "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets ?",
+  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Plus › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau et repas habituels dans le Journal, widgets sur l'écran d'accueil). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau et tes repas habituels quand il se synchronise : rien n'est perdu. Sur le site, tu peux prévoir tes repas toi-même dans Plus › Ma semaine."
+ ],
+ [
   "Faut-il créer un compte ?",
   "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil."
  ],

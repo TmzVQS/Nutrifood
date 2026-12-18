@@ -602,6 +602,14 @@ private fun GoalField(label: String, value: Int, onChange: (Int) -> Unit) {
 // ---------------------------------------------------------------------- Aide
 
 private val FAQ = listOf(
+    "Comment l'appli me propose-t-elle des repas ?" to "Plus › Ma semaine › « Composer le menu ». Choisis les repas (déjeuners, dîners), le nombre de personnes, le temps de préparation et si ton placard doit servir d'abord. Nutrifood remplit les repas libres de la semaine affichée, à partir d'aujourd'hui, avec des plats qui conviennent à ton objectif (environ 35 % de tes calories au déjeuner, 30 % au dîner, assez de protéines), à tes allergies et à ton régime, en favorisant ce que tu as au placard et ce qui t'a manqué ces derniers jours (fer, calcium…). Pas deux fois la même viande, le même poisson ou les mêmes légumineuses deux jours de suite. Le petit-déjeuner et les collations restent libres. Pour la semaine suivante, avance avec la flèche puis compose.",
+    "Un repas proposé ne me plaît pas." to "Dans Ma semaine, touche ↻ « Une autre recette » sur ce repas : lui seul change. ✕ le retire. « Compléter le menu » remplit ensuite les repas libres sans toucher aux autres. Tu peux aussi prévoir une recette toi-même : ouvre-la, puis « Prévoir un jour ».",
+    "Les courses de la semaine se font-elles toutes seules ?" to "Oui, si « Courses qui suivent le menu » est activé dans Ma semaine (c'est le cas au départ) : les ingrédients des repas à venir sont ajoutés à la liste de courses, sans ce qui est déjà dans ton placard ni les basiques (sel, huile…). Quand tu changes ou retires un repas, la liste suit.",
+    "Comment noter mes repas plus vite ?" to "Dans le Journal, un repas vide propose « Comme hier » (le même repas que la veille) et tes repas habituels. Pour créer un repas habituel : note-le une fois, puis touche « Garder comme repas habituel » sous ce repas. Ils sont aussi dans l'onglet Récents de l'ajout d'aliment. L'eau se note au verre près (carte Eau du Journal, ou widget).",
+    "Comment ajouter un widget sur l'écran d'accueil ?" to "Appui long sur un endroit vide de l'écran d'accueil › Widgets › Nutrifood. Il y en a cinq : Eau (1×1, une touche = un verre), Calories (l'anneau, 1×1 à 2×2), Raccourcis (4×1 : ce qui reste, Repas, Scanner, Eau), Mon jour (4×2) et Ma journée (4×4 : chaque repas du jour et le repas prévu dans Ma semaine). Ils se mettent à jour quand tu notes ou retires un plat, sans user la batterie.",
+    "Vitamines et minéraux : comment ça marche ?" to "Plus › Conseils (ou Statistiques) › Vitamines et minéraux. Nutrifood fait la moyenne de ce que tu as noté sur 7, 14 ou 30 jours (seulement les jours assez remplis) et la compare aux repères de l'ANSES pour un adulte : fer, calcium, magnésium, zinc, potassium, iode, vitamines D, B12, B9, C et A. Touche une ligne pour voir les aliments et les recettes qui en apportent. Ce sont des estimations (table Ciqual) : pour un vrai manque, parles-en à un médecin.",
+    "Le scanner ne connaît pas un produit." to "Touche « Lire le tableau nutritionnel en photo » : le tableau est lu sur le téléphone, sans Internet. Vérifie les valeurs, donne un nom, et le produit est gardé pour le noter. Tu peux aussi l'ajouter à Open Food Facts pour tout le monde (« Ajouter ce produit », avec ton compte Open Food Facts).",
+    "À quoi sert Santé Connect ?" to "C'est l'endroit d'Android où les applis de santé partagent leurs données. Dans Mes objectifs, tu peux : importer ton poids et ta taille, envoyer tes repas (pour les retrouver dans d'autres applis), et ajuster ton budget du jour à ton activité (calories dépensées ou pas lus dans Santé Connect ; seule la moitié de l'activité en plus de ton niveau habituel compte). Tout est facultatif et reste sur le téléphone.",
     "Faut-il créer un compte ?" to "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil.",
     "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Plus › Sauvegarde), pour les retrouver si tu changes de téléphone.",
     "Sans compte, est-ce que quelque chose part sur Internet ?" to "Rien de personnel. Pour fonctionner, Nutrifood demande seulement : la fiche d'un produit à Open Food Facts (le code-barres scanné), les photos des recettes à Wikimedia, la liste des corrections de recettes à notre serveur, et les magasins proches à OpenStreetMap (la ville ou la position que tu indiques). L'appli regarde aussi sur GitHub s'il existe une nouvelle version.",
@@ -632,6 +640,13 @@ fun WelcomeDialog(vm: AppViewModel, onClose: () -> Unit) {
                 Choice(Icons.Rounded.QrCodeScanner, Nutri.teal(), "Scanner un produit", "Savoir s'il est bon pour la santé, grâce à son code-barres", Tab.SCAN)
                 Choice(Icons.Rounded.Today, c.secondary, "Noter ce que je mange", "Les calories et les protéines sont comptées pour moi", Tab.JOURNAL)
                 Choice(Icons.Rounded.ShoppingCart, Nutri.violet(), "Faire ma liste de courses", "À la main, ou en un geste depuis une recette", Tab.SHOPPING)
+                LinkCard({ onClose(); vm.tab = Tab.MORE; vm.push(Screen.Week) }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
+                    IconBadge(Icons.Rounded.Today, c.primary, 38.dp); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Avoir un menu pour la semaine", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text("Composé pour mon objectif, et la liste de courses qui va avec", fontSize = 13.sp, color = c.onSurfaceVariant)
+                    }
+                }
             }
         },
         confirmButton = { Button(onClick = onClose) { Text("Commencer") } },
@@ -649,9 +664,9 @@ fun HelpScreen(vm: AppViewModel) = Page(vm, "Aide et questions") {
         listOf(
             "Recettes" to "Tape le nom d'un plat (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as.",
             "Scanner" to "Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé.",
-            "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche l'aliment, indique la quantité. Les calories sont comptées pour toi.",
+            "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche l'aliment, indique la quantité. Les calories sont comptées pour toi. « Comme hier », tes repas habituels et le compteur d'eau font gagner du temps.",
             "Courses" to "Ta liste de courses : ajoute un article, coche-le quand il est dans ton panier.",
-            "Plus" to "Tes objectifs, tes statistiques, ton placard, ta semaine de repas, la sauvegarde, et ton compte si tu en veux un.",
+            "Plus" to "Tes objectifs, tes statistiques, tes vitamines et minéraux, ton placard, ta semaine de repas (que Nutrifood peut composer pour toi), la sauvegarde, et ton compte si tu en veux un.",
         ).forEach { (t, d) ->
             Text(t, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(top = 10.dp))
             Text(d, fontSize = 15.sp, lineHeight = 22.sp, color = c.onSurfaceVariant)
