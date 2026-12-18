@@ -46,7 +46,7 @@ import java.time.LocalDate
 /** Écrans au-dessus des onglets. */
 sealed interface Screen {
     data class RecipeView(val id: String) : Screen
-    data class Cook(val id: String, val servings: Int) : Screen
+    data class Cook(val id: String, val servings: Int, val base: Int) : Screen
     data class ProductView(val barcode: String) : Screen
     data class AddFood(val day: LocalDate, val meal: Int) : Screen
     data class EditRecipe(val id: String?) : Screen
@@ -277,7 +277,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         var n = 0
         for (p in plan()) {
             val r = recipes.get(p.recipeId) ?: continue
-            val f = p.servings.toDouble() / (r.servings ?: p.servings)
+            val f = p.servings.toDouble() / RecipeNutrition.base(r, nutrition(r)).count
             n += db.addShopping(r.ingredients.map { Quantities.scale(it.text, f) }, r.title)
         }
         withContext(Dispatchers.Main) { changed(); say(if (n == 0) "Rien de nouveau à ajouter" else "$n ingrédients ajoutés aux courses") }

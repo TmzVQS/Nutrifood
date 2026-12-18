@@ -73,12 +73,16 @@ object Ciqual {
     fun bestMatch(foods: List<CiqualFood>, ingredient: String): CiqualFood? {
         val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
-        Aliases.find(q)?.let { name -> foods.firstOrNull { it.name == name }?.let { return it } }
-        return best(foods.filter { f -> q.any { w -> f.words.any { wordMatches(it, w) } } }, q)
+        val name = Aliases.find(q)
+        if (name == Aliases.UNKNOWN) return null
+        foods.firstOrNull { it.name == name }?.let { return it }
+        val c = Aliases.core(q)
+        return best(foods.filter { f -> c.any { w -> f.words.any { wordMatches(it, w) } } }, c)
     }
 
-    /** Un mot de l'aliment vaut le mot cherché, ou le prolonge de 2 lettres au plus (« pomme » → « pommes »). */
-    fun wordMatches(foodWord: String, w: String) = foodWord == w || foodWord.startsWith(w) && foodWord.length - w.length <= 2
+    /** Un mot de l'aliment vaut le mot cherché, ou s'accorde (« pomme » → « pommes ») ; « poire » n'est pas « poireau ». */
+    fun wordMatches(foodWord: String, w: String) = foodWord == w || foodWord.startsWith(w) && foodWord.substring(w.length) in ENDINGS
+    private val ENDINGS = setOf("s", "x", "e", "es")
 
     /** Plats tout prêts et aliments pour bébé : seulement si rien d'autre ne va. */
     private fun prepared(f: CiqualFood) = f.group == "entrées et plats composés" || f.group == "aliments infantiles" ||
@@ -94,9 +98,12 @@ object Ciqual {
         fun matched(f: CiqualFood) = q.count { w -> f.words.any { wordMatches(it, w) } }
         fun starts(f: CiqualFood) = f.words.firstOrNull()?.let { fw -> q.any { wordMatches(fw, it) } } == true
         fun score(f: CiqualFood) = matched(f) + (if (starts(f)) 1 else 0)
-        // Le premier mot de l'ingrédient doit s'y trouver, sauf s'il n'est nulle part (« tranche de jambon »)
-        val withHead = candidates.filter { f -> f.words.any { wordMatches(it, q[0]) } }
-        val pool = withHead.ifEmpty { candidates }
+        // Le nom de l'aliment commence par le premier mot de l'ingrédient, ou par l'un des suivants (« vrai beurre ») :
+        // « charbon de bois » n'est pas du lait
+        val first = candidates.filter { f -> f.words.firstOrNull()?.let { wordMatches(it, q[0]) } == true }
+        val named = first.ifEmpty { candidates.filter { f -> q.take(3).any { w -> f.words.firstOrNull()?.let { wordMatches(it, w) } == true } } }
+        val pool = named.filterNot { prepared(it) }.ifEmpty { named }
+        if (pool.isEmpty()) return null
         return pool.minWith(compareBy<CiqualFood>({ -score(it) },
             { if (it.words.firstOrNull()?.let { fw -> wordMatches(fw, q[0]) } == true) 0 else 1 },
             { if (prepared(it)) 1 else 0 }, { if (raw(it.name)) 0 else 1 },
@@ -209,32 +216,23 @@ object Levels {
 
 /** Estimation des valeurs nutritionnelles d'une recette, ingrédient par ingrédient (approximative). */
 object RecipeNutrition {
-    /** Poids moyen d'une pièce, quand la recette compte les ingrédients (« 2 œufs »). */
-    private val pieces = mapOf(
-        "jaune" to 18.0, "blanc oeuf" to 35.0, "feuille" to 1.0, "oeuf" to 55.0, "oignon" to 100.0, "echalote" to 30.0, "gousse" to 5.0, "ail" to 5.0, "tomate" to 120.0, "pomme" to 150.0,
-        "banane" to 120.0, "citron" to 100.0, "orange" to 180.0, "carotte" to 80.0, "pomme terre" to 150.0, "courgette" to 200.0,
-        "aubergine" to 250.0, "poivron" to 150.0, "poireau" to 150.0, "concombre" to 300.0, "avocat" to 170.0, "poire" to 170.0,
-        "yaourt" to 125.0, "tranche" to 30.0, "filet" to 150.0, "escalope" to 120.0, "cuisse" to 200.0, "steak" to 120.0,
-        "branche" to 2.0, "brin" to 1.0, "pincee" to 0.5, "sachet" to 10.0, "botte" to 100.0,
-    )
-    private val units = listOf(
-        Regex("""^(kg|kilos?)\b""") to 1000.0, Regex("""^(g|gr|grammes?)\b""") to 1.0, Regex("""^mg\b""") to 0.001,
-        Regex("""^(l|litres?)\b""") to 1000.0, Regex("""^(dl|décilitres?)\b""") to 100.0, Regex("""^(cl|centilitres?)\b""") to 10.0,
-        Regex("""^(ml|millilitres?)\b""") to 1.0,
-        // Formes longues d'abord : sinon « c. à soupe » s'arrête à « c. à s » et laisse « oupe d'huile »
-        Regex("""^(cuillères? à soupe|cuil+(?:\.|ères?|ère)?\s*à\s*soupe|c\.?\s*à\s*soupe|c\.?\s*à\s*s\.?|cs\b)""") to 15.0,
-        Regex("""^(cuillères? à café|cuil+(?:\.|ères?|ère)?\s*à\s*café|c\.?\s*à\s*café|c\.?\s*à\s*c\.?|cc\b)""") to 5.0,
-        Regex("""^(verres?)\b""") to 200.0, Regex("""^(tasses?|bols?)\b""") to 240.0, Regex("""^(pincées?)\b""") to 0.5,
-        Regex("""^(noix)\b""") to 10.0, Regex("""^(gousses?)\b""") to 5.0, Regex("""^(tranches?)\b""") to 30.0,
-        Regex("""^(sachets?)\b""") to 10.0, Regex("""^(boîtes?)\b""") to 400.0, Regex("""^(pots?)\b""") to 125.0,
-    )
-
     private val FRYING = Regex("""friture|friteuse|pour frire|à frire|bain d'huile""", RegexOption.IGNORE_CASE)
+    private val OPTIONAL = Regex("""facultati|optionnel|servir|accompagn|decor|garni|au gout|selon|a volonte|badigeon|graisser|le moule|la poele|plan de travail|saupoudr|dorure|dorer|parsemer""")
+    private val MINOR = Regex("""^(Huile|Beurre à|Matière grasse|Saindoux|Farine|Sucre|Amidon|Crème \d|Miel|Moutarde|Graisse|Chapelure|Levure|Cacao|Parmesan|Emmental ou emmenthal, râpé|Bouillon|Gélatine|Sésame|Mayonnaise|Ketchup|Vin |Rhum|Liqueur|Sirop)|poudre|séché|graine""")
+    private val ASIDE = Regex("""\((?!par )[^)]*\)""")
+    /** « Riz basmati, cuit » */
+    private val COOKED = Regex("""^(riz|pates|lentilles|pois chiches|haricots)\b[^,(]*, (deja |bien |pre)?cuite?s?\b""")
+    /** Sans quantité, ne change rien au total : « Ail », « Noix de muscade », « Thym, laurier » */
+    private val SEASONING = Regex("""^(quelques |un peu (de |d')|\d+ )?(gousses? d'|gousses |tetes? d')?(ails?|noix de muscade|muscade|safran|thym|romarin|laurier|origan|clous? de girofle|epices?|glacons?|cubes? de glace|persil|sauge|cannelle|cumin|paprika|moutarde|capres)\b""")
+    private val SPICE = Regex("""piment|poudre|paprika|pimenton|^huile|concentre|pate de (tomate|curry)|extrait|menthe|estragon|bord du verre""")
+    private val MAIN_GROUPS = setOf("", "produits céréaliers", "viandes, œufs, poissons et assimilés", "fruits, légumes, légumineuses et oléagineux")
+    private val FAT = Regex("""^(Huile|Matière grasse|Saindoux|Graisse|Beurre|Margarine)""")
+    private val FLAVOR = Regex("""bouquet|colorant|epice|levain|levure|presure|arome|feuilles?\b|sachet|bouillon|(?<!en )(?<!en petits )cube|pincee|goutte|zeste|herbe|assaison|poivre|sel\b|papier|brin|branche|baton|clou|gousse|etoile|rub\b|melange|marinade|eau\b|bois|charbon|galanga|racine|tige|fleur|noyau|baie|grains? de|glacon|spray|sumac""")
+    private val VERB = Regex("""^(faites|[a-z]{3,}ez)\b""")
+    private val STOCK = Regex("""\b(bouillon|fond|fumet|sauce|cube|graisse|gelatine|jus de|arome|extrait|saindoux|concentre|maggi|consomme|boyau|os)\b""")
+    private val DRY = Regex("""^(Riz .*cru|Pâtes .*crues|Pâtes ou nouilles.*crues|Vermicelles.*crues|Quinoa, cru|Boulgour de blé, cru|Graine de couscous|Polenta.*cuire|Lentille.*sèche|Pois (chiche|cassé), sec|Haricot.*sec$|Fève, sèche|Semoule de blé dur, crue)""")
 
     data class Part(val line: String, val grams: Double?, val food: CiqualFood?)
-
-    /** Unités de volume (ml, cuillère, tasse…) : leur poids dépend de l'aliment, voir [density]. */
-    private val volumeUnits = setOf(3, 4, 5, 6, 7, 8, 9, 10)
 
     /**
      * Grammes par ml d'un aliment mesuré en volume : une tasse de farine pèse 130 g, pas 240.
@@ -246,66 +244,59 @@ object RecipeNutrition {
         return when {
             has("huile", "matiere grasse") -> 0.92
             has("miel", "sirop", "melasse") -> 1.4
+            has("confiture") -> 1.3
             has("beurre", "saindoux", "margarine") -> 0.95
             has("sel blanc", "sel marin") -> 1.2
             has("sucre glace") -> 0.5
-            has("sucre") && !has("cacao", "lait", "yaourt") -> 0.85
-            has("farine", "amidon", "fecule", "chapelure", "cacao") -> 0.55
-            has("flocon", "avoine") -> 0.4
-            has("riz", "semoule", "lentille", "pois", "haricot", "quinoa", "boulgour", "couscous") && has("cru") -> 0.8
-            has("rape", "emmental", "parmesan", "gruyere", "cheddar", "mozzarella") -> 0.45
-            has("amande", "noisette", "noix", "pignon", "cacahuete", "pistache", "raisin sec", "sesame", "graine") -> 0.6
+            has("sucre") && !has("cacao", "lait", "yaourt", "guimauve") -> 0.85
+            has("farine", "amidon", "fecule", "chapelure", "cacao sans", "lait en poudre", "pain") -> 0.55
+            has("guimauve") -> 0.2
+            has("flocon", "avoine crue") -> 0.4
+            has("pates seches", "nouilles") -> 0.45
+            has("riz blanc cuit", "riz complet cuit") -> 0.75
+            has("olive", "croutons?", "cracker", "biscuit", "cereales", "petales", "cafe moulu") && !has("huile") -> 0.5
+            has("orge perlee", "sorgho") -> 0.8
+            has("feta", "pecorino") -> 0.55
+            has("safran", "estragon", "cerfeuil", "sauge", "herbes aromatiques", "agar") -> 0.3
+            has("ail cru", "gingembre racine") -> 0.6
+            // Viande et jambon en dés : une tasse pèse 140 g
+            group(f, "viandes") && !has("oeuf", "hache", "farce", "sang", "bouillon") -> 0.6
+            has("riz", "semoule", "polenta", "lentille", "pois", "haricot", "quinoa", "boulgour", "couscous") && has("cru", "sec", "seche", "a cuire") -> 0.8
+            has("rape", "emmental", "parmesan", "gruyere", "cheddar", "mozzarella", "fromage aliment moyen", "chair seche") -> 0.45
+            has("chocolat") -> 0.65
+            has("amande", "noisette", "noix", "pignon", "cacahuete", "pistache", "raisin sec", "sesame", "graine") && !has("boisson", "lait") -> 0.6
             has("persil", "coriandre", "basilic", "menthe", "ciboul", "aneth", "epinard", "salade", "laitue", "roquette") -> 0.25
             has("poudre", "seche", "paprika", "cannelle", "cumin", "curcuma", "origan", "thym", "romarin", "muscade", "girofle", "poivre") -> 0.5
             has("levure", "bicarbonate") -> 0.9
-            group(f, "fruits, légumes") -> 0.6
+            group(f, "fruits, légumes") && !has("coulis", "puree", "concentre", "jus", "lait") -> 0.6
             else -> 1.0
         }
     }
 
     private fun group(f: CiqualFood, prefix: String) = f.group.startsWith(prefix)
 
-    /** Quantité en grammes d'une ligne (« 200 g de farine », « 2 œufs », « 3 c. à soupe d'huile ») et ce qu'elle désigne. */
-    fun parseLine(line: String): Pair<Double?, String> = parse(line).let { it.first to it.second }
-
-    /** [parseLine], et si la quantité est un volume (en ml d'eau, à corriger avec [density]). */
-    private fun parse(line: String): Triple<Double?, String, Boolean> {
-        val t = line.lowercase(Locale.FRENCH).replace('’', '\'').trim()
-        val m = Regex("""^(\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾⅓⅔]|une?|deux|trois|quatre)\s*(?:(?:à|-)\s*(\d+(?:[.,]\d+)?))?\s*""").find(t)
-            ?: return Triple(null, t, false)
-        val n = when (m.groupValues[1]) { "un", "une" -> 1.0; "deux" -> 2.0; "trois" -> 3.0; "quatre" -> 4.0; else -> Quantities.parse(m.groupValues[1]) } ?: return Triple(null, t, false)
-        val count = m.groupValues[2].takeIf { it.isNotBlank() }?.let { Quantities.parse(it)?.let { b -> (n + b) / 2 } } ?: n
-        var rest = t.substring(m.range.last + 1)
-        var grams: Double? = null
-        var volume = false
-        // « 480 ml (225 g) de cheddar » : le poids entre parenthèses est plus juste que le volume
-        val paren = Regex("""\s*\((\d+(?:[.,]\d+)?)\s*(g|kg)\)""").find(rest)
-        val parenGrams = paren?.let { p -> Quantities.parse(p.groupValues[1])?.let { it * (if (p.groupValues[2] == "kg") 1000 else 1) } }
-        if (paren != null) rest = rest.removeRange(paren.range)
-        for ((i, unit) in units.withIndex()) {
-            val (rx, g) = unit
-            val u = rx.find(rest) ?: continue
-            grams = count * g
-            volume = i in volumeUnits
-            rest = rest.substring(u.range.last + 1)
-            break
+    /** Quantité en grammes d'une ligne (« 200 g de farine », « 2 œufs ») et ce qu'elle désigne, avec ses accents (affiché dans les courses et les magasins). */
+    fun parseLine(line: String): Pair<Double?, String> {
+        val r = Weights.read(line)
+        val plain = Weights.plain(line); val soft = Weights.soft(line)
+        for (n in r.name.length downTo maxOf(1, minOf(r.name.length, 4))) {
+            val i = plain.lastIndexOf(r.name.take(n))
+            if (i >= 0 && soft.length == plain.length) return r.grams to soft.substring(i).trim()
+            if ('(' !in line) break
         }
-        rest = rest.replace(Regex("""^\s*(de |d'|des |du )"""), "").trim()
-        if (grams == null) {
-            val w = Text.words(rest)
-            val key = pieces.keys.firstOrNull { k -> Text.containsPhrase(w, k.split(' ')) }
-            grams = key?.let { count * pieces.getValue(it) }
-        }
-        return Triple(parenGrams ?: grams, rest, volume && parenGrams == null)
+        return r.grams to r.name
     }
 
     /** Valeurs d'une portion, et la part des ingrédients reconnus (pour dire si l'estimation est fiable). */
-    data class Estimate(val perServing: Nutrients, val servings: Int, val known: Int, val total: Int, val parts: List<Part>) {
+    data class Estimate(val perServing: Nutrients, val servings: Int, val known: Int, val total: Int, val parts: List<Part>,
+                        /** Premier ingrédient important (viande, riz, fromage…) que l'on n'a pas su compter. */
+                        val missing: String?, private val light: Boolean) {
         /**
-         * Assez d'ingrédients reconnus, et une portion vraisemblable (40 à 2 000 kcal) : sinon une quantité mal
-         * écrite dans la recette (« 350 kg de riz ») afficherait des valeurs absurdes. Dans ce cas, rien n'est affiché.
+         * Assez d'ingrédients reconnus, aucun ingrédient important oublié, et une portion vraisemblable : sinon rien
+         * n'est affiché. (Un curry de poulet sans le poulet annonçait 52 kcal.)
          */
-        val reliable: Boolean get() = known >= 2 && known * 2 >= total && (perServing.kcal ?: 0.0) in 40.0..2000.0
+        val reliable: Boolean get() = missing == null && known >= 2 && known * 2 >= total &&
+            (perServing.kcal ?: 0.0) in (if (light) 5.0 else 80.0)..1200.0 && (perServing.proteins ?: 0.0) <= 110
     }
 
     fun estimate(recipe: Recipe, foods: List<CiqualFood>): Estimate = estimate(recipe) { Ciqual.bestMatch(foods, it) }
@@ -314,25 +305,75 @@ object RecipeNutrition {
 
     private fun estimate(recipe: Recipe, match: (String) -> CiqualFood?): Estimate {
         val sauce = "Sauce" in recipe.kinds || Regex("""^(huile|ghee|beurre clarifié|mayonnaise|vinaigrette|pesto|confit)""", RegexOption.IGNORE_CASE).containsMatchIn(recipe.title)
-        val parts = recipe.ingredients.map { l ->
-            val (raw, what, volume) = parse(l.text)
+        val titled = Text.words(recipe.title).filter { it.length >= 4 }.toSet()
+        var missing: String? = null
+        val parts = recipe.ingredients.mapIndexed { i, l ->
+            val r = Weights.read(l.text)
             // La ligne elle-même d'abord (« levure chimique », pas seulement le mot-clé « levure »), puis le mot-clé
-            val name = what.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').trim()
-            val food = if (raw != null) match(name) ?: l.keys.firstOrNull()?.let(match) else null
-            val g = if (volume && food != null) raw!! * density(food) else raw
+            val name = r.name.replace(Regex("""\([^)]*\)"""), " ").substringBefore(',').substringBefore(" ou ").trim()
+            val found = if (VERB.containsMatchIn(name)) null else match(if (COOKED.containsMatchIn(r.name)) "$name cuit" else name) ?: l.keys.firstOrNull()?.let(match)
+            // « 1 litre de bouillon de cube » : prêt à boire, pas en poudre
+            val food = if (r.volume && (r.grams ?: 0.0) >= 60 && found?.name?.endsWith("déshydraté") == true) match("bouillon de legumes") else found
+            val one = if (r.volume && food != null) r.grams?.times(density(food)) else r.grams
+            val g = if (Regex("par (personne|convive)", RegexOption.IGNORE_CASE).containsMatchIn(l.text.replace(ASIDE, ""))) one?.times(recipe.servings ?: 4) else one
             // Bain de friture : la pâte n'en absorbe qu'une petite partie (environ 10 %)
             // Plus de 400 g d'huile ou de graisse hors sauce : c'est aussi un bain de friture (fondue, beignets…)
             val bath = g != null && (FRYING.containsMatchIn(l.text) || (g > 400 && !sauce && food?.name?.let { it.startsWith("Huile") || it.startsWith("Graisse") } == true))
-            Part(l.text, if (bath) g!! * 0.1 else g, food)
+            if ((g == null || food == null) && missing == null && matters(l.text, g, food, titled, r.counted)) missing = l.text
+            // Le premier ingrédient sans quantité (« Farine de blé » d'un pain) : c'est en général le principal
+            if (i == 0 && g == null && food != null && missing == null && (food.per100.kcal ?: 0.0) >= 50 && food.group in MAIN_GROUPS && !FAT.containsMatchIn(food.name) && !SPICE.containsMatchIn(Weights.plain(l.text)) && !FRYING.containsMatchIn(l.text) && !FLAVOR.containsMatchIn(Weights.plain(l.text)) &&
+                !OPTIONAL.containsMatchIn(Weights.plain(l.text))) missing = l.text
+            Part(l.text, if (bath) g!! * 0.1 else g, if (g == null) null else food)
         }
         val counted = parts.filter { it.grams != null && it.food != null }
         val total = counted.fold(Nutrients()) { acc, p -> acc + p.food!!.per100.times(p.grams!!) }
-        // Sans nombre de parts : environ 300 g par part (un gâteau entier n'est pas pour 4), 30 g pour une sauce ou une huile
-        val byWeight = (counted.sumOf { it.grams!! } / (if (sauce) 30.0 else 300.0)).roundToInt().coerceIn(2, if (sauce) 40 else 12)
-        // « Pour 1 » sur une fournée entière (pâte à tarte, glace, gâteau) : plus de 1 500 kcal par part ne tient pas
-        val declared = recipe.servings?.takeIf { (total.kcal ?: 0.0) / it <= 1500 || it >= byWeight }
+        val wet = "Soupe" in recipe.kinds || "Boisson" in recipe.kinds || sauce
+        // Poids dans l'assiette : le riz ou les pâtes gonflent, l'eau de cuisson s'en va
+        val weight = counted.sumOf { p ->
+            val name = p.food!!.name
+            p.grams!! * (if (DRY.containsMatchIn(name)) 2.4 else if (!wet && (name == "Eau du robinet" || name.startsWith("Bouillon"))) 0.2 else 1.0)
+        }
+        val (portion, most) = Weights.dish(recipe, sauce)
+        val kcal = total.kcal ?: 0.0
+        // Une part estimée ne dépasse pas 900 kcal : on coupe en plus de parts
+        val byWeight = maxOf((weight / portion).roundToInt(), kotlin.math.ceil(kcal / 900).toInt(), 2).coerceAtMost(most)
+        // « Pour 1 » sur une fournée entière (pâte à tarte, glace, gâteau) : plus de 1 200 kcal par part ne tient pas
+        val declared = recipe.servings?.takeIf { kcal / it <= (if (portion <= 130) 800 else 1200) || it >= byWeight }
         val n = (declared ?: byWeight).coerceAtLeast(1)
-        return Estimate(total.times(100.0 / n), n, parts.count { it.grams != null && it.food != null }, parts.size, parts)
+        // Sauce, boisson, soupe, entrée, dessert, pain : une petite valeur y est normale ; pas dans un plat
+        val light = sauce || (recipe.kinds.isNotEmpty() && "Plat" !in recipe.kinds)
+        return Estimate(total.times(100.0 / n), n, counted.size, parts.size, parts, missing, light)
+    }
+
+    /** Pour combien sont les quantités affichées, comment on appelle une part, et ce qu'il faut en dire. */
+    data class Base(val count: Int, val word: String, val note: String?) {
+        fun label(n: Int) = if (n == 1) "1 $word" else "$n ${word}s"
+    }
+
+    /** Le nombre de parts du calcul quand il est fiable (le même que celui des valeurs affichées), sinon celui de la recette. */
+    fun base(recipe: Recipe, e: Estimate?): Base {
+        val said = recipe.servings
+        val n = e?.takeIf { it.reliable }?.servings ?: said ?: 4
+        return when {
+            said == n -> Base(n, "personne", null)
+            said != null -> Base(n, "part", "La recette annonce « pour $said », mais ses quantités donnent plutôt environ $n parts.")
+            e?.reliable == true -> Base(n, "part", "Nombre de parts non précisé par la recette : environ $n, estimé d'après les quantités.")
+            else -> Base(n, "personne", "Nombre de personnes non précisé par la recette : $n par défaut.")
+        }
+    }
+
+    /** Cet ingrédient non compté change-t-il vraiment le total ? (viande, riz, fromage… ; pas le sel, les herbes ni l'huile de la poêle) */
+    private fun matters(line: String, grams: Double?, food: CiqualFood?, titled: Set<String>, counted: Boolean): Boolean {
+        val t = Weights.plain(line)
+        if (OPTIONAL.containsMatchIn(t)) return false
+        if (DietWords.MEAT in DietWords.find(line) && !STOCK.containsMatchIn(t)) return true
+        if (grams == null && SEASONING.containsMatchIn(t)) return false
+        // L'ingrédient du titre sans quantité (« Grosses pommes de terre » de pommes de terre frites) compte, même peu calorique
+        if (food != null) return (food.per100.kcal ?: 0.0) >= 100 && !MINOR.containsMatchIn(food.name) ||
+            grams == null && (food.per100.kcal ?: 0.0) >= 40 && !MINOR.containsMatchIn(food.name) && !FLAVOR.containsMatchIn(t) && !SPICE.containsMatchIn(t) && Text.words(line).any { it in titled }
+        if (grams != null) return grams >= 60
+        // « 2 coquelets », ou les tortellonis d'un plat de tortellonis : on ne sait pas les compter
+        return !FLAVOR.containsMatchIn(t) && (counted || Text.words(line).any { it in titled })
     }
 }
 

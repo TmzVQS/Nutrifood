@@ -137,7 +137,7 @@ private fun App(vm: AppViewModel) {
                     Tab.MORE -> MoreScreen(vm)
                 }
                 is Screen.RecipeView -> RecipeScreen(vm, current.id)
-                is Screen.Cook -> CookScreen(vm, current.id, current.servings)
+                is Screen.Cook -> CookScreen(vm, current.id, current.servings, current.base)
                 is Screen.ProductView -> ProductScreen(vm, current.barcode)
                 is Screen.AddFood -> AddFoodScreen(vm, current.day, current.meal)
                 is Screen.EditRecipe -> EditRecipeScreen(vm, current.id)

@@ -1,0 +1,1901 @@
+1-2-3-4-cake|Gâteau 1-2-3-4
+20-minute-beef-stroganoff|Bœuf Stroganoff en 20 minutes
+40-cloves-in-a-roast-chicken|Poulet rôti aux 40 gousses d'ail
+8-desserts-in-1-pan|8 desserts dans un seul moule
+out-of-salad-dressing-salad-dressing|Vinaigrette de dépannage
+adobo-chicken-philippine|Poulet adobo philippin
+acid-drops|Bonbons acidulés
+albanian-meat-with-walnuts|Viande aux noix à l'albanaise
+aji-de-gallina-peruvian-chili-chicken|Ají de gallina (poulet péruvien au piment doux)
+acorn-crusted-salmon|Saumon en croûte de glands
+acorn-squash-with-orange-marmalade|Courge à la marmelade d'orange
+agbugbu-nigerian-pigeon-pea-and-yam-porridge|Agbugbu (bouillie nigériane de pois d'Angole et d'igname)
+accra-cassava-cameroonian-cassava-fritters|Accras de manioc camerounais
+akabenz-rwandan-fried-chicken|Akabenz (poulet frit rwandais)
+air-fried-zucchini|Courgettes à la friteuse à air
+angels-on-horseback-bacon-wrapped-oysters|Anges à cheval (huîtres enrobées de bacon)
+alfajores-latin-american-sandwich-cookies|Alfajores (biscuits fourrés sud-américains)
+alsatian-fresh-noodles-nouilles-fraiches-a-l-alsacienne|Nouilles fraîches à l'alsacienne
+almond-cowitch-matcha-smoothie|Smoothie amande, mucuna et matcha
+ants-on-a-log|Fourmis sur une bûche (céleri, beurre de cacahuète et raisins secs)
+apple-bars|Barres aux pommes
+amala-yoruba-yam-swallow|Amala (pâte d'igname des Yoruba)
+amala-ogede-nigerian-plantain-fufu|Amala ọgẹdẹ (fufu nigérian de banane plantain)
+aloo-tikki-spiced-potato-patties|Aloo tikki (galettes de pommes de terre épicées)
+almond-gambols|Douceurs aux amandes et à l'eau de rose (recette ancienne)
+algerian-coca|Coca algérienne (chausson aux légumes)
+americanized-eggplant-parmesan|Aubergines au parmesan à l'américaine
+apple-brown-betty|Brown Betty aux pommes (dessert aux pommes et à la chapelure)
+artichoke-dip-with-parmesan|Sauce apéritive à l'artichaut et au parmesan
+apple-bundt-cake|Gâteau couronne aux pommes
+arisa-malaysian-blended-chicken|Arisa (poulet malaisien mixé)
+arambasici-croatian-sour-cabbage-rolls|Arambašići (rouleaux de chou aigre croates)
+arroz-con-gandules-puerto-rican-rice-and-pigeon-peas|Arroz con gandules (riz aux pois d'Angole de Porto Rico)
+apple-with-mustard-and-goat-cheese|Pommes à la moutarde et au chèvre
+arjoli-maltese-herbed-bread-dip|Arjoli (tartinade maltaise aux herbes)
+arroz-negro-valencian-squid-rice|Riz noir valencien aux calamars
+asian-barbecue-ribs|Travers de porc grillés à l'asiatique
+apple-crusted-ham|Jambon en croûte de pommes
+applewood-bacon|Bacon fumé au bois de pommier
+apple-glazed-pork-chops|Côtes de porc laquées à la pomme
+apple-stuffed-pork-loin|Longe de porc farcie aux pommes
+asian-grilled-duck-breasts|Magrets de canard grillés à l'asiatique
+arancini-italian-fried-rice-balls|Arancini (boulettes de riz frites italiennes)
+arisa-pitha-fried-indian-sweet-rice-pastry|Arisa pitha (beignets de riz sucrés indiens)
+apple-pear-crumble|Crumble aux pommes et aux poires
+ashoka-halwa-mung-bean-pudding|Ashoka halwa (crème sucrée aux haricots mungo)
+atkins-friendly-mock-tiramisu|Faux tiramisu pauvre en glucides
+atkins-friendly-chocolate-mousse|Mousse au chocolat pauvre en glucides
+baingan-bartha-south-indian-eggplant-with-coconut-and-chili-i|Baingan bharta (aubergine indienne à la noix de coco et au piment)
+baingan-bartha-south-indian-eggplant-with-chili-ii|Baingan bharta (aubergine indienne au piment)
+maharashtrian-baingan-bartha-south-indian-eggplant-with-chili|Baingan bharta du Maharashtra (aubergine au piment)
+azteca-aztec-inspired-bean-soup|Soupe de haricots d'inspiration aztèque
+ayam-goreng-mentega-fried-chicken-in-sweet-butter-sauce|Ayam goreng mentega (poulet frit, sauce au beurre sucrée)
+atomic-fudge-cake|Gâteau fondant « atomique » au chocolat
+bacon-wrapped-scallops|Noix de Saint-Jacques au bacon
+baked-brunch-omelet|Omelette de brunch au four
+baked-beans|Haricots blancs au four à la sauce tomate
+austrian-napkin-dumpling-serviettenknodel|Serviettenknödel (gros knödel au pain cuit dans un torchon)
+bagel-toast|Bagel grillé
+austrian-meatloaf-faschierter-braten|Faschierter Braten (pain de viande autrichien)
+backyard-bbq-chicken|Poulet au barbecue
+backyard-barbecue-ribs|Travers de porc au barbecue
+baby-back-ribs|Travers de porc fumés (baby back ribs)
+bachelor-fish-stew|Ragoût de poisson du célibataire
+atropellado-de-coco-coconut-and-sweet-potato-dessert|Atropellado de coco (dessert à la noix de coco et à la patate douce)
+baked-cabbage-and-bacon|Chou au bacon cuit au four
+avocado-relish|Condiment à l'avocat
+asun-goat-in-pepper-sauce|Asun (chèvre à la sauce pimentée)
+asondo-nigerian-dried-sweet-potatoes|Asondo (patates douces séchées nigérianes)
+asida-bil-zibda-libyan-semolina-pudding|Asida bil zibda (bouillie de semoule libyenne au beurre)
+awaze-tibs-spicy-ethiopian-meat-stir-fry|Awaze tibs (viande sautée épicée éthiopienne)
+bafa-cape-verdean-seafood-stew|Bafa (ragoût de fruits de mer du Cap-Vert)
+baked-lamb-and-yogurt|Agneau au yaourt cuit au four
+baked-leeks|Poireaux au four
+banana-chocolate-bread-pudding|Pudding de pain banane-chocolat
+banana-nut-muffins|Muffins à la banane et aux noix
+baked-oatmeal|Flocons d'avoine au four
+baked-pork-chops|Côtes de porc au four, pommes et oignons
+banana-chip-muffins|Muffins à la banane et aux pépites de chocolat
+baked-ziti|Ziti au four (gratin de pâtes)
+baloney-sandwich|Sandwich à la mortadelle
+baked-chicken-with-onions-sumac-and-allspice-musakhan|Musakhan (poulet au four, oignons, sumac et piment de la Jamaïque)
+balsamic-glaze|Réduction de vinaigre balsamique
+baked-eggplant|Aubergines au four
+baked-tilapia-with-white-wine|Tilapia au vin blanc cuit au four
+balsamic-steak-and-brie-paninis|Paninis au steak, au balsamique et au brie
+baked-penne|Penne au four
+baked-lemon-thyme-halibut|Flétan au four, citron et thym
+baked-potato-halves|Demi-pommes de terre au four
+banana-pecan-bread|Cake à la banane et aux noix de pécan
+banana-bread-with-walnuts|Cake à la banane et aux noix
+banana-cream-i|Crème de banane I
+banana-milkshake|Milk-shake à la banane
+balangu-nigerian-spiced-ram-meat|Balangu (viande de bélier épicée nigériane)
+banana-pancakes|Pancakes à la banane
+banana-chocolate-chip-muffins|Muffins à la banane et aux pépites de chocolat
+barbecued-spare-ribs|Travers de porc au barbecue
+basic-pizza-sauce|Sauce tomate simple pour pizza
+basic-indian-tomato-gravy|Sauce tomate indienne de base
+basic-scrambled-eggs|Œufs brouillés simples
+barbecue-sauce-kansas-city-style|Sauce barbecue (style Kansas City)
+basic-omelet|Omelette simple
+basic-flapjacks|Barres moelleuses aux flocons d'avoine (flapjacks)
+basic-whipped-cream|Crème fouettée simple
+basic-chai|Chaï (thé au lait épicé) simple
+basic-scones|Scones simples
+basic-mulling-spice|Mélange d'épices pour vin chaud ou cidre chaud
+basic-cobbler|Cobbler simple (fruits sous pâte)
+basic-polenta|Polenta simple
+basted-egg|Œuf au plat arrosé
+bangladesh-curry|Curry du Bangladesh
+bangers-and-mash|Saucisses et purée à l'anglaise
+barbecue-chicken-rub|Mélange d'épices pour poulet au barbecue
+barbecue-rub|Mélange d'épices pour barbecue
+barbecue-prime-rib|Côte de bœuf au barbecue
+barbecue-beef-brisket-sandwiches|Sandwichs à la poitrine de bœuf au barbecue
+barbecue-fried-rice|Riz sauté à la viande barbecue
+bbq-pork-fried-rice|Riz sauté au porc barbecue
+barbecue-potato-chips|Chips de pommes de terre goût barbecue
+basic-lasagna|Lasagnes simples
+basic-vinaigrette|Vinaigrette simple
+barbecue-wings|Ailes de poulet au barbecue
+barbecue-meatloaf|Pain de viande au barbecue
+banana-roll-with-cream-cheese-filling|Roulé à la banane et au fromage frais
+beach-tropicana|Boisson tropicale mangue, ananas et banane
+basin-ki-kadi-sindhi-chickpea-flour-curry|Basin ki kadi (curry sindhi à la farine de pois chiches)
+bassi-salte-senegalese-couscous-with-meat-and-vegetables|Bassi salté (couscous de mil sénégalais, viande et légumes)
+beer-and-rye-bread-porridge-llebr-d|Øllebrød (bouillie danoise de pain de seigle à la bière)
+beer-marinated-shrimp|Crevettes marinées à la bière
+beef-jerky|Bœuf séché (beef jerky)
+beans-and-rice|Haricots et riz
+bean-jahni-soup|Soupe de haricots jahni
+bean-spelt-oat-spread|Tartinade aux haricots, à l'épeautre et à l'avoine
+beef-heart-kabobs-anticuchos|Anticuchos (brochettes de cœur de bœuf)
+bean-semolina-burger|Burgers de haricots et semoule
+beef-stew-i|Ragoût de bœuf I
+beef-stew-ii|Ragoût de bœuf II
+bean-chili|Chili aux haricots
+bean-and-rice-bake|Gratin de haricots et de riz
+beef-pasties|Chaussons au bœuf
+bean-and-bacon-bake|Haricots au bacon cuits au four
+beet-pickled-eggs|Œufs marinés à la betterave
+beef-burgers-with-chipotle-mayo|Burgers de bœuf, mayonnaise au piment chipotle
+beef-yakiniku-pizza|Pizza au bœuf yakiniku
+beef-stir-fry|Bœuf sauté aux légumes
+beef-tenderloin-steak|Filet de bœuf poêlé
+beef-and-guinness-casserole|Bœuf à la Guinness en cocotte
+beef-and-gizzard-sauce|Sauce au bœuf et aux gésiers
+beef-and-mushroom-burger|Burger bœuf et champignons
+beef-muchomo-ugandan-beef-skewers|Muchomo de bœuf (brochettes ougandaises)
+benechin-kunkujang-gambian-seasoned-rice-and-lamb|Benechin kunkujang (riz et agneau épicés de Gambie)
+black-eyed-peas-and-kale|Haricots à œil noir et chou kale
+boerewors-south-african-sausage|Boerewors (saucisse sud-africaine)
+bigos-polish-cabbage-meat-stew|Bigos (ragoût polonais de chou et de viande)
+biscuits-and-gravy|Petits pains à l'américaine et sauce blanche à la saucisse
+binagoongan-sauteed-pork-with-shrimp-paste|Binagoongan (porc sauté à la pâte de crevettes)
+blackberry-mush|Compote de mûres épaissie
+bison-loaf|Pain de viande de bison
+bl-tkake-norwegian-berries-and-cream-cake|Bløtkake (gâteau norvégien aux fruits rouges et à la crème)
+black-bean-soup-with-tomato-tomatillo-salsa|Soupe de haricots noirs, salsa de tomates et tomatillos
+black-bean-stir-fry|Sauté aux haricots noirs
+beurre-a-la-bourguignonne-garlic-scallion-butter|Beurre à la bourguignonne (ail et échalote)
+black-peppered-chicken-spaghetti|Spaghetti au poulet et au poivre noir
+blackened-sirloin|Faux-filet en croûte d'épices
+bint-as-sahn-yemenite-layered-pastry|Bint as-sahn (gâteau feuilleté yéménite)
+biscuits-ii|Petits pains à l'américaine II
+biscuits-iii|Petits pains à l'américaine III
+bicol-express|Bicol express (porc philippin au lait de coco et au piment)
+beurre-manie|Beurre manié
+breaded-fried-oysters|Huîtres panées et frites
+brazilian-shrimp-and-cassava-sauce-bobo-de-camarao|Bobó de camarão (crevettes brésiliennes à la crème de manioc)
+breakfast-burrito|Burrito du petit-déjeuner
+bouballe-sweetened-matzo-meal-omelette|Bouballe (omelette sucrée à la farine de matza)
+boilo-hot-spiced-citrus-whiskey|Boilo (whiskey chaud épicé aux agrumes)
+bran-muffins|Muffins au son
+boiled-yellow-split-peas|Pois cassés jaunes à l'eau
+breaded-chicken-livers|Foies de poulet panés
+boxty-irish-potato-cakes|Boxty (galettes irlandaises de pommes de terre)
+boliche-cuban-chorizo-stuffed-roast|Boliche (rôti de bœuf cubain farci au chorizo)
+boston-baked-beans|Haricots au four à la bostonienne
+breaded-potato-wedges|Quartiers de pommes de terre panés
+braised-shortribs|Plat de côtes de bœuf braisé
+breakfast-casserole|Gratin du petit-déjeuner
+brioche-stuffing|Farce à la brioche
+bread-pudding|Pudding de pain
+boiled-collard-greens|Chou cavalier à l'eau
+boiled-cucumber-and-grated-coconut-pachadi|Pachadi (concombre cuit et noix de coco râpée)
+bread-filled-with-potato-curry-pani-puri|Pani puri (petites bouchées soufflées au curry de pommes de terre)
+braised-collard-greens|Chou cavalier braisé
+boiled-cocoyam|Taro bouilli
+boiled-ona-nigerian-boiled-bitter-yam|Igname amère bouillie à la nigériane
+bonga-fish-domoda-gambian-fish-in-peanut-sauce|Domoda de poisson bonga (poisson gambien à la sauce arachide)
+bolinhos-de-mandioca-com-mel|Bolinhos de mandioca com mel (beignets de manioc au miel)
+brown-rice-with-ground-turkey|Riz complet à la dinde hachée
+bubble-and-squeak|Bubble and squeak (poêlée anglaise de pommes de terre et chou)
+brown-rice-with-other-starches-and-vegetables-pandora-s-feast|Riz complet, féculents et légumes (festin de Pandore)
+butter-tart|Tartelettes canadiennes au beurre et au sucre
+bubur-candil-sweet-glutinous-rice-balls-in-coconut-sauce|Bubur candil (boules de riz gluant, sauce coco)
+browned-rice|Riz doré à la poêle
+buckeyes|Buckeyes (boules au beurre de cacahuète et au chocolat)
+butterbeer|Butterbeer (boisson à la pomme, au beurre et à la cannelle)
+brown-sugar-brownies|Brownies au sucre roux
+brown-sugar-icing|Glaçage au sucre roux
+brown-sugar-nutmeg-cookies|Biscuits au sucre roux et à la muscade
+brown-rice-casserole|Gratin de riz complet
+burgoo|Burgoo (ragoût du Kentucky)
+bumbleberry-souffle|Soufflé aux fruits des bois
+burple-nurples|Burple Nurples (petits gâteaux à la coriandre)
+burrito-mix|Mélange d'épices pour burritos
+broccoli-kugel|Kugel de brocoli (gratin juif)
+grilled-ribeye-steak|Entrecôte grillée
+brown-gravy|Sauce brune au jus
+bubur-ketan-hitam-sweet-black-rice-with-coconut-milk|Bubur ketan hitam (riz noir sucré au lait de coco)
+buckwheat-ginger-banana-cake-with-chocolate|Gâteau au sarrasin, gingembre, banane et chocolat
+buttered-popcorn|Pop-corn au beurre
+brown-butter-toffee-chocolate-chip-cookies|Cookies au beurre noisette, caramel et pépites de chocolat
+brown-rice-breakfast-bowl|Bol de riz complet du petit-déjeuner
+brown-butter-biscuits|Petits pains au beurre noisette
+brown-sugar-mulling-spice-mix|Mélange au sucre roux pour vin chaud
+bunny-chow|Bunny chow (curry servi dans un pain, Afrique du Sud)
+bulk-sausage|Chair à saucisse maison
+brown-bean-stew|Ragoût de haricots bruns
+campfire-trout|Truite au feu de camp
+campfire-banana-boat|Banane au chocolat au feu de camp
+campfire-s-mores|S'mores au feu de camp (biscuits, guimauve et chocolat)
+candied-yams|Patates douces confites
+california-curry-chicken|Poulet au curry à la californienne
+buttermilk-ranch-dressing|Sauce ranch au babeurre
+buttermilk-fried-chicken-with-pan-gravy|Poulet frit au babeurre et sa sauce
+strong-candied-sweet-potatoes|Patates douces caramélisées
+cake-brownies|Brownies façon gâteau
+callaloo-caribbean-stewed-greens|Callaloo (feuilles vertes mijotées des Antilles)
+bete-noire-flourless-chocolate-cake|Bête noire (gâteau au chocolat sans farine)
+buttery-noodles-with-cheese|Nouilles au beurre et au fromage
+cabbage-rolls-in-tomato-sauce-holubtsi|Holubtsi (rouleaux de chou à la sauce tomate)
+cabbage-rolls-in-yogurt-sauce-sarmi|Sarmi (rouleaux de chou à la sauce au yaourt)
+candied-almonds-branda-mandlar|Brända mandlar (amandes caramélisées suédoises)
+cajun-red-beans-and-rice|Riz et haricots rouges à la cajun
+canh-chua-vietnamese-hot-and-sour-soup|Canh chua (soupe vietnamienne aigre et pimentée)
+butterscotch-sauce|Sauce caramel au beurre
+bunuelos-sweet-fried-pastry|Buñuelos (beignets sucrés)
+buttermilk-curry-soup-kadi-pakora|Kadi pakora (soupe au babeurre et beignets)
+campfire-barbecue-chicken-wings|Ailes de poulet barbecue au feu de camp
+buuz-mongolian-meat-dumplings|Buuz (raviolis mongols à la viande)
+camotes-enmielados-mexican-sweet-yams|Camotes enmielados (patates douces mexicaines au sirop)
+bechamel-sauce-louisiannaise|Sauce béchamel (Louisiane)
+candied-apricots|Abricots confits
+cabbage-fufu|Fufu de chou
+bechamel-sauce-beeton|Sauce béchamel (recette de Mrs Beeton)
+cameroon-koki-corn|Koki de maïs camerounais
+calamansi-juice-drink|Boisson au calamansi (citron vert philippin)
+cake-mix-cookies|Cookies à la préparation pour gâteau
+bo-bia|Bò bía (rouleaux vietnamiens)
+carpetbag-steak|Carpetbag steak (steak farci aux huîtres)
+chakarai-pongal-sweet-rice-and-black-gram-pudding|Chakarai pongal (riz sucré aux lentilles)
+carrot-paprika-spread|Tartinade de carottes au paprika
+century-egg-with-ham-and-ginger|Œuf de cent ans au jambon et au gingembre
+causa-rellena-con-pollo-peruvian-layered-potato-and-chicken|Causa rellena (terrine péruvienne de pommes de terre et poulet)
+caramel-sauce-i|Sauce au caramel I
+caramelized-sweet-and-sour-onion-marmalade|Confiture d'oignons aigre-douce
+caramel-coffee-cake|Gâteau au caramel pour le café
+carrot-cake-i|Carrot cake (gâteau aux carottes) I
+carrot-cake-ii|Carrot cake (gâteau aux carottes) II
+cazuela-gallega-egg-ham-and-cheese-casserole|Cazuela gallega (œufs, jambon et fromage au four)
+caramelized-pineapple|Ananas caramélisé
+carrot-and-coriander-soup|Soupe de carottes à la coriandre
+cashew-gravy|Sauce aux noix de cajou
+central-texan-pinto-beans|Haricots pinto du centre du Texas
+cape-malay-butter-chicken|Poulet au beurre du Cap
+cauliflower-cheese|Chou-fleur au fromage gratiné
+carrot-cake-smoothie|Smoothie façon carrot cake
+chadian-gilled-fish|Poisson grillé à la tchadienne
+cassava-pone|Pone (gâteau de manioc antillais)
+cheese-on-toast|Toast au fromage
+cheesecake-cups|Mini-cheesecakes
+cheese-pierogi-filling|Farce au fromage pour pierogi
+cheese-puffs-pao-de-queijo|Pão de queijo (petits pains brésiliens au fromage)
+cheese-spread-on-french-bread|Baguette à la tartinade de fromage
+char-sui-asian-barbecued-pork|Porc char siu (porc laqué asiatique)
+char-siu-chinese-bbq-pork|Char siu (porc laqué chinois)
+cherry-berry-jumble-fruit-pie|Tourte aux cerises et aux fruits rouges
+cherry-cobbler-in-a-crock-pot|Cobbler aux cerises à la mijoteuse
+cheese-stuffed-crust-pizza|Pizza à la croûte fourrée au fromage
+cheese-crisps|Tuiles au fromage
+cheese-ravioli-filling|Farce au fromage pour raviolis
+cheese-dumplings|Quenelles au fromage
+chanterelle-goulash|Goulasch aux girolles
+cheesy-mascarpone-cornbread-stuffing|Farce au pain de maïs et au mascarpone
+char-grilled-strip-steak|Faux-filet grillé à la braise
+char-broiled-sirloin-steak-with-cabernet-butter-sauce|Steak d'aloyau grillé, beurre au cabernet
+cheese-stuffed-chicken-breasts|Blancs de poulet farcis au fromage
+cherries-jubilee|Cerises jubilé (cerises flambées)
+champ-irish-mashed-potato-with-scallion|Champ (purée irlandaise aux oignons verts)
+cheese-and-crackers|Fromage et crackers
+cherbet-mazhar-algerian-flower-water-drink|Cherbet mazhar (boisson algérienne à la fleur d'oranger)
+chapati-za-maji-tanzanian-pancakes|Chapati za maji (crêpes tanzaniennes)
+chereh-tamba-gambian-groundnut-stew|Chereh tamba (ragoût gambien à l'arachide)
+chicken-madras|Poulet madras
+chicken-curry|Curry de poulet
+chicken-pot-pie-i|Tourte au poulet et aux légumes I
+chicken-pot-pie-ii|Tourte au poulet II
+chewy-ginger-cookies|Biscuits moelleux au gingembre
+chicken-parmesan|Poulet pané au parmesan et sauce tomate
+chicken-parmigiana|Poulet parmigiana
+chicago-sirloin-with-cabernet-balsamic-reduction|Steak d'aloyau, réduction de cabernet et balsamique
+chicken-biryani|Biryani au poulet
+chicken-and-broccoli-casserole|Gratin de poulet et brocoli
+chicken-and-andouille-sausage-gumbo|Gombo de poulet et saucisse andouille
+chicken-rice-salad|Salade de riz au poulet
+chicken-riggies|Chicken riggies (rigatoni au poulet et aux piments)
+chess-pie|Chess pie (tarte américaine au sucre et au beurre)
+chicken-sopas|Sopas (soupe philippine au poulet et aux pâtes)
+chicken-quesadilla|Quesadilla au poulet
+chicken-fried-rice|Riz sauté au poulet
+chicken-marinade|Marinade pour poulet
+chicken-and-ricotta-paninis|Paninis au poulet et à la ricotta
+chicken-barbecue-sauce|Sauce barbecue pour poulet
+chicken-and-black-eyed-pea-stew|Ragoût de poulet et de haricots à œil noir
+chicken-karahi-pakistani-chicken-with-tomato-and-peppers|Poulet karahi (poulet pakistanais aux tomates et aux piments)
+chicken-brown-rice-soup|Soupe au poulet et au riz complet
+chicken-mull|Chicken mull (soupe épaisse de poulet, sud des États-Unis)
+chicken-cockaigne|Poulet de cocagne
+chicken-bog-i|Chicken bog I (riz au poulet et à la saucisse)
+chicken-bog-ii|Chicken bog II (riz au poulet et à la saucisse)
+chicken-bog-iii|Chicken bog III (riz au poulet et à la saucisse)
+chicken-bog-grand-strand|Chicken bog de la Grand Strand (riz au poulet)
+chicken-and-dumplings|Poulet mijoté aux boulettes de pâte
+chickpea-curry-masaledaar-chole|Masaledaar chole (curry de pois chiches)
+chicken-fried-steak|Steak pané et frit
+chicken-tikka|Poulet tikka
+chicken-vindaloo|Poulet vindaloo
+chip-butty|Chip butty (sandwich aux frites)
+chicken-with-orange-spinach-and-cherry-tomatoes|Poulet à l'orange, épinards et tomates cerises
+chili-cornbread-casserole|Chili gratiné au pain de maïs
+chiles-en-nogada-stuffed-chile-peppers-with-almonds|Chiles en nogada (piments farcis aux amandes)
+chicken-stock|Fond de volaille
+chili-con-bambi|Chili au chevreuil
+chickpea-stew|Ragoût de pois chiches
+chipotle-chili|Chili au piment chipotle
+chipotle-bbq-sauce|Sauce barbecue au piment chipotle
+chipotle-bbq-rub|Mélange d'épices barbecue au chipotle
+chipotle-bbq-ribs|Travers de porc barbecue au chipotle
+chipotle-bbq-chicken-nuggets|Nuggets de poulet, sauce barbecue au chipotle
+chipotle-ketchup|Ketchup au piment chipotle
+chipotle-fried-chicken|Poulet frit au piment chipotle
+chile-lime-marinade|Marinade au piment et au citron vert
+chipotle-dip|Sauce apéritive au piment chipotle
+chipotle-bbq-salmon-burgers|Burgers de saumon, sauce barbecue au chipotle
+chickpea-flour-dessert-mysore-pak|Mysore pak (confiserie indienne à la farine de pois chiches)
+chicken-soup-with-rice-and-potatoes|Soupe au poulet, riz et pommes de terre
+chicken-soup-with-dumplings|Soupe au poulet et aux boulettes
+chickpea-omelette|Omelette à la farine de pois chiches
+chili-mix|Mélange d'épices pour chili
+chicken-a-la-king|Poulet à la king (poulet à la crème et aux champignons)
+chili-with-meat|Chili à la viande
+chickpea-moi-moi|Moi moi aux pois chiches (petits flans salés nigérians)
+chicken-tetrazzini|Poulet Tetrazzini (gratin de pâtes au poulet)
+chilli-crab|Crabe au piment
+chocolate-pear-bake|Gâteau au chocolat et aux poires
+chocolate-mousse-cake-vegan|Gâteau mousse au chocolat (végétalien)
+chipped-beef-on-toast|Toast au bœuf séché et sauce blanche
+chocolate-cheesecake|Cheesecake au chocolat
+chocolate-balls|Boules au chocolat
+chocolate-chip-pumpkin-cookies|Cookies à la citrouille et aux pépites de chocolat
+chocolate-chocolate-chip-muffins|Muffins tout chocolat aux pépites
+chocolate-crinkles|Crinkles (biscuits craquelés au chocolat)
+chocolate-noodles-with-vanilla-sauce|Nouilles au chocolat, sauce vanille
+chocolate-and-banana-bread|Cake au chocolat et à la banane
+chocolate-chip-peanut-butter-toast|Toast au beurre de cacahuète et pépites de chocolat
+
+choco-crunch-bites|Bouchées croustillantes au chocolat
+chocolate-bourbon-pecan-pie|Tarte au chocolat, noix de pécan et bourbon
+chipotle-lime-hot-wings|Ailes de poulet au chipotle et au citron vert
+chipotle-sliders|Mini-burgers au piment chipotle
+chocolate-and-nut-covered-strawberries|Fraises enrobées de chocolat et de noix
+chocolate-bananas-foster|Bananes Foster au chocolat (bananes flambées)
+chipotle-maple-glazed-pork-tenderloin|Filet mignon de porc laqué au chipotle et au sirop d'érable
+chocolate-milk|Lait au chocolat
+chips-cheese-and-gravy|Frites, fromage et sauce au jus
+chocolate-sandesh|Sandesh au chocolat (confiserie bengalie au lait)
+chocolate-chip-balls|Boules aux pépites de chocolat
+chocolate-marmalade-layer-cake|Gâteau à étages au chocolat et à la marmelade
+chocolate-orange-hot-cross-bun-trifle|Trifle chocolat-orange aux brioches de Pâques
+chocolate-milkshake|Milk-shake au chocolat
+chipsi-mayai|Chipsi mayai (omelette tanzanienne aux frites)
+christmas-mince-pies-meat-free|Mince pies de Noël (tartelettes aux fruits secs, sans viande)
+classic-vanilla-milkshake|Milk-shake à la vanille
+chuu-chee-fish|Poisson chuu chee (curry thaï au lait de coco)
+choucroute-sauerkraut-with-meat-and-potatoes|Choucroute garnie
+chocolate-truffles|Truffes au chocolat
+clams-steamed-in-aluminum-foil|Palourdes en papillote d'aluminium
+chunky-cran-apple-bran-muffins|Muffins au son, aux pommes et aux canneberges
+cinnamon-chicken|Poulet à la cannelle
+chokladboll-swedish-chocolate-balls|Chokladboll (boules suédoises au chocolat)
+chraime-sephardic-fish-and-vegetable-casserole|Chraime (poisson et légumes mijotés, cuisine séfarade)
+chuck-wagon-beans|Haricots des cow-boys
+chunky-guacamole|Guacamole en morceaux
+chupaqueso|Chupaqueso (fromage grillé roulé)
+chocolate-jalapeno-truffles|Truffes au chocolat et au piment jalapeño
+chop-rub|Mélange d'épices pour côtelettes
+classic-pot-roast|Rôti de bœuf braisé
+cinnamon-glazed-apples|Pommes glacées à la cannelle
+chocolate-coated-marshmallow-treats-fl-deboller|Flødeboller (têtes au chocolat danoises)
+christmas-cinnamon-cookies|Biscuits de Noël à la cannelle
+chukauni-nepalese-potato-salad|Chukauni (salade népalaise de pommes de terre au yaourt)
+cinnamon-rolls|Brioches roulées à la cannelle
+chola-and-roti|Chola et roti (pois chiches et pain indien)
+classic-mince-pies|Mince pies classiques (tartelettes aux fruits secs)
+chorba-frik-freekeh-soup|Chorba frik (soupe au blé vert)
+choripan-argentine-chorizo-sandwich|Choripán (sandwich argentin au chorizo)
+coconut-chutney-north-indian|Chutney de noix de coco (Inde du Nord)
+coconut-chutney-south-indian|Chutney de noix de coco (Inde du Sud)
+colcannon|Colcannon (purée irlandaise au chou)
+coconut-barfi|Barfi à la noix de coco (confiserie indienne)
+coconut-cream-and-pound-cake-with-moscatel-bienmesabe|Bienmesabe (quatre-quarts au muscat et à la crème de coco)
+coleslaw-ii|Coleslaw (salade de chou) II
+colonial-goose|Colonial goose (gigot de mouton farci)
+cod-olive-oil-and-cream-sauce-brandade-de-morue|Brandade de morue
+cola-bbq-chicken|Poulet barbecue au cola
+coffee-rum-glazed-apples|Pommes glacées au café et au rhum
+coconut-rum-battered-shrimp|Crevettes en beignets, coco et rhum
+cocoa-mix|Préparation pour chocolat chaud
+coddle|Coddle (ragoût irlandais de saucisses et pommes de terre)
+com-chien-vietnamese-fried-rice|Cơm chiên (riz sauté vietnamien)
+coconut-crusted-baked-cod|Cabillaud en croûte de noix de coco
+confederate-cush|Cush (bouillie de pain de maïs et de bacon)
+coconut-cream-filled-cake-with-meringue-bienmesabe|Bienmesabe (gâteau fourré à la crème de coco, meringué)
+cold-potatoes-fried|Restes de pommes de terre sautées
+cocoyam-fufu|Fufu de taro
+cola-ii|Cola II
+cottage-cheese-eggs|Œufs au cottage cheese
+cream-cheese-wontons|Wontons au fromage frais
+crab-quesadillas-with-mango-salsa|Quesadillas au crabe, salsa de mangue
+corn-on-the-cob-with-husks|Épis de maïs cuits dans leurs feuilles
+cottage-cheese-pancakes|Pancakes au cottage cheese
+coriander-chutney|Chutney à la coriandre
+cornmeal-pancakes-arepa|Arepas (galettes de farine de maïs)
+crab-cakes|Croquettes de crabe
+cream-of-duck-and-mushroom-soup|Velouté de canard et de champignons
+corn-and-kelp-chowder|Soupe de maïs et d'algue kelp
+corn-dogs|Corn dogs (saucisses en beignet de maïs)
+crab-dip|Sauce apéritive au crabe
+corny-souffle|Soufflé au maïs
+corn-bread-fish|Poisson pané au pain de maïs
+cream-cheese-mints|Bonbons à la menthe au fromage frais
+corom-chatni-mango-chutney-with-hot-chillies|Corom chatni (chutney de mangue pimenté)
+crab-meat-ravioli-filling|Farce au crabe pour raviolis
+corned-beef-pie|Tourte au corned-beef
+coronation-chicken|Poulet Coronation (poulet froid au curry)
+country-roast-chicken-seasoning|Assaisonnement pour poulet rôti
+country-roast-chicken|Poulet rôti campagnard
+crawfish-boil|Écrevisses à la nage
+crab-fried-rice|Riz sauté au crabe
+cornbread-and-chicken-casserole|Gratin de poulet au pain de maïs
+cornbread-stuffed-zucchini|Courgettes farcies au pain de maïs
+country-fried-chicken|Poulet frit campagnard
+cornstarch-slurry|Fécule délayée pour épaissir une sauce
+crab-meat-canape|Canapés au crabe
+cornish-fairing|Cornish fairings (biscuits au gingembre de Cornouailles)
+cornmeal-fried-morels|Morilles frites à la semoule de maïs
+cranberry-walnut-fudge|Fudge aux canneberges et aux noix
+coronet-cupcakes|Cupcakes « couronne »
+couscous-bil-khodra-libyan-vegetable-couscous|Couscous bil khodra (couscous libyen aux légumes)
+cream-cheese-stuffed-bell-peppers|Poivrons farcis au fromage frais
+cream-cheese-american-buttercream|Glaçage américain au fromage frais
+crispy-gingerbread-cookies|Biscuits croustillants au pain d'épices
+creamy-delight-smoothie|Smoothie crémeux
+creamy-mustard-vinaigrette|Vinaigrette crémeuse à la moutarde
+creme-de-papaya|Crème de papaye
+crystallised-orange-peel|Écorces d'orange confites
+crock-pot-beef-stew|Ragoût de bœuf à la mijoteuse
+creme-brulee-cheesecake|Cheesecake façon crème brûlée
+crock-pot-potato-soup|Soupe de pommes de terre à la mijoteuse
+creamy-aioli-salsa|Salsa crémeuse à l'aïoli
+cuban-sandwich-i|Sandwich cubain
+cuban-sandwich-ii|Sandwich cubain de Tampa
+crunchy-baked-chicken|Poulet croustillant au four
+crown-roast-of-lamb|Couronne de carré d'agneau
+crispy-buffalo-shrimp|Crevettes croustillantes sauce Buffalo
+crushed-tomato-sauce|Sauce aux tomates concassées
+curried-rice|Riz au curry
+deep-fried-mars-bar|Barre Mars en beignet
+custard-pie|Tarte au flan
+cucumber-sprout-sandwich|Sandwich au concombre et aux graines germées
+deep-fried-chiles-filled-with-chickpea-flour-mirchi-bhajji|Mirchi bhajji (beignets de piments farcis)
+danish-braised-cabbage-r-dkal|Rødkål (chou rouge braisé danois)
+deep-dish-pizza|Deep-dish pizza (pizza épaisse de Chicago)
+dahi-baingana-fried-eggplant-in-yogurt|Dahi baingana (aubergine frite au yaourt)
+deep-fried-chickpea-dough-with-lemon-panissa|Panissa (panisses au citron)
+deep-fried-turkey|Dinde frite entière
+cupcakes-plain|Cupcakes nature
+curry-chicken-ii|Curry de poulet II
+daigakuimo-japanese-candied-sweet-potato|Daigakuimo (patates douces caramélisées japonaises)
+dabeli-potato-stuffed-buns-with-chutney|Dabeli (petits pains indiens aux pommes de terre et chutney)
+cullen-skink-haddock-and-potato-soup|Cullen skink (soupe écossaise au haddock et aux pommes de terre)
+dal-makhani-black-gram-with-cream|Dal makhani (lentilles noires à la crème)
+deep-fried-chiles-stuffed-with-potato-mirchi-bada|Mirchi bada (beignets de piments farcis à la pomme de terre)
+deep-fried-pretzels|Bretzels frits
+curry-fried-rice|Riz sauté au curry
+cucumber-bits-in-yogurt|Dés de concombre au yaourt
+dek-ngoo-pigeon-peas-with-peanut-butter|Dek ngoo (pois d'Angole au beurre de cacahuète)
+custard-creams|Custard creams (biscuits fourrés à la crème vanille)
+date-smoothie|Smoothie aux dattes
+curtido-spicy-cabbage-slaw|Curtido (salade de chou marinée du Salvador)
+daniel-webster-s-chowder|Soupe de poisson de Daniel Webster
+dabo-kolo-ethiopian-spiced-bread-snacks|Dabo kolo (petites bouchées de pain épicé éthiopiennes)
+date-soda|Soda à la datte
+denver-crunch|Croustillant de Denver
+denver-omelet|Omelette de Denver
+dill-cucumber-salad|Salade de concombre à l'aneth
+dry-rub|Mélange d'épices à frotter sur la viande
+drover-s-damper|Damper du bouvier (pain de camp australien)
+dr-kitchener-s-pudding|Pudding du Dr Kitchener
+dole-pineapple-upside-down-cake|Gâteau renversé à l'ananas
+dirt-pudding|Dirt pudding (crème aux biscuits au chocolat)
+double-chocolate-cheesecake|Cheesecake double chocolat
+dirty-rice|Dirty rice (riz cajun aux foies de volaille)
+double-chocolate-brownies|Brownies double chocolat
+deluxe-burgers|Burgers de luxe
+dereniowka-polish-dogwood-liqueur|Dereniówka (liqueur polonaise de cornouilles)
+dry-rub-barbecue-ribs|Travers de porc barbecue aux épices
+dry-rub-grilled-ribeye|Entrecôte grillée aux épices
+dry-aged-prime-rib|Côte de bœuf maturée
+desert-rubbed-strip-steaks|Faux-filets aux épices du désert
+dhokla-steamed-black-gram-bread|Dhokla (pain indien vapeur aux lentilles noires)
+double-pea-soup|Soupe aux deux pois
+dublin-lamb-stew|Ragoût d'agneau de Dublin
+dharwad-pedha-sweetened-paneer-cheese|Pedha de Dharwad (confiserie indienne au lait)
+dodo-ikire-fried-leftover-plantain|Dodo Ikire (banane plantain mûre frite)
+dirty-desert-fried-eggs|Œufs au plat du désert
+domoda-gambian-peanut-stew|Domoda (ragoût gambien à l'arachide)
+doro-dabo-ethiopian-chicken-with-spiced-bread|Doro dabo (pain épicé éthiopien au poulet)
+diri-na-njar-chadian-spiced-rice-with-vegetables|Diri na njar (riz épicé tchadien aux légumes)
+dorowot-fitfit-ethiopian-chicken-stew-salad|Dorowot fitfit (injera et ragoût de poulet éthiopiens)
+doro-fitfit-ethiopian-chicken-salad|Doro fitfit (injera au poulet éthiopienne)
+dendeng|Dendeng (bœuf séché indonésien)
+easy-chili|Chili facile
+egg-casserole|Gratin aux œufs
+eel-alla-milanese|Anguille à la milanaise
+dutch-apple-fritters-oliebollen|Oliebollen (beignets hollandais aux pommes)
+egg-roll|Rouleaux impériaux (egg rolls)
+egg-wash|Dorure à l'œuf
+dum-ka-qimah-spiced-minced-meat|Dum ka qimah (viande hachée épicée)
+durian-pancake|Crêpe au durian
+easy-nachos|Nachos faciles
+dump-cake|Dump cake (gâteau aux fruits sans mélange)
+eastern-north-carolina-barbecued-pig|Cochon au barbecue de Caroline du Nord
+easy-pasta-sauce|Sauce facile pour pâtes
+eastern-north-carolina-barbecue-sauce|Sauce barbecue vinaigrée de Caroline du Nord
+easy-peach-cobbler|Cobbler aux pêches facile
+duonos-gira-lithuanian-rye-drink|Duonos gira (boisson lituanienne fermentée au pain de seigle)
+dud-patti-milk-tea|Dood patti (thé au lait pakistanais)
+egg-soda|Soda à l'œuf
+egg-roast|Egg roast (œufs durs en sauce épicée, Inde)
+egg-in-a-mist|Œufs nuage au four
+eba-cassava-flake-swallow|Èbà (pâte de gari, flocons de manioc)
+egg-noodles-ii|Pâtes aux œufs II
+east-african-beef-pilaf|Pilaf de bœuf d'Afrique de l'Est
+dumboy-and-pepper-soup|Dumboy et soupe pimentée (manioc pilé libérien)
+eba-with-efo-gbure-cassava-flake-swallow-with-waterleaf-soup|Èbà et efo gbure (pâte de manioc, soupe de feuilles de pourpier)
+edible-cookie-dough|Pâte à cookies à manger crue
+english-field-bean-pate|Pâté de féveroles
+eggplant-and-chickpea-skillet|Poêlée d'aubergine et de pois chiches
+empanada|Empanadas
+egg-cheese-and-phyllo-casserole-banitsa|Banitsa (feuilleté bulgare aux œufs et au fromage)
+eggplant-parmesan-melanzane-alla-parmigiana-i|Aubergines à la parmesane I
+eggplant-parmesan-melanzane-alla-parmigiana-ii|Aubergines à la parmesane II
+eggs-connaught|Œufs Connaught
+ensalada-de-pallares-peruvian-lima-bean-salad|Ensalada de pallares (salade péruvienne de haricots de Lima)
+egyptian-lentil-stew|Ragoût de lentilles égyptien
+estofado-de-pollo-chicken-stew|Estofado de pollo (ragoût de poulet)
+ensalada-rusa-uruguayan-potato-salad|Ensalada rusa (salade russe uruguayenne)
+english-pea-salad|Salade de petits pois à l'anglaise
+ertesuppe-pea-soup|Ertesuppe (soupe aux pois norvégienne)
+eggnog-milkshake-vegan|Milk-shake façon lait de poule (végétalien)
+egg-with-cabbage-and-turkish-sausage|Œufs au chou et à la saucisse turque
+english-style-aged-cheese|Fromage affiné à l'anglaise
+egyptian-okra|Gombos à l'égyptienne
+espresso-brownies|Brownies au café
+eton-mess-easter-sharing-eggs|Œufs de Pâques façon Eton mess à partager
+egyptian-lentil-soup|Soupe de lentilles égyptienne
+egyptian-okra-stew|Ragoût de gombos égyptien
+egyptian-grilled-pigeon-fattah-meshaltet|Pigeon grillé à l'égyptienne
+egyptian-stuffed-grape-leaves-warak-enab-mahshi|Warak enab mahshi (feuilles de vigne farcies égyptiennes)
+egyptian-stuffed-eggplant-mahshi-betinjan|Mahshi betinjan (aubergines farcies égyptiennes)
+eru-and-water-fufu|Eru et fufu de manioc (feuilles camerounaises mijotées)
+egyptian-cabbage-rolls-mahshi-malfoof|Mahshi malfoof (rouleaux de chou égyptiens)
+ekwang-cameroonian-taro-leaf-stew|Ekwang (taro râpé en feuilles, Cameroun)
+eshabwe-ugandan-milk-cream|Eshabwe (sauce ougandaise au beurre clarifié)
+entula-ugandan-eggplant-stew|Entula (ragoût d'aubergines ougandais)
+fairy-cakes|Fairy cakes (petits gâteaux anglais)
+fiddlehead-portobello-linguine|Linguine aux crosses de fougère et champignons portobello
+feijao-tropeiro-brazilian-beans-and-sausage|Feijão tropeiro (haricots et saucisses brésiliens)
+falafel-seitan-bratwurst|Saucisses de seitan façon falafel
+feuerzangenbowle-german-wine-punch|Feuerzangenbowle (punch allemand au vin rouge flambé)
+field-of-dreams-guacamole|Guacamole « champ de rêves »
+figgie-obbin-cornish-raisin-pastry|Figgie 'obbin (roulé aux raisins de Cornouailles)
+fish-and-chips|Fish and chips (poisson frit et frites)
+firecracker-rub|Mélange d'épices piquant
+firecracker-ribs|Travers de porc piquants
+fast-food-french-fries|Frites façon fast-food
+firecracker-marinade|Marinade piquante
+firecracker-grilled-shrimp|Crevettes grillées piquantes
+firecracker-burgers|Burgers piquants
+eve-s-apple-cinnamon-raisin-stuffed-apple|Pomme d'Ève (pomme farcie aux raisins et à la cannelle)
+fabes-con-almejas-spanish-beans-with-clams|Fabes con almejas (haricots blancs aux palourdes)
+fireweed-scones|Scones à l'épilobe
+euneo-juk-korean-sweetfish-porridge|Euneo-juk (bouillie de riz coréenne au poisson ayu)
+fireweed-vinegar|Vinaigre à l'épilobe
+firire-senegalese-fried-fish-with-sauce|Firire (poisson frit sénégalais en sauce)
+fattah-egyptian-layered-bread-dish|Fattah (plat égyptien de pain, riz et viande)
+ewa-aganyin-togolese-mashed-beans-and-special-sauce|Ewa aganyin (purée de haricots togolaise et sa sauce)
+firfir-ethiopian-spicy-scrambled-eggs-with-injera|Firfir (œufs brouillés épicés à l'injera)
+fasolia-ethiopian-green-bean-stew|Fasolia (ragoût éthiopien de haricots verts)
+faten-wake-hausa-bean-porridge|Faten wake (bouillie de haricots haoussa)
+fermented-soda|Soda fermenté maison
+family-pizza|Pizza familiale
+french-fries-belgian|Frites belges
+french-dressing|Sauce « French dressing »
+flaky-pie-crust|Pâte à tarte croustillante
+fred-steak-marinade|Marinade pour steak de Fred
+flapjacks-traditional-scottish-recipe|Flapjacks (barres écossaises à l'avoine)
+florida-style-crab-cakes|Croquettes de crabe à la floridienne
+flan-de-queso-cream-cheese-flan|Flan au fromage frais
+fisherman-s-casserole|Cocotte du pêcheur
+french-martini|French martini (vodka, framboise et ananas)
+fleischkrapfen-austrian-meat-pasties|Fleischkrapfen (chaussons autrichiens à la viande)
+fried-apple-pies|Chaussons aux pommes frits
+fool-s-gold-loaf|Fool's Gold Loaf (pain au bacon, beurre de cacahuète et confiture)
+free-beer|Free Beer (bière à la recette libre)
+flapjacks-lower-sugar|Flapjacks peu sucrés (barres à l'avoine)
+fit-fit-ethiopian-bread-salad|Fit-fit (injera émiettée en salade)
+french-onioned-chicken|Poulet à la soupe à l'oignon
+fried-fish|Poisson frit
+fried-okra|Gombos frits
+fudge-brownies|Brownies fondants
+fry-bread-i|Pain frit I
+frito-pie-baked|Frito pie au four (chili et chips de maïs)
+frito-pie-chili|Frito pie au chili (chips de maïs et bœuf)
+frito-pie-no-bake|Frito pie sans cuisson
+fruity-cheese-dogs|Hot-dogs au fromage et aux céréales sucrées
+fried-wheat-bread-balls-bhatoora|Bhatoora (pain indien frit)
+fruit-crumble|Crumble aux fruits
+fried-onion-blooms|Fleurs d'oignon frites
+frijoles-antioquenos-colombian-bean-stew|Frijoles antioqueños (ragoût colombien de haricots)
+froga-maltese-omelet|Froġa (omelette maltaise)
+frittaten-soup|Frittatensuppe (bouillon aux lanières de crêpe)
+fry-seasoning-for-chicken|Assaisonnement pour poulet frit
+fried-pickle|Cornichons frits
+fried-tiger-lily-pastries|Beignets de lis tigré
+fry-sauce|Fry sauce (sauce pour frites)
+fried-potato-wedges|Quartiers de pommes de terre frits
+fruit-salad-with-orange-soda-ensalada-de-fruta|Salade de fruits au soda à l'orange
+fried-unripe-plantain-nigerian-green-plantain|Banane plantain verte frite à la nigériane
+fruit-ice-pops|Bâtonnets glacés aux fruits
+friggione-onion-and-tomato-relish|Friggione (compotée d'oignons et de tomates)
+fried-pita-bread-with-eggs|Pita frite aux œufs
+fried-eggs|Œufs au plat
+fried-eggs-olive-oil-basted|Œufs au plat à l'huile d'olive
+garlic-croutons-i|Croûtons à l'ail I
+garlic-tomato-and-cheddar-sandwich|Sandwich à l'ail, à la tomate et au cheddar
+gazpacho|Gazpacho (soupe froide de tomates)
+garlic-mayonnaise-made-with-bread-and-fish-stock-rouille|Rouille (mayonnaise à l'ail au pain et au bouillon de poisson)
+gambas-al-ajillo-garlic-shrimp|Gambas al ajillo (crevettes à l'ail)
+gajjar-halwa-carrot-pudding|Gajar halwa (dessert indien aux carottes)
+garbanzo-bean-stew|Ragoût de pois chiches
+garden-bulgur|Boulgour du jardin
+galaktoboureko-greek-semolina-custard-pastry|Galaktoboureko (feuilleté grec à la crème de semoule)
+garlic-shrimp-with-lemon-butter-sauce|Crevettes à l'ail, beurre citronné
+garlic-seared-halibut|Flétan poêlé à l'ail
+garlic-and-tarragon-dressing|Vinaigrette à l'ail et à l'estragon
+fusion-spice-cookie-gluten-free|Biscuits aux épices (sans gluten)
+fuk-thong-pad-khai-thai-stir-fried-pumpkin|Fuk thong pad khai (courge sautée aux œufs à la thaïe)
+garden-egg-stew|Ragoût de petites aubergines africaines
+garum-boiled|Garum cuit (sauce de poisson romaine)
+garum-fermented|Garum fermenté (sauce de poisson romaine)
+garlic-shrimp-scampi-pasta|Pâtes aux crevettes à l'ail
+gambian-chicken-with-lemon-and-mustard-yassa|Yassa gambien (poulet au citron et à la moutarde)
+gambian-superkanja-soup|Superkanja (soupe gambienne aux gombos)
+gambian-mbamba-soup|Soupe mbamba de Gambie
+ful-medames-egyptian-fava-beans|Foul medames (fèves égyptiennes)
+gboma-dessi-and-akoume-togolese-spinach-stew-with-corn-swallow|Gboma dessi et akoumé (ragoût d'épinards togolais et pâte de maïs)
+german-style-sweet-mustard-senf|Moutarde douce à l'allemande
+giblet-soup|Soupe aux abats de volaille
+ginger-snaps|Biscuits croquants au gingembre
+glazed-sweet-potatoes|Patates douces glacées
+goat-cheese-cakes|Petites galettes de chèvre
+gingerbread-cookies-frosted-with-royal-icing|Biscuits en pain d'épices au glaçage royal
+gingerbread-pancakes-i|Pancakes au pain d'épices I
+germknodel-plum-and-poppy-seed-dumpling|Germknödel (brioche vapeur aux prunes et au pavot)
+ginger-glazed-grilled-peaches|Pêches grillées au gingembre
+ginger-peach-glazed-bbq-ribs|Travers de porc laqués au gingembre et à la pêche
+gin-fried-rice|Riz sauté au gin
+gluten-veggie-meat|« Viande » végétale au gluten de blé
+gooey-butter-cake|Gâteau fondant au beurre (Saint-Louis)
+glorified-mac-and-cheese|Macaronis au fromage améliorés
+gochujang-imitation|Imitation de gochujang (pâte de piment)
+giant-spaghetti-stuffed-meatball|Boulette géante farcie aux spaghettis
+gobi-bhagi-spiced-cauliflower-stew|Gobi bhaji (chou-fleur épicé)
+ghee-ii|Ghee II (beurre clarifié)
+ghee-iii|Ghee III (beurre clarifié)
+ghraiba-bil-loz-libyan-almond-ghraiba|Ghraiba bil loz (biscuits libyens aux amandes)
+gomen-ethiopian-collard-greens|Gomen (chou cavalier à l'éthiopienne)
+gonja-ugandan-fried-plantains|Gonja (bananes plantains frites ougandaises)
+ginger-ale|Ginger ale (soda au gingembre)
+githeri|Githeri (maïs et haricots kényans)
+gravy-vegetarian|Sauce brune végétarienne
+grand-union-bacon|Bacon Grand Union
+goulash-soup|Soupe de goulasch
+grilled-dog|Hot-dog grillé
+granola-bars|Barres de granola
+green-chili-beef-stew|Ragoût de bœuf aux piments verts
+green-bean-casserole|Gratin de haricots verts
+green-bean-casserole-vegan|Gratin de haricots verts (végétalien)
+green-bean-casserole-with-pimento|Gratin de haricots verts au piment doux
+grilled-aubergine|Aubergine grillée
+green-mango-and-cumin-drink-aam-panna|Aam panna (boisson à la mangue verte et au cumin)
+green-eggs-and-ham|Œufs verts au jambon
+green-chicken-curry-with-coconut-milk|Curry vert de poulet au lait de coco
+grilled-pork-loin|Longe de porc grillée
+grilled-pork-tenderloin|Filet mignon de porc grillé
+grilled-cornish-hens|Coquelets grillés
+grilled-fruit-pouches|Fruits grillés en papillote
+grilled-mesquite-meatloaf|Pain de viande grillé au mesquite
+grilled-peaches-with-vanilla-maple-sauce|Pêches grillées, sauce vanille et érable
+grilled-eggplant-with-garlic-butter|Aubergines grillées au beurre d'ail
+greek-chicken-wrap|Wrap grec au poulet et à la feta
+grape-lassi|Lassi au raisin
+gravy-cakes-hartshorne|Tablettes de bouillon (Hartshorne)
+green-spinach-food-coloring|Colorant alimentaire vert aux épinards
+guacamole-dip|Sauce au guacamole
+gyuveche-bulgarian-casserole-ii|Gyuveche (ragoût bulgare au four) II
+gyuvetch-bulgarian-casserole-i|Gyuvetch (ragoût bulgare au four) I
+grits-with-cheese|Grits au fromage (bouillie de maïs)
+grotten-hans-steamed-sweet-bread|Großer Hans (pudding vapeur allemand)
+haggis|Haggis (panse de brebis farcie)
+ham-sauce-modern|Sauce au jambon (version moderne)
+ham-sauce-historic|Sauce au jambon (recette ancienne)
+gunkanmaki-topped-oval-sushi|Gunkanmaki (sushi ovale garni)
+hallaca-venezuelan-stuffed-corn-dough|Hallaca (pâte de maïs farcie vénézuélienne)
+ground-tofu|Tofu émietté
+hamburger-skillet-dinner|Poêlée de bœuf haché et de pâtes
+hamburger-deluxe|Hamburger de luxe
+hake-in-herby-breadcrumbs|Merlu pané aux herbes
+hamburger-fried-rice|Riz sauté au bœuf haché
+grilled-salmon-with-mango-salsa|Saumon grillé, salsa de mangue
+grilled-sliders|Mini-burgers grillés
+grilled-radicchio-with-bacon-dressing|Trévise grillée, sauce au bacon
+halibut-cheek-stir-fry|Joues de flétan sautées
+hamburger-stoup|Soupe épaisse au bœuf haché
+habichuela-con-dulce-dominican-sweet-beans|Habichuelas con dulce (dessert dominicain aux haricots)
+halva-wheat-based|Halva (à base de blé)
+guacamole-chile-free|Guacamole sans piment
+guacamole-chile-and-herb-free|Guacamole sans piment ni herbes
+hard-tack|Hard tack (biscuit de mer)
+hobo-burgers|Burgers en papillote au feu de camp
+hermits|Hermits (biscuits aux raisins et aux épices)
+hash-browns|Galettes de pommes de terre râpées (hash browns)
+hasude-albanian-cornstarch-pudding|Hasude (pudding albanais à l'amidon de maïs)
+herb-bubble-bread|Pain à partager aux herbes
+holiday-cake-spiced-fruitcake-loaf|Cake de fêtes aux fruits et aux épices
+hazelnut-torte|Gâteau aux noisettes
+hogao-colombian-scallion-tomato-sauce|Hogao (sauce colombienne à la tomate et aux oignons verts)
+hashbrown-casserole|Gratin de pommes de terre râpées
+hickory-maple-glazed-wings|Ailes de poulet laquées à l'érable, fumées au hickory
+herb-grilled-snapper|Vivaneau grillé aux herbes
+herb-grilled-strip-steaks|Faux-filets grillés aux herbes
+hickory-bbq-pork-loin|Longe de porc barbecue au hickory
+hickory-smoked-chicken-breasts|Blancs de poulet fumés au hickory
+hickory-bbq-rub|Mélange d'épices barbecue au hickory
+holiday-pork-loin|Longe de porc de fête
+hickory-bbq-chicken-wings|Ailes de poulet barbecue au hickory
+hazelnut-cream-soda|Soda crémeux à la noisette
+hilda-rolls|Petits pains d'Hilda
+herrencreme-german-custard-dessert|Herrencreme (crème vanille allemande au rhum et au chocolat)
+hlib-tmer-algerian-date-milk|Hlib tmer (lait aux dattes algérien)
+hanjin-ligidi-nigerian-lollipops|Hanjin ligidi (sucettes nigérianes)
+hartshorne-cream-sauce-for-a-hare|Sauce à la crème pour lièvre (Hartshorne)
+hartshorne-catsup-for-sea-stores|Ketchup de conserve pour la mer (Hartshorne)
+hartshorne-catsup-for-sea-stores-ii|Ketchup de conserve pour la mer II (Hartshorne)
+harissa-bil-djaj-libyan-chicken-harissa|Harissa bil djaj (blé et poulet libyens)
+hamli-ethiopian-spinach-stew|Hamli (ragoût d'épinards éthiopien)
+hazelnut-and-black-raspberry-panna-cotta|Panna cotta aux noisettes et aux framboises noires
+high-protein-pancakes|Pancakes riches en protéines
+homemade-peanut-butter|Beurre de cacahuète maison
+hominy-grits|Grits (bouillie de maïs)
+homemade-tempeh|Tempeh maison
+homemade-wheat-tortillas|Tortillas de blé maison
+homemade-applesauce|Compote de pommes maison
+homemade-corned-beef|Corned-beef maison
+honey-gingerbread-cookies|Biscuits au miel et au pain d'épices
+holzknechtnocken-austrian-boiled-dumplings|Holzknechtnocken (quenelles des bûcherons autrichiens)
+homemade-phyllo-dough|Pâte filo maison
+honey-bbq-hot-wings|Ailes de poulet, sauce barbecue au miel
+honey-lime-pork-loin|Longe de porc au miel et au citron vert
+homemade-pancake-mix|Préparation maison pour pancakes
+honey-apple-marinade|Marinade à la pomme et au miel
+holzknechtnocken-with-strawberry-curd-au-gratin|Holzknechtnocken gratinés (quenelles autrichiennes), crème de fraises
+homemade-hominy|Hominy maison (maïs traité à la chaux)
+honey-mug-cake|Mug cake au miel
+homemade-yellow-cake-mix|Préparation maison pour gâteau jaune
+home-fries|Pommes de terre sautées à l'américaine
+hummus-i|Houmous I
+hummus-greek|Houmous à la grecque
+hummus-iii|Houmous III
+hummus-with-sprouted-chickpea|Houmous aux pois chiches germés
+hot-sauce-homemade|Sauce pimentée maison
+hot-fudge-sauce|Sauce chaude au chocolat
+hot-and-sour-soup|Soupe aigre-piquante
+honey-taffy|Caramels étirés au miel
+idli-steamed-rice-and-black-gram-bread|Idli (petits pains indiens vapeur au riz et aux lentilles)
+idiyappam-south-indian-rice-noodles|Idiyappam (nouilles de riz de l'Inde du Sud)
+hot-water-crust-pastry|Pâte à pâté en croûte (à l'eau chaude)
+huevos-rancheros|Huevos rancheros (œufs à la sauce tomate pimentée)
+hot-chocolate-with-cayenne|Chocolat chaud au piment de Cayenne
+hoppin-john|Hoppin' John (haricots à œil noir et riz)
+hopping-john-with-pinto-or-great-northern-beans|Hopping John aux haricots pinto ou blancs
+hot-peach-drink|Boisson chaude à la pêche
+hutspot-dutch-mashed-vegetables|Hutspot (purée hollandaise de légumes)
+hush-puppies|Hush puppies (beignets de maïs)
+hyderabadi-fried-bread-with-syrup-and-nuts-double-ka-meetha|Double ka meetha (pain frit au sirop et aux noix d'Hyderabad)
+hot-and-spicy-dip|Sauce apéritive piquante
+hongshao-rou-red-braised-pork-belly|Hongshao rou (poitrine de porc braisée à la sauce soja)
+hyderabadi-haleem-ground-meat-and-wheat|Haleem d'Hyderabad (viande et blé mijotés)
+hot-cross-bun|Hot cross buns (brioches de Pâques)
+hot-wing-dip|Sauce apéritive façon ailes de poulet piquantes
+honey-teriyaki-spareribs|Travers de porc teriyaki au miel
+ice-cream-sandwich|Sandwichs glacés
+igbouh-ahi-nigerian-roasted-bambara-nuts|Igbouh ahi (pois bambara grillés nigérians)
+ibihaza-n-ubwoko-rwandan-beans-with-mushroom|Ibihaza n'ubwoko (haricots rwandais aux champignons)
+ifisashi-n-ubwoko-rwandan-peanut-spinach-stew-with-mushroom|Ifisashi n'ubwoko (ragoût rwandais d'épinards, arachides et champignons)
+ibisuba-rwandan-bean-salad|Ibisuba (salade de haricots rwandaise)
+ifinkubala-zambian-fried-caterpillars|Ifinkubala (chenilles frites zambiennes)
+hypotonic-sports-drink|Boisson hypotonique pour le sport
+indian-beans|Haricots à l'indienne
+injera-ethiopian-teff-flatbread|Injera (galette éthiopienne de teff)
+imitation-cheese-vegan|Faux fromage végétalien
+irish-soda-bread|Pain irlandais au bicarbonate
+indulgent-chocolate-torte|Gâteau fondant au chocolat
+indian-pudding|Indian pudding (dessert américain au maïs et à la mélasse)
+italian-marinated-chicken|Poulet mariné à l'italienne
+italian-dressing-i|Vinaigrette italienne I
+island-salsa-salad|Salade salsa des îles
+irish-fruit-cake|Cake irlandais aux fruits
+imitation-caramel-sauce-vegan|Faux caramel végétalien
+indian-chai|Masala chaï (thé indien épicé au lait)
+italian-braised-shortribs|Plat de côtes braisé à l'italienne
+irish-pastie|Pastie irlandais (galette de porc frite)
+indian-baked-yoghurt-with-saffron-and-cardamom|Yaourt indien au four, safran et cardamome
+indian-mango-chilli-powder-and-cumin-condiment-chhundo|Chhundo (condiment indien à la mangue, piment et cumin)
+irish-potatoes|Irish potatoes (bonbons à la noix de coco de Philadelphie)
+instant-pot-beans|Haricots à l'autocuiseur électrique
+iresi-eyin-yoruba-palm-oil-native-rice|Iresi eyin (riz yoruba à l'huile de palme)
+irio-kenyan-mashed-potatoes-with-veggies|Irio (purée kényane de pommes de terre et légumes)
+inguday-tibs-ethiopian-mushroom-stir-fry|Inguday tibs (champignons sautés éthiopiens)
+inswa-zambian-fried-flying-ants|Inswa (termites ailés frits de Zambie)
+indian-moong-dal|Dal de haricots mungo
+jamaican-jerk-spice-i|Mélange d'épices jerk jamaïcain I
+jam-recipe|Confiture maison
+japanese-pickled-plums-umeboshi|Umeboshi (prunes japonaises salées)
+jerk-lobster|Homard aux épices jerk
+jamaican-chicken-fingers-with-honey-mustard-sauce|Aiguillettes de poulet à la jamaïcaine, sauce miel-moutarde
+jamaican-patty|Patty jamaïcain (chausson épicé)
+italian-soup-with-poultry-quenelles|Soupe italienne aux quenelles de volaille
+jersey-breakfast-dog|Hot-dog du petit-déjeuner du New Jersey
+kaiserschmarrn-austrian-shredded-pancake|Kaiserschmarrn (crêpe épaisse autrichienne en morceaux)
+jalapeno-glazed-seared-salmon|Saumon poêlé laqué au jalapeño
+jalapeno-sausage-and-bacon-appetizers-atomic-buffalo-turds|Bouchées de jalapeño, saucisse et bacon
+kaju-barfi-indian-cashew-milk-confection|Kaju barfi (confiserie indienne à la noix de cajou)
+jamaican-curry-chicken-with-bullga|Poulet au curry jamaïcain et gâteaux bulla
+jamaican-banana-fritters|Beignets de banane jamaïcains
+jal-jeera-cumin-mango-lemonade|Jal-jeera (boisson indienne au cumin et à la mangue)
+jamaican-rice-and-peas|Rice and peas (riz aux haricots jamaïcain)
+jambons|Jambons (feuilletés irlandais jambon-fromage)
+jigarthanda-milk|Jigarthanda (boisson indienne au lait)
+italian-american-spaghetti-alla-puttanesca|Spaghetti alla puttanesca à l'italo-américaine
+julia-child-s-boeuf-bourguignon|Bœuf bourguignon de Julia Child
+jamaican-sorrel-soda|Soda jamaïcain à l'hibiscus
+kachumbari|Kachumbari (salade kényane de tomates et d'oignons)
+keralan-vegetable-stew|Ragoût de légumes du Kerala au lait de coco
+kashmiri-pulao|Pulao du Cachemire (riz aux fruits secs)
+kal-kals-sweet-curled-fritters|Kal kals (petits beignets sucrés enroulés)
+kashkaval-pane-bulgarian-fried-cheese|Kashkaval pané (fromage frit bulgare)
+karelian-pasties-karjalanpiirakat|Karjalanpiirakat (tourtes caréliennes au riz)
+khatti-dal-spiced-tamarind-pigeon-peas|Khatti dal (pois d'Angole au tamarin)
+khao-pad-gai-thai-chicken-fried-rice|Khao pad gai (riz sauté thaï au poulet)
+key-lime-meringue-pie|Tarte meringuée au citron vert
+khandvi-rolled-chickpea-noodles|Khandvi (rouleaux indiens à la farine de pois chiches)
+kasnocken-austrian-cheese-dumplings|Kasnocken (spätzle autrichiens au fromage)
+kesari-south-indian-semolina-pudding|Kesari (dessert indien à la semoule)
+khus-khus-halwa|Halwa aux graines de pavot
+khaman-dhokla-steamed-gram-bread|Khaman dhokla (gâteau salé vapeur aux pois chiches)
+kerala-pachadi-coconut-mango-condiment|Pachadi du Kerala (condiment coco et mangue)
+khanom-tian-thai-coconut-rice-dumplings|Khanom tian (bouchées thaïes de riz gluant à la noix de coco)
+khanom-mo-keang-thai-custard|Khanom mo kaeng (flan thaï à la noix de coco)
+khanom-salim-sweet-mung-bean-threads-with-coconut-syrup|Khanom salim (vermicelles de mungo sucrés, sirop de coco)
+kanom-piak-poon-thai-coconut-and-pandan-pudding|Kanom piak poon (flan thaï coco et pandan)
+khao-pad-thai-fried-rice|Khao pad (riz sauté thaï)
+key-wat-ethiopian-red-stew|Key wat (ragoût rouge éthiopien)
+katogo-ugandan-mixed-breakfast-vegetables|Katogo (petit-déjeuner ougandais aux légumes)
+kek-batik-malaysian-tiffin|Kek batik (gâteau malaisien aux biscuits, sans cuisson)
+kendal-mint-cake|Kendal mint cake (confiserie à la menthe)
+kovaim-hungarian-cheese-dumplings|Boulettes hongroises au fromage
+koeksisters-fried-braided-pastry-in-syrup|Koeksisters (beignets tressés au sirop)
+kyopulo-eggplant-with-peppers-and-tomatoes|Kyopoulou (purée bulgare d'aubergines, poivrons et tomates)
+krummelpap-south-african-maize-porridge|Krummelpap (semoule de maïs sud-africaine)
+kung-pao-chicken|Poulet kung pao
+killer-queso-dip|Sauce au fromage « mortelle »
+kurma-trinidadian-fried-dough-in-syrup|Kurma (beignets sucrés de Trinité)
+knoephla-small-flour-dumplings|Knoephla (petites boulettes de pâte)
+korean-shortribs|Plat de côtes à la coréenne
+klepon-indonesian-sweet-boiled-rice-cake|Klepon (boules de riz indonésiennes au sucre de palme)
+kyselo-czech-sourdough-mushroom-soup|Kyselo (soupe tchèque au levain et aux champignons)
+kubaneh-yemenite-pull-apart-bread|Kubaneh (pain yéménite à partager)
+koesisters-with-coconut|Koesisters à la noix de coco (beignets du Cap)
+kuwese-u-logo-nigerian-fried-cassava|Kuwese u logo (manioc frit nigérian)
+kwacoco-cameroonian-steamed-taro-bundles|Kwacoco (taro vapeur en feuilles, Cameroun)
+kunun-tamba-finger-millet-porridge|Kunun tamba (bouillie d'éleusine)
+la-boule-steamed-millet-bread|La boule (pâte de mil)
+kuih-seri-muka-malaysian-sticky-rice-with-pandan-custard|Kuih seri muka (riz gluant malaisien et flan au pandan)
+kuih-bakul-malaysian-sweet-browned-rice-cake|Kuih bakul (gâteau malaisien de riz gluant caramélisé)
+kuih-makmur-malaysian-peanut-cookies|Kuih makmur (biscuits malaisiens aux cacahuètes)
+kuli-kuli|Kuli-kuli (biscuits à l'arachide)
+kokoro-nigerian-cornmeal-snacks|Kokoro (bâtonnets de maïs nigérians)
+koko-da-kosai-fermented-corn-porridge-and-bean-fritters|Koko da kosai (bouillie de maïs fermenté et beignets de haricots)
+kunun-aduwa-nigerian-tiger-nut-milk|Kunun aduwa (lait de souchet nigérian)
+lancashire-corned-beef-hash|Hachis de corned-beef du Lancashire
+lancashire-hotpot|Lancashire hotpot (ragoût d'agneau aux pommes de terre)
+lamington|Lamingtons (génoise au chocolat et à la noix de coco)
+latte-di-suocera-lemon-cream-liqueur|Latte di suocera (liqueur à la crème de citron)
+lady-finger-cookies-savoiardi|Biscuits à la cuillère
+lapis-legit-many-layered-spiced-cake|Lapis legit (mille-couches indonésien aux épices)
+lemon-impossible-pie|Tarte au citron « impossible » (la croûte se forme seule)
+lemon-custard-pastry-cups-pastel-de-nada|Pastéis de nata au citron (tartelettes à la crème)
+lemon-chicken-pasta|Pâtes au poulet et au citron
+latino-scramble|Œufs brouillés à la mexicaine
+lemon-pickle-i|Citrons marinés à l'indienne I
+lemon-pickle-ii|Citrons marinés à l'indienne II
+lemon-italian-ice|Granité italien au citron
+lamb-and-okra-stew-khoresht-bamiye|Khoresht bamiye (ragoût d'agneau aux gombos)
+lady-arundel-s-manchet|Manchet de Lady Arundel (pain ancien)
+lancashire-parkin|Parkin du Lancashire (gâteau à l'avoine et au gingembre)
+leaf-masala|Masala aux feuilles vertes
+leaf-masala-curry|Curry au masala de feuilles
+lahoh-spongy-flatbread-i|Lahoh (galette alvéolée) I
+leben-middle-eastern-sour-milk|Leben (lait fermenté du Moyen-Orient)
+lamb-kofta|Kofta d'agneau (brochettes de viande hachée)
+lentil-rice-loaf|Pain de lentilles et de riz
+lomo-saltado-peruvian-steak-stir-fry|Lomo saltado (bœuf sauté péruvien)
+leong-s-cashew-chicken|Poulet aux noix de cajou de Leong
+lobster-thermidor|Homard Thermidor
+lime-and-mascarpone-cheesecake|Cheesecake au mascarpone et au citron vert
+lemon-sharbat|Sharbat au citron (boisson orientale)
+lolly-cake|Lolly cake (gâteau néo-zélandais aux bonbons)
+lo-mein|Lo mein (nouilles sautées)
+lemon-sponge|Pudding léger au citron
+lemon-rosemary-pork-tenderloin|Filet mignon de porc au citron et au romarin
+linguine-primavera-mediterranean|Linguine primavera à la méditerranéenne
+loco-moco-rice-with-egg-and-hamburger|Loco moco (riz, steak haché et œuf)
+liver-kebabs|Brochettes de foie
+liver-and-onions|Foie aux oignons
+lemonade-extra-sour|Citronnade très acide
+lemonade|Citronnade
+liberian-chicken-gravy|Poulet en sauce libérien
+liberian-country-beans-torborgee|Torborgee (haricots à la libérienne)
+liberian-palm-oil-stew|Ragoût libérien à l'huile de palme
+liberian-fried-fish|Poisson frit à la libérienne
+liberian-fried-plantains-with-beans|Bananes plantains frites aux haricots à la libérienne
+liberian-collard-greens-stew|Ragoût libérien de chou cavalier
+liberian-fried-sweet-potato-puffs|Beignets de patate douce libériens
+liberian-eggplant-stew|Ragoût d'aubergines libérien
+lemon-lime-soda-i|Soda citron et citron vert I
+lemon-lime-soda-ii|Soda citron et citron vert II
+macaroni-and-cheese-vegan|Macaronis au fromage (végétalien)
+louis-dressing|Sauce Louis
+low-country-shrimp-and-grits|Shrimp and grits (crevettes et bouillie de maïs)
+maklubi-rice-with-meat-and-vegetables|Maklouba (riz renversé, viande et légumes)
+macaroni-and-cheese-baked|Macaronis au fromage au four
+makizushi-maki-roll|Makizushi (maki)
+luciabullar-scandinavian-saffron-buns|Luciabullar (brioches scandinaves au safran)
+long-island-roast-duckling|Caneton rôti de Long Island
+macho-nachos|Nachos géants
+langos-hungarian-fried-flatbread|Lángos (pain frit hongrois)
+makki-di-roti-indian-cornmeal-flatbread|Makki di roti (galette indienne de maïs)
+machacado-con-huevo-eggs-with-shredded-beef|Machacado con huevo (œufs brouillés au bœuf séché)
+magic-brownies|Brownies magiques
+maitorieska-finnish-barley-flatbread|Maitorieska (pain plat finlandais à l'orge)
+london-fog|London fog (thé Earl Grey au lait vanillé)
+lumberjacks|Lumberjacks (biscuits à la mélasse et au gingembre)
+macaroni-pie|Gratin de macaronis antillais
+london-broil|London broil (steak mariné grillé, tranché fin)
+long-island-iced-tea|Long Island iced tea (cocktail alcoolisé)
+macaroni-and-cheese-microwaved|Macaronis au fromage au micro-ondes
+macaroni-and-cheese-i|Macaronis au fromage I
+macaroni-and-cheese-ii|Macaronis au fromage II
+long-island-roast-duckling-with-citrus|Caneton rôti de Long Island aux agrumes
+m-semen-layered-algerian-flatbread|Msemen (galette feuilletée algérienne)
+lumanda-zambian-okra-stew|Lumanda (ragoût zambien aux gombos)
+luwombo-ugandan-steamed-meat-and-vegetables|Luwombo (viande et légumes vapeur ougandais)
+lumpiang-shanghai-filipino-pork-spring-rolls|Lumpiang Shanghai (nems philippins au porc)
+marshmallow-rice-squares-i|Carrés de riz soufflé à la guimauve I
+marshmallow-rice-squares-ii|Carrés de riz soufflé à la guimauve II
+mandarin-orange-cake|Gâteau aux mandarines
+mango-atchar|Achard de mangue
+marsala-chicken-scallopini|Escalopes de poulet au marsala
+maple-beans|Haricots au sirop d'érable
+mashed-plantains-and-pork-rinds-mofongo|Mofongo (bananes plantains écrasées et couenne de porc)
+marinated-cucumbers-and-onions|Concombres et oignons marinés
+marinated-mackerel|Maquereau mariné
+maple-syrup-planked-salmon|Saumon au sirop d'érable grillé sur planche
+maple-glazed-bbq-ribs|Travers de porc laqués au sirop d'érable
+mascarpone-glazed-strawberries|Fraises nappées de mascarpone
+mascarpone-mac-n-cheese|Macaronis au mascarpone
+maple-barbecue-baby-back-ribs|Travers de porc barbecue au sirop d'érable
+maple-planked-chicken-breasts|Blancs de poulet grillés sur planche d'érable
+maple-glazed-chicken-breasts|Blancs de poulet laqués au sirop d'érable
+margarita-grilled-chicken|Poulet grillé façon margarita
+mashed-sweet-potatoes|Purée de patates douces
+manhattan-clam-chowder-i|Soupe de palourdes de Manhattan I
+mashed-potatoes|Purée de pommes de terre
+marzipan-cake|Gâteau à la pâte d'amande
+marly-sponge|Biscuit meringué aux amandes Marly
+maple-cream|Crème d'érable à tartiner
+maple-butter-tart|Tarte au beurre et au sirop d'érable
+mead|Hydromel
+matar-paneer|Matar paneer (petits pois et fromage indien)
+meat-and-shrimp-potstickers|Raviolis grillés au porc et aux crevettes
+menudo-mexican-tripe-and-hominy-soup|Menudo (soupe mexicaine de tripes et de maïs)
+medu-vada-south-indian-savory-lentil-donut|Medu vada (beignets salés de lentilles, Inde du Sud)
+mazorca-desgranada-colombian-beef-salad|Mazorca desgranada (maïs égrené au bœuf, Colombie)
+meat-and-potatoes-in-broth-niku-jaga|Nikujaga (viande et pommes de terre à la japonaise)
+meat-ravioli-filling|Farce à la viande pour raviolis
+meringata-cream-filled-meringue-gateaux|Meringata (meringue fourrée à la crème)
+meatless-sloppy-joes|Sloppy joes sans viande (sandwichs chauds en sauce)
+matzah-lasagne|Lasagnes à la matza
+memphis-style-bbq-ribs|Travers de porc barbecue à la Memphis
+meatloaf-dinner|Pain de viande et ses légumes
+mesquite-bbq-burger|Burger barbecue au mesquite
+mesquite-bbq-salmon|Saumon barbecue au mesquite
+meat-and-rice-stuffed-bell-peppers|Poivrons farcis à la viande et au riz
+mato-de-pedralbes-spanish-maize-custard|Mató de Pedralbes (crème catalane au maïs)
+mazagran-algerian-iced-coffee|Mazagran (café glacé algérien)
+masyaura-curry|Curry de masyaura (boulettes de légumes népalaises)
+meringata-with-ginger-and-cream|Meringue au gingembre et à la crème
+matoke-and-beef-stew|Matoke et ragoût de bœuf (bananes vertes ougandaises)
+mbahal-gambian-fish-and-okra|Mbahal (riz gambien au poisson et au gombo)
+mbatata-a-matenda-malawian-cassava-fritters|Mbatata a matenda (beignets malawites)
+meat-and-sausage-ragu-with-pasta|Pâtes au ragù de viande et de saucisse
+mincemeat-tart|Tarte au mincemeat (fruits secs et épices)
+minestrone-alla-capucina|Minestrone à la capucine
+minestrone-alla-casalinga|Minestrone maison
+milk-toast-i|Milk toast I (pain grillé au lait chaud)
+milk-toast-ii|Milk toast II (pain grillé au lait chaud)
+microwave-peanut-brittle|Nougatine de cacahuètes au micro-ondes
+peanut-brittle|Nougatine de cacahuètes
+mexican-tomato-soup|Soupe de tomates mexicaine
+mirliton-casserole|Gratin de chayotes
+mincemeat|Mincemeat (garniture de fruits secs aux épices)
+mexican-chocolate-cake-with-mocha-buttercream|Gâteau mexicain au chocolat, crème au beurre moka
+microwaved-scrambled-egg|Œuf brouillé au micro-ondes
+mexican-tequila-marinade|Marinade mexicaine à la tequila
+mexican-ribs|Travers de porc à la mexicaine
+microwave-applesauce|Compote de pommes au micro-ondes
+microwave-salmon-in-a-parchment-envelope|Saumon en papillote au micro-ondes
+middle-eastern-lamb-kabobs|Brochettes d'agneau du Moyen-Orient
+mesquite-chicken-wraps|Wraps au poulet grillé au mesquite
+microwave-1-2-3-cake|Gâteau 1-2-3 au micro-ondes
+mishti-doi-bengali-sweetened-yogurt|Mishti doi (yaourt sucré bengali)
+mince-pie-with-meat-i|Mince pie à la viande I (viande, fruits secs et épices)
+mince-pie-tartlets-with-pork|Tartelettes au porc et aux fruits secs
+mishkaki-east-african-meat-skewers|Mishkaki (brochettes d'Afrique de l'Est)
+molasses-taffy|Caramels étirés à la mélasse
+mock-hollandaise-sauce-i|Fausse sauce hollandaise I
+mock-hollandaise-sauce-ii|Fausse sauce hollandaise II
+mock-bearnaise-sauce|Fausse sauce béarnaise
+mpt-mozzarella-pasta-with-tomato-and-basil|Pâtes à la mozzarella, tomate et basilic
+molasses-cookies|Biscuits à la mélasse
+mocha-icing|Glaçage au moka
+monkey-butter|Monkey butter (confiture banane, ananas et coco)
+mozzarella-tuna-melts|Toasts gratinés au thon et à la mozzarella
+monkey-bread-i|Monkey bread I (brioche caramélisée à partager)
+monkey-bread-ii|Monkey bread II (brioche caramélisée à partager)
+mocha-delight|Délice au moka
+mocha-buttercream|Crème au beurre au moka
+mixed-pickled-vegetables-acar-campur|Acar campur (légumes marinés indonésiens)
+moin-moin-nigerian-bean-pudding|Moin moin (petits flans salés nigérians aux haricots)
+monte-cristo-sandwich|Sandwich Monte Cristo (croque au jambon trempé dans l'œuf)
+montreal-steak-seasoning|Épices à steak de Montréal
+molasses-glazed-pork-chops|Côtes de porc laquées à la mélasse
+monterey-jack-chicken-breasts|Blancs de poulet au fromage Monterey Jack
+mofletta-maghrebi-pancake|Mofletta (crêpe maghrébine)
+miyan-karkashi-nigerian-sesame-leaf-soup|Miyan karkashi (soupe nigériane aux feuilles de sésame)
+molokhia-egyptian-jute-mallow-soup|Molokhia (soupe égyptienne de corète)
+miyan-shuwaka-hausa-bitter-leaf-soup|Miyan shuwaka (soupe haoussa aux feuilles amères)
+miyan-taushe-hausa-pumpkin-soup|Miyan taushe (soupe haoussa à la courge)
+misro-indonesian-palm-sugar-cassava-fritters|Misro (beignets indonésiens de manioc au sucre de palme)
+mmong-ikong-water-leaf-soup|Mmong ikong (soupe nigériane de feuilles vertes)
+mussels-in-onion-and-butter-sauce-moules-mariniere|Moules marinière
+mussels-with-potatoes|Moules aux pommes de terre
+mushy-peas|Mushy peas (purée de pois à l'anglaise)
+new-england-potato-salad|Salade de pommes de terre de Nouvelle-Angleterre
+neapolitan-soup|Soupe napolitaine
+neapolitan-sauce|Sauce napolitaine
+neapolitan-anchovy-sauce|Sauce napolitaine aux anchois
+new-orleans-style-chicken-wing-dipping-sauce|Sauce pour ailes de poulet à la Nouvelle-Orléans
+muc-nhoi-thit-vietnamese-stuffed-squid|Mực nhồi thịt (calamars farcis vietnamiens)
+nanaimo-bars-i|Barres Nanaimo (chocolat, crème et noix de coco)
+mustard-dip|Sauce à la moutarde pour tremper
+nesquik-a-la-cafe|Boisson chaude au Nesquik façon café
+murghi-korma-chicken-korma|Murgh korma (poulet korma)
+muskrat-soup|Soupe de rat musqué
+natto-japanese-fermented-soybeans|Nattō (graines de soja fermentées)
+nam-phrik-ong-thai-pork-and-tomato-dip|Nam phrik ong (sauce thaïe au porc et à la tomate)
+murgh-musallam-indian-stewed-spiced-chicken|Murgh musallam (poulet entier épicé à l'indienne)
+native-jollof-rice|Riz jollof « native » (à l'huile de palme)
+native-jollof-spaghetti|Spaghetti jollof « native » (à l'huile de palme)
+mzembe-u-mgban-roasted-african-pear|Mzembe u mgban (safous grillés)
+mustard-and-curry-leaf-lassi|Lassi à la moutarde et aux feuilles de curry
+naan-yeasted|Naan (à la levure)
+mulling-spice-with-anise|Épices à vin chaud à l'anis
+mushroom-bao-buns|Baos aux champignons
+mutura|Mutura (boudin kényan)
+mukimo|Mukimo (purée kényane de pommes de terre, maïs et petits pois)
+new-york-cheesecake|Cheesecake new-yorkais
+nibbles|Mélange apéritif croquant
+nigerian-puff-puff|Puff puff (beignets nigérians)
+nigerian-noodles|Nouilles à la nigériane
+nigerian-bean-porridge|Bouillie de haricots nigériane
+nigerian-egg-roll|Egg rolls nigérians (œufs en beignet)
+nigerian-custard|Crème nigériane (custard)
+nigerian-fried-yam|Igname frite à la nigériane
+nigerian-fried-cheese-curds-wara|Wara (fromage frit nigérian)
+nigerian-corned-beef-sauce|Sauce nigériane au corned-beef
+nigerian-caramelized-coconut|Noix de coco caramélisée à la nigériane
+nigerian-tea-hot-chocolate|« Thé » nigérian (chocolat chaud)
+nigerian-palm-oil-boiled-yam-ji-mmanu|Ji mmanu (igname bouillie à l'huile de palme)
+nigerian-coleslaw|Coleslaw nigérian (salade de chou)
+nigerian-roasted-yam|Igname grillée à la nigériane
+nigerian-egg-stew|Ragoût d'œufs nigérian
+nigerian-pito|Pito (bière de sorgho nigériane)
+nigerian-sardine-bread|Pain aux sardines nigérian
+nigerian-tiger-nut-milk-kunun-aya|Kunun aya (lait de souchet nigérian)
+nigerian-oatmeal|Porridge d'avoine nigérian
+nigerian-fried-noodles|Nouilles sautées nigérianes
+nigerian-cheesy-sausage-masa|Masa nigérians à la saucisse et au fromage
+nigerian-cocoyam-chips|Chips de taro nigérianes
+nigerian-peppered-turkey-wings|Ailes de dinde pimentées à la nigériane
+nigerian-egg-pepper-soup|Soupe pimentée aux œufs à la nigériane
+nigerian-eggplant-fufu|Fufu d'aubergine nigérian
+new-world-affogato|Affogato du Nouveau Monde
+nigerian-ewa-agoyin|Ewa agoyin (purée de haricots nigériane et sa sauce)
+nigerian-miyan-giyada|Miyan gyada (soupe d'arachide nigériane)
+nigerian-pancakes|Crêpes nigérianes
+nigerian-okra-and-stew-soup|Soupe de gombos et ragoût nigérians
+not-quite-eggs-benedict|Œufs presque Bénédicte
+oatmeal-banana-waffle|Gaufres à l'avoine et à la banane
+north-staffordshire-oatcakes|Galettes d'avoine du North Staffordshire
+nut-roast|Rôti végétarien aux noix
+nuked-nachos|Nachos au micro-ondes
+
+nutty-brownie-bars|Barres de brownie aux noix
+oaties|Biscuits à l'avoine
+oat-bran-cereal|Céréales de son d'avoine
+no-bake-matsa-cake|Gâteau de matza sans cuisson
+north-carolina-style-bbq-ribs|Travers de porc barbecue de Caroline du Nord
+north-carolina-style-bbq-chicken|Poulet barbecue de Caroline du Nord
+nutella-crepes|Crêpes au Nutella
+nilagang-baka-boiled-beef-and-vegetables-in-broth|Nilagang baka (pot-au-feu philippin)
+nkwobi-nigerian-spicy-cow-foot|Nkwobi (pied de bœuf épicé nigérian)
+nigerian-tomato-omelette|Omelette à la tomate nigériane
+nigerian-wheat-swallow|Pâte de blé nigériane
+nigerian-toasted-groundnuts|Cacahuètes grillées à la nigériane
+nigerian-wheatbread-toast|Toast de pain complet à la nigériane
+nigerian-yam-and-potato-porridge|Bouillie nigériane d'igname et de pommes de terre
+nni-ede-nigerian-pounded-cocoyam|Nni ede (taro pilé nigérian)
+oat-fufu|Fufu d'avoine
+nkhwani-wa-ndiwo-malawian-vegetable-fritters|Nkhwani wa ndiwo (beignets de légumes malawites)
+onigiri|Onigiri (boulettes de riz japonaises)
+orange-sherbet-smoothie|Smoothie au sorbet à l'orange
+oat-rice|Riz cuit au lait d'avoine
+orange-chocolate-chip-muffins|Muffins à l'orange et aux pépites de chocolat
+orange-julius|Orange Julius (boisson mousseuse à l'orange)
+orange-glazed-sweet-potatoes|Patates douces glacées à l'orange
+onion-dip|Sauce apéritive à l'oignon
+one-cup-chai|Chaï pour une tasse
+original-texas-style-chili|Chili à la texane (recette d'origine)
+olive-ascolane-stuffed-fried-olives|Olive all'ascolana (olives farcies et frites)
+orange-lemon-lime-soda-float|Soda à l'orange et au citron vert, boule de glace
+onion-rings|Rondelles d'oignon frites (onion rings)
+orange-soda-i|Soda à l'orange I
+oatmeal-stout-brownies|Brownies à la bière stout et à l'avoine
+okpa-boiled-bambara-bean-pudding|Okpa (pudding nigérian de pois bambara)
+ogolale-mashed-yam-and-plantain|Ogolale (purée d'igname et de banane plantain)
+okra-plantain-porridge|Bouillie de banane plantain et gombos
+oreo-milkshake|Milk-shake aux Oreo
+okpo-ogede-plantain-moi-moi|Okpo ogede (moi moi de banane plantain)
+omu-tuo-ghanian-mashed-rice|Omo tuo (boules de riz ghanéennes)
+omo-tuo|Omo tuo (boules de riz)
+obuwunga-ugandan-traditional-bread|Obuwunga (pâte de maïs ougandaise)
+ofada-stew|Ragoût ofada (sauce pimentée nigériane)
+pan-fried-ravioli|Raviolis poêlés
+pancakes-vegan|Pancakes (végétaliens)
+pancetta-fusilli-with-herb-shallot-cream|Fusilli à la pancetta, crème d'échalote aux herbes
+pabellon-criollo-venezuelan-rice-and-beans-with-steak|Pabellón criollo (bœuf, riz et haricots noirs, Venezuela)
+pan-fried-beef-steak|Steak de bœuf poêlé
+papadam-black-gram-flatbread|Papadum (galette croustillante aux lentilles noires)
+pancakes-north-american|Pancakes américains
+ozark-pudding|Pudding des Ozarks
+pain-au-levain-naturel|Pain au levain naturel
+pan-seared-scallops-with-cayenne-chocolate-sauce|Saint-Jacques poêlées, sauce chocolat au piment
+pan-seared-pork-chops|Côtes de porc poêlées
+pan-seared-duck-breast-with-cabernet-reduction|Magret de canard poêlé, réduction de cabernet
+pan-seared-filet-mignon|Filet de bœuf poêlé
+pan-seared-chicken-breast|Blanc de poulet poêlé
+oven-ribs|Travers de porc au four
+paella-de-marisco|Paella aux fruits de mer
+pan-fried-white-brined-cheese-saganaki|Saganaki (fromage grec poêlé)
+panocha-sprouted-wheat-pudding|Panocha (pudding au blé germé)
+pan-fried-shanghai-noodles|Nouilles sautées de Shanghai
+paksiw-na-bangus-milkfish-stewed-in-vinegar|Paksiw na bangus (chanos mijoté au vinaigre)
+orzo-salad|Salade d'orzo
+pasta-marinata|Pâtes marinées
+peanut-butter-cookies|Biscuits au beurre de cacahuète
+paste-for-tarts|Pâte à tarte (recette ancienne)
+pasta-and-bean-soup-pasta-e-fagioli|Pasta e fagioli (soupe de pâtes et haricots)
+pasta-meat-and-cheese-casserole-mostaccioli|Gratin de mostaccioli (pâtes, viande et fromage)
+pasta-casserole-pastitsio|Pastitsio (gratin de pâtes grec)
+pasties|Pasties (chaussons à la viande)
+pastry-for-cornish-pasties|Pâte pour chaussons de Cornouailles
+pastry-dough-recipe|Pâte brisée
+pashofa-chickasaw-pork-and-corn|Pashofa (porc et maïs des Chickasaw)
+peach-strawberry-and-ice-cream-smoothie|Smoothie pêche, fraise et glace
+passover-orange-walnut-cake|Gâteau à l'orange et aux noix pour Pessa'h
+passover-apple-cake|Gâteau aux pommes pour Pessa'h
+passover-carrot-almond-cake|Gâteau aux carottes et aux amandes pour Pessa'h
+passover-hazelnut-chocolate-loaf|Cake aux noisettes et au chocolat pour Pessa'h
+passover-hazelnut-loaf-cake|Cake aux noisettes pour Pessa'h
+parmesan-encrusted-tilapia|Tilapia en croûte de parmesan
+peach-and-tomato-gazpacho|Gazpacho de pêches et de tomates
+peanut-butter-banana-oatmeal|Porridge banane et beurre de cacahuète
+pasta-alla-gricia-pasta-with-guanciale|Pâtes alla gricia (guanciale et pecorino)
+parson-s-sauce-hartshorne|Sauce du pasteur, citron et cornichons (Hartshorne)
+pasta-with-budget-bolognese-sauce|Pâtes à la bolognaise économique
+pickert-german-potato-dumpling|Pickert (galette allemande de pommes de terre)
+peanut-curry-sauce|Sauce curry à la cacahuète
+pezzetti-di-cavallo-italian-horse-and-tomato|Pezzetti di cavallo (viande de cheval à la tomate)
+pho-ga-vietnamese-chicken-noodle-soup|Phở gà (soupe vietnamienne au poulet)
+pho-bo-vietnamese-beef-noodle-soup|Phở bò (soupe vietnamienne au bœuf)
+pennsylvania-pot-pie|Pot pie de Pennsylvanie (ragoût aux pâtes carrées)
+pecan-sweet-potatoes|Patates douces aux noix de pécan
+phulourie-split-pea-fritters|Phulourie (beignets de pois cassés)
+philosopher-s-stew|Ragoût du philosophe
+pease-pudding|Pease pudding (purée de pois cassés)
+pedernales-river-chili|Chili de la rivière Pedernales
+picante-peach-cobbler|Cobbler aux pêches pimenté
+penne-with-hearty-meat-sauce|Penne à la sauce à la viande
+penne-alla-casa-penne-in-creamy-tomato-sauce|Penne à la sauce tomate crémeuse
+peas-supreme|Petits pois à la crème
+percolator-punch|Punch chaud au percolateur
+peanut-chicken-stir-fry|Poulet sauté aux cacahuètes
+philly-cheesesteak|Philly cheesesteak (sandwich au bœuf et au fromage)
+pepper-crusted-chicken|Poulet en croûte de poivre
+pepper-crusted-flank-steak|Bavette en croûte de poivre
+pickled-green-mango-aavakaaya|Aavakaaya (mangue verte marinée pimentée)
+peppercorn-strip-steaks-with-cognac-cream-sauce|Faux-filets au poivre, crème au cognac
+pickled-herring|Harengs marinés
+pepper-soup|Pepper soup (soupe pimentée africaine)
+po-boy|Po' boy (sandwich de Louisiane)
+pineapple-teriyaki|Ananas teriyaki
+pizza-hot-dogs|Hot-dogs façon pizza
+pineapple-tarts|Tartelettes à l'ananas
+pigeon-pea-and-fenugreek-curry-methi-tadka-dal|Methi tadka dal (pois d'Angole au fenugrec)
+pohe-spiced-flattened-rice|Pohe (flocons de riz épicés)
+polish-cauliflower-with-breadcrumbs|Chou-fleur à la polonaise (à la chapelure)
+pineapple-side-dish|Gratin d'ananas au cheddar
+polvorones-spanish-shortbread|Polvorones (sablés espagnols)
+pollo-del-fungo-chicken-with-mushrooms|Poulet aux champignons
+pie-floater|Pie floater (tourte à la viande dans une soupe de pois)
+pimento-cheese-spread-i|Tartinade de fromage au piment doux I
+pimento-cheese-spread-ii|Tartinade de fromage au piment doux II
+ploughman-s-sandwich|Sandwich du laboureur (fromage et pickles)
+ploughman-s-lunch|Ploughman's lunch (assiette froide anglaise)
+pizza-soup|Soupe façon pizza
+pizza-flavored-omelet|Omelette façon pizza
+pineapple-upside-down-cake-i|Gâteau renversé à l'ananas I
+pineapple-upside-down-cake-in-a-skillet|Gâteau renversé à l'ananas à la poêle
+pineapple-fried-rice|Riz sauté à l'ananas
+quick-and-delicious-pineapple-upside-down-cake|Gâteau renversé à l'ananas rapide
+pinon-spanish-stovetop-pot-pie|Piñón (gratin de bananes plantains et viande hachée)
+poached-salmon-with-wild-huckleberries|Saumon poché aux myrtilles sauvages
+ponche-de-creme|Ponche de crème (lait de poule de Trinité)
+pineapple-curry|Curry à l'ananas
+plain-scones|Scones nature
+plain-lassi|Lassi nature
+poisson-braise-ivorian-grilled-fish|Poisson braisé ivoirien
+plain-kefir|Kéfir nature
+pork-stomach-filled-with-meat-and-vegetables-saumagen|Saumagen (estomac de porc farci)
+potato-casserole-rakott-krumpli|Rakott krumpli (gratin hongrois de pommes de terre)
+potato-curry-aloo-masala|Aloo masala (curry de pommes de terre)
+portobello-eggs|Œufs aux champignons portobello
+potato-and-cauliflower-curry-aloo-gobi|Aloo gobi (curry de pommes de terre et chou-fleur)
+pork-aachi|Aachi de porc
+pork-and-lima-skillet|Poêlée de porc aux haricots de Lima
+potato-meat-loaf|Pain de viande aux pommes de terre
+pork-braised-with-garlic-and-onions-of-indonesia-babi-kecap|Babi kecap (porc braisé indonésien à la sauce soja)
+potato-and-sausage-casserole-papa-turmada|Papa turmada (gratin de pommes de terre et saucisses)
+pork-chops-cacciatore|Côtes de porc à la chasseur
+potato-and-garlic-ravioli-filling|Farce pommes de terre et ail pour raviolis
+pork-roast-with-cayenne-apple-glaze|Rôti de porc laqué à la pomme et au piment
+pork-marinade|Marinade pour porc
+popcorn|Pop-corn
+pot-stickers|Raviolis chinois grillés (gyoza, « pot stickers »)
+pot-au-feu-boiled-meat-and-vegetables|Pot-au-feu
+potato-candy-pinwheel|Bonbons roulés pomme de terre et beurre de cacahuète
+potato-gnocchi-with-basil-and-sun-dried-tomatoes|Gnocchis au basilic et aux tomates séchées
+posho-and-beans|Posho et haricots (pâte de maïs ougandaise)
+posho-ugandan-cornmeal-porridge|Posho (pâte de maïs ougandaise)
+pulse-chutney|Chutney aux lentilles
+potatoes-on-the-half-shell|Pommes de terre farcies dans leur peau
+prekmurska-gibanica-slovenian-layered-strudel-cake|Prekmurska gibanica (gâteau feuilleté slovène)
+pretzels-soft|Bretzels moelleux
+pudina-hilsa-bengali-fish-with-mint|Pudina hilsa (poisson bengali à la menthe)
+potato-skins|Peaux de pommes de terre farcies
+pufftaloons|Pufftaloons (petits pains frits australiens)
+puff-pastry-with-nuts-and-whipped-cream-om-ali|Om Ali (feuilleté égyptien au lait et aux noix)
+pulikkachal-tamil-spiced-tamarind-paste|Pulikkachal (pâte de tamarin épicée tamoule)
+pumpkin-bread-ii|Pain à la citrouille II
+pralin|Pralin
+poultry-shake|Assaisonnement à saupoudrer sur la volaille
+prime-rib-seasoning|Assaisonnement pour côte de bœuf
+pouch-roasted-snapper|Vivaneau en papillote
+prime-rib-dinner|Côte de bœuf et ses accompagnements
+pudding-with-coconut-topping-tako|Tako (petits flans thaïs à la crème de coco)
+pounded-yam|Igname pilée
+poundo-yam|Pâte de farine d'igname (poundo yam)
+poundo-potato|Pâte de pommes de terre (poundo)
+potatoes-excaloped|Pommes de terre à la crème gratinées
+potatoes-colcannon|Colcannon (pommes de terre et chou)
+potatoes-fried-whole|Pommes de terre entières frites
+potatoes-roasted-under-meat|Pommes de terre rôties sous la viande
+potato-courgette-and-cavelo-nero-pancakes|Galettes de pommes de terre, courgette et chou noir
+prata|Roti prata (galette feuilletée de Singapour)
+prickly-pear-soda|Soda à la figue de Barbarie
+pumpkin-pie-i|Tarte à la citrouille I
+puri-indian-fried-flatbread|Puri (pain indien frit)
+qabuli-central-asian-rice-pilaf|Qabuli (pilaf d'Asie centrale)
+quinoa-cooked|Quinoa cuit
+pumpkin-substitute|Remplaçant de la purée de citrouille
+quorn-pitta|Pita au Quorn
+queen-of-puddings|Queen of puddings (pudding meringué à la confiture)
+racuszki-polish-pancakes|Racuszki (crêpes épaisses polonaises)
+qarabag-li-mimli-maltese-stuffed-summer-squash|Qarabagħli mimli (courgettes farcies maltaises)
+puttu-steamed-rice-flour-and-coconut|Puttu (farine de riz et coco à la vapeur)
+quick-baked-beef-pasta-dish|Gratin rapide de pâtes au bœuf
+radish-stew|Ragoût de radis
+purple-plum-pie|Tarte aux prunes
+pumpkin-roll|Roulé à la citrouille
+quinoa-vegetable-slaw-with-peanut-dressing-gluten-free|Salade de quinoa et légumes, sauce à la cacahuète (sans gluten)
+quail-egg-and-chili-jangjorim|Jangjorim (œufs de caille à la sauce soja et au piment)
+quaker-oat-swallow|Pâte de flocons d'avoine
+quick-sparkling-lemonade|Citronnade pétillante rapide
+quick-guacamole-i|Guacamole rapide I
+quick-and-easy-queso-dip|Sauce au fromage rapide et facile
+quick-finnish-lemon-mead-sima|Sima rapide (hydromel finlandais au citron)
+traditional-finnish-lemon-mead-sima|Sima (hydromel finlandais au citron)
+quiche-lorraine|Quiche lorraine
+quiche-batter|Appareil à quiche
+quick-sourdough-starter|Levain rapide
+rice-and-turnip-minestrone|Minestrone de riz et de navets
+rhubarb-cake|Gâteau à la rhubarbe
+red-devils|Red devils (tartines gratinées bacon, tomate et fromage)
+red-bell-peppers-stuffed-with-cheese-and-egg-chushki-byurek|Chushki byurek (poivrons rouges farcis au fromage et à l'œuf)
+refried-beans|Frijoles refritos (purée de haricots frits)
+rhubarb-pie|Tarte à la rhubarbe
+rhubarb-crumble-i|Crumble à la rhubarbe I
+raspberry-filled-pastry-strips-alexandertorte|Alexandertorte (gâteau letton à la framboise)
+rhubarb-pudding|Pudding à la rhubarbe
+raisin-crumb-pie|Tarte aux raisins secs et au crumble
+raspberry-vinegar|Vinaigre à la framboise
+red-bean-paste|Pâte de haricots rouges sucrée
+rhubarb-fool|Mousse de rhubarbe à la crème (fool)
+rib-rub|Mélange d'épices pour travers de porc
+rice-and-peas-risi-e-bisi|Risi e bisi (riz aux petits pois)
+raspberry-almond-shortbread-bars|Barres sablées framboise et amande
+raspberry-cuts|Carrés à la framboise
+raspberry-ripple-cake|Gâteau marbré à la framboise
+recaito-puerto-rican-culantro-sauce|Recaíto (condiment portoricain à la coriandre longue)
+rhubarb-and-custard-bread-pudding|Pudding de pain à la rhubarbe et à la crème anglaise
+red-beet-food-coloring|Colorant alimentaire rouge à la betterave
+roasted-brined-turkey-i|Dinde rôtie en saumure I
+roasted-brined-turkey-ii|Dinde rôtie en saumure II
+roasted-oysters-with-madeira|Huîtres rôties au madère
+ricotta-lasagne|Lasagnes à la ricotta
+roast-chicken-on-salt|Poulet rôti sur lit de sel
+roasted-meatballs-kyufteta|Kyufteta (boulettes bulgares)
+rigatoni-pasta-with-ricotta-in-tomato-cream-sauce|Rigatoni à la ricotta, sauce tomate crémeuse
+roasted-chicken-nachos-with-green-chili-cheese-sauce|Nachos au poulet rôti, sauce fromage et piment vert
+rice-pudding|Riz au lait à l'anglaise
+rice-wheat-spread|Tartinade de riz et de blé
+roasted-pork-shoulder-pernil-asado|Pernil asado (épaule de porc rôtie)
+rich-brownies|Brownies très fondants
+rice-with-tofu-and-nuts|Riz au tofu et aux noix
+rice-with-coconut-arroz-con-coco|Arroz con coco (riz à la noix de coco)
+roast-leg-of-lamb-with-gravy|Gigot d'agneau rôti et sa sauce
+roast-chicken|Poulet rôti
+rice-tamale-pastel-de-arroz|Pastel de arroz (tamal de riz)
+roast-pork|Rôti de porc
+rice-cooked-in-tomato-meat-sauce-ross-il-forn|Ross il-forn (riz maltais au four, sauce à la viande)
+roast-pork-loin-with-cranberry-stuffing|Longe de porc rôtie, farce aux canneberges
+roast-beef-round-with-au-jus|Rôti de bœuf au jus
+roast-butternut-biltong-and-brown-rice-salad|Salade de butternut rôti, biltong et riz complet
+roast-iguana-with-birria-marinade|Iguane rôti à la marinade birria
+roman-soup|Soupe romaine
+rosemary-garlic-baked-potatoes|Pommes de terre au four, romarin et ail
+rosehip-soup|Soupe de cynorhodon (églantier)
+rosehip-tea|Tisane de cynorhodon (églantier)
+rocky-road-ice-cream|Glace rocky road (chocolat, amandes et guimauve)
+rocky-road-confectionery-i|Rocky road I (confiserie chocolat et guimauve)
+rocky-road-confectionery-ii|Rocky road II (confiserie chocolat et guimauve)
+royal-icing|Glaçage royal
+romanian-roasted-eggplant-spread-i|Caviar d'aubergine roumain I
+romanian-roasted-eggplant-spread-ii|Caviar d'aubergine roumain II
+rock-cookies|Rochers (biscuits aux fruits secs)
+rosti-swiss-potato-patties|Rösti (galettes suisses de pommes de terre)
+rosemary-garlic-strip-steak|Faux-filet à l'ail et au romarin
+roasted-redskin-potatoes|Pommes de terre à peau rouge rôties
+rosemary-garlic-oil|Huile au romarin et à l'ail
+rosemary-grilled-salmon-steaks|Darnes de saumon grillées au romarin
+rosemary-and-citrus-cordial|Sirop de romarin et d'agrumes
+rolex-ugandan-flatbread-rolled-omelet|Rolex (omelette ougandaise roulée dans un chapati)
+rujak-cingur-indonesian-cow-snout-salad|Rujak cingur (salade indonésienne au museau de bœuf)
+roti-jala-malaysian-lacy-pancakes|Roti jala (crêpes malaisiennes en dentelle)
+s-mores|S'mores (biscuits, guimauve et chocolat)
+salsa-recipe|Salsa (sauce mexicaine)
+samosa|Samossas
+salted-mustard-greens-and-shredded-meat-noodle-soup|Soupe de nouilles, moutarde verte salée et viande émincée
+salza-criolla-south-american-onion-relish|Salsa criolla (condiment sud-américain aux oignons)
+salt-cod-and-potato-casserole-bacalhau-a-ze-do-pipo|Bacalhau à Zé do Pipo (morue et purée gratinées)
+salt-cod-and-potato-casserole-bacalhau-a-gomes-de-sa|Bacalhau à Gomes de Sá (morue, pommes de terre et œufs)
+saffron-rice-and-beans|Riz au safran et aux haricots
+saffron-sweet-rice|Riz sucré au safran
+saffron-rice|Riz au safran
+sambal-tempoyak-anchovies-with-fermented-durian-chili-paste|Sambal tempoyak (anchois au durian fermenté et au piment)
+rumaki-bacon-wrapped-chicken-liver-and-water-chestnut|Rumaki (foie de poulet et châtaigne d'eau au bacon)
+salsa-fresca|Salsa fraîche
+salata-de-boeuf-romanian-beef-salad|Salată de boeuf (salade roumaine au bœuf)
+rum-truffles|Truffes au rhum
+rye-bread-layer-cake|Gâteau à étages au pain de seigle
+salmon-spaghetti|Spaghetti au saumon
+salted-fish-fried-rice|Riz sauté au poisson salé
+salmon-cakes|Croquettes de saumon
+salmorejo-spanish-tomato-garlic-puree|Salmorejo (crème froide espagnole de tomates à l'ail)
+salmon-with-rice-and-sauce|Saumon, riz et sauce
+saj-bread-i|Pain saj I
+saj-bread-ii|Pain saj II
+saj-bread-iii|Pain saj III
+russian-style-waffle-cake|Gâteau russe aux gaufrettes
+savory-pumpkin-scones|Scones salés à la citrouille
+saucepan-fudge-crackle-cookies|Biscuits craquelés au chocolat
+sauerkraut-pierogi-filling|Farce à la choucroute pour pierogi
+savoury-rice-cake|Galette de riz salée
+scottish-wheat-bannock-bread|Bannock écossais (pain plat de blé)
+sauerkraut-i|Choucroute maison I
+sauerkraut-ii|Choucroute maison II
+sausage-egg-breakfast-dish|Petit-déjeuner à la saucisse et aux œufs
+sandwich-layer-cake|Gâteau-sandwich salé
+scheiterhaufen-austrian-bread-pudding|Scheiterhaufen (pudding de pain autrichien aux pommes)
+samp-and-beans|Samp et haricots (maïs concassé sud-africain)
+seafood-fried-rice|Riz sauté aux fruits de mer
+sauteed-morels|Morilles sautées
+savory-mustard-sauce|Sauce à la moutarde
+scribbled-eggs|Œufs gribouillés
+sarmale-romanian-cabbage-rolls|Sarmale (rouleaux de chou roumains)
+sausagemeat-pie|Tourte à la chair à saucisse
+sausage-and-egg-breakfast-roll|Petit pain à la saucisse et à l'œuf
+seafood-risotto|Risotto aux fruits de mer
+scotch-bonnet-pepper-poppers|Piments scotch bonnet farcis
+sausage-sizzle|Sausage sizzle (saucisse grillée dans du pain)
+scalloped-oysters|Gratin d'huîtres
+sauteed-broccoli-rabe-with-garlic-and-olive-oil|Brocoli-rave sauté à l'ail et à l'huile d'olive
+sauce-gombo-okra-stew|Sauce gombo
+sauce-feuilles-greens-stew|Sauce feuilles (ragoût de feuilles vertes)
+scorched-rice|Riz grillé du fond de la casserole
+shepherd-s-pie-i|Shepherd's pie I (hachis parmentier anglais)
+shepherd-s-pie-ii|Shepherd's pie II (hachis parmentier anglais)
+shepherd-s-pie-iii|Shepherd's pie III (hachis parmentier anglais)
+shashlik-russian-skewered-meat|Chachlik (brochettes de viande russes)
+shirred-egg|Œufs cocotte
+shirmal-persian-saffron-flatbread|Shirmal (pain persan au safran)
+seven-minute-icing|Glaçage meringué en sept minutes
+shiro-wat-ethiopian-pea-stew|Shiro wat (ragoût éthiopien de pois)
+sev-puri-crispy-indian-snack-with-potato|Sev puri (bouchées croustillantes indiennes aux pommes de terre)
+shortbread|Shortbread (sablés écossais)
+serbian-flatbread-lepinja|Lepinja (pain plat serbe)
+shakshuka-i|Chakchouka I
+shakshuka-ii|Chakchouka II
+shakshuka-bil-lahm-libyan-meat-shakshuka|Chakchouka libyenne à la viande
+seasoned-salt-i|Sel assaisonné I
+seasoned-salt-ii|Sel assaisonné II
+seared-chicken-breast-with-brandy-cream-sauce|Blanc de poulet poêlé, crème au brandy
+seared-duck-breast-with-pinot-noir-reduction|Magret de canard poêlé, réduction de pinot noir
+semolina-pudding|Pudding de semoule
+semmelknoedel-bavarian-bread-dumplings|Semmelknödel (boulettes de pain bavaroises)
+seviyan-ji-khirni-sindhi-vermicelli-pudding|Seviyan ji khirni (dessert sindhi aux vermicelles)
+sharmoula-bil-lahm-libyan-marinated-meat-sharmoula|Sharmoula bil lahm (viande marinée libyenne)
+sharba-libya-libyan-soup|Sharba libya (soupe libyenne)
+sese-plaintains-cameroonian-plantain-stew|Sese plantains (ragoût camerounais de bananes plantains)
+shahan-ful|Shahan ful (fèves mijotées d'Afrique de l'Est)
+simple-roasted-oysters|Huîtres rôties toutes simples
+silvash-gombotz-hungarian-plum-dumplings|Szilvás gombóc (boulettes hongroises aux prunes)
+six-layer-casserole|Gratin en six couches
+sirene-po-shopski-bulgarian-cheese-and-tomatoes|Sirene po shopski (fromage bulgare aux tomates, au four)
+simple-tarragon-quiche|Quiche simple à l'estragon
+simple-ayurvedic-sprout-salad|Salade simple de graines germées
+slinger|Slinger (œufs, steak haché, chili et pommes de terre)
+sizzling-sisig-filipino-pork-saute|Sisig (sauté de porc philippin grésillant)
+simple-chocolate-cheese-pie|Tarte simple au fromage frais et au chocolat
+shrimp-hooman-goan-shrimp-curry|Hooman aux crevettes (curry de Goa)
+simple-italian-sausage-spaghetti-dinner|Spaghetti à la saucisse italienne
+skillet-lasagna|Lasagnes à la poêle
+shrimp-scampi-angel-hair-pasta-with-lemon-and-pine-nuts|Cheveux d'ange aux crevettes, citron et pignons
+shrimp-and-cheese-grits|Grits aux crevettes et au fromage (bouillie de maïs)
+simmering-tofu-stir-fry|Tofu sauté et mijoté
+slow-roasted-strip-steak|Faux-filet rôti à basse température
+slow-cooker-pork-chops|Côtes de porc à la mijoteuse
+slow-cooker-baby-back-ribs|Travers de porc à la mijoteuse
+shrewsbury-cakes|Biscuits de Shrewsbury
+simple-biryani|Biryani simple
+simple-buttercream|Crème au beurre simple
+sloppy-joes|Sloppy joes (sandwichs au bœuf haché en sauce)
+smoked-eulachons|Petits poissons fumés (eulakanes)
+simple-flatbread|Pain plat simple
+simple-boiled-chickpeas|Pois chiches cuits à l'eau
+silog|Silog (riz à l'ail et œuf au plat philippins)
+sincronizada-fried-ham-and-cheese-tortilla-sandwich|Sincronizada (tortillas grillées jambon-fromage)
+soup-with-suppli|Soupe aux supplì (croquettes de riz)
+smore-eurasian-beef-stew|Smoor (ragoût de bœuf eurasien)
+soft-sugar-cookies|Biscuits moelleux au sucre
+soft-boiled-meringues|Îles flottantes (meringues pochées)
+soji-indian-wheat-pudding|Soji (dessert indien à la semoule de blé)
+sour-cream-dip|Sauce apéritive à la crème aigre
+snickerdoodles-i|Snickerdoodles I (biscuits à la cannelle)
+snickerdoodles-ii|Snickerdoodles II (biscuits à la cannelle)
+snickerdoodles-iii|Snickerdoodles III (biscuits à la cannelle)
+snickerdoodles-iv|Snickerdoodles IV (biscuits à la cannelle)
+snickerdoodles-boston-globe|Snickerdoodles du Boston Globe (biscuits à la cannelle)
+snickerdoodles-idaho-daily-statesman|Snickerdoodles de l'Idaho (biscuits à la cannelle)
+smothered-okra|Gombos à l'étouffée
+smoking-shrimp-creole|Crevettes à la créole
+soft-boiled-eggs|Œufs à la coque ou mollets
+snappy-ginger-muffins|Muffins au gingembre
+sour-mashed-sweet-potato|Purée de patate douce fermentée
+smoked-salmon-ravioli-filling|Farce au saumon fumé pour raviolis
+smoky-chipotle-glazed-hot-wings|Ailes de poulet laquées au chipotle fumé
+smoky-chipotle-marinade|Marinade au chipotle fumé
+smokehouse-burgers|Burgers au goût fumé
+smoked-garlic-chicken|Poulet fumé à l'ail
+smoky-tuna-melts|Toasts gratinés au thon et au fromage fumé
+smokehouse-turkey-panini|Panini à la dinde fumée
+smoked-salmon-dip|Sauce apéritive au saumon fumé
+smoked-salmon-breakfast-burrito|Burrito du matin au saumon fumé
+smokey-millet-super-grain-bowl-with-crispy-tofu|Bol de millet fumé et tofu croustillant
+sosso-ngondi-ground-cassava-porridge|Sosso ngondi (bouillie de manioc)
+sour-mix-with-egg|Sour mix (base citronnée pour cocktails, avec blanc d'œuf)
+sour-mix-vegan|Sour mix (base citronnée pour cocktails)
+soda-from-extract|Soda à partir d'extrait
+soft-spice-cookie|Biscuits moelleux aux épices
+south-indian-millet-swallow-mudde|Mudde (boule de millet de l'Inde du Sud)
+southwestern-scramble|Œufs brouillés du Sud-Ouest américain
+spaghetti-sauce|Sauce tomate pour spaghetti
+southwest-pasta|Pâtes du Sud-Ouest américain
+soy-sauce-chicken|Poulet à la sauce soja
+soy-protein-bread|Pain aux protéines de soja
+spelt-yellow-cake|Gâteau à l'épeautre
+spaghetti-bake|Gratin de spaghettis
+spiced-chicken-with-sour-cream|Poulet épicé à la crème aigre
+southern-clam-chowder|Soupe de palourdes du Sud des États-Unis
+spaghetti-with-bolognese-meat-sauce|Spaghetti à la sauce bolognaise
+southern-barbecue-ribs|Travers de porc barbecue du Sud des États-Unis
+spice-rubbed-grilled-chicken-breast|Blanc de poulet grillé aux épices
+soy-ginger-barbecue-sauce|Sauce barbecue au soja et au gingembre
+southwestern-black-beans-and-rice|Haricots noirs et riz du Sud-Ouest américain
+southern-style-greens|Feuilles vertes mijotées à la mode du Sud (États-Unis)
+southern-fried-chicken-sliders|Mini-burgers au poulet frit
+southwestern-dip|Sauce apéritive du Sud-Ouest américain
+spaghetti-with-clams-in-white-wine-sauce|Spaghetti aux palourdes et au vin blanc
+soy-mustard-lamb-chops|Côtes d'agneau à la moutarde et au soja
+spelt-bread|Pain d'épeautre
+spaghetti-with-meat-sauce-naporitan|Naporitan (spaghetti japonais au ketchup)
+south-texan-pinto-beans|Haricots pinto du sud du Texas
+sourdough-starter-recipe|Levain maison
+south-side-cocktail|South Side (cocktail gin, menthe et citron)
+south-side-fizz|South Side Fizz (gin, menthe, citron et eau gazeuse)
+speculaas-dutch-spiced-cookies|Speculaas (biscuits hollandais aux épices)
+soy-milk-ii|Lait de soja II
+soy-lentil-vegetable-stew|Ragoût de soja, lentilles et légumes
+spicy-chicken-casserole|Cocotte de poulet épicée
+spinach-pesto-linguine|Linguine au pesto d'épinards
+sprout-salad|Salade de graines germées
+sponge-cake-i|Génoise I
+sponge-cake-ii|Génoise II
+spicy-chilli-chicken|Poulet au piment
+spring-onion-spelt-spread|Tartinade de tofu, épeautre et oignon vert
+spicy-feta-burger|Burger épicé à la feta
+spicy-chickpeas|Pois chiches épicés
+spinach-artichoke-dip|Sauce apéritive aux épinards et à l'artichaut
+spicy-tomato-soup|Soupe de tomates épicée
+spicy-chicken-cutlets|Escalopes de poulet épicées
+spicy-carrot-aioli|Aïoli épicé à la carotte
+split-peas-cooked|Pois cassés cuits
+spiced-flour|Farine épicée
+spinach-and-ricotta-ravioli-filling|Farce épinards et ricotta pour raviolis
+spicy-apple-glazed-ribs|Travers de porc laqués à la pomme épicée
+spicy-fried-rice|Riz sauté épicé
+spicy-crab-cakes|Croquettes de crabe épicées
+spicy-garlic-oil|Huile à l'ail épicée
+spicy-grilled-duck-breasts|Magrets de canard grillés épicés
+spicy-fried-okra|Gombos frits épicés
+spicy-crab-and-arugula-salad|Salade épicée au crabe et à la roquette
+spicy-mexican-omelet|Omelette mexicaine épicée
+spiced-creme-caramel|Crème caramel aux épices
+spicy-black-beans|Haricots noirs épicés
+spicy-roast-brisket|Poitrine de bœuf rôtie épicée
+spicy-cheddar-dip-with-olives|Sauce apéritive épicée au cheddar et aux olives
+spinach-pie-pascualina|Pascualina (tourte aux épinards et aux œufs)
+spicy-miso-udon|Soupe d'udon au miso épicé
+sriracha-oatmeal-and-lentils|Flocons d'avoine et lentilles à la sriracha
+stewed-oysters-i|Huîtres mijotées I
+stewed-oysters-ii|Huîtres mijotées II
+steamed-buns-with-bbq-pork|Char siu bao (brioches vapeur au porc laqué)
+stewed-vegan-maki|Maki végétaliens mijotés
+steamed-pork-with-mustard-greens|Porc à la vapeur aux feuilles de moutarde
+sticky-date-pudding|Pudding fondant aux dattes
+steamed-sweet-rice|Riz gluant à la vapeur
+stargazy-pie|Stargazy pie (tourte de poissons de Cornouailles)
+strawberry-and-yogurt-eton-mess|Eton mess aux fraises et au yaourt (meringue et fruits)
+strawberry-dumplings|Boulettes aux fraises
+steak-and-kidney-pudding|Pudding au bœuf et aux rognons
+stovies|Stovies (pommes de terre écossaises mijotées)
+steak-and-ale-pie|Tourte au bœuf et à la bière
+steak-and-wine-pie|Tourte au bœuf et au vin
+stir-fried-seafood-with-noodles|Nouilles sautées aux fruits de mer
+steakhouse-marinade|Marinade pour steak façon steakhouse
+steakhouse-dinner|Dîner façon steakhouse
+steak-bacon-and-gruyere-paninis|Paninis au steak, au bacon et au gruyère
+steak-enchiladas|Enchiladas au bœuf
+stovetop-mac-n-cheese|Macaronis au fromage à la casserole
+steak-bacon-and-arugula-salad|Salade de steak, bacon et roquette
+steak-and-pepper-stir-fry|Sauté de bœuf aux poivrons
+steak-melts|Sandwichs chauds au steak et au fromage
+steak-and-mushrooms|Steak aux champignons
+steak-and-peppers|Steak aux poivrons
+steak-sandwiches|Sandwichs au steak
+stoofvlees-flemish-beef-stew|Stoofvlees (carbonade flamande)
+steak-tacos|Tacos au steak
+stir-fried-shrimp-with-broccoli|Crevettes sautées au brocoli
+steamed-tuna-bao-buns|Baos au thon
+sticky-toffee-pudding-with-dates|Sticky toffee pudding (pudding au caramel et aux dattes)
+sticky-toffee-pudding-without-dates|Sticky toffee pudding sans dattes (pudding au caramel)
+stovetop-barley-i|Orge à la casserole I
+stovetop-barley-ii|Orge à la casserole II
+sunglow-motel-cafe-pickle-pie|Tarte aux cornichons du motel Sunglow
+sunshine-cake|Gâteau « soleil »
+succotash|Succotash (maïs et haricots de Lima)
+strawberry-rhubarb-pie|Tarte fraises-rhubarbe
+stuffed-mushrooms-with-crabmeat|Champignons farcis au crabe
+svelekake-norwegian-yogurt-pancakes|Sveler (crêpes épaisses norvégiennes)
+summer-rolls|Rouleaux d'été (rouleaux de printemps frais)
+surinamese-chicken-pot-pie-pastei|Pastei (tourte au poulet du Suriname)
+summer-pudding|Summer pudding (pain et fruits rouges)
+stuffed-peppers|Poivrons farcis
+stuffed-squash|Courge farcie
+stuffed-crabs-casquinha-de-siri|Casquinha de siri (crabe farci brésilien)
+stuffed-duck-breast-with-cabbage-and-dumplings|Magret de canard farci, chou et knödel
+stuffed-grilled-chicken-breasts|Blancs de poulet farcis grillés
+strip-steaks-with-pepper-cream-reduction|Faux-filets, sauce crémeuse au poivre
+stuffed-french-toast|Pain perdu fourré
+strawberry-shortcake|Shortcake aux fraises (biscuit, fraises et crème)
+strawberry-italian-ice|Granité italien à la fraise
+super-foamy-milkshake|Milk-shake très mousseux
+strawberry-milkshake|Milk-shake à la fraise
+sukuma-wiki-east-african-greens|Sukuma wiki (chou vert sauté d'Afrique de l'Est)
+superkanja-gambian-okra-stew|Superkanja (ragoût gambien aux gombos)
+suqaar-somali-spiced-meat-stir-fry|Suqaar (viande sautée épicée somalienne)
+supercharger-tea|Thé glacé énergisant
+sweet-and-sour-sauce|Sauce aigre-douce
+sweet-potato-crisp|Gratin sucré de patates douces aux noix de pécan
+sweet-rice-i|Riz sucré I
+sweet-rice-ii|Riz sucré II
+sweet-italian-sausage-skillet|Poêlée de saucisses italiennes
+sweet-mole-with-vanilla-bean-ice-cream|Mole sucré et glace à la vanille
+switchel-ginger-water|Switchel (boisson au gingembre et au vinaigre)
+sweet-southern-chicken-salad|Salade de poulet sucrée du Sud des États-Unis
+sweet-peach-cobbler|Cobbler aux pêches
+szegedin-goulash|Goulasch de Szeged
+sweet-and-sour-fish-casserole|Poisson aigre-doux en cocotte
+sweet-and-spicy-asian-chicken|Poulet sucré-piquant à l'asiatique
+sweet-maple-barbecue-chicken|Poulet barbecue au sirop d'érable
+sweet-and-sour-pork-loin|Longe de porc aigre-douce
+sweet-and-sour-grilled-tuna|Thon grillé aigre-doux
+sweet-rice-fritters|Beignets de riz sucrés
+sweet-and-spicy-shrimp|Crevettes sucrées-piquantes
+sweet-and-sour-chinese-pork|Porc aigre-doux chinois
+sweet-beef|Bœuf mijoté sucré
+sweet-potatoes-sauteed-with-honey|Patates douces sautées au miel
+swiss-meringue-buttercream|Crème au beurre à la meringue suisse
+sweet-carrot-juice|Jus de carotte sucré
+swiss-meringue|Meringue suisse
+sweet-mango-lassi|Lassi à la mangue
+sweetened-mulling-spice-mix|Mélange sucré d'épices pour vin chaud
+sweet-onion-ranch-dressing|Sauce ranch à l'oignon doux
+sylheti-handesh|Handesh de Sylhet (beignets de riz sucrés)
+sylheti-fried-rice|Riz sauté de Sylhet
+sylheti-rice-pudding|Riz au lait de Sylhet
+sylheti-doner-kebab|Döner kebab de Sylhet
+sylheti-tangy-curry|Curry acidulé de Sylhet
+sylheti-beef-curry|Curry de bœuf de Sylhet
+sylheti-onion-and-rice-fritters|Beignets d'oignon et de riz de Sylhet
+tadka-dhal-spiced-lentil-curry-i|Tadka dhal I (curry de lentilles épicé)
+tadka-dhal-spiced-lentil-curry-ii|Tadka dhal II (curry de lentilles épicé)
+tabbouleh-iii|Taboulé III
+tahini-goddess-dressing|Sauce au tahini et aux herbes
+table-point-boiled-beef-and-vegetables-tafelspitz|Tafelspitz (bœuf bouilli autrichien et légumes)
+tattie-scones|Tattie scones (galettes écossaises de pommes de terre)
+taro-fish|Poisson au taro
+tangy-lemon-battered-fried-chicken|Poulet frit, pâte citronnée
+tangy-lemon-mousse|Mousse acidulée au citron
+tagliatelle-bake|Gratin de tagliatelles
+taco-casserole|Gratin façon tacos
+taco-salad|Salade façon tacos
+taco-soup|Soupe façon tacos
+tamate-ka-kut-hyderabadi-tomato-curry|Tamate ka kut (curry de tomates d'Hyderabad)
+tapioca-pudding|Pudding au tapioca
+taboon-bread|Pain taboun
+tajine-bil-samak-libyan-fish-tajine|Tajine libyen au poisson
+tall-quiche-shell|Fond de quiche à bord haut
+tahu-gejrot|Tahu gejrot (tofu frit indonésien)
+tea-eggs|Œufs au thé
+three-ginger-soup|Soupe aux trois gingembres
+thumbprint-jam-cookies|Petits biscuits à la confiture
+teurgoule-norman-cinnamon-rice-pudding|Teurgoule (riz au lait normand à la cannelle)
+tipitapa-fish-topped-with-salsa-pescado-a-la-tipitapa|Pescado a la Tipitapa (poisson frit nappé de sauce)
+tequenos-venezuelan-breaded-cheese-sticks|Tequeños (bâtonnets de fromage vénézuéliens)
+thin-fish-fillets|Filets de poisson fins
+three-bean-confetti-salad|Salade aux trois haricots
+tekka-japanese-root-vegetables-in-miso|Tekka (racines japonaises au miso)
+thai-lemonade|Citronnade thaïe
+tequila-lime-hot-wings|Ailes de poulet à la tequila et au citron vert
+tequila-lime-strip-steak|Faux-filet à la tequila et au citron vert
+texas-style-barbecue-ribs|Travers de porc barbecue à la texane
+texas-style-chicken-fried-steak|Steak pané et frit à la texane
+tex-mex-sliders|Mini-burgers tex-mex
+texas-brisket-sandwiches|Sandwichs texans à la poitrine de bœuf
+tempura-baked-halibut-with-cilantro-aioli|Flétan en tempura au four, aïoli à la coriandre
+three-sisters-stew|Ragoût des trois sœurs (courge, maïs et haricots)
+thalassery-biryani|Biryani de Thalassery
+thong-yib-thai-candied-egg-yolks|Thong yib (jaunes d'œufs au sirop thaïs)
+thin-waffles|Gaufres fines
+thai-peanut-fried-rice|Riz sauté thaï aux cacahuètes
+thai-peanut-fried-rice-vegan|Riz sauté thaï aux cacahuètes (végétalien)
+tibetan-meat-momos|Momos tibétains à la viande
+timatim-fitfit-ethiopian-tomato-salad|Timatim fitfit (salade éthiopienne de tomates et d'injera)
+tegabino-shiro-ethiopian-spiced-chickpea-dip|Tegabino shiro (purée éthiopienne épicée de pois chiches)
+telur-dadar|Telur dadar (omelette indonésienne)
+toad-in-the-hole|Toad in the hole (saucisses en pâte à Yorkshire pudding)
+tirana-fergese-with-peppers|Fërgesë de Tirana aux poivrons
+tirana-fergese-with-veal|Fërgesë de Tirana au veau
+tofu-scramble-i|Tofu brouillé I
+tofu-scramble-ii|Tofu brouillé II
+toasted-baguette-slices-with-pecan-butter-brie-and-apples|Tartines grillées au beurre de pécan, brie et pommes
+toston-fried-plantains|Tostones (bananes plantains écrasées et frites)
+torta-de-acelga-chard-pie|Torta de acelga (tourte aux blettes)
+tofu-in-spiced-coconut-sauce|Tofu à la sauce coco épicée
+tofu-tamale-pie|Tourte au tofu façon tamale
+tofu-bacon-vegan|Bacon de tofu (végétalien)
+tomato-paste-and-ham-sandwiches-pan-tomaca|Pan tumaca (pain à la tomate et au jambon)
+tonkatsu|Tonkatsu (porc pané japonais)
+tom-kha-kai|Tom kha kai (soupe thaïe au poulet et à la coco)
+tom-yum-gai|Tom yum gai (soupe thaïe aigre-piquante au poulet)
+tiramisu-mousse|Mousse façon tiramisu
+tonkotsu-ramen|Ramen tonkotsu (bouillon de porc)
+tisane-ma-louisa-algerian-lemon-herb-tea|Tisane de verveine algérienne (ma louisa)
+tomato-bredie|Tomato bredie (ragoût sud-africain d'agneau à la tomate)
+turkey-biscuit|Petits pains à la dinde
+traditional-pound-cake|Quatre-quarts traditionnel
+turkey-wrap|Wrap à la dinde
+tuna-fish-cakes|Croquettes de thon
+traditional-lasagne|Lasagnes traditionnelles
+turkish-delight|Loukoums
+trifle|Trifle (dessert anglais en couches)
+tuna-casserole|Gratin de thon
+tuna-rice-casserole|Gratin de riz au thon
+traditional-tuna-casserole|Gratin de thon traditionnel
+tuna-noodle-casserole|Gratin de pâtes au thon
+turkey-and-lima-beans|Dinde aux haricots de Lima
+turkey-with-plantain-stuffing-pavo-relleno-de-mofongo|Pavo relleno de mofongo (dinde farcie à la banane plantain)
+tres-leches-cake-i|Gâteau aux trois laits I (tres leches)
+tres-leches-cake-ii|Gâteau aux trois laits II (tres leches)
+tuna-melt-fishcakes|Croquettes de thon au fromage fondant
+traditional-pilau-rice|Riz pilau traditionnel
+tub-tim-krob-thai-water-chestnuts-in-coconut|Tub tim krob (châtaignes d'eau au lait de coco)
+tuna-fried-rice|Riz sauté au thon
+triple-chocolate-chip-cookies|Cookies aux trois chocolats
+tuwo-alkama-wheat-swallow|Tuwo alkama (pâte de blé nigériane)
+turkey-barley-cabbage-rolls-with-fresh-dill|Rouleaux de chou à la dinde, à l'orge et à l'aneth
+turmeric-chicken-and-asparagus-stir-fry|Sauté de poulet et d'asperges au curcuma
+vegetable-stew-and-dumplings|Ragoût de légumes et boulettes de pâte
+vegetarian-soft-tacos|Tacos moelleux végétariens
+veal-with-lima-beans|Veau aux haricots de Lima
+ukrainian-cornmeal-stuffing-nachynka|Nachynka (farce ukrainienne à la semoule de maïs)
+ume-shu-japanese-plum-juice|Umeshu (liqueur japonaise de prunes)
+vegan-paprika-bratwurst|Saucisses végétaliennes au paprika
+tvorog-russian-farmer-cheese|Tvorog (fromage blanc russe)
+tyropita-greek-cheese-pie|Tyropita (feuilleté grec au fromage)
+twice-baked-potatoes-i|Pommes de terre farcies, cuites deux fois I
+twice-baked-potatoes-ii|Pommes de terre farcies, cuites deux fois II
+vancouver-cheesecake|Cheesecake de Vancouver
+vanillekipferl-almond-crescent-cookies|Vanillekipferl (croissants de lune aux amandes et à la vanille)
+ultimate-kahlua-brownies|Brownies au Kahlúa (liqueur de café)
+vegetable-spring-roll|Rouleaux de printemps aux légumes
+ugba-stew|Ragoût d'ugba (graines fermentées)
+two-ingredient-brownies|Brownies à deux ingrédients
+vegan-gingerbread-cake|Pain d'épices végétalien
+welsh-rarebit|Welsh rarebit (toast gallois au fromage)
+wheat-free-baking-mix|Mélange de farines sans blé
+wassel|Wassail (boisson chaude épicée)
+victoria-sandwich|Victoria sponge (génoise à la confiture)
+white-chocolate-cheesecake|Cheesecake au chocolat blanc
+vietnamese-rice-noodle-and-beef-soup-bun-bo-hue|Bún bò Huế (soupe vietnamienne de nouilles au bœuf)
+vietnamese-caramel-sauce-nuoc-ma-u|Nước màu (caramel vietnamien)
+venison-italian-style|Chevreuil à l'italienne
+vitello-tonnato-veal-with-tuna-sauce|Vitello tonnato (veau froid, sauce au thon)
+venison-bolognese-sauce|Sauce bolognaise au chevreuil
+wakeup-sausage-casserole|Gratin de saucisses du matin
+veloute-sauce|Sauce veloutée
+vichyssoise-chilled-potato-leek-soup|Vichyssoise (soupe froide poireaux et pommes de terre)
+white-house-honey-ale|Bière blonde au miel de la Maison-Blanche
+white-house-honey-porter|Bière porter au miel de la Maison-Blanche
+vietnamese-fish-dipping-sauce-nuoc-mam-pha|Nước chấm (sauce vietnamienne au nuoc-mâm)
+watermelon-mojito-smoothie|Smoothie pastèque façon mojito
+warm-black-bean-salad-with-kale-and-tomatoes|Salade tiède de haricots noirs, kale et tomates
+watalappam-sri-lankan-coconut-custard|Watalappam (flan sri-lankais à la noix de coco)
+victorian-butter|Beurre baratté maison
+watermelon-smoothie|Smoothie à la pastèque
+vinegar-pickled-eggs-and-onions|Œufs et oignons au vinaigre
+wasawasa-yam-couscous|Wasawasa (couscous d'igname)
+waakyne-ghanaian-rice-and-beans|Waakye II (riz et haricots ghanéens)
+violet-lemonade|Citronnade à la violette
+wild-spinach-and-lemon-salad|Salade d'épinards sauvages au citron
+whole-wheat-bread-vegan|Pain complet (végétalien)
+whole-wheat-pancakes|Pancakes à la farine complète
+whole-wheat-pancakes-vegan|Pancakes à la farine complète (végétaliens)
+wonton-wrappers|Feuilles à wontons
+yam-casserole|Gratin de patates douces
+whole-wheat-chocolate-cake-with-nuts|Gâteau au chocolat et aux noix à la farine complète
+white-sauce|Sauce blanche (béchamel)
+yogi-tea|Thé yogi (infusion d'épices)
+yeasted-rolls-i|Petits pains à la levure I
+yeasted-rolls-ii|Petits pains à la levure II
+yerushalmi-kugel-sweet-noodle-casserole|Kugel de Jérusalem (gratin de nouilles sucré)
+yoda-soda|Yoda soda (boisson au citron vert et au sorbet)
+xato-catalan-endives-and-fish|Xató (salade catalane de chicorée et poisson)
+whole-wheat-waffles|Gaufres à la farine complète
+wilted-greens|Feuilles vertes tombées au beurre et à l'ail
+wine-roasted-pork-roast|Rôti de porc au vin
+whole-wheat-irish-soda-bread|Pain irlandais complet au bicarbonate
+yeung-chow-fried-rice|Riz sauté de Yangzhou (riz cantonais)
+wine-glazed-pork-chops|Côtes de porc laquées au vin
+wine-braised-shortribs|Plat de côtes de bœuf braisé au vin
+yogurt-cupcakes-vegan|Cupcakes au yaourt (végétaliens)
+yam-and-spicy-egg-sauce|Igname et sauce aux œufs épicée
+yam-and-egg-sauce|Igname et sauce aux œufs
+wonjo-bissap-gambian-hibiscus-beverage|Wonjo (bissap gambien, boisson à l'hibiscus)
+yetsom-beyaynetu-ethiopian-vegan-platter|Yetsom beyaynetu (assiette végétalienne éthiopienne)
+yataklete-kilkil-ethiopian-vegetable-stew|Yataklete kilkil (légumes mijotés éthiopiens)
+yetakelt-wot-ethiopian-spiced-vegetable-stew|Yetakelt wot (ragoût éthiopien de légumes épicé)
+yetakelt-alicha-ethiopian-vegetable-stew|Yetakelt alicha (ragoût éthiopien de légumes doux)
+yemiser-selatta-ethiopian-lentil-salad|Yemiser selatta (salade éthiopienne de lentilles)
+white-russian-cocktail|White Russian (cocktail vodka, café et crème)
+yeasted-vanilla-sponge-cake|Gâteau levé à la vanille
+yogurt-dip|Sauce au yaourt pour tremper
+zereshk-palau-iranian-rice-with-barberries-i|Zereshk polo I (riz iranien aux épines-vinettes)
+zereshk-palau-iranian-rice-with-barberries-ii|Zereshk polo II (riz iranien aux épines-vinettes)
+bleskiver-danish-spherical-pancakes|Æbleskiver (petites crêpes rondes danoises)
+zwiebelrostbraten-with-red-wine-onion-gravy|Zwiebelrostbraten (rôti de bœuf aux oignons et au vin rouge)
+zimtsterne-german-cinnamon-star-cookies|Zimtsterne (étoiles allemandes à la cannelle)
+zilzil-tibs-spicy-ethiopian-beef-strips|Zilzil tibs (lanières de bœuf épicées éthiopiennes)
+zambian-beans-and-rice|Haricots et riz à la zambienne
+zambian-fish-stew|Ragoût de poisson zambien
+zuppa-alla-modenese|Soupe à la modénaise
+zhug-i|Zhoug I (sauce yéménite pimentée à la coriandre)
+zhug-ii|Zhoug II (sauce yéménite pimentée à la coriandre)
+zhug-iii|Zhoug III (sauce yéménite pimentée à la coriandre)
+italian-tomato-sauce|Sauce tomate italienne
+easy-scrambled-eggs|Œufs brouillés faciles
+oatmeal-cookies-i|Cookies aux flocons d'avoine I
+oatmeal-chocolate-chip-cookies-ii|Cookies aux flocons d'avoine et pépites de chocolat II
+
+rassolnik-russian-barley-and-kidney-soup|Rassolnik (soupe russe aux rognons et aux cornichons)
+choco-nutty-pie|Tarte au chocolat et aux noix
+nutty-buddy-chocolate-cookie-bars|Barres au chocolat, aux noix de pécan et aux amandes

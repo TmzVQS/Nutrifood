@@ -409,11 +409,13 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
 @Composable
 fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, onDismiss: () -> Unit, onDone: (Double) -> Unit) {
     var grams by remember { mutableStateOf((proposed ?: 100.0).roundToInt().toString()) }
-    val g = grams.replace(',', '.').toDoubleOrNull()
+    // Une faute de frappe (« 10000 » pour « 100 ») fausserait le journal et les bilans : 5 kg au plus
+    val g = grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= 5000 }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(name, maxLines = 3) },
         text = {
             Column {
-                OutlinedTextField(grams, { grams = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }.take(6) }, label = { Text("Quantité (g)") }, singleLine = true,
+                OutlinedTextField(grams, { grams = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }.take(6) }, label = { Text("Quantité (g)") }, singleLine = true, isError = g == null,
+                    supportingText = { if (g == null) Text("Entre 1 g et 5 kg") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 if (g != null) {
                     val v = per100.times(g)
@@ -434,7 +436,7 @@ private fun EditEntryDialog(e: JournalEntry, onDismiss: () -> Unit, onSave: (Jou
     var name by remember(e.id) { mutableStateOf(EntryEdit.baseName(e)) }
     var meal by remember(e.id) { mutableIntStateOf(e.meal) }
     var amount by remember(e.id) { mutableStateOf(EntryEdit.amount(e).let { if (inGrams) it.roundToInt().toString() else app.nutrifood.data.Quantities.format(it) }) }
-    val a = amount.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
+    val a = amount.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= (if (inGrams) 5000.0 else 50.0) }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Modifier") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {

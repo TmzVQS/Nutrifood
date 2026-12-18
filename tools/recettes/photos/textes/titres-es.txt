@@ -1,0 +1,870 @@
+es-mermelada-de-zanahoria|Confiture de carottes
+es-fajitas-con-pollo|Fajitas au poulet
+es-pollo-tikka-masala|Poulet tikka masala
+es-cola-de-mono|Cola de mono (boisson chilienne au café et au lait)
+es-jarabe-de-datil|Sirop de dattes
+es-huevos-rellenos|Œufs farcis
+es-falafel|Falafels
+es-papas-a-la-huancaina|Pommes de terre, sauce au fromage et au piment (Papas a la huancaína)
+es-crema-de-langosta|Velouté de homard
+es-risotto-al-microondas|Risotto au micro-ondes
+es-pico-de-gallo|Pico de gallo (salsa mexicaine)
+es-salsa-tartara|Sauce tartare
+es-moje|Moje (salade de tomates de la Manche)
+es-tortilla-de-patatas|Tortilla de pommes de terre
+es-ensaladilla|Salade russe à l'espagnole
+es-ajoblanco|Ajoblanco (soupe froide à l'ail et aux amandes)
+es-aji-de-gallina|Ají de gallina (poulet à la crème pimentée)
+es-arepa|Arepas (galettes de maïs)
+es-aji-pereirano|Sauce pimentée de Pereira
+es-alitas-kam-mem|Ailes de poulet kam mem
+es-almejas-a-la-marinera|Palourdes à la marinière
+es-alboronia|Alboronía (légumes mijotés andalous)
+es-anticucho|Anticuchos (brochettes péruviennes)
+es-ajiaco|Ajiaco (soupe de poulet et pommes de terre)
+es-aceitada-de-habas-verdes-con-bacalao-y-cebolleta|Fèves à l'huile, morue et oignon nouveau
+es-aceitunas-rajadas-y-machacadas|Olives fendues et écrasées
+es-aceitunas-curadas-con-sosa|Olives préparées à la soude
+es-aceitunas-gordales-bravias|Olives gordales épicées
+es-aceitunas-arrugas-guardenas|Olives noires ridées de La Guardia
+es-arcanciles-en-caldo|Artichauts en bouillon
+es-arcanciles-revueltos-con-huevo-y-jamon|Artichauts brouillés aux œufs et au jambon
+es-aguardiente-de-pepino|Eau-de-vie au concombre
+es-alcachofas-en-aceite-y-vinagre|Artichauts à l'huile et au vinaigre
+es-almendras-y-ajillos|Amandes et ail frits
+es-adobado-de-jamones|Jambon mariné au paprika
+es-alinado-de-aceites-de-oliva|Huile d'olive aromatisée
+es-albondigas-en-salsa|Boulettes de viande en sauce
+es-ajo|Soupe de tomates au pain et à l'ail (Ajo)
+es-alcachofas-rellenas|Artichauts farcis
+es-alcachofas-revueltas-con-jamon|Artichauts brouillés au jambon
+es-anchoas-artesanas|Anchois au sel maison
+es-boquerones-en-vinagre|Anchois au vinaigre
+es-agua-de-jamaica|Boisson à l'hibiscus
+es-agua-de-valencia|Agua de Valencia (cocktail à l'orange)
+es-ajo-caliente|Purée de pain à l'ail et à la tomate (Ajo caliente)
+es-aguajina|Boisson au fruit d'aguaje
+es-arepa-de-huevo|Arepas à l'œuf
+es-albondigas-de-lenteja|Boulettes de lentilles
+es-anzac-biscuits|Biscuits Anzac
+es-arco-iris-glacial|Arc-en-ciel glacé
+es-albondigas-de-cerdo-y-vacuno|Boulettes de porc et de bœuf
+es-ajetao|Morue à l'ail (Ajetao)
+es-ajoaceite|Aïoli à l'huile d'olive
+es-ajo-mataero-o-ajopringue|Pâté de porc au pain (Ajo mataero)
+es-ajopuchero|Potée de haricots, porc et citrouille (Ajopuchero)
+es-alaju|Alajú (gâteau au miel et aux noix)
+es-alubias-con-chorizo|Haricots au chorizo
+es-ajoarriero|Morue à l'ail du muletier (Ajoarriero)
+es-arroz-con-pato|Riz au canard
+es-arroz-con-verduras|Riz aux légumes
+es-arroz-al-vino|Riz au vin
+es-arroz-tres-delicias|Riz aux trois délices
+es-arroz-a-la-cubana|Riz aux haricots noirs à la cubaine
+es-arroz-chaufa-con-pato-asado|Riz sauté péruvien au canard rôti
+es-arroz-chaufa-con-langostinos|Riz sauté péruvien aux gambas
+es-arroz-chaufa-con-pollo|Riz sauté péruvien au poulet
+es-arroz-chaufa-con-sam-sem|Riz sauté péruvien au porc et au poulet
+es-arroz-con-pollo|Riz au poulet
+es-arequipe-paisa|Confiture de lait colombienne (Arequipe)
+es-atascaburras|Purée de morue et de pommes de terre (Atascaburras)
+es-baba-ghanoush|Baba ganoush
+es-arroz-con-costra|Riz en croûte d'œufs
+es-arroz-con-gandules|Riz aux pois d'Angole
+es-arroz-con-champinones|Riz aux champignons
+es-asadurillas-al-vino-con-ajillos|Abats au vin et à l'ail
+es-asado-de-cerdo|Rôti de porc
+es-arroz-negro|Riz noir à l'encre
+es-arroz-con-liebre|Riz au lièvre
+es-arroz-al-horno-con-maiz|Riz au four au maïs
+es-atol-de-platano|Boisson chaude à la banane plantain (Atol)
+es-atol-de-elote|Boisson chaude au maïs (Atol de elote)
+es-arroz-con-pollo-sencillo|Riz au poulet tout simple
+es-arreglos-frutales|Bouquet de fruits en brochettes
+es-arroz-con-granos|Riz aux haricots, boudin et chorizo
+es-arroz-con-collejas|Riz aux herbes sauvages (silènes)
+es-arroz-zambito|Riz au lait brun à l'anis (Arroz zambito)
+es-arroz-de-cebada-con-leche|Orge au lait
+es-arroz-blanco|Riz blanc
+es-arroz-blanco-al-microondas|Riz blanc au micro-ondes
+es-arroz-con-pollo-al-microondas|Riz au poulet au micro-ondes
+es-arroz-tres-delicias-al-microondas|Riz aux trois délices au micro-ondes
+es-arroz-seco-al-horno-con-verduras-en-olla-gm|Riz aux légumes au multicuiseur
+es-arroz-con-verduras-al-microondas|Riz aux légumes au micro-ondes
+es-arroz-con-leche-al-microondas|Riz au lait au micro-ondes
+es-arroz-con-brocoli-al-microondas|Riz au brocoli au micro-ondes
+es-arroz-con-leche-en-olla-gm|Riz au lait au multicuiseur
+es-arroz-caldoso-en-olla-gm|Riz en bouillon au multicuiseur
+es-arroz-con-habas-y-alcachofas|Riz aux fèves et aux artichauts
+es-arroz-caldoso-con-habichuelas-nabos-y-pencas|Riz en bouillon, haricots, navets et cardes
+es-arroz-caldoso-con-galeras-sepionet-y-alcachofas|Riz en bouillon, squilles, petites seiches et artichauts
+es-arroz-al-horno-de-emilia-de-potries|Riz au four d'Emilia
+es-berenjenas-rellenas|Aubergines farcies
+es-bandeja-paisa|Bandeja paisa (assiette complète colombienne)
+es-bizcocho-de-nata|Gâteau à la crème
+es-rosca-de-yogurt|Couronne au yaourt
+es-bizcocho-cuatro-cuartos|Quatre-quarts
+es-bizcocho-de-leche-y-aceite|Gâteau au lait et à l'huile
+es-baba-bizcocho-borracho|Baba au sirop
+es-bizcocho-de-claras-de-huevo|Gâteau aux blancs d'œufs
+es-bacalao-encebollado-jienense|Morue aux oignons de Jaén
+es-bacalao-en-ensalada-de-naranjas-y-cebolletas|Salade de morue, oranges et oignons nouveaux
+es-bacalao-con-garbanzos-y-espinacas|Morue aux pois chiches et aux épinards
+es-bacalao-guisado-con-patatas|Ragoût de morue aux pommes de terre
+es-bacalao-salazon-artesanal|Morue salée maison
+es-berenjenas-alinadas|Aubergines marinées
+es-berenjenas-mareadas|Aubergines fondantes au citron
+es-bacalao-con-arroz|Morue au riz
+es-bacalao-con-patatas-y-espinacas|Morue, pommes de terre et épinards
+es-bacalao-en-panecillos|Croquettes de morue
+es-bacalao-con-almejas|Morue aux palourdes
+es-bacalao-hervido|Morue pochée
+es-bacalao-a-lo-mio|Morue à ma façon
+es-bagna-cauda-de-centolla|Bagna cauda à l'araignée de mer
+es-besos-de-dama|Baisers de dame (biscuits)
+es-biscuit-de-cafe-y-datiles|Biscuit au café et aux dattes
+es-bizcocho-dos-colores|Gâteau bicolore
+es-bizcocho-de-platano|Gâteau à la banane
+es-bizcocho-esponjoso|Gâteau mousseux
+es-bizcocho-de-calabaza|Gâteau au potiron
+es-berenjenas-al-horno-menorquinas|Aubergines au four de Minorque
+es-bizcocho-en-panificadora|Gâteau à la machine à pain
+es-bechamel-vegana-en-el-microondas|Béchamel végétalienne au micro-ondes
+es-berberechos-al-vapor-en-microondas|Coques vapeur au micro-ondes
+es-bebida-de-avena|Boisson à l'avoine
+es-bebida-de-chia|Boisson aux graines de chia
+es-bizcocho-de-limon-en-olla-gm|Gâteau au citron au multicuiseur
+es-bizcocho-de-yogur-en-olla-gm|Gâteau au yaourt au multicuiseur
+es-berenjenas-al-microondas|Aubergines au micro-ondes
+es-bacalao-con-tomate-y-pimiento-estilo-luisa-pinazo|Morue à la tomate et au poivron
+es-bebida-energetica-de-citrico|Boisson énergétique aux agrumes
+es-bizcocha-manchega|Gâteau imbibé de lait à la cannelle (Bizcochá manchega)
+es-caldereta-de-cordero|Ragoût d'agneau (Caldereta)
+es-bocaditos-de-cabrales|Bouchées au bleu de Cabrales
+es-borrajas|Bourrache à l'huile d'olive
+es-broquil|Brocoli à l'espagnole
+es-caldereta-de-cordero-de-ayerbe|Ragoût d'agneau d'Ayerbe
+es-cabezas-de-cordero-al-horno|Têtes d'agneau au four
+es-caldo-de-frijol|Soupe de haricots, maïs et nopal
+es-bizcochon|Gâteau des Canaries (Bizcochón)
+es-canario-peru|Cocktail Canario (Pérou)
+es-bocaditos-de-anchoas|Bouchées aux anchois
+es-brochetas-de-carne|Brochettes de viande
+es-bunuelos|Beignets (Buñuelos)
+es-caldillo-de-pollo-andaluz|Soupe froide de poulet andalouse
+es-bollo-maimon|Gâteau de Salamanque (Bollo maimón)
+es-callos|Tripes à l'espagnole
+es-bizcocho-genovesa|Génoise
+es-boquerones-en-caldillo-de-escabeche|Anchois en escabèche
+es-cangrejo-guisados-estilo-leones|Écrevisses mijotées à la façon de León
+es-caldo-tlalpeno|Soupe mexicaine au poulet (Caldo tlalpeño)
+es-brandada-de-bacalao|Brandade de morue
+es-calamares-con-salsa-tausi|Calamars, sauce aux haricots noirs (tausí)
+es-camaron-relleno-con-almendra|Crevettes farcies aux noix de cajou
+es-caldo-de-mondongo|Soupe de tripes
+es-brazo-gitano-de-yemas|Gâteau roulé à la crème de jaunes d'œufs
+es-buseca|Buseca (soupe de tripes)
+es-cabrito-asado-a-la-barrena|Chevreau rôti
+es-capirotada|Capirotada (pudding de pain mexicain)
+es-bunuelos-de-yuca|Beignets de manioc
+es-bourbon-slush|Granité au bourbon
+es-cachitos|Petits pains fourrés à la crème (Cachitos)
+es-calzones-rotos|Beignets chiliens (Calzones rotos)
+es-boios|Petits chaussons aux épinards et au fromage (Boyos)
+es-caldo-moreno|Ragoût de lapin aux fèves
+es-bollos-de-mosto|Petits gâteaux au moût de raisin
+es-borrachos-de-tarancon|Gâteaux imbibés de Tarancón
+es-canelones|Cannellonis à la viande
+es-calabacin-al-microondas|Courgette au micro-ondes
+es-botana-de-garbanzos-chile-y-limon|Pois chiches croquants, piment et citron vert
+es-calabacin-sabor-pizza-al-microondas|Courgette façon pizza au micro-ondes
+es-bizcocho-integral-de-yogur|Gâteau complet au yaourt
+es-boniato-al-microondas|Patate douce au micro-ondes
+es-bunuelos-de-calabaza|Beignets de potiron
+es-bunuelos-de-maria-vicenta|Beignets de María Vicenta
+es-bonito-al-horno-de-potries|Bonite au four
+es-ceviche-de-pescado|Ceviche de poisson
+es-cardo-nochebuena|Cardons de Noël
+es-cazuelita-de-esparragos-trigueros-y-colmenillas|Cassolette d'asperges sauvages et de morilles
+es-caracoles-asados|Escargots grillés
+es-caracoles-con-mojete|Escargots, sauce à l'ail
+es-caracoles-con-tomate|Escargots à la tomate
+es-champinones-al-ajillo|Champignons à l'ail
+es-chipa|Chipá (petits pains au fromage et au manioc)
+es-choritos-a-la-chalaca|Moules à la péruvienne (Choritos a la chalaca)
+es-caramelos-de-piquillo|Bouchées de piquillos confits au fromage blanc
+es-chipa-porteno|Chipá de Buenos Aires
+es-carne-al-desarreglo|Veau mijoté au vin blanc
+es-chanfaina|Chanfaina (abats d'agneau au riz)
+es-changua|Changua (soupe colombienne au lait et aux œufs)
+es-chapaleles|Chapaleles (pains de pomme de terre chiliens)
+es-chancho-asado-con-tamarindo|Porc rôti au tamarin
+es-chiles-en-nogada|Piments farcis, sauce aux noix (Chiles en nogada)
+es-chorizos-en-aceite|Chorizos à l'huile
+es-choto-frito|Chevreau frit
+es-cardo-con-salsa-de-almendras|Cardons, sauce aux amandes
+es-chorizos-y-patatas-a-las-cenizas|Chorizos et pommes de terre sous la cendre
+es-cardos-fritos|Cardons frits
+es-chilate-acapulqueno|Chilate d'Acapulco (boisson au cacao et au riz)
+es-cerdo-margarita|Porc Margarita
+es-cha-chi-kay|Poulet aux cinq épices (Cha chi kay)
+es-chancho-al-ajo|Porc à l'ail
+es-chorizo-al-infierno|Chorizo flambé
+es-carajito|Carajitos (biscuits aux noisettes)
+es-chilcano|Soupe de poisson péruvienne (Chilcano)
+es-chamoyadas|Granité mexicain au tamarin et piment (Chamoyada)
+es-chiles-rellenos|Piments farcis
+es-chancletas|Christophines farcies sucrées (Chancletas)
+es-chojin|Salade de radis aux couennes (Chojín)
+es-chilacayote-en-dulce|Courge confite au sucre
+es-carbonada|Carbonada (ragoût argentin)
+es-carne-con-papas|Bœuf aux pommes de terre
+es-cazuela-de-campo-de-juneda|Cocotte campagnarde de Juneda
+es-chanclas-poblanas|Sandwichs en sauce de Puebla (Chanclas)
+es-charlota|Charlotte au citron
+es-cherele|Ragoût de pois chiches, blé et porc
+es-chilenitos|Chilenitos (biscuits à la confiture de lait)
+es-caramelo-liquido-en-el-microondas|Caramel liquide au micro-ondes
+es-cebolla-y-patatas-rellenas-de-encarna-de-potries|Oignons et pommes de terre farcis
+es-coca-de-mollitas|Coca aux miettes croustillantes
+es-costillas-barbacoa|Travers de porc barbecue
+es-coulant-de-chocolate|Coulant au chocolat
+es-conejo-en-salsa|Lapin en sauce
+es-cordero-a-la-pastora|Agneau du berger
+es-costillas-con-papas|Travers de porc, pommes de terre et maïs
+es-coca-sour-peru|Coca sour (cocktail péruvien)
+es-chuane|Chuañe (galette chilienne)
+es-cocido-de-lalin|Pot-au-feu de Lalín
+es-cocido-andaluz|Pot-au-feu andalou
+es-cocido-mareado|Restes de pot-au-feu revenus à la poêle
+es-collejas-con-garbanzos|Pois chiches aux herbes sauvages
+es-conejo-en-escabeche|Lapin en escabèche
+es-conejo-guisado-con-patatas|Ragoût de lapin aux pommes de terre
+es-conservas-de-tomate|Conserves de tomates
+es-conejo-con-caracoles|Lapin aux escargots
+es-coctel-de-frutas-con-yogurt|Salade de fruits au yaourt
+es-conejo-en-salmorejo|Lapin en marinade des Canaries
+es-conejo-con-arroz-y-verduras|Lapin au riz et aux légumes
+es-chuletas-en-naranja|Côtes de porc à l'orange
+es-confitura-de-mango|Confiture de mangue
+es-cocido-de-res|Pot-au-feu de bœuf
+es-conejo-al-ajillo|Lapin à l'ail
+es-colegial|Pudding de pain « colegial »
+es-conejos-dulce|Petits lapins (biscuits)
+es-chucrut-facil|Choucroute facile
+es-cocho|Bouillie de farine grillée (Cocho)
+es-cocimiento-al-disco|Poulet et porc au disque
+es-club-sandwich|Club sandwich
+es-col-confitada|Chou confit
+es-cocido-boyacense|Potée de Boyacá
+es-completo|Hot-dog chilien (Completo)
+es-conserva-de-pimientos-asados|Poivrons grillés en conserve
+es-conejo-en-salsa-en-olla-gm|Lapin en sauce au multicuiseur
+es-choux|Pâte à choux
+es-coca-de-llanda-de-isabel-herrero|Gâteau au citron valencien (Coca de llanda)
+es-cocido-de-maria-vicenta|Pot-au-feu de María Vicenta
+es-congretes|Petits biscuits à l'huile d'olive (Congretes)
+es-coca-de-pasta-bona|Coca briochée
+es-coca-de-verduras-de-temporada|Coca aux légumes de saison
+es-coca-de-tomate|Coca à la tomate
+es-coca-de-cebolla-y-guisantes|Coca aux oignons et aux petits pois
+es-coca-de-espinacas|Coca aux épinards
+es-coca-fabiola-con-almendras-de-magda|Gâteau amandes et coco imbibé de vin doux (Coca Fabiola)
+es-coca-salada-mitad-de-guisantes-y-mitad-de-espencat-de-encarna-de-potries|Coca salée, moitié petits pois, moitié légumes grillés
+es-duelos-y-quebrantos|Œufs brouillés au lard et au chorizo (Duelos y quebrantos)
+es-ensalada-de-ayerbe|Salade d'Ayerbe
+es-empanadas-de-horno|Empanadas au four
+es-panqueques|Pancakes
+es-cocteles-con-ron|Cocktail au rhum
+es-crema-de-frijoles|Velouté de haricots
+es-crema-de-caramelo|Crème au caramel
+es-ensalada-olivier|Salade Olivier
+es-curanto-al-hoyo|Curanto (viandes et fruits de mer cuits à l'étouffée)
+es-crema-de-mantequilla|Crème au beurre
+es-crema-espanola|Crème espagnole à la cannelle
+es-empanada-de-triguero|Chausson à la confiture de courge
+es-crema-de-berenjenas|Velouté d'aubergines
+es-culeca|Brioche farcie au chorizo et à l'œuf (Culeca)
+es-ejotes-envueltos-en-huevo|Haricots verts enrobés d'œuf
+es-cuy-en-salsa-de-mani|Cochon d'Inde, sauce cacahuète (Pérou)
+es-empanadas-de-ayote|Empanadas à la courge
+es-crema-de-atun|Velouté de thon
+es-dobladitas-dulces|Crêpes roulées à la crème et au chocolat
+es-enchiladas|Enchiladas
+es-coulis-de-frambuesas|Coulis de framboises
+es-ensalada-de-coditos|Salade de macaronis
+es-crema-de-pina|Crème à l'ananas
+es-crema-chantilli|Crème chantilly
+es-empanada-antioquena|Empanadas colombiennes
+es-ensalada-catalana|Salade catalane
+es-crema-muselina|Crème mousseline
+es-ensalada-chilena|Salade chilienne
+es-coctel-de-algarrobina|Cocktail au sirop de caroube
+es-dulce-de-cebada-pelada|Dessert de blé au sucre de canne
+es-crema-de-calabaza-y-setas-al-microondas|Velouté de potiron et champignons au micro-ondes
+es-cuscus-en-olla-gm|Couscous au multicuiseur
+es-dobladitas|Petits pains pliés (Dobladitas)
+es-espaguetis-a-la-cocacola|Spaghettis au Coca-Cola
+es-espaguetis-al-gusto-marino-pobre|Spaghettis au surimi
+es-flan-de-queso|Flan au fromage
+es-esparragos-con-salsa-de-piquillo|Asperges, sauce aux piquillos
+es-ensalada-murciana|Salade murcienne
+es-faina|Fainá (galette de pois chiches)
+es-espaguettis-express|Spaghettis express
+es-ensalada-de-colores|Salade colorée
+es-ensalada-templada-de-frutos-del-mar|Salade tiède de fruits de mer
+es-escalopes-de-avena|Escalopes d'avoine
+es-fabada-asturiana-en-olla-a-presion|Fabada asturienne à la cocotte-minute
+es-ensaladilla-de-pimientos-morrones|Salade de poivrons grillés
+es-flamenquines|Roulés panés au jambon (Flamenquines)
+es-fideos-guisados|Vermicelles mijotés
+es-fondue-de-queso|Fondue au fromage
+es-filete-de-pollo|Filet de poulet poêlé
+es-flan-con-galletas-y-caramelo|Flan aux biscuits et au caramel
+es-fiambre-guatemalteco|Grande salade froide du Guatemala (Fiambre)
+es-escaldon|Escaldón (bouillie de gofio)
+es-filete-de-pollo-a-la-sarten-con-verduras|Poulet poêlé aux légumes
+es-espaguetis-con-salsa-de-tomate-de-verduras-y-soja|Spaghettis, sauce tomate aux légumes et soja
+es-fernet-con-coca|Fernet-cola
+es-ensalada-de-fresas|Salade aux fraises et au chèvre
+es-farfalaj|Farfalaj (bouillon aux petites pâtes)
+es-ensalada-de-patata-con-atun-y-cangrejo|Salade de pommes de terre, thon et surimi
+es-ensalada-templada-de-bacalao-con-patata|Salade tiède de morue et pommes de terre
+es-envinado-para-pastel|Sirop au vin pour imbiber un gâteau
+es-floretas|Fleurs frites au miel (Floretas)
+es-ensalada-vinagreta-de-germinados-de-lentejas|Salade de lentilles germées à la vinaigrette
+es-flan-de-galletas-al-microondas|Flan aux biscuits au micro-ondes
+es-ensalada-de-tomates-nevados|Salade de tomates
+es-ensaladilla-rusa-al-microondas|Salade russe au micro-ondes
+es-fabada-al-microondas|Fabada au micro-ondes
+es-fideua-de-ajos-tiernos-y-esparragos|Fideuà à l'ail nouveau et aux asperges
+es-fideua-de-pollo-y-conejo|Fideuà au poulet et au lapin
+es-fideua|Fideuà
+es-fideua-del-senorito|Fideuà sans coquilles ni arêtes (del señorito)
+es-escalivada-al-microondas|Légumes grillés catalans au micro-ondes (Escalivada)
+es-fabada-de-marisco|Haricots aux fruits de mer
+es-gazpacho-andaluz|Gaspacho andalou
+es-fritada-de-calabacin|Poêlée de courgettes et de viande
+es-fritada-de-asadura-de-ternasco|Poêlée d'abats d'agneau
+es-frixuelos|Crêpes asturiennes (Frixuelos)
+es-frixuelos-con-vino|Crêpes asturiennes au vin blanc
+es-frijoles-antioquenos|Haricots à la colombienne
+es-gachas-manchegas|Bouillie salée de la Manche (Gachas)
+es-galettes|Galettes de sarrasin
+es-gazpacho-manchego|Gazpacho manchego (ragoût de gibier et galette)
+es-gazpacho-de-la-huerta|Gaspacho du potager
+es-guinapos|Riz à la morue et aux palourdes (Guiñapos)
+es-gachas-serranas|Bouillie salée de la montagne
+es-guatita|Guatita (tripes à la sauce cacahuète)
+es-gachas-coloras|Bouillie rouge au poivron (Gachas colorás)
+es-gominolas|Bonbons gélifiés maison
+es-gazpacho-moraniego|Gaspacho de Moraña
+es-frangollo|Frangollo (ragoût de maïs argentin)
+es-frita-de-tomate|Tomates frites aux oignons
+es-gachas-anisadas|Bouillie sucrée à l'anis
+es-golfeado|Golfeados (roulés vénézuéliens sucrés au fromage)
+es-gato-rojo|Gato Rojo
+es-fricase-de-ave-a-la-antigua|Fricassée de poulet à l'ancienne
+es-frijoles-blancos-con-espinazo|Haricots blancs à l'échine de porc
+es-guacamol-guatemalteco|Guacamole du Guatemala
+es-frijoles-colorados-con-costilla|Haricots rouges au plat de côtes
+es-jala|Hallah (pain tressé)
+es-guefilte-fish|Gefilte fish (carpe farcie)
+es-gelatina-de-mosaico|Gelée mosaïque
+es-galletas-de-azucar-glass|Glaçage royal pour biscuits
+es-gachas-manchegas-estilo-jorquera|Bouillie salée façon Jorquera
+es-fritillas-manchegas|Galettes frites de la Manche
+es-galleta-campurriana|Biscuits Campurriana
+es-guarapita|Guarapita (punch au rhum et aux fruits)
+es-garbanzos-al-microondas|Pois chiches au micro-ondes
+es-garbanzos-con-arroz-en-el-microondas|Pois chiches au riz au micro-ondes
+es-garbanzos-dulces-tostados|Pois chiches grillés sucrés
+es-gallopinto-en-olla-gm|Gallo pinto au multicuiseur
+es-gulash-de-ternera-en-olla-gm|Goulasch de bœuf au multicuiseur
+es-guiso-de-garbanzos-en-olla-gm|Ragoût de pois chiches au multicuiseur
+es-frijoles-negros-refritos|Purée de haricots noirs frits
+es-frijoles-rancheros|Haricots à la ranchera
+es-gachas-al-estilo-maria-ines-hernandez|Bouillie salée au lard
+es-gazpachos-de-alpuente|Gazpachos d'Alpuente (ragoût et galette)
+es-granadina|Sirop de grenadine
+es-gazpacho-de-pastor|Gazpacho du berger (volaille et lapin)
+es-huevos-fritos-con-ajo|Œufs au plat à l'ail
+es-habas-tiernas|Haricots blancs mijotés aux légumes
+es-jarretes-de-cordero-guisados|Jarrets d'agneau mijotés
+es-huevos-a-la-flamenca|Œufs à la flamenca
+es-hornazo-de-salamanca|Tourte à la viande de Salamanque (Hornazo)
+es-horchata-de-chufa|Horchata (lait de souchet)
+es-humitas|Humitas (pâte de maïs en feuille)
+es-habas-fritas|Fèves poêlées au jambon
+es-habas-cascas|Fèves mijotées au jambon
+es-habichuelas-con-cardo|Haricots aux cardons
+es-habichuelas-con-codornices|Haricots aux cailles
+es-habas-estofadas-con-jamon|Fèves à l'étouffée au jambon
+es-habicholillas-curadas-al-sol|Haricots verts séchés au soleil
+es-habicholillas-esparragadas|Haricots verts au pain et au paprika
+es-habichuelas-con-oreja|Haricots à l'oreille de porc
+es-hornazos|Petits pains aux raisins et aux noix (Hornazos)
+es-huevos-guisados|Œufs en sauce
+es-gurupina|Gurupina (ragoût de pommes de terre au piment rouge)
+es-huesillos-de-san-expedito|Beignets de San Expedito
+es-gurcheck|Aubergines au miel et au fromage (Gurcheck)
+es-higado-encebollado|Foie aux oignons
+es-higadete|Foie de bœuf à la banane
+es-helado-de-invierno|Crème d'hiver à la banane et au cacao
+es-huevos-enchilados|Œufs en sauce pimentée
+es-juan-sabroso|Confiture de patate douce et coco (Juan sabroso)
+es-hallaca|Hallacas (papillotes de maïs farcies)
+es-iguaxte|Iguaxte (sauce aux graines de courge)
+es-jarria|Crème froide de tomates au pain (Jarria)
+es-joloches|Petits pains de maïs vapeur (Joloches)
+es-hamburguesas-vegetarianas|Burgers végétariens
+es-huevos-reales|Œufs royaux au sirop (Huevos reales)
+es-hojaldre|Pâte feuilletée
+es-huevos-con-maiz|Œufs au maïs
+es-habichuelas-con-perdiz|Haricots à la perdrix
+es-huevos-revueltos-con-cebolla|Œufs brouillés aux oignons
+es-italiano|Hot-dog chilien à l'avocat (Italiano)
+es-imperial-ruso|Imperial ruso (gâteau argentin à la meringue)
+es-hard-tack|Biscuits de mer (Hard tack)
+es-hervido-de-judias-verdes-patata-y-zanahoria|Haricots verts, pommes de terre et carottes à l'eau
+es-habas-secas-michirones-en-olla-rapida-con-chorizo-y-jamon|Fèves sèches au chorizo et au jambon (Michirones)
+es-hostias-de-comunion|Hosties
+es-lengua-de-ternera-con-zanahorias|Langue de veau aux carottes
+es-lomo-de-orza|Filet de porc confit à l'huile (Lomo de orza)
+es-lentejas-con-panecillos|Lentilles aux petits pains frits
+es-lomo-de-cerdo-en-escabeche|Filet de porc en escabèche
+es-lentejas-con-chorizo|Lentilles au chorizo
+es-lombarda-a-la-madrilena|Chou rouge à la madrilène
+es-letrias-postre-portugues|Vermicelles au lait portugais (Letria)
+es-lubina-rellena-de-almendras-y-pasas|Bar farci aux amandes et aux raisins secs
+es-madejas-de-cordero|Tresses d'abats d'agneau
+es-kebap-receta-casera|Kebab maison
+es-lubina-al-horno|Bar au four
+es-macerado-de-coca-peru|Pisco infusé à la coca (Pérou)
+es-lomo-de-cerdo-acaramelado|Filet de porc caramélisé
+es-macarrones-con-carne-picada|Macaronis à la viande hachée
+es-lentejas-ayerbenses|Lentilles d'Ayerbe
+es-kottbullar|Boulettes suédoises (Köttbullar)
+es-ketchup|Ketchup maison
+es-macarrones-con-tomate-y-queso|Macaronis à la tomate et au fromage
+es-kaq-ik|Kaq ik (soupe de dinde du Guatemala)
+es-magdalenas|Madeleines espagnoles
+es-lajmayin|Lahmacun (petites pizzas à la viande)
+es-knishes|Knishes (chaussons juifs)
+es-leicaj-de-miel|Gâteau au miel (Lekach)
+es-locro-de-maiz|Locro (ragoût de maïs argentin)
+es-jurel-con-cebolla|Chinchard à l'oignon
+es-leche-nevada|Œufs à la neige (Leche nevada)
+es-macarrones-gratinados-al-microondas-con-tomate-y-huevo|Macaronis gratinés au micro-ondes, tomate et œuf
+es-lasana-de-calabacin-al-microondas|Lasagnes de courgettes au micro-ondes
+es-leche-de-avena|Lait d'avoine
+es-leche-de-avena-con-grano-crudo|Lait d'avoine aux grains crus
+es-pasta-al-microondas|Pâtes au micro-ondes
+es-lentejas-al-microondas|Lentilles au micro-ondes
+es-judias-tiernas-al-vapor-en-olla-gm|Haricots verts vapeur au multicuiseur
+es-macarrones-con-queso-en-taza-al-microondas|Macaronis au fromage en tasse, au micro-ondes
+es-mango-deshidratado|Mangue séchée
+es-lentejas-al-estilo-de-rosario-clemente|Lentilles à la façon de Rosario
+es-magdalenas-de-isabel|Madeleines d'Isabel
+es-lentejas-de-langar|Lentilles indiennes du langar (Dal)
+es-karak-chai|Karak chai (thé au lait épicé)
+es-merengue|Meringue
+es-migas-a-la-pastora|Miettes de pain poêlées à l'agneau (Migas)
+es-migas-con-setas-populares|Miettes de pain poêlées aux champignons (Migas)
+es-menudos-y-patas-de-cordero|Abats et pieds d'agneau
+es-marmitako-de-bonito|Ragoût de thon basque (Marmitako)
+es-mazamorra-antioquena|Maïs cuit au lait colombien (Mazamorra)
+es-marialuisa-antioquena|Gâteau fourré à la confiture (Marialuisa)
+es-matambre-porteno|Matambre (bœuf roulé argentin)
+es-coques|Confiture d’abricots (Coques)
+es-mantecados|Sablés au saindoux (Mantecados)
+es-membrillos-cocidos|Coings pochés
+es-mermelada-de-tomate|Confiture de tomates
+es-merluza-a-la-gallega|Merlu à la galicienne
+es-melocotones-con-vino|Pêches au vin
+es-melocotones-al-estilo-de-carinena|Pêches au vin de Cariñena
+es-melocotones-a-la-manica|Pêches au vin et à la vanille
+es-merluza-a-la-sidra|Merlu au cidre
+es-migas-canas|Miettes de pain au lait (Migas canas)
+es-michirones|Fèves sèches au lard (Michirones)
+es-mejillones-al-vapor|Moules à la vapeur
+es-migas-con-melon|Miettes de pain poêlées au melon (Migas)
+es-mayonessa-alioli|Mayonnaise à l'ail sans œuf
+es-migas|Miettes de pain poêlées au chorizo (Migas)
+es-merluza-mar-y-tierra|Merlu terre et mer
+es-melon-al-oporto|Melon au porto
+es-mermelada-de-porotos-blancos|Confiture de haricots blancs
+es-mayonesa-espanola|Mayonnaise au lait
+es-mate-terere|Maté glacé (Tereré)
+es-merengue-italiano|Meringue italienne
+es-merengue-al-microondas|Meringues au micro-ondes
+es-mermelada-de-cebolla|Confit d'oignons
+es-mayonesa-casera|Mayonnaise maison
+es-matambre-manchego|Boulettes de pain en sauce (Matambre manchego)
+es-mazamorra-morada|Dessert au maïs violet (Mazamorra morada)
+es-masato|Masato (boisson fermentée au riz)
+es-manzanas-asadas-en-microondas|Pommes au four au micro-ondes
+es-mermelada-de-frutas-en-olla-gm|Confiture de fruits au multicuiseur
+es-marmita-en-olla-gm|Ragoût de thon au multicuiseur
+es-merluza-a-la-naranja-en-olla-gm|Merlu à l'orange au multicuiseur
+es-mechada-italiana|Rôti de bœuf piqué à l'italienne
+es-mantecados-de-alpuente|Sablés au saindoux d'Alpuente
+es-membrillo-de-matilde|Pâte de coings
+es-migas-al-estilo-maria-cebellan|Miettes de pain poêlées à la poitrine de porc (Migas)
+es-migas-de-pastor|Miettes de pain du berger au jambon (Migas)
+es-paella-tradicional|Paella traditionnelle
+es-mousaka|Moussaka
+es-paella-con-tropezones-de-cocido|Paella aux restes de pot-au-feu
+es-paletilla-de-ternasco-asada|Épaule d'agneau rôtie
+es-olla-aranesa|Potée du val d'Aran
+es-nata-montada|Crème fouettée
+es-morcilla-antioquena|Boudin noir au riz colombien
+es-mondongo-antioqueno|Soupe de tripes colombienne (Mondongo)
+es-orejas-de-carnaval|Oreillettes de carnaval
+es-milcaos|Milcaos (galettes de pomme de terre chiliennes)
+es-paella-de-marisco-a-la-asuncion|Paella aux fruits de mer
+es-migas-ilustradas|Miettes de pain poêlées garnies (Migas)
+es-migas-del-pastor|Miettes de pain du berger au chorizo (Migas)
+es-migas-de-la-matanza|Miettes de pain au porc (Migas)
+es-pachamanca-huanuquena|Pachamanca (viandes cuites à l'étouffée, Pérou)
+es-orelletes|Oreillettes catalanes
+es-mostachon|Mostachón (biscuit moelleux)
+es-mostachon-de-utrera|Biscuits moelleux d'Utrera
+es-muslos-de-pollo-con-salsa-de-soya|Cuisses de poulet à la sauce soja
+es-pachamanca|Pachamanca (viandes et pommes de terre, Pérou)
+es-migas-de-harina|Miettes de semoule poêlées (Migas)
+es-moldecitos-de-manzana|Petits moules aux pommes
+es-olla-de-cerdo|Potée de porc
+es-negroni-sbagliato|Negroni sbagliato (cocktail)
+es-morros-a-la-vizcaina|Museau à la biscayenne
+es-navegado|Vin chaud chilien à l'orange (Navegado)
+es-nuegados|Nuégados (beignets au sirop)
+es-migas-de-nino|Miettes douces pour enfants (Migas)
+es-old-fashioned|Old fashioned (cocktail)
+es-mulos-de-pollo-al-microondas|Cuisses de poulet au micro-ondes
+es-mona-en-olla-gm|Brioche de Pâques au multicuiseur (Mona)
+es-paella-en-olla-gm|Paella au multicuiseur
+es-paella-de-marisco-al-microondas|Paella aux fruits de mer au micro-ondes
+es-naranjada|Orangeade
+es-mouse-de-cilantro|Mousse à la coriandre
+es-naranjada-aguardientera|Orangeade à l'eau-de-vie
+es-naranjada-tropical|Orangeade tropicale
+es-naranjada-con-vodka|Orangeade à la vodka
+es-olla-de-alpuente|Potée d'Alpuente
+es-orelletes-de-alpuente|Oreillettes d'Alpuente
+es-paella-de-alpuente|Paella au lapin d'Alpuente
+es-pan-casero|Pain maison
+es-patas-de-cerdo-en-salsa-de-almendras|Pieds de porc, sauce aux amandes
+es-panderos|Panderos (biscuits colombiens)
+es-pan-de-yuca|Petits pains au manioc et au fromage
+es-pan-de-carne-porteno|Pain de viande argentin
+es-pastel-de-carne|Gâteau de viande gratiné
+es-pasteles-de-belem|Pastéis de Belém (flans portugais)
+es-pastel-de-belem|Pastel de Belém (flan portugais)
+es-pasta-de-almendras|Pâte d'amande au lait concentré
+es-pastel-azteca|Gratin de tortillas au chorizo (Pastel azteca)
+es-papas-en-paseo|Pommes de terre au vinaigre et au paprika
+es-panaceite|Pain à l'huile et à la tomate
+es-pan-de-higo|Pain de figues
+es-panuchos|Panuchos (tortillas garnies au poulet)
+es-pan-de-pita|Pain pita
+es-papas-a-la-rapidez|Pommes de terre express
+es-paparajotes|Feuilles de citronnier en beignets (Paparajotes)
+es-patatas-a-la-carbonara|Pommes de terre à la carbonara
+es-papas-bravas|Patatas bravas (pommes de terre, sauce piquante)
+es-pastel-de-carne-murciano|Tourte à la viande de Murcie
+es-papas-gratinadas|Gratin de pommes de terre
+es-pan-de-huevo|Petits pains sucrés aux œufs
+es-pastelitos-criollos|Petits feuilletés argentins à la pâte de coing
+es-pan-de-tomate|Pain à la tomate
+es-pan-de-patata|Pain à la pomme de terre
+es-pan-especiado-con-frutos-secos|Pain aux épices et aux fruits secs
+es-pasta-brisa|Pâte brisée
+es-panque|Cake à la vanille (Panqué)
+es-pastela|Pastilla au poulet
+es-papelon-con-limon|Boisson au sucre de canne et citron (Papelón)
+es-pan-de-masa-madre-en-panificadora|Pain au levain à la machine à pain
+es-pan-de-solo-soda-en-panificadora|Pain au bicarbonate à la machine à pain
+es-pastel-de-un-huevo-en-sarten-con-platanos-y-manzanas|Gâteau à la poêle, bananes et pommes
+es-pan-esenio|Pain essénien
+es-pastel-de-choclo|Gratin de maïs (Pastel de choclo)
+es-pan-en-olla-gm|Pain au multicuiseur
+es-palomitas-en-olla-gm|Pop-corn au multicuiseur
+es-palomitas-al-microondas|Pop-corn au micro-ondes
+es-pastelitos-de-boniato-de-isabel-alepuz|Petits chaussons à la patate douce
+es-pan-de-calatrava-de-emilia-de-potries|Pudding de pain au caramel (Pan de Calatrava)
+es-pericana-de-alicante|Pericana (morue séchée et piments, Alicante)
+es-patatas-a-la-importancia|Pommes de terre à l'importance
+es-pella-con-bacalao|Chou-fleur à la morue
+es-pencas-de-acelga-con-bechamel|Côtes de blettes à la béchamel
+es-pisco-collins-peru|Pisco Collins (cocktail péruvien)
+es-pejerrey-enrollado|Filets de poisson roulés marinés
+es-patatas-chulas|Pommes de terre au paprika
+es-pipirrana|Salade de tomates et concombre (Pipirrana)
+es-pescado-a-la-sidra|Poisson au cidre
+es-peras-al-vino|Poires au vin
+es-pescado-en-adobo|Poisson mariné et frit (Adobo)
+es-pate-de-alcaparras-y-aceitunas-verdes|Tapenade d'olives vertes et de câpres
+es-picatostes-borrachos|Pain perdu au vin
+es-pinchos-morunos-diversos|Brochettes marinées à la mauresque
+es-patatas-a-lo-pobre-con-angelicos|Pommes de terre poêlées au chorizo
+es-pipirrana-guardena|Salade de poivron et œuf (Pipirrana)
+es-pelotas-de-patata-con-bacalao|Boulettes de pommes de terre à la morue
+es-pescado-guisado-con-mensi|Poisson mijoté au mensí (soja fermenté)
+es-picadillo-de-chorizo|Chair à chorizo poêlée
+es-pimientos-asados-con-vinagreta-de-comino|Poivrons grillés, vinaigrette au cumin
+es-pepian|Pepián (ragoût guatémaltèque aux graines)
+es-piernas-de-cabrito-a-dos-fuegos|Gigots de chevreau en deux cuissons
+es-picante-de-suero|Sauce pimentée au lactosérum
+es-pebre|Pebre (salsa chilienne)
+es-patitas-a-la-vinagreta|Pieds de porc à la vinaigrette
+es-pepian-de-cuy|Cochon d'Inde en sauce (Pepián, Pérou)
+es-pescado-al-horno-con-salsa-de-perejil|Poisson au four, sauce au persil
+es-pipian|Pipián (sauce aux graines de courge)
+es-picante-a-la-tacnena|Tripes piquantes de Tacna
+es-picarones|Picarones (beignets à la courge)
+es-pechuga-de-pollo-al-microondas|Blanc de poulet au micro-ondes
+es-patatas-chips-al-microondas|Chips au micro-ondes
+es-patatas-fritas-al-horno-sin-aceite|Frites au four sans huile
+es-patatas-en-ajopollo-en-olla-gm|Pommes de terre à l'ail au multicuiseur
+es-pechuga-de-pollo-rellena-en-olla-gm|Blancs de poulet farcis au multicuiseur
+es-patatas-con-arroz-y-bacalao|Pommes de terre, riz et morue
+es-patatas-tostadas-con-col-de-gorrino|Pommes de terre au chou frisé
+es-pelotas-del-puchero-de-potries|Boulettes de pot-au-feu au chou
+es-pimientos-rellenos-de-tortilla-de-encarna-de-potries|Poivrons farcis à l'omelette
+es-pimientos-rellenos-de-magda-de-potries|Poivrons farcis au riz et au thon
+es-pollo-al-chilindron|Poulet aux poivrons (Chilindrón)
+es-plumas-al-estilo-lenador|Penne du bûcheron
+es-provoletas|Provoleta (fromage grillé argentin)
+es-pollo-en-salsa-de-tomate|Poulet à la sauce tomate
+es-ponche-de-los-libertadores-peru|Punch des Libérateurs (Pérou)
+es-pisco-tonic-peru|Pisco tonic (cocktail péruvien)
+es-primavera-peru|Primavera (cocktail péruvien)
+es-piskiri-de-maracuya-peru|Piskiri au fruit de la passion (cocktail péruvien)
+es-pollo-al-lois|Poulet aux petits légumes
+es-posta-sudada|Bœuf mijoté à l'étouffée (Posta sudada)
+es-pisto-manchego|Pisto (ratatouille de la Manche)
+es-ponche-de-melocoton|Punch à la pêche
+es-pollo-con-salsa-tausi|Poulet, sauce aux haricots noirs (tausí)
+es-popo-mexicano|Popo (boisson mexicaine au cacao)
+es-pollo-con-tomate|Poulet à la tomate
+es-pollo-en-jocon|Poulet en sauce verte (Jocón)
+es-pizza-diavola|Pizza diavola
+es-pollo-arvejado|Poulet aux petits pois
+es-pizza2|Pâte à pizza garnie
+es-catana|Grand sandwich au thon et au jambon (Catana)
+es-horchata-de-almendras|Horchata aux amandes
+es-potage-de-garbanzos-y-habichuelas|Potage de pois chiches et haricots
+es-aceitunas-alinadas|Olives marinées
+es-morrete|Ragoût de pommes de terre aux champignons (Morrete)
+es-pepitoria|Poulet en sauce aux amandes (Pepitoria)
+es-ajo-blanco|Ajo blanco (soupe froide à l'ail)
+es-zoque|Zoque (gaspacho épais de Málaga)
+es-lomo-en-manteca|Longe de porc confite au saindoux
+es-cazuela-de-habas|Cassolette de fèves
+es-cazuela-de-papaveotes|Cassolette de papaveotes
+es-resoli|Resolí (liqueur au café)
+es-polvorones-de-naranja|Sablés fondants à l'orange (Polvorones)
+es-potaje|Potage de légumes
+es-potaje-con-hojas-de-cardo|Potage aux feuilles de cardon
+es-porotos-con-riendas|Haricots aux spaghettis (Porotos con riendas)
+es-potaje-conquense|Potée de Cuenca
+es-pollo-al-ajillo-con-patatas|Poulet à l'ail et aux pommes de terre
+es-pollo-con-salsa-de-limon|Poulet, sauce au citron
+es-pollo-tikka|Poulet tikka
+es-pizza-con-cerveza-sin-levadura-en-sarten|Pizza à la bière, sans levure, à la poêle
+es-plato-agridulce|Plat aigre-doux
+es-pozole-al-microondas|Pozole au micro-ondes
+es-pulpo-a-la-gallega|Poulpe à la galicienne
+es-pulmay|Pulmay (viandes et fruits de mer en cocotte, Chili)
+es-revuelto-de-collejas|Œufs brouillés aux herbes sauvages
+es-risotto-porteno|Risotto argentin
+es-rabo-de-toro|Queue de taureau mijotée
+es-revolcado-de-menudos|Tête de porc en sauce (Revolcado)
+es-queso-de-mano|Fromage frais vénézuélien (Queso de mano)
+es-pulpo-en-su-tinta|Poulpe à l'encre
+es-rellenitos|Rellenitos (beignets de banane aux haricots)
+es-quesadilla-salvadorena|Gâteau au fromage du Salvador (Quesadilla)
+es-relleno-de-crema-de-nuez|Garniture à la crème de noix
+es-relleno-de-crema-de-durazno|Garniture à la crème de pêche
+es-quinua-con-leche|Quinoa au lait
+es-revuelto-de-pimientos|Œufs brouillés aux poivrons
+es-ragu-bolonesa|Ragù à la bolognaise
+es-risotto-de-verduras-al-microondas|Risotto aux légumes au micro-ondes
+es-reganas|Galettes croustillantes au sésame (Regañás)
+es-relleno-para-empanadilla|Chaussons au thon et aux légumes
+es-quinoa-al-microondas-con-setas-y-atun|Quinoa au micro-ondes, champignons et thon
+es-rice-and-beans|Riz aux haricots et au lait de coco
+es-refresco-de-cola|Cola maison
+es-refresco-de-limon|Limonade maison
+es-refresco-de-naranja|Soda à l'orange maison
+es-refresco-de-tuna|Boisson à la figue de Barbarie
+es-refresco-de-pimienta|Soda épicé maison
+es-refresco-con-sabor-a-vainilla|Boisson à la vanille
+es-refresco-de-sarsaparilla|Boisson à la salsepareille
+es-refresco-de-jengibre|Boisson au gingembre
+es-refresco-de-cereza|Boisson à la cerise
+es-refresco-de-extracto|Boisson fermentée à l'extrait
+es-refresco-de-jamaica|Boisson à l'hibiscus et au gingembre
+es-refresco-de-navidad|Boisson de Noël aux épices
+es-refresco-de-granadina|Boisson à la grenade
+es-refresco-de-datil|Boisson aux dattes
+es-rape-guisado|Lotte mijotée
+es-puchero-de-potries|Pot-au-feu valencien
+es-refresco-de-opencola|OpenCola (cola à fabriquer)
+es-rin-ran-de-maria-de-sot-de-chera|Purée de pommes de terre à la morue (Rin-ran)
+es-salmorrejo|Porc, saucisse et œufs en sauce (Salmorrejo)
+es-rosquillas-de-anis|Beignets en anneaux à l'anis
+es-salsa-alioli-facil|Aïoli facile
+es-salsa-americana|Sauce américaine
+es-saganaki|Saganaki (fromage frit grec)
+es-roscon-de-reyes|Couronne des Rois espagnole (Roscón)
+es-salsa-brava|Sauce piquante à la tomate (Brava)
+es-rosquillas-de-horno|Anneaux au four (Rosquillas)
+es-salsa-de-arbequina-y-avellanas|Sauce aux olives arbequines et aux noisettes
+es-salsa-de-calcots|Sauce pour oignons grillés (calçots)
+es-rollo-de-carne|Rouleau de viande
+es-salsa-cristina|Sauce Cristina à l'ail et à l'origan
+es-rocoto-relleno-a-la-cusquena|Piments rocoto farcis de Cuzco
+es-salsa-agridulce-italiana|Sauce aigre-douce italienne
+es-salsa-romesco|Sauce romesco
+es-salsa-california|Sauce californienne à l'avocat
+es-salsa-bearnesa|Sauce béarnaise
+es-salsa-de-albaricoques|Sauce aux abricots
+es-ron-con-ponsigue|Rhum au ponsigué (Venezuela)
+es-rondon|Rondon (ragoût au lait de coco)
+es-salmorejo-jarote|Lapin à l'ail et au safran
+es-salbute|Salbutes (tortillas frites garnies)
+es-rollos-de-ternera-con-guisantes|Paupiettes de veau aux petits pois
+es-salinas-power|Salinas power (cocktail)
+es-salsa-de-tomate-en-microondas|Sauce tomate au micro-ondes
+es-salsa-agridulce-al-microondas|Sauce aigre-douce au micro-ondes
+es-salsa-de-tomate-invertida|Sauce tomate inversée
+es-salsa-de-tomate-natural-en-conserva|Sauce tomate en conserve
+es-salsa-de-cebolla-y-tomate-al-curry-en-microondas|Sauce oignon, tomate et curry au micro-ondes
+es-salsa-bolonesa|Sauce bolognaise
+es-salsa-bolonesa-en-microondas|Sauce bolognaise au micro-ondes
+es-rissoto-al-microondas-con-verduras-liofilizadas|Risotto au micro-ondes aux légumes séchés
+es-rissoto-en-olla-gm|Risotto au multicuiseur
+es-salsa-brava-al-microondas|Sauce piquante à la tomate au micro-ondes
+es-rogel|Rogel (gâteau argentin à la confiture de lait)
+es-rollos-de-anis-de-josefina|Anneaux à l'anis de Josefina
+es-rollos-mal-hechos|Petits gâteaux rustiques (Rollos)
+es-rosegones-de-alpuente|Croquants aux amandes (Rosegones)
+es-sopetas-de-ayerbe|Soupe de pain à l'ail d'Ayerbe
+es-sopas-hervidas|Soupe de pain bouillie
+es-sopa-de-colmenillas|Soupe aux morilles
+es-sol-y-sombra-peru|Sol y sombra (cocktail péruvien)
+es-sancocho-antioqueno|Sancocho (soupe colombienne de viandes)
+es-sopa-de-arroz|Soupe de riz
+es-seitan-a-la-naranja|Seitan à l'orange
+es-soldaditos-de-pavia|Bâtonnets de morue frits (Soldaditos de Pavía)
+es-sopaipilla|Sopaipillas (galettes frites)
+es-saltena|Salteñas (chaussons boliviens)
+es-sardinas-encebolladas|Sardines aux oignons
+es-sopa-de-esparragos-trigueros|Soupe aux asperges sauvages
+es-sopas-del-cocido-con-hierbabuena|Soupe de pot-au-feu à la menthe
+es-sopa-fuchifu-con-pollo|Soupe fuchifu au poulet
+es-salsa-holandesa|Sauce hollandaise
+es-sprizz|Spritz
+es-sango-lojano|Sango (bouillie de maïs de Loja)
+es-sloppy-joes|Sloppy joes (burgers à la viande en sauce)
+es-subanik|Subanik (ragoût maya aux trois viandes)
+es-sopa-de-tomate|Soupe de tomate
+es-semifrio-de-fresa|Entremets glacé à la fraise
+es-submarino|Submarino (lait chaud au chocolat)
+es-salsa-mayonesa|Mayonnaise
+es-salsa-vinagreta-a-la-mostaza|Vinaigrette à la moutarde
+es-salsa-de-yogur|Sauce au yaourt
+es-salsa-sabayon|Sabayon
+es-shukos|Shukos (hot-dogs du Guatemala)
+es-sopa-de-lima|Soupe au citron vert du Yucatán
+es-sopaipillas-pasadas|Sopaipillas au sirop
+es-seco-de-gallina|Poule mijotée à la coriandre (Seco)
+es-sopa-juliana|Soupe julienne
+es-sambusac|Sambousek au fromage
+es-sopas-de-pan|Soupe de pain
+es-sopa-de-almendras-de-alborea|Soupe aux amandes
+es-sopa-de-lentejas|Soupe de lentilles
+es-salsa-de-tomate-sin-aceite|Sauce tomate sans huile
+es-sardinas-en-el-microondas|Sardines au micro-ondes
+es-sopa-de-pasta-y-pastilla-en-el-microondas|Bouillon aux petites pâtes au micro-ondes
+es-sopa-de-verduras-en-el-microondas|Soupe de légumes au micro-ondes
+es-sopa-chorba|Chorba (soupe maghrébine)
+es-sopa-marinera-al-microondas|Soupe de la mer au micro-ondes
+es-sopa-de-pescado-al-microondas|Soupe de poisson au micro-ondes
+es-sopa-de-ajo-de-luisa-pinazo|Soupe à l'ail
+es-sorbete-de-avellanas|Glace aux noisettes
+es-tarta-de-manzana-del-ocho|Gâteau aux pommes facile
+es-ternasco-asado|Agneau rôti
+es-tarta-selva-negra|Forêt-Noire
+es-torrijas-de-vino-y-miel|Pain perdu au vin et au miel
+es-tiradito-de-pescado|Tiradito (poisson cru mariné)
+es-tamal-antioqueno|Tamales colombiens
+es-tiznao|Tiznao (morue grillée à l'ail)
+es-tarta-de-queso-al-horno|Cheesecake au four
+es-tallarin-saltado-tay-pa|Nouilles sautées tay pa
+es-ternera-a-la-llanera|Bœuf à la bière (Llanera)
+es-tarta-de-chocolata-para-microondas|Gâteau au chocolat au micro-ondes
+es-tocinillos-de-cielo|Petits flans aux jaunes d'œufs (Tocinillos de cielo)
+es-tatin-de-puerros|Tatin de poireaux
+es-tomate-frito-con-sangre|Tomates au sang d'agneau
+es-torta-panj|Gâteau aux noix et au cacao (Panj)
+es-tacacho-con-cecina|Tacacho (banane plantain écrasée au lard)
+es-tacos-de-pollo-al-pastor|Tacos de poulet al pastor
+es-tamal-boyacense|Tamales de Boyacá
+es-tomatican-cuyano|Tomaticán de Cuyo (tomates aux œufs)
+es-tiramisu-porteno|Tiramisu argentin
+es-tocino-de-cielo|Flan aux jaunes d'œufs (Tocino de cielo)
+es-tarta-de-chocolate-blanco-y-frambuesas|Tarte au chocolat blanc et aux framboises
+es-tarta-de-margarina|Gâteau aux biscuits, crème au beurre et café
+es-tarta-de-chocolate|Gâteau au chocolat
+es-tagliatelle-con-bacon-setas-y-pinones|Tagliatelles au bacon, champignons et pignons
+es-tiritas-de-pescado|Lamelles de poisson marinées
+es-tarta-al-kiwi|Tarte au kiwi
+es-tamal-en-cazuela|Tamal en cocotte
+es-tamalitos-de-chipilin|Petits tamales au chipilín
+es-ternera-con-salsa-de-pinones-y-pasas|Veau, sauce aux pignons et aux raisins secs
+es-tinginys|Tinginys (gâteau lituanien au cacao et aux biscuits)
+es-tomatican|Tomaticán (ragoût chilien de tomates et maïs)
+es-terremoto|Terremoto (cocktail chilien)
+es-tahini|Tahini (crème de sésame)
+es-tarta-de-manzana-al-microondas|Gâteau aux pommes au micro-ondes
+es-torrijas-al-microondas|Pain perdu au micro-ondes
+es-suspiros-veganos-de-garbanzo|Meringues végétaliennes au jus de pois chiches
+es-tomates-secos-en-aceite|Tomates séchées à l'huile
+es-torta-de-almendra-de-emilia-de-potries|Gâteau aux amandes
+es-torta-de-naranja-de-encarna-de-potries|Gâteau à l'orange
+es-tortilla-de-fideos|Omelette aux vermicelles
+es-verdinas-con-langostinos|Petits haricots verts secs aux gambas (Verdinas)
+es-veloute|Sauce velouté
+es-urta-a-la-rotena|Poisson à la mode de Rota
+es-tortilla-de-verduras|Omelette aux légumes
+es-wantan-frito|Wontons frits
+es-wonderful-sweet|Wonderful Sweet (gâteau à la crème)
+es-tzic-de-venado|Tzic (viande effilochée en salade)
+es-uvas-en-aguardiente|Raisins à l'eau-de-vie
+es-tortilla-de-bacalao|Omelette à la morue
+es-valdiviano|Valdiviano (soupe chilienne à la viande séchée)
+es-zarangollo|Œufs brouillés aux courgettes (Zarangollo)
+es-yemas|Yemas (bouchées aux jaunes d'œufs)
+es-tortellini-a-la-crema|Tortellinis à la crème
+es-tortilla-francesa-con-queso|Omelette au fromage
+es-te-de-limon-con-agua-de-coco|Thé au citron et à l'eau de coco
+es-vampiro-bebida|Vampiro (cocktail mexicain)
+es-torta-del-lunes-de-quasimodo|Gâteau du lundi de Quasimodo
+es-trufas|Truffes au chocolat
+es-turron-de-chocolate|Nougat au chocolat (Turrón)
+es-turron-de-miel|Nougat au miel (Turrón)
+es-tortilla-de-pan-rallado|Omelette à la chapelure
+es-tortada|Tortada (gâteau aux amandes et au sirop)
+es-tortitas-de-papa|Petites galettes de pomme de terre
+es-torta-de-sardinas|Tarte aux sardines
+es-tortilla-de-acelgas-o-espinacas-al-microondas|Omelette aux blettes ou épinards au micro-ondes
+es-tortilla-de-patatas-al-microondas|Tortilla de pommes de terre au micro-ondes
+es-tortilla-de-patatas-parcialmente-al-microondas|Tortilla de pommes de terre, micro-ondes et poêle
+es-zumo-de-patata-cruda|Jus de pomme de terre crue
+es-tortilla-de-cebolla-y-calabacin|Omelette à l'oignon et à la courgette
+es-yuca-al-microondas|Manioc au micro-ondes
+es-tortas-de-azucar-de-alpuente|Galettes au sucre d'Alpuente
+es-torta-de-yuca|Gâteau de manioc

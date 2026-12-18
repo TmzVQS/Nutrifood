@@ -138,7 +138,7 @@ fun AdviceScreen(vm: AppViewModel) {
                         Spacer(Modifier.height(8.dp))
                         GapRow("Calories", gap.kcal, c.primary); GapRow("Protéines", gap.proteins, Nutri.proteins())
                         GapRow("Glucides", gap.carbs, Nutri.carbs()); GapRow("Lipides", gap.fat, Nutri.fat())
-                        weekTip(gap, profile.goal)?.let { Spacer(Modifier.height(6.dp)); TipRow(it) }
+                        Spacer(Modifier.height(6.dp)); TipRow(Advice.weekTip(gap, profile))
                     }
                 }
             }
@@ -188,7 +188,7 @@ fun AdviceScreen(vm: AppViewModel) {
             item {
                 Head("Repères")
                 NutriCard {
-                    generalTips(profile.goal).forEach {
+                    Advice.general(profile).forEach {
                         Row(Modifier.padding(vertical = 4.dp)) {
                             Icon(Icons.Rounded.CheckCircle, null, tint = c.primary, modifier = Modifier.size(18.dp).padding(top = 2.dp))
                             Spacer(Modifier.width(10.dp))
@@ -228,27 +228,4 @@ private fun GapRow(label: String, gap: Double, color: Color) {
         }
         ColorBar(((1 + gap) / 1.5).toFloat(), color, Modifier.padding(top = 4.dp))
     }
-}
-
-private fun weekTip(g: Advice.WeekGap, goal: Goal): Tip? = when {
-    g.proteins < -0.15 -> Tip(Tip.Level.WARN, "Il te manque des protéines : œufs, poisson, viande blanche, légumineuses, skyr ou fromage blanc à chaque repas.")
-    goal == Goal.LOSE && g.kcal > 0.05 -> Tip(Tip.Level.WARN, "Tu dépasses ton objectif calorique en moyenne : regarde les collations et les boissons sucrées.")
-    goal == Goal.MUSCLE && g.kcal < -0.1 -> Tip(Tip.Level.WARN, "Tu manges moins que ton objectif : ajoute une collation (fruits secs, laitage, pain complet).")
-    g.carbs < -0.25 -> Tip(Tip.Level.WARN, "Peu de glucides : féculents complets, fruits et légumineuses donnent de l'énergie.")
-    g.fat > 0.25 -> Tip(Tip.Level.WARN, "Beaucoup de lipides : privilégie les cuissons douces et les huiles végétales en petite quantité.")
-    else -> Tip(Tip.Level.GOOD, "Ta semaine est bien équilibrée par rapport à tes objectifs.")
-}
-
-private fun generalTips(goal: Goal): List<String> = when (goal) {
-    Goal.LOSE -> listOf("Des légumes à chaque repas (la moitié de l'assiette) : volume et fibres pour peu de calories.",
-        "Des protéines à chaque repas pour garder le muscle et tenir jusqu'au repas suivant.",
-        "Limite les boissons sucrées, l'alcool et les produits ultra-transformés (NOVA 4).",
-        "Vise environ 0,5 kg par semaine : plus vite, on perd aussi du muscle.")
-    Goal.MUSCLE -> listOf("Des protéines réparties sur 3 à 4 repas (20 à 40 g à chaque fois).",
-        "Un repas avec glucides et protéines dans les heures qui suivent l'entraînement.",
-        "Des féculents complets et des bonnes graisses (huile d'olive, noix, avocat) pour l'énergie.",
-        "Sans musculation régulière, les protéines en plus ne construisent pas de muscle.")
-    Goal.MAINTAIN -> listOf("Cinq fruits et légumes par jour, des féculents complets, des légumineuses deux fois par semaine.",
-        "Du poisson deux fois par semaine, dont un gras (sardine, maquereau, saumon).",
-        "Fais-toi plaisir de temps en temps : c'est l'équilibre sur la semaine qui compte.")
 }

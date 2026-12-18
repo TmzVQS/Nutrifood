@@ -1,0 +1,599 @@
+de-buttermais|Maïs au beurre
+de-kasefladen|Galette au fromage (Käsefladen)
+de-kasspatzle|Spätzle au fromage (Kässpätzle)
+de-flapjacks|Barres d'avoine (Flapjacks)
+de-sauce-hollandaise|Sauce hollandaise
+de-zitronenkuchen|Gâteau au citron
+de-marzipanmuffins|Muffins à la pâte d'amande
+de-haferbrei|Bouillie d'avoine
+de-kartoffel-lebkuchen|Pain d'épices aux pommes de terre
+de-rumkugeln|Truffes au rhum (Rumkugeln)
+de-teriyaki-sauce|Sauce teriyaki
+de-gebrannte-mandeln|Amandes grillées au sucre
+de-reisbrei|Riz au lait
+de-utopenci|Saucisses marinées à la tchèque (Utopenci)
+de-bayerische-creme|Crème bavaroise
+de-zitronencreme|Crème au citron
+de-flan|Flan au caramel
+de-konfiture|Confiture maison
+de-tomatensauce|Sauce tomate
+de-knoblauchsuppe|Soupe à l'ail
+de-fleischbruhe|Bouillon de viande
+de-schokokuchen|Gâteau au chocolat
+de-hefeteig|Pâte levée
+de-risotto-alla-milanese|Risotto à la milanaise
+de-shortbread|Sablés écossais (Shortbread)
+de-badische-schneckensuppe|Soupe d'escargots du pays de Bade
+de-avocadoshake|Smoothie à l'avocat
+de-basler-herzen|Cœurs de Bâle (biscuits)
+de-bandnudeln-mit-sahnesauce|Tagliatelles à la sauce crème et jambon
+de-bethmannchen|Petits gâteaux aux amandes de Francfort (Bethmännchen)
+de-apfelmusli|Pommes fondantes au vin et à la cannelle
+de-amerikaner-mit-hirschhornsalz|Gâteaux ronds glacés au sucre (Amerikaner)
+de-benachin|Riz au poisson de Gambie (Benachin)
+de-apfelpfannkuchen|Crêpes aux pommes
+de-auberginensalat|Salade d'aubergines
+de-bannock|Pain bannock
+de-artischocken-und-spargel-in-apfelwein|Artichauts et asperges au cidre
+de-bierbrot|Bouillie de pain à la bière
+de-bigos-nach-jagerart|Bigos à la façon du chasseur
+de-belgische-zwiebelsuppe|Soupe à l'oignon belge
+de-afrikanisches-huhn|Poulet à l'africaine
+de-barbarakuchen|Gâteau de la Sainte-Barbe
+de-aprikosenschnetzelpfanne-mit-spitzkohl-und-wasabi|Poêlée de soja aux abricots, chou pointu et wasabi
+de-bananenmuffins|Muffins à la banane
+de-bananenbrot|Pain à la banane
+de-aioli|Aïoli
+de-aufgesetzter|Liqueur de fruits maison (Aufgesetzter)
+de-aufschnitt-aus-serviettenknodeln|Tranches de quenelles de pain aux légumes
+de-asiatische-nudelsuppe|Soupe de nouilles asiatique
+de-ausgebackene-zucchinibluten|Beignets de fleurs de courgette
+de-apfel-chili-chutney|Chutney pomme-piment
+de-all-arrabbiata|Sauce tomate piquante (All'arrabbiata)
+de-birnen-bohnen-und-speck|Poires, haricots verts et lard
+de-amsterdamer-fleischtopf|Ragoût de viande d'Amsterdam
+de-apfelbrot|Pain aux pommes
+de-ananas-insel|Île d'ananas
+de-blaue-zipfel|Saucisses pochées au vin blanc (Blaue Zipfel)
+de-apfelpizza|Pizza aux pommes
+de-aubergine-mit-salsa|Aubergine à la salsa
+de-ausgebackener-brokkoli|Beignets de brocoli
+de-avocadosuppe|Soupe à l'avocat
+de-apfelstreuselkuchen|Gâteau aux pommes et au crumble (Streusel)
+de-bratkartoffeln|Pommes de terre sautées
+de-brokkolisuppe|Soupe de brocoli
+de-blatterteig-mit-spinat|Feuilleté aux épinards
+de-brotaufstrich-aus-dinkel-tofu-und-haferflocken|Tartinade à l'épeautre, au tofu et à l'avoine
+de-brotaufstrich-aus-reis-und-weizen|Tartinade au riz et au blé
+de-cannelloni-bolognese|Cannellonis à la bolognaise
+de-brotaufstrich-aus-bohnen-dinkel-und-hafer|Tartinade aux haricots, à l'épeautre et à l'avoine
+de-buchteln|Petites brioches fourrées (Buchteln)
+de-bratdog|Hot-dog à la saucisse grillée
+de-brot-mit-kase-uberbacken|Tartines gratinées au fromage
+de-cappuccino-kugeln|Truffes au cappuccino
+de-bohnen-weizengrie-bratling|Galettes aux haricots et à la semoule
+de-chefsalat|Salade du chef
+de-barlauch-pesto|Pesto à l'ail des ours
+de-bruschetta-mit-tofu|Bruschetta au tofu
+de-brik-mit-thunfisch|Bricks au thon
+de-bohmische-serviettenknodel|Quenelles de pain de Bohême (Serviettenknödel)
+de-bohmische-knoblauchsuppe|Soupe à l'ail de Bohême
+de-brantis|Crème caramel aux meringues (Bräntis)
+de-bremer-bunte-finken|Ragoût de haricots de Brême
+de-brokkolitorte|Tarte au brocoli
+de-bulgurauflauf|Gratin de boulgour
+de-blumenkohl|Velouté de chou-fleur
+de-cellischer-kuchen|Gâteau de Celle
+de-bohnenmus-mit-mais|Purée de haricots au maïs
+de-bolitas-de-canela|Petites boules à la cannelle (Bolitas de canela)
+de-brotlaibchen|Petits sablés en forme de pain
+de-boterkoek|Gâteau au beurre hollandais (Boterkoek)
+de-cac-k|Cacık (yaourt au concombre)
+de-brokkoligratin-mit-dreierlei-kase|Gratin de brocoli aux trois fromages
+de-buttergeback|Petits biscuits au beurre
+de-blatterteigfisch|Feuilleté de poisson
+de-bohnenschnitzel|Haricots panés
+de-bohnenpackchen|Fagots de haricots verts en feuilleté
+de-barlauchsuppe|Soupe à l'ail des ours
+de-brokkoli-kartoffel-kase-suppe|Soupe brocoli, pommes de terre et fromage
+de-bohnen-mit-panade|Haricots verts à la chapelure
+de-eierpfannkuchen|Crêpes épaisses aux œufs
+de-curry-bandnudeln|Tagliatelles au curry
+de-erbsensuppe-mit-majoran|Soupe de pois à la marjolaine
+de-cranachan|Cranachan (crème écossaise à l'avoine et au whisky)
+de-eiernudelteig|Pâte à nouilles aux œufs
+de-curry-gemuse|Légumes au curry
+de-eierlikor|Liqueur aux œufs (Eierlikör)
+de-elsasser-gugelhupf|Kouglof alsacien
+de-currysauce|Sauce au curry
+de-dinkelbratling-mit-poree|Galettes d'épeautre au poireau
+de-duppekuchen|Gâteau de pommes de terre rhénan (Düppekuchen)
+de-dobostorte|Gâteau Dobos
+de-chili-con-carne-einfach|Chili con carne facile
+de-chocolate-cookies|Cookies au chocolat
+de-dip|Sauce à tremper
+de-curry-lauch-bratling|Galettes au curry et au poireau
+de-eierlikor-einfach|Liqueur aux œufs facile
+de-ensalada-de-patata-con-salsa-de-zanahoria|Salade de pommes de terre à la sauce carotte
+de-curry-pfirsich-banane-sojageschnetzeltes|Émincé de soja au curry, pêche et banane
+de-daeji-bulgogi|Daeji bulgogi (porc mariné coréen)
+de-deftige-knoblauchsuppe|Soupe à l'ail copieuse
+de-eierlikorkuchen|Gâteau à la liqueur aux œufs
+de-dill-senf-so-e|Sauce moutarde et aneth
+de-dampfnudeln|Brioches vapeur allemandes (Dampfnudeln)
+de-dinkelstollen-im-backautomaten|Stollen à l'épeautre à la machine à pain
+de-eierpunsch|Punch aux œufs
+de-curry-suppe|Soupe au curry
+de-entenbrust-mit-orangensauce|Magret de canard à l'orange
+de-dampfnudeln-bayerisch|Brioches vapeur à la bavaroise
+de-ei-sandwich|Sandwich aux œufs
+de-dhal-curry-mit-gelben-linsen|Curry de lentilles jaunes (Dhal)
+de-dukatenbuchteln|Mini-brioches à la crème vanille (Dukatenbuchteln)
+de-dinkelbrot|Pain d'épeautre
+de-crepes-mit-spargel|Crêpes aux asperges
+de-eiermauschen|Petites souris en œufs durs
+de-creamed-broccoli-soup|Velouté de brocoli
+de-erdbeertorte|Gâteau aux fraises
+de-frucht-reis-auflauf|Gratin de riz aux fruits
+de-fantaschnitten-mit-pfirsichschmand|Gâteau au Fanta et crème à la pêche
+de-erdbeer-bananen-mousse|Mousse fraise-banane
+de-feuerzangenbowle|Punch flambé au vin rouge (Feuerzangenbowle)
+de-essbares-geschirr|Vaisselle comestible
+de-estragonessig|Vinaigre à l'estragon
+de-fuddelsuppe|Soupe aux pâtes et aux oignons dorés (Fuddelsuppe)
+de-farfalle-in-kasesauce|Farfalles à la sauce au fromage
+de-freiberger-eierschecke|Gâteau aux œufs de Freiberg (Eierschecke)
+de-farfalle-mit-spinat|Farfalles aux épinards
+de-faule-leut-klo|Quenelles faciles au pain
+de-fischsalat-insalata-di-pesce|Salade de poisson à l'italienne
+de-fruchtebrot|Pain aux fruits secs
+de-frankfurter-apfelkuchen|Gâteau aux pommes de Francfort
+de-fruchtetraum|Rêve de fruits à la crème
+de-flammkuchen|Tarte flambée (Flammkuchen)
+de-far-breton|Far breton
+de-estragonhuhn|Poulet à l'estragon
+de-farfalle-mit-erbsenrahm|Farfalles à la crème de petits pois
+de-frikadellen|Boulettes de viande (Frikadellen)
+de-feuriger-glasnudelsalat|Salade piquante de vermicelles
+de-frittaten|Lanières de crêpe pour potage (Frittaten)
+de-fleischklo-chen|Petites boulettes de viande
+de-fruchteis|Glace aux fruits
+de-erdbeeren-mit-milch|Fraises au lait
+de-fries-suikerbrood|Pain au sucre de Frise
+de-fruhlingssalat-mit-lowenzahnbluten|Salade de printemps aux fleurs de pissenlit
+de-feuriger-heringssalat|Salade de hareng piquante
+de-fischpflanzl|Galettes de poisson
+de-fenchelgemuse|Fenouil poêlé
+de-fisch-curry|Curry de poisson
+de-fisch-mit-kartoffelkruste|Poisson en croûte de pommes de terre
+de-futtjes|Beignets de Frise (Futtjes)
+de-gorgonzolaso-e|Sauce au gorgonzola
+de-gnocchi-in-tomaten-sugo|Gnocchis à la sauce tomate
+de-gemusedingens-mit-rauke-parve|Poêlée de légumes à la roquette
+de-gratinierte-schollenfilets|Filets de plie gratinés
+de-graved-lachs|Saumon gravlax
+de-gebratene-puddingschnitten|Tranches de crème frites
+de-gabys-lebkuchen|Pain d'épices de Gaby
+de-gegrillter-gruner-spargel-mit-tomaten-salsa|Asperges vertes grillées, salsa de tomates
+de-gebratene-nudeln-chinesische-art|Nouilles sautées à la chinoise
+de-gebratene-fische|Poissons frits à la poêle
+de-gluten-mozzarella|Seitan à la mozzarella
+de-griechische-bauernsuppe|Soupe paysanne grecque
+de-gebackene-broetchen|Petits pains de la veille poêlés à l'œuf
+de-gefullte-paprika|Poivrons farcis
+de-geschmorter-wirsing-in-sauerrahm|Chou vert braisé à la crème aigre
+de-geraucherte-lachspakete-mit-reissalat|Saumon fumé farci à la salade de riz
+de-geschnetzeltes-oder-pfannengyros|Émincé de seitan façon gyros
+de-glarner-pastete|Tourte de Glaris
+de-fortchen|Beignets ronds du Nord (Förtchen)
+de-gewurzkuchen|Gâteau aux épices
+de-gorgonzolaso-e-fur-anfanger|Sauce au gorgonzola pour débuter
+de-gewurzmuffins|Muffins aux épices
+de-glogg|Vin chaud suédois (Glögg)
+de-gemusecurry-ii|Curry de légumes II
+de-gnocchi-mit-lauch-und-schinken|Gnocchis au poireau et au jambon
+de-gemusepfanne|Poêlée de légumes
+de-gemusebruhe|Bouillon de légumes
+de-gebackener-vacherin-mont-d-or|Vacherin mont-d'or au four
+de-germknodel|Brioche vapeur fourrée aux prunes (Germknödel)
+de-ghormeh-sabzi|Ghormeh sabzi (ragoût iranien aux herbes)
+de-gefullte-zucchini|Courgettes farcies
+de-gemusesuppe-mit-su-kartoffel-und-huhn|Soupe de légumes, patate douce et poulet
+de-garnelen-mit-fenchel|Crevettes au fenouil
+de-gebackene-ananas|Ananas au four
+de-garnelen-in-toastschalchen|Crevettes en coupelles de pain de mie
+de-gomu-gomu-no-mi-japanisch-torte|Gâteau « fruit du démon » (Gomu Gomu no Mi)
+de-gruner-spargel-in-schinken-teig-hulle|Beignets d'asperges vertes au jambon
+de-grie-brei|Semoule au lait
+de-gurkensalat|Salade de concombre
+de-hackbaellchen-zwiebel-pfanne|Poêlée de boulettes aux oignons
+de-hamelner-rattenschwanze|Émincé de porc flambé de Hamelin
+de-gulaschsuppe|Soupe goulasch
+de-gute-laune-drink|Boisson bonne humeur à l'orange
+de-grie-omelette|Omelette à la semoule
+de-gyros-pfanne-mit-tomaten-zwiebeln-und-pfirsich|Poêlée gyros, tomates, oignons et pêche
+de-gulasch-grundrezept|Goulasch, recette de base
+de-heringsstipp|Harengs à la crème (Heringsstipp)
+de-grie-klo-chen|Petites quenelles de semoule
+de-heringssalat|Salade de hareng
+de-gulaschsuppe-scharf|Soupe goulasch piquante
+de-grunkohlcurry-mit-kokosmilch|Curry de chou kale au lait de coco
+de-haferpfannkuchen|Crêpes à l'avoine
+de-grune-bohnen|Haricots verts
+de-grune-bohnen-tomaten-basilikum-gemuse|Haricots verts aux tomates et au basilic
+de-gulasch|Goulasch
+de-hefe-kirschkuchen|Gâteau levé aux cerises
+de-hefezopf|Brioche tressée (Hefezopf)
+de-herrencreme|Crème vanille, rhum et chocolat (Herrencreme)
+de-grissini|Gressins
+de-heringstopf|Harengs en sauce à l'oignon rouge
+de-hack-in-wei-kohl|Viande hachée au chou blanc
+de-hartkekse|Biscuits durs de survie
+de-gruner-hering-gebraten|Harengs frais poêlés
+de-hering-unter-dem-pelzmantel|Harengs en manteau de betterave (salade russe)
+de-hering-blau|Harengs au bleu
+de-grunes-gemuse|Légumes verts sautés
+de-grunkohl|Chou kale mijoté (Grünkohl)
+de-grune-gnocchi-mit-tomaten-spinat-sahneso-e|Gnocchis verts, sauce crème, tomates et épinards
+de-haselnu-kekse-ohne-zucker|Biscuits aux noisettes sans sucre
+de-hamburger-pannfisch|Poisson poêlé à la moutarde de Hambourg (Pannfisch)
+de-johannisbeerkuchen|Gâteau aux groseilles
+de-jagerschnitzel|Escalopes chasseur (Jägerschnitzel)
+de-hirsebrei|Bouillie de millet
+de-kadala-kichererbsen-masala|Masala de pois chiches (Kadala)
+de-kaiserschmarrn|Crêpe épaisse en morceaux (Kaiserschmarrn)
+de-huhnersuppe|Soupe de poulet
+de-insalata-di-peperoni|Salade de poivrons à l'italienne
+de-insalata-siciliana|Salade sicilienne
+de-huhn-mit-knoblauch-und-chili|Poulet à l'ail et au piment
+de-karelische-pirogge|Tourtes caréliennes au riz
+de-kalafkalsch|Hachis de bœuf pané (Kalafkalsch)
+de-julskinka-schwedischer-weihnachtschinken|Jambon de Noël suédois (Julskinka)
+de-kartoffel-dinkel-hafer-bratling|Galettes de pommes de terre, épeautre et avoine
+de-johannisbeer-salatso-e|Vinaigrette à la groseille
+de-jambalaya-mit-shrimps-und-wurstchen|Jambalaya aux crevettes et aux saucisses
+de-kaesetoast|Toast jambon, ananas et fromage
+de-hornchennudeln-mit-letcho-und-mais|Coquillettes au letcho et au maïs
+de-joghurttorte-mit-himbeeren|Gâteau au yaourt et aux framboises
+de-hunklich|Gâteau à la crème de Transylvanie (Hunklich)
+de-huhnerbrust-auf-rahmwirsing-mit-kartoffelpuree|Blanc de poulet, chou vert à la crème et purée
+de-jambalaya-mit-meeresfruchten-rauchwurstchen-und-putenfleisch|Jambalaya aux fruits de mer, saucisses fumées et dinde
+de-holunderbeersuppe|Soupe sucrée aux baies de sureau
+de-hahnchen-aprikosen-mandel-reis|Riz au poulet, abricots et amandes
+de-huhnersuppe-festlich|Soupe de poulet de fête
+de-huhnerbruhe|Bouillon de poulet
+de-holundersekt|Pétillant de fleurs de sureau
+de-ingwer-balsamico-sauce|Sauce au gingembre et au vinaigre balsamique
+de-hokkaidokurbis-suppe|Soupe de potimarron
+de-himbeerschnitten|Carrés aux framboises
+de-kaiserschmarren|Kaiserschmarren (crêpe épaisse en morceaux)
+de-indische-linsensuppe|Soupe de lentilles indienne
+de-holunderblutensirup|Sirop de fleurs de sureau
+de-hahnchenroulade-aus-der-mikrowelle|Roulade de poulet au micro-ondes
+de-hutzelbrot|Pain aux fruits secs (Hutzelbrot)
+de-kalbskotelett-an-bandnudeln-in-pfifferlings-rahmsauce|Côtelette de veau, tagliatelles et crème aux girolles
+de-hildabrotchen|Sablés fourrés à la confiture (Hildabrötchen)
+de-hirschgulasch|Goulasch de cerf
+de-ingwer-linsen-suppe|Soupe de lentilles au gingembre
+de-kalbsrollchen|Roulades de veau
+de-hahnchenschnitzel-exotisch|Escalopes de poulet exotiques
+de-hahnchen-curry-mit-bohnen|Curry de poulet aux haricots
+de-hahnchenbrust-mit-pak-choi|Blanc de poulet au pak-choï
+de-kabeljau-mit-sellerie-apfel-gemuse|Cabillaud au céleri et à la pomme
+de-italienischer-brotauflauf|Gratin de pain à l'italienne
+de-konigsberger-klopse|Boulettes de viande aux câpres (Königsberger Klopse)
+de-kartoffelpuffer|Galettes de pommes de terre (Kartoffelpuffer)
+de-kumro-chola|Curry de citrouille aux pois chiches (Kumro chola)
+de-kirschenmichel|Gâteau de pain aux cerises (Kirschenmichel)
+de-knochensalat|Salade pour les os
+de-krote-im-loch|Saucisses en pâte au four (Toad in the hole)
+de-kasekuchen-ohne-boden|Gâteau au fromage blanc sans pâte
+de-kasereiz0r|Omelette au fromage et au curry
+de-kichererbsen-falafel-bratwurst|Saucisses végétales aux pois chiches façon falafel
+de-klare-gemusesuppe|Bouillon aux légumes
+de-kartoffelpfanne-mit-forelle-und-erbsenschoten|Poêlée de pommes de terre, truite et pois gourmands
+de-kokosnuss-chutney|Chutney à la noix de coco
+de-kartoffelsuppe-mit-zucchini-und-gorgonzola|Soupe de pommes de terre, courgettes et gorgonzola
+de-krautspatzle|Spätzle aux herbes
+de-kaspre-knodel|Galettes de pain au fromage (Kaspressknödel)
+de-kolscher-kaviar|Boudin aux oignons de Cologne (« caviar »)
+de-kochkase-aus-handkase|Fromage fondu à tartiner au Handkäse
+de-kochkase|Fromage fondu à tartiner (Kochkäse)
+de-kesselgulasch|Goulasch au chaudron
+de-kasekuchen|Gâteau au fromage blanc (Käsekuchen)
+de-kekse-boston|Cookies de Boston
+de-kichererbsensalat|Salade de pois chiches
+de-krauterkartoffel-mit-ajvar-quark|Pommes de terre aux herbes, fromage blanc à l'ajvar
+de-kurbis-ravioli-mit-salbei|Raviolis au potiron et à la sauge
+de-kasekuchen-mit-boden|Gâteau au fromage blanc sur pâte
+de-kirschsahneeis-diabetikergeeignet|Glace à la crème et aux cerises
+de-knodelschneemanner|Bonshommes de neige en pâte à quenelles
+de-knoblauchol|Huile à l'ail
+de-kurbis-kichererbsen-curry|Curry de potiron et pois chiches
+de-lachs-in-vanille|Saumon à la vanille
+de-mascarponecreme|Crème au mascarpone
+de-lasagne-bolognese|Lasagnes à la bolognaise
+de-mandel-soja-milchshake-mit-sanddorn|Milk-shake soja, amande et argousier
+de-marmorkuchen|Gâteau marbré
+de-letscho|Letcho (poivrons, tomates et saucisse)
+de-kurbiskuchen|Tarte au potiron
+de-kurbiscremesuppe|Velouté de potiron
+de-limo-kuchen|Gâteau à la limonade
+de-marzipan-ersatz|Fausse pâte d'amande à la semoule
+de-markklo-chen|Petites quenelles à la moelle
+de-lubecker-leckerli|Petits gâteaux de Lübeck
+de-lammcurry|Curry d'agneau
+de-lammkeule-geschmort|Gigot d'agneau braisé
+de-maultaschenlasagne|Lasagnes de ravioles souabes (Maultaschen)
+de-kurbis-risotto|Risotto au potiron
+de-lutticher-waffeln|Gaufres de Liège
+de-marzipanschnitten|Tranches à la pâte d'amande
+de-linseneintopf|Potée de lentilles
+de-leberknodel|Quenelles de foie (Leberknödel)
+de-makronen|Macarons aux noix
+de-lachs-spinat-auflauf|Gratin de saumon aux épinards
+de-leckere-brotchen|Petits pains garnis gratinés
+de-lammfleisch-es-ist-wie-honig|Agneau « comme du miel »
+de-lammfrikadellen|Boulettes d'agneau
+de-leberwurst|Pâté de foie à tartiner (Leberwurst)
+de-lachs-in-weisswein-sahnesauce|Saumon au vin blanc et à la crème
+de-lammlachs-mit-fenchel|Filet d'agneau au fenouil
+de-limetten-mohren|Carottes au citron vert
+de-lamm-mit-krauterkruste|Agneau en croûte d'herbes
+de-lachstortchen|Tartelettes au saumon
+de-lowcarb-schokoladenkuchen|Gâteau au chocolat pauvre en glucides
+de-lachslasagne|Lasagnes au saumon
+de-lachs-pie|Tourte au saumon
+de-lachsfilets-mit-walnuss-salsa|Filets de saumon, salsa aux noix
+de-lachs-mit-kartoffelkruste|Saumon en croûte de pommes de terre
+de-mutter-horns-nu-ecken|Triangles aux noisettes (Nussecken)
+de-mousse-au-chocolat-ohne-sahne|Mousse au chocolat sans crème
+de-mississippi-matschkuchen|Gâteau au chocolat Mississippi mud
+de-nudel-pilzpfanne|Poêlée de nouilles aux champignons
+de-turkischer-kaffee|Café turc
+de-mojo-rojo|Mojo rojo (sauce rouge des Canaries)
+de-mohrengemuse|Carottes mijotées
+de-nonnenfurzchen|Pets de nonne
+de-mohr-im-hemd|Pudding au chocolat et aux amandes d'Autriche
+de-murbeteig-kringel|Petites couronnes sablées
+de-minz-eistee|Thé glacé à la menthe
+de-mohrenkuchen|Gâteau aux carottes
+de-mehlknodel|Quenelles de farine (Mehlknödel)
+de-mohntorte|Gâteau au pavot
+de-neuenburger-weissweinsuppe|Soupe au vin blanc de Neuchâtel
+de-mispel-parfait|Parfait glacé aux nèfles
+de-mousse-au-chocolat-ohne-butter-ohne-sahne|Mousse au chocolat sans beurre ni crème
+de-musli-ohne-zucker|Muesli sans sucre
+de-millionaires-shortbread|Sablés au caramel et au chocolat (Millionaire's shortbread)
+de-muckalica|Mućkalica (ragoût serbe au poulet)
+de-mohrensuppe|Soupe de carottes
+de-muslitraum|Coupe muesli et cerises
+de-passierte-kartoffelsuppe-mit-lachsstreifen|Velouté de pommes de terre au saumon
+de-paprika-bohnen-curry|Curry de porc, poivrons et haricots
+de-nudelsalat|Salade de pâtes
+de-pflaumen-chutney|Chutney aux prunes
+de-pizza-brotchen|Petits pains façon pizza
+de-nurnberger-lebkuchen|Pain d'épices de Nuremberg
+de-orientalische-karottensuppe-mit-orangenfilets|Soupe de carottes orientale à l'orange
+de-nudelpfanne-mit-schafskase-und-peperoni|Poêlée de pâtes à la feta et aux piments doux
+de-pfannkuchenlachsrollchen|Roulés de crêpe au saumon
+de-okras-mit-pfeffer|Gombos au poivre
+de-pikante-bananen-vom-grill|Bananes grillées épicées
+de-paprikasalat-mit-honigso-e|Salade de poivrons, sauce au miel
+de-pasta-ruccola-salat|Salade de pâtes à la roquette
+de-paprikawurst|Saucisses de seitan au paprika
+de-obstsalat|Salade de fruits
+de-pflaume-zimt-sojageschnetzeltes|Émincé de soja, prunes et cannelle
+de-pfefferrahmschnitzel|Escalopes à la crème au poivre
+de-pfannkuchen-mit-champignons-und-sharonfrucht|Crêpes aux champignons et au kaki
+de-paella-marisco|Paella aux fruits de mer
+de-paella-valenciana|Paella valencienne
+de-pasteis-de-nata|Pastéis de nata (flans portugais)
+de-paprikagemuse|Poivrons mijotés
+de-paniertes-lachsfilet|Filet de saumon pané
+de-nusskuchen-mit-backpflaumen|Gâteau aux noix et aux pruneaux
+de-nudelomelette|Omelette aux pâtes
+de-pfeffersauce|Sauce au poivre
+de-peanut-cupcake|Cupcakes au beurre de cacahuète
+de-pizza-mit-rukola|Pizza à la roquette
+de-ossobuco|Osso-buco
+de-pak-choi-salat|Salade de pak-choï
+de-pfannkuchen-a-la-liesel|Crêpes garnies à la Liesel
+de-ofenfisch|Poisson au four
+de-pikante-kekse|Biscuits salés au romarin
+de-oma-irenes-christstollen|Stollen de Noël de mamie Irène
+de-pizzaboden|Pâte à pizza
+de-raukenpasta|Pâtes à la roquette
+de-quarkruhrkuchen|Gâteau moelleux au fromage blanc
+de-rheinische-muscheln|Moules à la rhénane
+de-randengemuse|Betteraves mijotées aux épices
+de-rosenkohleintopf|Potée de choux de Bruxelles
+de-reis-haferflocken-weizengrie-bratling|Galettes de riz, avoine et semoule
+de-quarkballchen|Beignets au fromage blanc (Quarkbällchen)
+de-quiche-mit-lauch-und-schinken|Quiche au poireau et au jambon
+de-rosinentaler|Petits biscuits aux raisins secs
+de-rinderzunge-in-sudweinsauce|Langue de bœuf, sauce au vin doux
+de-poffertjes|Poffertjes (mini-crêpes hollandaises)
+de-risalamande|Riz au lait danois aux amandes (Risalamande)
+de-platzchengrundteig|Pâte de base pour petits biscuits
+de-preiselbeertorte|Gâteau aux airelles
+de-ram-stek|Rumsteck poêlé à l'ail
+de-quarkklo-e-nach-oma-liermann|Quenelles au fromage blanc de mamie Liermann
+de-riz-casimir|Riz Casimir
+de-quark-schinkencreme|Crème de fromage blanc au jambon
+de-powidldatschgerl|Petits chaussons à la confiture de prunes (Powidldatschgerl)
+de-rock-cakes|Rock cakes (petits gâteaux anglais aux raisins)
+de-reindling|Brioche de Carinthie à la cannelle (Reindling)
+de-rosinenbrotchen|Petits pains aux raisins
+de-rhabarbercreme|Crème à la rhubarbe
+de-rheintaler-ribel|Semoule de maïs rissolée du Rheintal (Ribel)
+de-quatre-quart-au-citron|Quatre-quarts au citron
+de-ringelblumen-im-bierteig|Beignets de fleurs de souci à la bière
+de-plov|Plov (riz à la viande d'Asie centrale)
+de-pizza-pollo-e-funghi|Pizza au poulet et aux champignons
+de-rehgulasch|Goulasch de chevreuil
+de-quarkauflauf-mit-aprikosen|Gratin sucré de fromage blanc aux abricots
+de-saftiger-mandarinenkuchen|Gâteau moelleux aux mandarines
+de-sahnige-aprikosentorte|Gâteau à la crème et aux abricots
+de-rostige-ritter|Pain perdu à la cannelle (Rostige Ritter)
+de-schinken-sahne-sauce-mit-pilzen|Sauce crème, jambon et champignons
+de-russischer-zupfkuchen|Gâteau russe au chocolat et au fromage blanc (Zupfkuchen)
+de-schoko-bananen-kuchen|Gâteau chocolat-banane
+de-rote-beete-mit-kokosnuss|Betterave à la noix de coco
+de-rublikuchen|Gâteau suisse aux carottes (Rüblikuchen)
+de-ruhrei|Œufs brouillés
+de-schnitzel|Escalopes panées (Schnitzel)
+de-schmandcreme|Crème mousseuse au citron
+de-schichtsalat|Salade en couches
+de-schmalznudeln|Beignets levés (Schmalznudeln)
+de-schnittlauchsauce|Sauce à la ciboulette
+de-rotweinkuchen|Gâteau au vin rouge
+de-scharfe-kokos-huhnersuppe|Soupe piquante au poulet et à la noix de coco
+de-salzburger-nockerln|Soufflé sucré de Salzbourg (Salzburger Nockerln)
+de-russischer-zupfkuchen-ii|Gâteau russe au chocolat et au fromage blanc II
+de-salsa-mexicana|Salsa mexicaine
+de-rote-grutze|Compote de fruits rouges (Rote Grütze)
+de-sashimi-vom-thunfisch|Sashimi de thon
+de-schokokuchen-mit-schlagobers|Gâteau au chocolat et crème fouettée
+de-schinkennudeln|Pâtes au jambon
+de-schmetterlingsgarnelen|Crevettes papillon
+de-saltimbocca-mit-salbeispaghetti|Saltimbocca et spaghettis à la sauge
+de-schokokuchen-mit-schokogu|Gâteau au chocolat, glaçage chocolat
+de-salbeimauschen|Beignets de feuilles de sauge
+de-rote-bete-gnocchi-mit-spinat|Gnocchis à la betterave et aux épinards
+de-saucijzenbroodje|Feuilletés hollandais à la viande (Saucijzenbroodje)
+de-schinkensulze|Jambon en gelée
+de-schottischer-lauchsalat|Salade de poireaux écossaise
+de-schottisches-lauchgemuse|Poireaux à l'écossaise
+de-scottish-crumpets|Crumpets écossais
+de-spaghetti-alla-turiddu|Spaghettis alla Turiddu
+de-sojamilch|Lait de soja maison
+de-schweinsbraten|Rôti de porc
+de-spaghetti-mit-tomatenso-e|Spaghettis à la sauce tomate
+de-semmelknodel|Quenelles de pain (Semmelknödel)
+de-selleriesalat|Salade de céleri
+de-seitan-bratling|Galettes de seitan
+de-seidentofu-mit-sojaso-e|Tofu soyeux à la sauce soja
+de-seitan-roulade-mit-champignons|Roulade de seitan aux champignons
+de-seidentofu-schmand|Crème de tofu soyeux
+de-sonntagsstuten-weck|Pain au lait du dimanche
+de-schokokuss-torte|Gâteau aux têtes au chocolat
+de-schuettelkuchen|Gâteau « à secouer » à la vanille
+de-spagetti-bolognese|Spaghettis à la bolognaise
+de-soja-dinkel-haferflocken-bratling|Galettes de soja, épeautre et avoine
+de-schweinefilet-in-metaxasauce|Filet de porc à la sauce Metaxa
+de-soja-mango-creme|Crème soja-mangue
+de-schwedische-apfeltorte|Gâteau aux pommes suédois
+de-spaghetti-aglio-e-olio|Spaghettis à l'ail et à l'huile
+de-schuttelbrot|Galettes de seigle croustillantes (Schüttelbrot)
+de-schwammchen|Petites quenelles pour la soupe
+de-spaghetti-mit-hackfleisch-chili|Spaghettis au chili de viande
+de-sexy-cupcake|Cupcakes végétaliens à la vanille
+de-senfgurken|Concombres à la moutarde en bocal
+de-schokoladeneis-stracciatella-diabetikergeeignet|Glace au chocolat façon stracciatella
+de-senf|Moutarde maison
+de-schwedische-milchbrotchen|Petits pains au lait suédois
+de-schwarzwald|Forêt-Noire
+de-spargel-spinat-gratin|Gratin d'asperges et d'épinards
+de-spaghetti-mit-scharfer-thunfischsosse|Spaghettis, sauce piquante au thon
+de-streuselkuchen|Gâteau au crumble (Streuselkuchen)
+de-spargelrisotto|Risotto aux asperges
+de-spinat-nudel-auflauf|Gratin de pâtes aux épinards
+de-sudtiroler-weinsuppe|Soupe au vin du Tyrol du Sud
+de-struwen|Petites crêpes levées aux raisins (Struwen)
+de-szegediner-gulasch|Goulasch de Szeged à la choucroute
+de-super-foamy|Lait et farine en mousse (Super Foamy)
+de-spritzkuchen|Beignets en couronne (Spritzkuchen)
+de-su-e-eierkuchen|Crêpes sucrées
+de-su-kartoffeln-in-sirup|Patates douces au sirop
+de-streuseltraum|Gâteau au crumble « Streuseltraum »
+de-szegediner-putengulasch|Goulasch de dinde à la choucroute
+de-tannenzapfen|Petits gâteaux en pomme de pin
+de-spargeltarte|Tarte aux asperges
+de-speckbohnen|Haricots au lard
+de-spargelrollen|Roulés d'asperges au jambon
+de-spanische-fischplatte|Plat de poisson à l'espagnole
+de-spargel-kartoffel-gemuse-mit-lamm|Agneau, asperges et pommes de terre
+de-panieren|Comment paner une viande ou un légume
+de-tomaten-mozzarella-brot|Tartines tomate-mozzarella
+de-thai-curry|Curry thaï
+de-tofu-croutons|Croûtons au tofu
+de-tofu-brokkoli-pfanne|Poêlée de tofu et brocoli
+de-tofu-paprika-bratlinge|Galettes de tofu au poivron
+de-tofu-seitan-bratwurst|Saucisses de tofu et seitan
+de-tomate-gluten-gyros-bratling|Galettes de tomate et seitan façon gyros
+de-teriyaki-chicken|Poulet teriyaki
+de-thai-kokosmilch-curry|Curry thaï au lait de coco
+de-tomaten-mozzarella-salat|Salade tomate-mozzarella
+de-tomatenrisotto|Risotto à la tomate
+de-toast-hawaii|Toast Hawaï (jambon, ananas, fromage)
+de-tomatenkuchen|Tarte à la tomate
+de-thunfisch-in-blatterteig|Feuilleté au thon
+de-vanillepudding|Crème à la vanille (Pudding)
+de-vollkornnudelteig|Pâte à nouilles complète
+de-torta-rosa|Gâteau rose (Torta rosa)
+de-vermicelle-cake|Gâteau aux marrons façon vermicelles
+de-vanillekipferl|Croissants à la vanille (Vanillekipferl)
+de-vegetarische-kekse|Biscuits végétariens
+de-vollkorn-gemuselasagne|Lasagnes complètes aux légumes
+de-weichweizengrie-bratling|Galettes de semoule
+de-vollkornkuchen|Gâteau à la farine complète
+de-weckfullsel|Farce au pain et au poireau (Weckfüllsel)
+de-vanille-pudding-mit-agar-agar|Crème à la vanille à l'agar-agar
+de-vegetarisches-zigeunerschnitzel|Escalope végétarienne, sauce au paprika
+de-veganes-tsatsiki|Tzatziki végétalien
+de-turkischer-honig|Nougat turc (Türkischer Honig)
+de-tortelloni-mit-schinken-sahne-so-e|Tortellonis à la crème et au jambon
+de-vegetarisches-schnitzel-hawaii|Escalope végétarienne Hawaï
+de-vanilleeis|Glace à la vanille
+de-turkische-linsensuppe|Soupe de lentilles turque
+de-tomatensuppe-schnelle|Soupe de tomate rapide
+de-tsatsiki|Tzatziki
+de-veldeser-kremschnitte|Mille-feuille à la crème de Bled (Kremschnitte)
+de-weinchaudeau-weinschaum|Sabayon au vin blanc
+de-vogel-sternmieren-salat|Salade de mouron des oiseaux
+de-versunkener-kirschkuchen|Gâteau aux cerises
+de-wachteleier-im-schlafrock|Œufs de caille en robe de chambre
+de-veganer-schokoladenkuchen|Gâteau au chocolat végétalien
+de-tomatensuppe-aus-frischen-tomaten|Soupe de tomates fraîches
+de-veganer-olkuchen|Gâteau à l'huile végétalien
+de-tortilla-espanola|Tortilla espagnole
+de-zwiebelsuppe|Soupe à l'oignon
+de-uberbackene-sommerbeeren|Fruits rouges gratinés
+de-wei-kohlsalat|Salade de chou blanc
+de-saurer-linseneintopf|Potée de lentilles au vinaigre
+de-zimtsterne|Étoiles à la cannelle (Zimtsterne)
+de-xaucuti|Xacuti (curry de Goa)
+de-yogitee|Thé yogi aux épices
+de-zitroneneis|Glace au citron
+de-wei-kohl-chinastyle|Chou à la chinoise
+de-zanderfilet-auf-sauerkraut|Filet de sandre sur choucroute
+de-zucchini-kartoffel-suppe|Soupe de courgettes et pommes de terre
+de-zwiebel-sahne-tortelloni|Tortellonis à la crème et aux oignons
+de-zwiebelkuchen|Tarte à l'oignon
+de-rtsam-pa|Tsampa (farine d'orge au thé et au beurre)
+de-alplermagronen|Macaronis des alpages (Älplermagronen)
+de-westfalische-gotterspeise|Crème au pain noir, pommes et cerises de Westphalie
+de-westfalisches-blindhuhn|Potée de haricots et de lard de Westphalie (Blindhuhn)
+de-wurstchen-im-schlafrock|Saucisses en pâte feuilletée
+de-zimtschnecken|Roulés à la cannelle
+de-veganes-kohl-mohren-gemuse|Chou et carottes végétaliens
+de-weizentortillas|Tortillas de blé
+de-tschechische-knodel|Quenelles tchèques (Knödel)
+de-tschechischer-gurkensalat|Salade de concombre tchèque
+de-schwedischer-gurkensalat|Salade de concombre suédoise
+de-zimtschnecken-dk|Roulés à la cannelle danois
+de-zucchinisuppe|Soupe de courgettes
+de-wurst-kase-salat-nach-emmentaler-art|Salade de cervelas et d'emmental
+de-wolkenkuchen|Gâteau nuage
+de-wurst-gemuse-pfanne|Poêlée de saucisses et de légumes
+de-einfacher-nusskuchen|Gâteau aux noisettes facile
+de-white-house-honey-ale|Bière au miel de la Maison-Blanche
+de-wildkohl-mit-speck-und-kartoffeln|Chou sauvage, lard et pommes de terre
+de-wirsing-lachs-gratin|Gratin de chou vert au saumon
+de-uberbackene-aubergine|Aubergines gratinées
+de-zucchinifacher|Courgettes en éventail
+de-uberbackene-veggi-maultaschen|Ravioles végétariennes gratinées (Maultaschen)
+de-zwiebel-und-garnelentempura|Tempura d'oignons et de crevettes
+de-roter-salat|Salade rouge aux betteraves et lentilles
+de-zucchinikuchen|Gâteau à la courgette

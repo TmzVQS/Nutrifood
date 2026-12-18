@@ -1,0 +1,576 @@
+it-pappa-al-pomodoro|Soupe de tomates au pain (Pappa al pomodoro)
+it-pollo-alla-cacciatora|Poulet chasseur à l'italienne
+it-cioccolata-calda|Chocolat chaud épais
+it-limoncello|Limoncello (liqueur de citron)
+it-risi-e-bisi|Riz aux petits pois (Risi e bisi)
+it-pasta-frolla|Pâte sablée italienne
+it-spaghetti-alla-puttanesca|Spaghettis alla puttanesca
+it-zucchine-ripiene|Courgettes farcies
+it-strudel|Strudel aux pommes
+it-amatriciana|Sauce amatriciana
+it-cocido|Cocido (pot-au-feu espagnol)
+it-crepe-ai-funghi|Crêpes aux champignons
+it-crema-pasticcera|Crème pâtissière
+it-crema-inglese|Crème anglaise
+it-pasta-alla-carbonara|Pâtes à la carbonara
+it-purea-di-patate|Purée de pommes de terre
+it-pollo-al-limone|Poulet au citron
+it-apple-pie|Tourte aux pommes (Apple pie)
+it-acciughe-alle-olive|Anchois aux olives
+it-baci-di-dama|Baisers de dame (Baci di dama)
+it-bavarese|Bavarois
+it-besciamella-ricetta-originale|Béchamel (recette d'origine)
+it-basler-mehlsuppe|Soupe à la farine de Bâle
+it-acciughe-al-limone|Anchois au citron
+it-acciughe-sotto-sale|Anchois au sel
+it-besciamella-vegana|Béchamel végétalienne
+it-besciamella|Béchamel
+it-bigoli-alle-noci-alla-veneta|Bigoli aux noix à la vénitienne
+it-baccala-alla-vicentina|Morue à la vicentine
+it-antipasto-umbro|Antipasto d'Ombrie
+it-bigoli-con-l-anatra|Bigoli au canard
+it-bandiera|Bandiera (poivrons et tomates d'Ombrie)
+it-bensone|Bensone (gâteau de Modène)
+it-barchette-di-peperoni-su-letto-di-rucola|Barquettes de poivrons sur lit de roquette
+it-beef-in-guinness|Bœuf à la Guinness
+it-ayam-buah-keluak|Poulet aux noix de keluak (Ayam buah keluak)
+it-arista-all-uva|Rôti de porc au raisin
+it-baccala-mantecato-saporito|Brandade de morue au poireau
+it-analcolico-alla-frutta|Cocktail de fruits sans alcool
+it-agnolotti-pavesi|Agnolotti de Pavie
+it-bagna-cauda|Bagna cauda (sauce à l'ail et aux anchois)
+it-mpanatigghi|Chaussons au chocolat et à la viande ('Mpanatigghi)
+it-beccute|Beccute (biscuits de maïs aux fruits secs)
+it-abbacchio-a-scottadito|Côtelettes d'agneau grillées
+it-berlingozzo|Berlingozzo (couronne toscane)
+it-biscotti-ai-cornflakes|Biscuits aux corn-flakes
+it-biscotti-al-cioccolato|Biscuits au chocolat
+it-baccala-alla-livornese|Morue à la livournaise
+it-baccala-mantecato|Brandade de morue vénitienne
+it-bacalao-al-pil-pil|Morue au pil-pil
+it-amaretti-dal-cuore-morbido|Amaretti moelleux
+it-arancini-al-radicchio|Arancini à la trévise
+it-anitra-al-raboso|Canard au vin rouge Raboso
+it-bacio-pantesco|Beignets à la ricotta de Pantelleria
+it-bagnet-verd|Sauce verte piémontaise (Bagnet verd)
+it-bagnet-verd-senz-aglio|Sauce verte piémontaise sans ail
+it-bagnet-ross|Sauce rouge piémontaise (Bagnet ross)
+it-baccala-alla-potentina|Morue à la mode de Potenza
+it-bunet|Bonet (flan au cacao et aux amaretti)
+it-canederli-alla-bolzanina|Boulettes de pain de Bolzano (Canederli)
+it-brustengo|Galettes frites au lard (Brustengo)
+it-brasato-al-barolo|Bœuf braisé au Barolo
+it-canalini-innamorati-del-mare|Bucatini aux moules et au citron
+it-biscotti-ripieni-alla-nutella|Biscuits fourrés à la pâte à tartiner
+it-canederli-di-spinaci|Boulettes de pain aux épinards (Canederli)
+it-brutti-ma-buoni|Brutti ma buoni (meringues aux noisettes)
+it-cacciucco|Cacciucco (soupe de poisson de Livourne)
+it-budino-al-cacao|Flan au cacao
+it-calzone-al-forno|Calzone au four
+it-bruscitti|Bruscitti (bœuf mijoté en petits dés)
+it-caffe-alla-valdostana|Café à la valdôtaine
+it-brasadelo|Brassadelo (gâteau vénitien)
+it-canederli|Boulettes de pain au speck (Canederli)
+it-brigidino-di-lamporecchio|Gaufrettes à l'anis (Brigidini)
+it-biscotti-tirolesi|Biscuits tyroliens
+it-biscotti-al-cocco|Biscuits à la noix de coco
+it-biscotti-rustici-con-grano-saraceno|Biscuits rustiques au sarrasin
+it-brik|Brick
+it-biscotti-del-lagaccio|Biscuits du Lagaccio (biscottes génoises)
+it-brasato-di-manzo-alla-lombarda|Bœuf braisé à la lombarde
+it-biscotti-al-miele-con-semi-di-papavero|Biscuits au miel et au pavot
+it-canestrelli-gratinati|Pétoncles gratinés
+it-bocconcini-di-cefalo|Bouchées de mulet (poisson)
+it-calamari-fritti|Calamars frits
+it-cacuccili-sutt-ogghiu|Artichauts à l'huile
+it-biscottu-a-capunata|Pain sec aux tomates et aux olives (Capunata)
+it-calzone-di-cipolle|Calzone aux oignons
+it-busecca|Busecca (soupe de tripes milanaise)
+it-biscotti-alle-mele|Biscuits aux pommes
+it-biscotti-integrali-alla-nocciola|Biscuits complets aux noisettes
+it-biscotti-mandorle-e-batata|Biscuits aux amandes et à la patate douce
+it-brodetto-alla-vastese|Soupe de poisson de Vasto
+it-camille|Camille (petits gâteaux carotte-amande)
+it-brodetto-di-porto-recanati|Soupe de poisson de Porto Recanati
+it-biscotti-al-muesli|Biscuits au muesli
+it-bombette-deliziose|Petites bombes sucrées
+it-biscotti-variegati-alle-carrube-e-nocciole|Biscuits marbrés caroube et noisettes
+it-coda-di-bue-alla-maremmana|Queue de bœuf à la mode de Maremme
+it-coda-di-bue-alla-vaccinara|Queue de bœuf à la romaine
+it-cannelloni-con-tofu-e-spinaci|Cannellonis au tofu et aux épinards
+it-cheese-cake|Cheesecake
+it-carteddate|Carteddate (beignets de Noël au miel)
+it-carciofini-ripieni-alla-perugina|Petits artichauts farcis
+it-cassoeula|Cassoeula (potée lombarde au porc et au chou)
+it-ciambellone-di-frutta|Gâteau couronne aux fruits
+it-ciarabaldoni|Gaufrettes à l'anis (Ciarabaldoni)
+it-certosino-di-bologna|Pain d'épices de Bologne (Certosino)
+it-cannelloni|Cannellonis à la viande
+it-carpaccio-di-salmone-al-profumo-di-aneto|Carpaccio de saumon à l'aneth
+it-cima-alla-genovese|Poitrine de veau farcie à la génoise (Cima)
+it-castagnaccio|Castagnaccio (gâteau à la farine de châtaigne)
+it-ciambelle-dolci-di-patate|Beignets couronnes à la pomme de terre
+it-ciambella-al-mascarpone|Couronne au mascarpone
+it-carciofi-alla-brindisina|Artichauts à la mode de Brindisi
+it-cartellate|Cartellate (beignets de Noël au vin cuit)
+it-civraxeddas|Petits pains sardes (Civraxeddas)
+it-casatiello|Casatiello (pain de Pâques napolitain)
+it-chraima|Chraime (poisson en sauce épicée)
+it-carciofi-alla-romana|Artichauts à la romaine
+it-ciajoncie-di-ricotta-e-spinaci|Raviolis frits ricotta-épinards (Ciajoncìe)
+it-ciajoncie-dolci|Raviolis frits sucrés (Ciajoncìe)
+it-ciacci|Ciacci (galettes de Modène)
+it-carpaccio-di-pesce-spada|Carpaccio d'espadon
+it-ciambotta-lucana|Ciambotta (légumes mijotés de Basilicate)
+it-cipollata|Soupe aux oignons (Cipollata)
+it-cestino-dolce-di-ricotta|Panier sucré à la ricotta
+it-cefalo-in-salsa|Mulet en sauce (poisson)
+it-cannelloni-ripieni-con-soia|Cannellonis farcis au soja
+it-cefalo-in-guazzetto|Mulet mijoté à la tomate (poisson)
+it-cannoli-siciliani|Cannoli siciliens
+it-ciambotta-pugliese|Soupe de poisson des Pouilles (Ciambotta)
+it-cicoria-ripassata-in-padella|Chicorée poêlée à l'ail
+it-carsenza|Galette levée aux pommes et fruits secs (Carsenza)
+it-caviale-di-melanzane|Caviar d'aubergines
+it-coda-di-vitello-con-piselli|Queue de veau aux petits pois
+it-crema-ai-porri|Velouté de poireaux
+it-cotoletta-alla-milanese|Côtelette de veau à la milanaise
+it-costine-all-indonesiana|Côtes d'agneau à l'indonésienne
+it-crema-di-zucchine|Velouté de courgettes
+it-cotiche-e-fagioli|Haricots à la couenne de porc
+it-coniglio-in-porchetta|Lapin farci façon porchetta
+it-crostata-di-ricotta|Tarte à la ricotta
+it-crostata-di-riso|Tarte au riz
+it-cuddhuraci|Cuddhuraci (brioches de Pâques calabraises)
+it-cotoletta-alla-bolognese|Côtelette à la bolonaise
+it-dolce-di-cioccolato|Gâteau au chocolat
+it-datteri-con-le-noci|Dattes fourrées aux noix
+it-crostata-di-frutta|Tarte aux fruits
+it-coppa-di-maiale-coi-funghi|Échine de porc aux champignons
+it-crescentine-nelle-tigelle|Petits pains plats de Modène (Crescentine)
+it-delizia-di-ricotta-al-caffe|Crème de ricotta au café
+it-cremolario|Crémolario (gâteau salé au fromage)
+it-crispelle-di-riso|Beignets de riz au miel
+it-creme-caramelle|Crème caramel
+it-coniglio-nelle-foglie-di-limone|Lapin en feuilles de citronnier
+it-delizia-al-limone|Délice au citron
+it-crocche|Croquettes de pommes de terre
+it-cuddura|Cuddura (couronne de Pâques sicilienne)
+it-crema-di-cogne|Crème de Cogne (au chocolat)
+it-crema-di-nocciole|Pâte à tartiner aux noisettes
+it-crostini-di-fegatini|Crostini aux foies de volaille
+it-crostini-cunesi|Crostini au lard et au miel
+it-cozze-gratinate|Moules gratinées
+it-crostata|Tarte à la confiture (Crostata)
+it-dolce-di-banana|Dessert à la banane
+it-crema-al-caffe|Crème au café
+it-cookies-ai-mirtilli-rossi|Cookies aux airelles
+it-confettura-di-cachi-e-scorze-d-arancia|Confiture de kakis à l'orange
+it-filetti-di-sogliole-allo-zafferano|Filets de sole au safran
+it-frittata-allo-zafferano|Omelette italienne au safran
+it-farinata-di-ceci|Galette de pois chiches (Farinata)
+it-focaccia-di-zucca|Focaccia au potiron
+it-focaccette-al-formaggio|Petites focaccias au fromage
+it-farinata-con-la-cipolla|Galette de pois chiches aux oignons
+it-focaccia-con-le-cipolle|Focaccia aux oignons
+it-frico|Frico (galette de fromage du Frioul)
+it-frittata-con-gli-asparagi|Omelette italienne aux asperges
+it-fave-dei-morti|Petits biscuits aux amandes (Fave dei morti)
+it-fegato-alla-veneziana|Foie de veau à la vénitienne
+it-fricassea|Fricassée au citron
+it-frittelle-di-patate|Beignets de pommes de terre
+it-friggione|Friggione (oignons fondus à la tomate)
+it-frittata-con-salsicce|Omelette italienne aux saucisses
+it-grostoi|Bugnes italiennes (Grostoli)
+it-frittelle-ebraiche|Beignets juifs au parmesan
+it-frittata-con-gli-zoccoli|Omelette italienne à la pancetta
+it-fonduta-al-cioccolato|Fondue au chocolat
+it-filet-de-boeuf-au-madere-filetto-di-manzo-al-madeira|Filet de bœuf au madère
+it-focaccia-al-formaggio|Focaccia au fromage
+it-escalope-de-le-petit-chevreau|Escalopes de chevreau
+it-entrapolada|Entrapolada (haricots et saucisses)
+it-fonduta-al-castelmagno|Fondue au castelmagno
+it-fonduta-al-raschera|Fondue au raschera
+it-finanziera|Finanziera (abats à la piémontaise)
+it-flamenquin-de-jambon|Roulés panés au jambon (Flamenquín)
+it-focaccia-veneta|Brioche vénitienne (Focaccia veneta)
+it-fettuccine-con-ostriche-gamberetti-e-rucola|Fettuccine aux huîtres, crevettes et roquette
+it-fagioli-all-uccelletto|Haricots à la sauge et à la tomate
+it-frittata-alla-santelli|Omelette italienne à la saucisse
+it-fudge-al-caramello-mou|Fudge au caramel
+it-frittata-di-zucchine|Omelette italienne aux courgettes
+it-frittelle-dolci-di-fiori-di-zucchina|Beignets sucrés de fleurs de courgette
+it-frisella-condita|Frisella aux tomates
+it-farrata|Tourte au blé et à la ricotta (Farrata)
+it-ferratella|Ferratelle (gaufrettes des Abruzzes)
+it-fileja-e-nduja-piccante|Pâtes fileja à la 'nduja piquante
+it-ferricelli-con-noci-e-mollica|Pâtes aux noix et à la mie de pain
+it-insalata-riccia-alla-pancetta|Salade frisée à la pancetta
+it-fusilli-alla-sorrentina|Fusilli à la sorrentine
+it-insalata-di-riso|Salade de riz
+it-gnocchetti-di-prosciutto-cotto-con-piselli-e-tartufo|Petits gnocchis au jambon, petits pois et truffe
+it-gnocchi-al-sugo-d-oca|Gnocchis à la sauce d'oie
+it-gnocchi-con-la-fioreta|Gnocchis à la ricotta liquide (fioreta)
+it-funghi-in-insalata|Salade de champignons
+it-granita-siciliana|Granité sicilien au citron
+it-fusilli-alla-partenopea|Fusilli à la napolitaine
+it-gelato-al-cioccolato|Glace au chocolat
+it-gianduiotto-di-silvia|Gianduiotto de Silvia (chocolat-noisette)
+it-fusilli-e-zucchine|Fusilli aux courgettes
+it-gnocchetti-ripieni-di-pesto-con-sugo-di-moscardini|Gnocchis farcis au pesto, sauce aux petits poulpes
+it-jambon-au-porto-prosciutto-al-porto|Jambon au porto
+it-krapfen|Beignets fourrés (Krapfen)
+it-insalata-di-gamberi-in-crema-di-avocado|Salade de crevettes à la crème d'avocat
+it-grappa-alla-cannella|Grappa à la cannelle
+it-grappa-al-miele|Grappa au miel
+it-gnocchi-di-patate|Gnocchis de pommes de terre
+it-ippocrasso|Hypocras (vin épicé)
+it-gelato-alla-farina-bona|Glace à la farine de maïs grillé
+it-kefir-d-acqua|Kéfir d'eau
+it-gelatina-d-arancia|Gelée d'orange
+it-insalata-turca|Salade turque
+it-insalata-baccelli-e-pecorino|Salade de fèves et pecorino
+it-giurgiulena|Nougatine au sésame (Giurgiulena)
+it-fusilli-al-sugo-di-polpette|Fusilli aux boulettes de viande
+it-kurtoskalacs|Kürtőskalács (gâteau à la broche hongrois)
+it-ghiotta|Poisson à la tomate sicilien (Ghiotta)
+it-gamberetti-all-arancia|Crevettes à l'orange
+it-gato-di-patate|Gâteau de pommes de terre napolitain (Gattò)
+it-fugassa-de-pasqua|Brioche de Pâques vénitienne
+it-gnocchi-di-zucca|Gnocchis au potiron
+it-insalata-di-tofu-avocado-rucola-e-mandorla|Salade tofu, avocat, roquette et amandes
+it-gnocchetti-di-ricotta|Petits gnocchis à la ricotta
+it-krumiri|Krumiri (biscuits de Casale)
+it-gnocchi-al-pesto-genovese|Gnocchis au pesto génois
+it-fusilli-alla-molisana|Fusilli à l'agneau du Molise
+it-lagana-chiapputa|Pâtes aux noix et à la chapelure (Lagana chiapputa)
+it-grattonato|Grattonato (soupe d'agneau)
+it-khoresh-karafs|Khoresh karafs (ragoût iranien au céleri)
+it-maiale-alla-stroganoff|Porc Stroganoff
+it-linguine-al-sapore-di-verdure|Linguine aux légumes et à la pancetta
+it-melanzane-ripiene|Aubergines farcies
+it-latte-dolce|Lait frit (Latte dolce)
+it-maccheroni-alle-melanzane|Macaronis aux aubergines
+it-malloreddos-alla-campidanese|Petites pâtes sardes à la saucisse (Malloreddus)
+it-limoncini|Petits biscuits au citron
+it-macedonia|Salade de fruits
+it-lumache|Escargots à la pancetta et au fenouil
+it-maritozzo-al-mosto|Petites brioches au moût de raisin
+it-maccheroni-dolci|Macaronis sucrés aux noix
+it-miaccetto|Miaccetto (gâteau aux fruits secs)
+it-liquore-tradizionale-ercolano|Vin à l’anis d’Ercolano
+it-marmellata-di-gratacuj|Confiture d'églantine
+it-millefoglie|Mille-feuille
+it-manzo-alla-stroganoff|Bœuf Stroganoff
+it-maiale-in-agrodolce|Porc à l'aigre-douce
+it-mee-rebus|Mee rebus (nouilles en sauce de Malaisie)
+it-migliaccio|Migliaccio (galette sucrée)
+it-manzo-all-olio|Bœuf à l'huile de Rovato
+it-minestrone-alla-genovese|Minestrone à la génoise
+it-mirtelle|Mirtelle (crêpes à la farine de sarrasin)
+it-mallone|Mallone (légumes verts et pommes de terre)
+it-mejadra|Mejadra (boulgour aux lentilles et oignons)
+it-maiale-ubriaco|Porc au vin rouge (« ivre »)
+it-liquore-di-cupralba|Liqueur de Cupralba
+it-mecoulen|Mécoulin (brioche de Cogne)
+it-makluba|Maqlouba (riz renversé à la viande)
+it-lomo-saltado|Lomo saltado (bœuf sauté péruvien)
+it-maionese|Mayonnaise
+it-minestra-verde-di-carpino|Soupe verte de Carpino
+it-miaccia|Miaccia (galette toscane)
+it-migliaccio-gastronomia-campana|Migliaccio napolitain (gâteau de semoule)
+it-maccheroni-alla-potentina|Macaronis à la mode de Potenza
+it-marmellata-d-uva-nera|Confiture de raisin noir
+it-morlacco|Morlacco (cocktail à la cerise)
+it-lingue-di-gatto|Langues de chat
+it-pasta-alla-ricotta|Pâtes à la ricotta et à la tomate
+it-mousse-di-sogliola-in-bellavista|Mousse de sole en gelée
+it-orzo-verdure-e-sugo|Orge aux légumes et à la sauce tomate
+it-pane-all-olio|Petits pains à l'huile d'olive
+it-pane-allo-strutto|Petits pains au saindoux
+it-panini-al-cioccolato|Petits pains au chocolat
+it-panelle|Panelle (beignets de pois chiches)
+it-ossi-buchi-con-gremolata|Osso-buco à la gremolata
+it-orecchiette-con-le-cime-di-rapa|Orecchiette aux fanes de navet
+it-orecchiette-pugliesi|Orecchiette maison
+it-pasta-a-risotto|Pâtes cuites comme un risotto
+it-pani-guttiau|Pain sarde croustillant à l'huile (Pane guttiau)
+it-orecchiette-gratinate|Orecchiette gratinées
+it-pancotto|Soupe de pain au lait (Pancotto)
+it-pasta-alla-norma|Pâtes alla Norma (aubergines et ricotta)
+it-panir|Paneer (fromage frais indien)
+it-passatelli-in-brodo|Passatelli en bouillon
+it-panissa-vercellese|Panissa (risotto aux haricots de Verceil)
+it-linguine-al-ragu-di-gianchetti|Linguine aux alevins de poisson
+it-pasta-all-uovo|Pâtes fraîches aux œufs
+it-pansoti-con-salsa-di-noci|Pansoti à la sauce aux noix
+it-parmigiana-di-melanzane|Aubergines à la parmigiana
+it-pampepato|Pampepato (gâteau aux épices et chocolat)
+it-panissa-ligure|Panissa ligure (bâtonnets de pois chiches)
+it-pansoti|Pansoti (raviolis de Ligurie)
+it-orata-al-forno|Dorade au four
+it-mundeghili|Boulettes de viande milanaises (Mondeghili)
+it-pasta-obbedisco|Pâtes au brocoli et au poivron
+it-parampampoli|Parampampoli (café flambé au vin)
+it-paciarella|Gâteau de pain au lait (Paciarella)
+it-omeletten-mit-konfiture|Crêpes à la confiture
+it-nocino|Nocino (liqueur de noix)
+it-olive-all-ascolana|Olives farcies et frites (Olive all'ascolana)
+it-papina|Crème au cacao (Papina)
+it-ostia-ripiena|Hosties fourrées aux amandes et au miel
+it-munaceddhri-in-umido|Petits escargots mijotés
+it-panzerotti-di-patate|Croquettes de pommes de terre des Pouilles
+it-nutellotti|Biscuits à la pâte à tartiner (Nutellotti)
+it-penne-zucchine-e-tofu|Penne aux courgettes et au tofu
+it-pipette-al-limone|Pâtes au citron et à la mozzarella
+it-pettole-pugliesi|Petits beignets des Pouilles (Pettole)
+it-peperoni-alla-saracena|Poivrons à la sarrasine
+it-patate-sabbiose|Pommes de terre à la chapelure
+it-pettole-salentine|Petits beignets du Salento (Pettole)
+it-pennette-alla-norcina|Penne à la saucisse et à la crème (alla norcina)
+it-pesce-spada-alla-ghiotta|Espadon à la tomate et aux olives
+it-peara|Sauce au pain et au poivre (Pearà)
+it-pavesini-con-cocco-e-nutella|Biscuits fourrés coco et pâte à tartiner
+it-pastarelle|Pastarelle (biscuits rustiques)
+it-pinzimonio|Pinzimonio (crudités à l'huile d'olive)
+it-pasta-e-fagioli|Soupe de pâtes aux haricots
+it-peperoni-in-salsa-viennese|Poivrons à la sauce viennoise
+it-pastiera|Pastiera (gâteau de Pâques napolitain)
+it-pecora-alla-cottora|Mouton mijoté (Pecora alla cottora)
+it-pesto-alla-genovese|Pesto à la génoise
+it-pasta-frolla-vegana|Pâte sablée végétalienne
+it-pasta-cardi-e-ricotta|Pâtes aux cardons et à la ricotta
+it-pennette-aio-oio-picchio-pacchio|Penne à l'ail, à l'huile et à la tomate
+it-patate-saltate-con-straccetti-di-speck|Pommes de terre sautées au speck
+it-pezzetti-di-cavallo|Morceaux de cheval en sauce
+it-pesto-alla-trapanese|Pesto de Trapani (tomates et amandes)
+it-pasta-e-cucozza|Pâtes à la courge
+it-pilpelchuma|Pilpelchuma (pâte d'ail et de piment)
+it-peperonata|Peperonata (poivrons fondus)
+it-pate-di-melanzane-speziato|Tartinade d'aubergine épicée
+it-pignata-di-fave-e-cipolla-cruda|Fèves mijotées et oignon cru
+it-pasta-con-la-nduja-e-panna|Pâtes à la 'nduja et à la crème
+it-pesto-rosso|Pesto rouge aux tomates séchées
+it-pesce-spada-arrostito|Espadon rôti
+it-pesche-amelia|Pêches Amelia
+it-pesce-spada-alla-palermitana|Espadon à la palermitaine
+it-pennette-con-papaveri-selvatici|Penne aux feuilles de coquelicot
+it-penne-peperoni-e-mascarpone|Penne aux poivrons et au mascarpone
+it-patate-rape-di-milano-e-cavoli-rapa-saltati-in-padella|Poêlée de pommes de terre, navets et chou-rave
+it-pasta-con-i-peperoni-cruschi|Pâtes aux poivrons séchés croustillants
+it-patate-alla-laurenzanese|Pommes de terre à la saucisse et au raifort
+it-patate-arraganate|Pommes de terre gratinées à l'origan
+it-polpettone-di-melanzane|Pain d'aubergines
+it-polenta-taragna|Polenta au sarrasin et au fromage (Taragna)
+it-ragu-bolognese|Ragù bolonais
+it-pitepalt|Pitepalt (boulettes suédoises au lard)
+it-plum-cake|Cake au yaourt
+it-prussiane|Palmiers (biscuits feuilletés)
+it-polpette-del-venerdi|Boulettes de pain et fromage du vendredi
+it-purcidduzzi|Purcidduzzi (petits beignets de Noël au miel)
+it-ragu-di-cavallo|Ragù de cheval
+it-rane-al-limone|Cuisses de grenouille au citron
+it-pretzel|Bretzels
+it-pomodori-ripieni-di-riso|Tomates farcies au riz
+it-prescinsoea|Prescinsêua (lait caillé génois)
+it-quinoa|Quinoa aux légumes
+it-polpettine-della-sigula|Petites boulettes de viande au jambon
+it-ragu-di-carne|Ragù de viande
+it-polpettone-di-carne-trita|Pain de viande
+it-pizzoccheri|Pizzoccheri (pâtes de sarrasin au chou et fromage)
+it-pollo-ripieno|Poulet farci
+it-puttanaio|Puttanaio (poêlée de légumes toscane)
+it-purea-di-fave|Purée de fèves
+it-pollo-all-arancia|Poulet à l'orange
+it-polpette-di-tonno-e-ricotta|Boulettes de thon et ricotta
+it-pollo-in-umido|Poulet mijoté à la tomate
+it-quaglie-arrosto|Cailles rôties
+it-poperato|Poperato (gâteau aux épices et à l'orange)
+it-pitta-di-patate|Tourte de pommes de terre du Salento
+it-quiche-ai-gamberi|Quiche aux crevettes
+it-polpette-di-soia|Boulettes de soja
+it-quibebe-vegano-di-manioca|Quibebe végétalien au manioc
+it-pizzette-di-pasta-sfoglia|Mini-pizzas feuilletées
+it-pizza-lariana|Pizza du lac de Côme
+it-rafanata|Omelette au raifort (Rafanata)
+it-propato-della-zita|Propato (gâteau de mariage aux épices)
+it-riso-con-polmone|Riz au mou (poumon)
+it-risotto-al-radicchio|Risotto à la trévise
+it-ricotta-allo-zafferano|Ricotta au safran
+it-ribollita|Ribollita (soupe toscane au pain et au chou)
+it-rigatoni-alla-calabrese|Rigatoni à la calabraise
+it-risotto-con-le-fragole|Risotto aux fraises
+it-risotto-alla-monzese|Risotto à la saucisse de Monza
+it-salame-di-cioccolato-2|Saucisson au chocolat
+it-roccoco|Roccocò (anneaux aux amandes de Naples)
+it-rotolini-di-foglie-di-porro|Rouleaux de feuilles de poireau
+it-rose-del-deserto|Roses des sables au chocolat
+it-rigatoni-provola-e-speck|Rigatoni à la provola et au speck
+it-salame-del-re|Gâteau roulé du roi (Salame del re)
+it-salsa-acetata|Vinaigrette (Salsa acetata)
+it-risotto-alla-pilota|Risotto alla pilota (à la saucisse)
+it-riso-cantonese|Riz cantonais
+it-ribollita-senese|Ribollita de Sienne
+it-rotolini-ai-funghi-porcini|Roulés de jambon aux cèpes
+it-redang-daging|Rendang daging (bœuf au lait de coco)
+it-risotto-con-gli-asparagi|Risotto aux asperges
+it-rostin-negaa|Côtes de veau au vin blanc (Rostin negaa)
+it-risotto-all-uva|Risotto au raisin
+it-riso-con-le-noxe|Riz aux noix
+it-rosolio-al-cacao|Liqueur de cacao (Rosolio)
+it-risotto-alla-milanese-vegetariano|Risotto à la milanaise (végétarien)
+it-rustin-negaa|Côtes de veau au vin blanc (Rustin negaa)
+it-riso-in-cagnone|Riz au beurre et à la sauge
+it-risotto-con-la-zucca|Risotto au potiron
+it-risotto-alla-parmigiana|Risotto au parmesan
+it-rosamarina|Rosamarina (petits poissons au piment)
+it-risotto-paesano|Risotto paysan aux haricots
+it-sacher|Gâteau Sacher
+it-runebergintorttu|Petits gâteaux de Runeberg (Finlande)
+it-roto-di-carpino|Agneau et pommes de terre au four (Ruoto)
+it-riso-patate-e-cozze|Riz, pommes de terre et moules au four
+it-salmone-in-salsa-all-arancia|Saumon à la sauce orange
+it-risotto-gusto-mare|Risotto aux fruits de mer
+it-risotto-all-aglio|Risotto à l'ail
+it-seppie-in-buridda|Seiches aux petits pois (Buridda)
+it-spaghetti-all-amatriciana|Spaghettis all'amatriciana
+it-schiacciata-alla-fiorentina|Gâteau de carnaval florentin (Schiacciata)
+it-spaghetti-aglio-olio-e-peperoncino|Spaghettis ail, huile et piment
+it-salsa-di-panna|Sauce à la crème
+it-salsa-di-acciughe|Sauce aux anchois
+it-scorze-di-agrume-caramellate|Écorces d'agrumes caramélisées
+it-samsa|Samsa (beignets aux amandes)
+it-seitan-alla-pizzaiola|Seitan à la pizzaiola
+it-seitan-con-patate|Seitan aux pommes de terre
+it-seitan-in-spezzatino|Ragoût de seitan
+it-seitan-al-cartoccio-con-olive|Seitan en papillote aux olives
+it-serpentone-dolce|Gâteau serpent aux fruits secs
+it-scapece-gallipolina|Poisson mariné au safran de Gallipoli (Scapece)
+it-seppie-in-umido|Seiches mijotées
+it-sgabei|Sgabei (bâtonnets de pâte frits)
+it-sashimi-classico-di-tonno|Sashimi de thon
+it-sambal-belacan|Sambal belacan (pâte de piment et crevettes)
+it-sfincione|Sfincione (pizza épaisse de Palerme)
+it-salsa-di-noci|Sauce aux noix
+it-sgroppino|Sgroppino (sorbet citron au prosecco)
+it-scarole-stufate|Scarole à l'étouffée
+it-salsa-bernese|Sauce béarnaise
+it-sciroppo-di-limone|Sirop de citron
+it-salsa-chimichurri|Sauce chimichurri
+it-spaghetti-alla-carrettiera|Spaghettis alla carrettiera
+it-semifreddo-al-croccantino|Entremets glacé au nougat croquant
+it-sfiha|Sfiha (petites tartes à la viande)
+it-salsa-napoletana|Sauce napolitaine
+it-seppie-ripiene|Seiches farcies
+it-schwrazu|Ragoût de saucisse, bœuf et légumes (Schwrazu)
+it-scarcella|Scarcella (biscuit de Pâques glacé)
+it-sedani-ripieni-alla-pratese|Céleris farcis à la mode de Prato
+it-salsa-peperoni-piccanti|Sauce aux poivrons piquants
+it-scrippelle|Scrippelle (crêpes des Abruzzes)
+it-scorze-di-arancia-candite|Écorces d'orange confites
+it-salsa-al-basilico|Sauce au basilic
+it-struffoli|Struffoli (petits beignets au miel)
+it-spaghetti-con-cacio-e-pepe|Spaghettis au pecorino et au poivre (Cacio e pepe)
+it-tartine-con-tonno-e-maionese|Canapés thon-mayonnaise
+it-tiramisu-alla-ricotta|Tiramisu à la ricotta
+it-tiramisu-vegano|Tiramisu végétalien
+it-tiramisu-allo-yogurt|Tiramisu au yaourt
+it-tiramisu-alla-nuccio|Tiramisu à la façon de Nuccio
+it-sugo-ai-funghi|Sauce aux champignons
+it-tacchino-all-olandese|Dinde au jambon et au fromage (à la hollandaise)
+it-strufuggiu|Strufuggiu (beignets sardes)
+it-tagliolini-ai-fagioli|Tagliolini aux haricots
+it-stoccafisso-in-buridda|Stockfisch à la génoise (Buridda)
+it-timballo|Timbale de pâtes au four
+it-spaghetti-tonno-e-origano|Spaghettis au thon et à l'origan
+it-sugo-salsiccia-e-zafferano|Sauce à la saucisse et au safran
+it-strauben|Beignets en spirale tyroliens (Strauben)
+it-stufato-alla-pavese|Bœuf à l'étouffée de Pavie
+it-stufato-d-asino|Ragoût d'âne
+it-tahina|Sauce au sésame (Tahina)
+it-straccetti-di-pollo-alle-verdure|Lamelles de poulet aux légumes
+it-tartine-alle-olive|Canapés aux olives
+it-spaghetti-cinesi-alle-verdure|Nouilles chinoises aux légumes
+it-tacchino-alla-neretese|Dinde à la mode de Nereto
+it-susumelle|Susumelle (biscuits calabrais aux épices)
+it-tartufi-al-cioccolato|Truffes au chocolat
+it-tapulone|Tapulone (viande d'âne hachée au vin)
+it-tacchino-alla-canzanese|Dinde en gelée de Canzano
+it-strawberry-sundae|Coupe glacée à la fraise
+it-spaghetti-alla-chitarra|Spaghettis alla chitarra
+it-tagliolini-al-salmone-affumicato|Tagliolini au saumon fumé
+it-spaghetti-con-polpette-di-carne-e-salsa-di-pomodoro|Spaghettis aux boulettes de viande
+it-timballo-di-riso-e-salmone|Timbale de riz au saumon
+it-sugo-alla-pizzaiola|Sauce pizzaiola
+it-stufato-alla-sangiovannese|Ragoût au vin rouge de San Giovanni
+it-strudel-di-mele|Strudel aux pommes maison
+it-taroz|Taroz (purée de pommes de terre et haricots verts)
+it-torta-fantasy|Gâteau fantaisie noix et chocolat
+it-torta-al-limone|Gâteau au citron
+it-torta-di-mirtilli|Gâteau aux myrtilles
+it-torta-al-testo|Galette de pain d'Ombrie (Torta al testo)
+it-torta-al-cocco-e-nutella|Gâteau coco et pâte à tartiner
+it-torta-al-cioccolato-con-noci-e-vino-rosso|Gâteau au chocolat, noix et vin rouge
+it-torta-di-mandorle|Gâteau aux amandes
+it-torta-di-mele-con-marmellata|Gâteau aux pommes et à la confiture
+it-torta-con-i-cicoli|Galette aux grattons de porc
+it-tozzetti|Tozzetti (croquants aux noisettes)
+it-torta-di-granoturco|Gâteau à la farine de maïs
+it-torta-paradiso|Gâteau paradis (Torta paradiso)
+it-torta-di-zucca|Tarte salée au potiron
+it-torta-di-carne-e-patate|Gâteau de viande et pommes de terre
+it-tortelli-verdi|Tortelli aux blettes
+it-tortelli-di-zucca|Tortelli à la citrouille
+it-tonno-alla-genovese|Thon à la génoise
+it-torta-caprese|Gâteau caprese (chocolat et amandes)
+it-torta-al-vino|Gâteau au vin
+it-torta-con-riso-soffiato-e-mars|Gâteau de riz soufflé aux barres Mars
+it-tonno-al-sugo-di-bottarga|Thon à la sauce de poutargue
+it-torta-simona|Gâteau Simona
+it-torta-di-canegrate|Gâteau de pain de Canegrate
+it-torta-di-rose|Gâteau de roses brioché
+it-tortelli-pere-e-ricotta|Tortelli poire et ricotta
+it-torta-margherita|Gâteau Margherita
+it-torta-di-prugne-alla-bretone|Gâteau breton aux pruneaux
+it-tonno-di-coniglio|Lapin mariné à l'huile (« thon de lapin »)
+it-torta-di-ciliegie-della-foresta-nera|Forêt-Noire
+it-torta-delle-rose|Brioche en forme de roses
+it-tortellacci|Tortellacci (chaussons à la confiture)
+it-torta-magia-di-autunno|Gâteau magie d'automne
+it-torta-pasticciotto|Gâteau pasticciotto à la crème
+it-torta-di-mele-senza-burro|Gâteau aux pommes sans beurre
+it-torta-di-pane-al-cioccolato|Gâteau de pain au chocolat
+it-torta-tenerina|Fondant au chocolat de Ferrare (Tenerina)
+it-torta-sacher|Sachertorte
+it-torta-croccante|Gâteau croquant au citron
+it-zuppa-di-cipolle|Soupe à l'oignon
+it-turdiddri|Turdiddri (gnocchis frits au miel)
+it-trenette-al-pesto|Trenette au pesto
+it-troffiette-al-pesto|Trofie au pesto
+it-triglie-alla-calabrese|Rougets à la calabraise
+it-zuppa-al-vino-di-terlano|Soupe au vin blanc de Terlano
+it-zaleti|Zaleti (biscuits vénitiens au maïs)
+it-zuppa-inglese|Zuppa inglese (diplomate à la crème)
+it-triglie-alla-campagnola|Rougets à la campagnarde
+it-zeppole-di-patate|Beignets à la pomme de terre (Zeppole)
+it-zuppa-alla-contadina|Soupe paysanne
+it-zuppa-d-orzo|Soupe d'orge
+it-vitello-in-umido-con-piselli|Veau mijoté aux petits pois
+it-trancio-di-tonno-marinato|Tranche de thon marinée
+it-zuccotto-di-roberta|Zuccotto de Roberta (dôme glacé)
+it-vartanush|Vartanush (confiture de roses)
+it-vin-brule|Vin chaud
+it-zuppa-di-noodle-ramen-alla-tokyo|Ramen à la mode de Tokyo
+it-zuppa-di-miso-al-tofu|Soupe miso au tofu
+it-zuccata|Confiture de potiron (Zuccata)
+it-zimino-di-ceci|Soupe de pois chiches (Zimino)
+it-zuppa-primavera|Soupe de printemps
+it-zeppola|Zeppole (beignets à la crème)
+it-zelten|Zelten (gâteau tyrolien aux fruits secs)
+it-zuppa-imperiale|Soupe impériale (dés de semoule en bouillon)
+it-zuppa-verde-del-cilento|Soupe verte du Cilento
+it-zuppa-di-carpino|Soupe de potiron de Carpino
+it-zeppole-cotte|Beignets cuits à l'orange (Zeppole)
+it-zuppa-di-fagioli|Soupe de haricots
+it-trippa-alla-romana|Tripes à la romaine
+it-trippa-alla-genovese|Tripes à la génoise

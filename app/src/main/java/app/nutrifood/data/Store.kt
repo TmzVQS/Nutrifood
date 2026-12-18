@@ -189,7 +189,7 @@ class RecipeStore(private val context: Context) {
 /** Calcul et format des valeurs par portion, allergènes et régime d'une recette. */
 object RecipeFactsFormat {
     /** À augmenter quand le calcul (RecipeNutrition, Dietary) change : valeurs de mes recettes refaites, et valeurs.dat à refaire (ValeursTest). */
-    const val CALC_VERSION = 6
+    const val CALC_VERSION = 7
 
     fun compute(r: Recipe, index: CiqualIndex): RecipeFacts {
         val e = RecipeNutrition.estimate(r, index)

@@ -1,0 +1,23 @@
+# Étapes qui sont en fait des sous-titres : « id|numéros »
+akpessi-igname|0
+couscous-de-poulet-au-miel|0,12
+curry-japonais|0,3,8
+gratin-de-courgettes-et-tomates|8
+kig-ha-farz|2
+jus-de-tamarin|2
+taille-aux-greubons|0,5
+en-microwave-oat-porridge|3
+es-callos|0,4,8
+es-empanadas-de-ayote|0,7
+it-cannelloni-ripieni-con-soia|0,4,7,10
+de-farfalle-in-kasesauce|0,4
+de-lasagne-bolognese|0,6,12
+de-schwarzwald|0,10,13
+de-spaghetti-mit-scharfer-thunfischsosse|1
+de-streuselkuchen|0,4,6
+es-tortilla-de-patatas|5
+es-macarrones-con-tomate-y-queso|2
+es-sopa-de-pescado-al-microondas|11
+es-tiritas-de-pescado|2
+es-bunuelos|0
+duxelles-seche|1

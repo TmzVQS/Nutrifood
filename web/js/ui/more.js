@@ -11,7 +11,7 @@ import { SHORTCUTS, chosen, setShortcuts } from '../shortcuts.js'
 import { Segmented } from './kit.js'
 import { ReportDialog } from './stats.js'
 import {
-  Text, Targets, Advice, ACTIVITY, GOAL, DIET, SEX, ALLERGENS, ALLERGEN_IDS, profileComplete, MEALS, D, N, Quantities, ingredientsOf, fr1,
+  Text, RecipeNutrition, Targets, Advice, ACTIVITY, GOAL, DIET, SEX, ALLERGENS, ALLERGEN_IDS, profileComplete, MEALS, D, N, Quantities, ingredientsOf, fr1,
 } from '../core.js'
 
 export function MoreScreen() {
@@ -178,7 +178,7 @@ export function ProfileScreen() {
         subtitle=${profileComplete(p) ? "D'après ton profil (formule de Mifflin-St Jeor)" : 'Renseigne sexe, âge, taille et poids'} />
       ${suggested && html`<div class="card high" style="margin:6px 0">
         <div class="small">Dépense estimée : ${Math.round(Targets.tdee(p))} kcal/jour</div>
-        <div class="xsmall muted">${p.goal === 'LOSE' ? 'Pour perdre environ 0,5 kg par semaine : 500 kcal de moins, et beaucoup de protéines pour garder le muscle.'
+        <div class="xsmall muted">${p.goal === 'LOSE' ? Targets.loseNote(p)
           : p.goal === 'MAINTAIN' ? 'Pour garder ton poids : autant que ta dépense.' : 'Pour prendre du muscle : 300 kcal de plus et 2 g de protéines par kg, avec de la musculation.'}</div>
         <div class="bold" style="margin-top:6px">${suggested.kcal} kcal · ${suggested.proteins} g de protéines · ${suggested.carbs} g de glucides · ${suggested.fat} g de lipides</div>
         ${!p.auto && !same && html`<button class="btn" style="margin-top:6px" onClick=${() => { store.setGoals(suggested); update({ auto: true }) }}>Utiliser ces objectifs</button>`}
@@ -242,7 +242,7 @@ export function AdviceScreen() {
         : html`<div class="small muted">Moyenne sur ${gap.days} jours notés, par rapport à l'objectif</div>
           <${GapRow} label="Calories" g=${gap.kcal} color=${C.primary} /><${GapRow} label="Protéines" g=${gap.p} color=${C.proteins} />
           <${GapRow} label="Glucides" g=${gap.g} color=${C.carbs} /><${GapRow} label="Lipides" g=${gap.l} color=${C.fat} />
-          <div style="margin-top:6px"><${TipRow} tip=${Advice.weekTip(gap, p.goal)} /></div>`}</div>
+          <div style="margin-top:6px"><${TipRow} tip=${Advice.weekTip(gap, p)} /></div>`}</div>
       <h3 class="head">Idées de repas pour la suite de ta journée</h3>
       ${ideas.length > 0 && html`<div class="small muted">De nouvelles idées chaque jour, choisies pour toi.</div>`}
       ${!ideas.length && html`<span class="muted">Aucune recette ne correspond pour l'instant.</span>`}
@@ -259,7 +259,7 @@ export function AdviceScreen() {
         <div class="xsmall muted" style="margin-top:2px">pour 100 g</div></div>
         <button class="btn tonal" onClick=${() => { store.addShopping([f.name.split(',')[0]], null); ui.say('Ajouté aux courses') }}><${Icon} n="cartplus" size=${18} />Courses</button></div></div>`)}</div>
       <h3 class="head">Repères</h3>
-      <div class="card">${Advice.general(p.goal).map(t => html`<div class="row" style="align-items:flex-start;padding:4px 0"><span class="primary" style="display:flex;padding-top:2px"><${Icon} n="ok" size=${18} /></span><span class="small">${t}</span></div>`)}</div>
+      <div class="card">${Advice.general(p).map(t => html`<div class="row" style="align-items:flex-start;padding:4px 0"><span class="primary" style="display:flex;padding-top:2px"><${Icon} n="ok" size=${18} /></span><span class="small">${t}</span></div>`)}</div>
       <p class="xsmall muted" style="padding-bottom:16px">Ces conseils sont des repères généraux, pas un avis médical.</p>
     </div>
   </div>`
@@ -293,7 +293,7 @@ export function WeekScreen() {
   const plan = store.plan(start, D.add(start, 6))
   const toShopping = () => {
     let n = 0
-    for (const p of plan) { const r = data.get(p.recipe); if (r) n += store.addShopping(ingredientsOf(r).map(l => Quantities.scale(l.text, p.servings / (r.servings ?? 4))), r.title) }
+    for (const p of plan) { const r = data.get(p.recipe); if (r) n += store.addShopping(ingredientsOf(r).map(l => Quantities.scale(l.text, p.servings / RecipeNutrition.base(r, ui.nutrition(r)).count)), r.title) }
     ui.say(n ? `${n} ingrédient${n > 1 ? 's' : ''} ajouté${n > 1 ? 's' : ''} aux courses` : 'Déjà dans la liste de courses')
   }
   return html`<div class="page">

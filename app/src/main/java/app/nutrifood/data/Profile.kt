@@ -73,6 +73,18 @@ data class Profile(
 
 /** Calcul des objectifs du jour à partir du profil. */
 object Targets {
+    /** Ce que veut dire l'objectif « perdre du poids » pour cette personne (le plancher change tout pour une petite dépense). */
+    fun loseNote(p: Profile): String {
+        val t = tdee(p) ?: return ""
+        val floor = if (p.sex == Sex.MALE) 1500 else 1200
+        return when {
+            (p.age ?: 18) < 18 -> "Avant 18 ans, pas de régime sans l'avis d'un médecin : l'objectif est ta dépense, pour bien grandir."
+            t <= floor -> "Ta dépense est déjà sous $floor kcal : manger moins serait risqué. L'objectif est donc ta dépense ; pour perdre, bouge davantage et parles-en à un médecin."
+            t - 500 < floor -> "On ne descend pas sous $floor kcal par jour : la perte sera plus lente que 0,5 kg par semaine. Bouger davantage aide."
+            else -> "Pour perdre environ 0,5 kg par semaine : 500 kcal de moins, et beaucoup de protéines pour garder le muscle."
+        }
+    }
+
     /** Métabolisme de base (formule de Mifflin-St Jeor, la plus utilisée par les diététiciens). */
     fun bmr(p: Profile): Double? {
         val w = p.weightKg ?: return null; val h = p.heightCm ?: return null; val a = p.age ?: return null; val s = p.sex ?: return null
@@ -91,8 +103,11 @@ object Targets {
         val t = tdee(p) ?: return null
         val w = p.weightKg ?: return null
         val floor = if (p.sex == Sex.MALE) 1500.0 else 1200.0
-        val kcal = when (p.goal) { Goal.LOSE -> maxOf(t - 500, floor); Goal.MAINTAIN -> t; Goal.MUSCLE -> t + 300 }
-        val protein = w * when (p.goal) { Goal.LOSE -> 1.8; Goal.MAINTAIN -> 1.2; Goal.MUSCLE -> 2.0 }
+        // Jamais plus que la dépense pour perdre du poids (petite personne âgée : 1 200 kcal serait au-dessus de ce qu'elle brûle)
+        val kcal = when (p.goal) { Goal.LOSE -> if ((p.age ?: 18) < 18) t else minOf(maxOf(t - 500, floor), t); Goal.MAINTAIN -> t; Goal.MUSCLE -> t + 300 }
+        // Protéines au poids « de référence » (IMC 25) en cas de surpoids : 150 kg ne demandent pas 270 g de protéines
+        val ref = p.heightCm?.let { h -> minOf(w, 25.0 * (h / 100.0) * (h / 100.0)) } ?: w
+        val protein = ref * when (p.goal) { Goal.LOSE -> 1.8; Goal.MAINTAIN -> 1.2; Goal.MUSCLE -> 2.0 }
         val fat = kcal * 0.30 / 9
         val carbs = ((kcal - protein * 4 - fat * 9) / 4).coerceAtLeast(50.0)
         return Goals.Values(round5(kcal), protein.roundToInt(), carbs.roundToInt(), fat.roundToInt())
@@ -118,6 +133,19 @@ object Dietary {
 
     fun fits(r: Recipe, diet: Diet): Boolean = diet == Diet.ALL || fitsDiet(r.ingredients.map(DietWords::line), r.tags, diet) &&
         ("Végétarien" in r.tags || "Végétalien" in r.tags || DietWords.findInTitle(r.title).none { it in banned(diet) })
+
+    /**
+     * Étiquettes affichées sous le titre. Celles d'origine se trompent parfois (« Sans gluten » avec de la farine,
+     * « Végétalien » avec du yaourt) : on ne montre que celles que les ingrédients confirment.
+     */
+    fun shownTags(r: Recipe): List<String> = r.tags.mapNotNull { t ->
+        when (t) {
+            "Végétalien" -> if (fits(r, Diet.VEGAN)) t else if (fits(r, Diet.VEGETARIAN)) "Végétarien" else null
+            "Végétarien" -> t.takeIf { fits(r, Diet.VEGETARIAN) }
+            "Sans gluten" -> t.takeIf { Allergen.GLUTEN !in allergensOf(r) }
+            else -> t
+        }
+    }.distinct()
 
     private fun banned(diet: Diet) = if (diet == Diet.VEGETARIAN) setOf(DietWords.MEAT) else setOf(DietWords.MEAT, DietWords.HONEY, Allergen.MILK.name, Allergen.EGGS.name)
 

@@ -99,20 +99,22 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
     val favorites by vm.recipes.favorites.collectAsStateWithLifecycle()
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
-    val base = r.servings ?: 4
-    var servings by rememberSaveable(id) { mutableIntStateOf(base) }
-    val factor = servings.toDouble() / base
+    val estimate by produceState<RecipeNutrition.Estimate?>(null, r) { value = vm.nutrition(r) }
+    // Les quantités de la recette sont pour [base] parts ; [chosen] : ce que la personne a choisi avec − / +
+    val base = remember(r, estimate) { RecipeNutrition.base(r, estimate) }
+    var chosen by rememberSaveable(id) { androidx.compose.runtime.mutableStateOf<Int?>(null) }
+    val servings = chosen ?: base.count
+    val factor = servings.toDouble() / base.count
     val checked = remember(id) { mutableStateListOf<Int>() }
     var eating by remember { mutableStateOf(false) }
     var planning by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var publishing by remember { mutableStateOf(false) }
-    val estimate by produceState<RecipeNutrition.Estimate?>(null, r) { value = vm.nutrition(r) }
 
     val share = {
         val text = buildString {
             appendLine(r.title); appendLine()
-            appendLine("Ingrédients (pour $servings) :"); r.lines.forEach { appendLine(if (it.header) "\n${it.text} :" else "• " + Quantities.scale(it.text, factor)) }
+            appendLine("Ingrédients (pour ${base.label(servings)}) :"); r.lines.forEach { appendLine(if (it.header) "\n${it.text} :" else "• " + Quantities.scale(it.text, factor)) }
             appendLine(); appendLine("Préparation :")
             var n = 0; r.steps.forEach { appendLine(if (it.header) "\n${it.text} :" else "${++n}. ${it.text}") }
             r.sourceUrl?.let { appendLine(); appendLine(it) }
@@ -149,7 +151,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
             Column(Modifier.padding(horizontal = 20.dp)) {
                 Text(r.title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
                 r.altTitle?.let { Text("≈ $it (traduction automatique du nom)", fontSize = 14.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = c.onSurfaceVariant) }
-                val meta = listOfNotNull(r.kinds.firstOrNull(), r.origins.firstOrNull()?.let { "Cuisine $it" + (r.origins.getOrNull(1)?.let { reg -> " ($reg)" } ?: "") }, r.minutes?.let { Quantities.formatDuration(it * 60) }) + r.tags
+                val meta = listOfNotNull(r.kinds.firstOrNull(), r.origins.firstOrNull()?.let { "Cuisine $it" + (r.origins.getOrNull(1)?.let { reg -> " ($reg)" } ?: "") }, r.minutes?.let { Quantities.formatDuration(it * 60) }) + app.nutrifood.data.Dietary.shownTags(r)
                 if (meta.isNotEmpty()) Text(meta.joinToString(" · "), fontSize = 14.sp, color = c.onSurfaceVariant)
                 r.description?.let { Text(it, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp)) }
                 FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,7 +172,7 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                     // Pour le nombre de personnes choisi plus bas (− / +) : le bandeau suit
                     val n = servings.toDouble()
                     Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHigh).padding(12.dp)) {
-                        Text(if (servings == 1) "Pour 1 personne" else "Pour $servings personnes", fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                        Text("Pour ${base.label(servings)}", fontSize = 13.sp, fontWeight = FontWeight.Medium,
                             color = c.primary, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp))
                         Row(Modifier.fillMaxWidth()) {
                             NutriCell("kcal", e.perServing.kcal?.times(n)); NutriCell("protéines", e.perServing.proteins?.times(n), "g")
@@ -178,18 +180,18 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
                         }
                     }
                     val perOne = e.perServing.kcal?.roundToInt()
-                    Text((if (servings > 1 && perOne != null) "Soit $perOne kcal par personne. " else "") +
+                    Text((if (servings > 1 && perOne != null) "Soit $perOne kcal par ${base.word}. " else "") +
                         "Estimé à partir de ${e.known} ingrédient${if (e.known > 1) "s" else ""} sur ${e.total} (table Ciqual).",
                         fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
 
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Ingrédients", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { if (servings > 1) servings-- }) { Icon(Icons.Rounded.Remove, "Moins de personnes") }
-                    Text("$servings pers.", fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    IconButton(onClick = { if (servings < 50) servings++ }) { Icon(Icons.Rounded.Add, "Plus de personnes") }
+                    IconButton(onClick = { if (servings > 1) chosen = servings - 1 }) { Icon(Icons.Rounded.Remove, "Moins de ${base.word}s") }
+                    Text(if (base.word == "part") base.label(servings) else "$servings pers.", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    IconButton(onClick = { if (servings < 100) chosen = servings + 1 }) { Icon(Icons.Rounded.Add, "Plus de ${base.word}s") }
                 }
-                if (r.servings == null) Text("Nombre de personnes non précisé par la recette : 4 par défaut.", fontSize = 12.sp, color = c.onSurfaceVariant)
+                base.note?.let { Text(it, fontSize = 12.sp, color = c.onSurfaceVariant) }
                 r.lines.forEachIndexed { i, l ->
                     if (l.header) Text(l.text, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 10.dp))
                     else Row(Modifier.fillMaxWidth().clickable { if (i in checked) checked.remove(i) else checked.add(i) }, verticalAlignment = Alignment.CenterVertically) {
@@ -248,11 +250,11 @@ fun RecipeScreen(vm: AppViewModel, id: String) {
         HorizontalDivider()
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = { eating = true }, modifier = Modifier.weight(1f)) { OneLine("J'en ai mangé") }
-            Button(onClick = { vm.push(Screen.Cook(r.id, servings)) }, modifier = Modifier.weight(1f)) { OneLine("Cuisiner") }
+            Button(onClick = { vm.push(Screen.Cook(r.id, servings, base.count)) }, modifier = Modifier.weight(1f)) { OneLine("Cuisiner") }
         }
     }
     if (eating) EatDialog(onDismiss = { eating = false }) { day, meal, portions -> vm.ateRecipe(r, day, meal, portions); eating = false }
-    if (planning) PlanDialog(base = servings, onDismiss = { planning = false }) { day, meal, n -> vm.addPlan(day, meal, r, n); planning = false }
+    if (planning) PlanDialog(base = servings, word = base.word, onDismiss = { planning = false }) { day, meal, n -> vm.addPlan(day, meal, r, n); planning = false }
     if (publishing) PublishDialog(vm, r) { publishing = false }
     if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Supprimer « ${r.title} » ?") },
         text = { Text("Cette recette sera retirée de Nutrifood.") },
@@ -295,7 +297,7 @@ fun EatDialog(onDismiss: () -> Unit, onDone: (LocalDate, Int, Double) -> Unit) {
 
 /** Prévoir la recette un jour de la semaine (aujourd'hui et les 13 jours suivants). */
 @Composable
-fun PlanDialog(base: Int, onDismiss: () -> Unit, onDone: (LocalDate, Int, Int) -> Unit) {
+fun PlanDialog(base: Int, word: String, onDismiss: () -> Unit, onDone: (LocalDate, Int, Int) -> Unit) {
     val days = remember { (0..13).map { LocalDate.now().plusDays(it.toLong()) } }
     var day by remember { mutableStateOf(days[0]) }
     var meal by remember { mutableIntStateOf(2) }
@@ -311,7 +313,7 @@ fun PlanDialog(base: Int, onDismiss: () -> Unit, onDone: (LocalDate, Int, Int) -
                     listOf(1, 2).forEach { i -> androidx.compose.material3.FilterChip(meal == i, { meal = i }, label = { Text(Meals.names[i]) }) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Personnes", modifier = Modifier.weight(1f))
+                    Text(if (word == "part") "Parts" else "Personnes", modifier = Modifier.weight(1f))
                     IconButton(onClick = { if (n > 1) n-- }) { Icon(Icons.Rounded.Remove, "Moins") }
                     Text("$n", fontSize = 18.sp)
                     IconButton(onClick = { n++ }) { Icon(Icons.Rounded.Add, "Plus") }
@@ -325,7 +327,7 @@ fun PlanDialog(base: Int, onDismiss: () -> Unit, onDone: (LocalDate, Int, Int) -
 /** Mode cuisine : une étape par écran, en grand, écran toujours allumé, minuteurs. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CookScreen(vm: AppViewModel, id: String, servings: Int) {
+fun CookScreen(vm: AppViewModel, id: String, servings: Int, base: Int) {
     val r = remember(id) { vm.recipe(id) } ?: run { LaunchedEffect(Unit) { vm.back() }; return }
     val context = LocalContext.current
     val activity = androidx.activity.compose.LocalActivity.current
@@ -334,7 +336,7 @@ fun CookScreen(vm: AppViewModel, id: String, servings: Int) {
         onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
     BackHandler { vm.back() }
-    val factor = servings.toDouble() / (r.servings ?: 4)
+    val factor = servings.toDouble() / base
     // Pages : les ingrédients, puis chaque étape (avec son sous-titre)
     val pages = remember(r) {
         val out = ArrayList<Pair<String?, String>>()

@@ -289,13 +289,26 @@ object RecipeSearch {
 
 /** Quantités et durées dans le texte des recettes. */
 object Quantities {
-    private val vulgar = mapOf('½' to 0.5, '¼' to 0.25, '¾' to 0.75, '⅓' to 1.0 / 3, '⅔' to 2.0 / 3)
-    private val num = """(\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾⅓⅔])"""
-    private val lead = Regex("""^(\s*)$num(?:(\s*(?:à|-)\s*)$num)?""")
+    private val vulgar = mapOf('½' to 0.5, '¼' to 0.25, '¾' to 0.75, '⅓' to 1.0 / 3, '⅔' to 2.0 / 3, '⅛' to 0.125, '⅜' to 0.375, '⅝' to 0.625, '⅞' to 0.875)
+    // « 1 ½ », « 1 1/2 », « 1,5 », « 3/4 », « ½ »
+    private const val NUM = """(\d+\s?[½¼¾⅓⅔⅛⅜⅝⅞]|\d+\s\d/\d(?!\d)|\d+(?:[.,]\d+)?(?:\s*/\s*\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞])"""
+    private const val END = """(?![\p{L}\d])"""
+    private const val MEASURE = """(?:kg|g|gr|grammes?|ml|cl|dl|l|litres?)$END"""
+    private val lead = Regex("""^(\s*(?:[-•*·]\s*)?(?:(?:environ|env\.|~|≈)\s*)?)$NUM(?:(\s*(?:à|-|–|ou)\s*)$NUM)?""", RegexOption.IGNORE_CASE)
+    private val words = mapOf("un" to 1.0, "une" to 1.0, "deux" to 2.0, "trois" to 3.0, "quatre" to 4.0, "cinq" to 5.0, "six" to 6.0, "sept" to 7.0, "huit" to 8.0, "neuf" to 9.0, "dix" to 10.0, "douze" to 12.0)
+    private val wordLead = Regex("^(" + words.keys.sortedByDescending { it.length }.joinToString("|") + """)\s(?!(?:peu|bon peu|filet|trait|soupçon|fois|demi|demie|dizaine|douzaine|quart|peu)$END)""", RegexOption.IGNORE_CASE)
+    /** « Farine : 250 g », « Beurre (100 g) » : la quantité après le nom. */
+    private val tail = Regex("""^([^\d(:]{3,60}?\s?[:,(–-]*\s?(?:environ\s)?)$NUM(?=\s?$MEASURE)""", RegexOption.IGNORE_CASE)
+    /** « 480 ml (225 g) de cheddar » : le poids entre parenthèses suit, sauf celui d'une boîte (« 2 boîtes (400 g) »). */
+    private val paren = Regex("""\((?:environ\s)?$NUM\s?$MEASURE(?:\s?/\s?$NUM\s?$MEASURE)*\)""", RegexOption.IGNORE_CASE)
+    private val numUnit = Regex("""$NUM(?=\s?$MEASURE)""", RegexOption.IGNORE_CASE)
+    private val packed = Regex("""^\s*(?:(?:petite?s?|grande?s?|grosse?s?)\s)?(?:bo[iî]te|bocal|bocaux|conserve|paquet|pot|brique|sachet|barquette|bouteille|canette|tranche|steak|pi[eè]ce|morceau|filet|blanc|pav)""", RegexOption.IGNORE_CASE)
 
     fun parse(s: String): Double? {
         val t = s.trim()
         if (t.length == 1 && t[0] in vulgar) return vulgar[t[0]]
+        Regex("""^(\d+)\s?([½¼¾⅓⅔⅛⅜⅝⅞])$""").find(t)?.let { return it.groupValues[1].toDouble() + vulgar.getValue(it.groupValues[2][0]) }
+        Regex("""^(\d+)\s(\d/\d)$""").find(t)?.let { return it.groupValues[1].toDouble() + (parse(it.groupValues[2]) ?: return null) }
         if ('/' in t) {
             val (a, b) = t.split('/').map { it.trim().replace(',', '.').toDoubleOrNull() ?: return null }
             return if (b == 0.0) null else a / b
@@ -326,17 +339,22 @@ object Quantities {
         }
     }
 
-    /** Ligne d'ingrédients pour [factor] fois plus de personnes (la quantité du début seulement). */
+    /** Ligne d'ingrédients pour [factor] fois plus de personnes. */
     fun scale(line: String, factor: Double): String {
         if (factor == 1.0) return line
-        val m = lead.find(line) ?: return line
+        val m = lead.find(line)
+        if (m == null) {
+            wordLead.find(line)?.let { w -> return format(words.getValue(w.groupValues[1].lowercase()) * factor) + " " + line.substring(w.value.length) }
+            return tail.find(line)?.let { t -> t.groupValues[1] + format((parse(t.groupValues[2]) ?: return line) * factor) + line.substring(t.value.length) } ?: line
+        }
         val a = parse(m.groupValues[2]) ?: return line
         val after = line.substring(m.range.last + 1)
         // « 180 °C », « 2 cm » : ce n'est pas une quantité
-        if (Regex("""^\s*(°|degr|cm\b|mm\b|min|h\b|heure)""").containsMatchIn(after)) return line
+        if (Regex("""^\s*(°|degr|cm$END|mm$END|min|h$END|heure)""").containsMatchIn(after)) return line
         val b = m.groupValues[4].takeIf { it.isNotBlank() }?.let { parse(it) }
         val head = m.groupValues[1] + format(a * factor) + (if (b != null) m.groupValues[3] + format(b * factor) else "")
-        return head + after
+        val p = if (packed.containsMatchIn(after)) null else paren.find(after)
+        return head + if (p == null) after else after.replaceRange(p.range, numUnit.replace(p.value) { n -> parse(n.groupValues[1])?.let { format(it * factor) } ?: n.value })
     }
 
     /** Durées citées dans une étape (en secondes), pour proposer des minuteurs : « 10 minutes », « 1 h 30 », « 2 à 3 min ». */

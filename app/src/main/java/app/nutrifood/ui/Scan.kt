@@ -405,7 +405,7 @@ private fun NutriLine(label: String, v: Double?, unit: String, level: Levels.Lev
 private fun AddProductDialog(p: Product, onDismiss: () -> Unit, onDone: (Int, Double) -> Unit) {
     var meal by remember { mutableIntStateOf(mealNow()) }
     var grams by remember { mutableStateOf(((p.servingGrams ?: 100.0).roundToInt()).toString()) }
-    val g = grams.replace(',', '.').toDoubleOrNull()
+    val g = grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= 5000 }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Ajouter au journal") },
         text = {
             Column {

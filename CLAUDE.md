@@ -10,10 +10,10 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (17/12/2026) — dernière version publiée : 1.1.48
-- Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 590 recettes, toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
+## État (18/12/2026) — dernière version publiée : 1.1.49
+- Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 572 recettes (18 retirées en 1.1.49 : placenta, cannabis, tortue, aileron de requin, chien…), toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
-  - Kcal fiables pour 4 860 recettes, médiane 414 kcal/part.
+  - Kcal fiables pour 4 466 recettes, médiane 325 kcal/part (un ingrédient principal sans quantité = pas de chiffres plutôt que des chiffres faux).
 - Open Food Facts : ajout d'un produit inconnu + correction d'une fiche (depuis 1.1.20, `net/OffContribute.kt`, `ui/OffAdd.kt`). Jamais testé de bout en bout (il faut le compte OFF de l'utilisateur ; ne jamais saisir son mot de passe).
 - Placard « uniquement ce que j'ai » (1.1.22) et retour arrière qui garde l'écran (1.1.23) : faits.
 
@@ -50,6 +50,12 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - Champ `ill: 1` (`similar` dans le code) = photo d'un plat semblable : la fiche l'écrit sous la photo. Ne jamais retirer cette mention.
 - Photos chargées directement sur `thumb.wikimedia.org` (tailles permises : 250, 500, 960, 1280), repli sur Special:FilePath.
 - Après tout changement de `recipes.dat` : `MAJ_VALEURS=1 … --tests "*ValeursTest"`, puis `node web/tools/build-data.mjs`.
+
+## Audit « vrais utilisateurs » (1.1.49)
+- Tests sur les vraies données : `app/src/test/…/AuditTest.kt` (idées et aliments conseillés pour chaque régime et chacune des 14 allergies, étiquettes jamais contradictoires, textes propres, valeurs plausibles, objectifs recalculés à la main). Côté site : `web/tools/verif-site.mjs`, lancé par `build-data.mjs` (mêmes cas en JavaScript).
+- Textes des recettes : `tools/recettes/photos/textes/` (copie de `~/Downloads/APPS/Nutrifood-recettes/work/img2/textes/`), appliqués par `apply.py` (lancé depuis son dossier) : `regles.txt` (remplacements), `lignes-main5.txt` (`id|iN|ancien=>nouveau`, `id|sN|=texte entier`, `id|p|` pour l'astuce), `ajouts.txt` (ingrédients oubliés, dont les allergènes cités seulement dans les étapes : on les AJOUTE à la liste, l'appli ne lit pas les étapes), `suites.txt` (étapes perdues), `titres-*.txt`, `divers.json` (types ; « Base » = préparation de base, jamais proposée en idée).
+- Poids des unités et pièces : `data/Weights.kt` seulement (copié dans `web/js/weights.gen.js`).
+- Objectifs : « perdre » ne dépasse jamais la dépense, pas de régime avant 18 ans, protéines au poids de référence (IMC 25) en cas de surpoids.
 
 ## Ce qui se touche doit se voir
 Pas de phrase cliquable nue : appli `TextButton`/`LinkButton`/`LinkCard` de `ui/Kit.kt` (jamais le `TextButton` de Material), site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Plus.

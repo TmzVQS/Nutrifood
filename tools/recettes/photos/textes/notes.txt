@@ -1,0 +1,6 @@
+# Lignes de la liste d'ingrédients qui sont en fait des remarques : « id|numéros » (déplacées dans les conseils)
+pho|21,22,23,24,25,26,27,28
+pan-bagnat|13
+it-cassoeula|16
+es-pizza-con-cerveza-sin-levadura-en-sarten|13
+it-pizza|5

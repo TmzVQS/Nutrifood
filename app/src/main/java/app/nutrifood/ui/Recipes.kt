@@ -144,7 +144,7 @@ fun RecipesScreen(vm: AppViewModel) {
         val key = searchKey
         value = key to withContext(Dispatchers.Default) {
             val filtered = list.filter { r ->
-                (kind == null || kind in r.kinds) && (!veg || "Végétarien" in r.tags) && (!favOnly || r.id in favorites) &&
+                (kind == null || kind in r.kinds) && (!veg || (facts?.get(r.id)?.vegetarian ?: app.nutrifood.data.Dietary.fits(r, app.nutrifood.data.Diet.VEGETARIAN))) && (!favOnly || r.id in favorites) &&
                     (cuisine == null || r.origins.firstOrNull() == cuisine) &&
                     (!hiding || facts?.get(r.id)?.let { f ->
                         f.allergens.none { it in profile.allergies } && when (profile.diet) {
@@ -426,6 +426,6 @@ private fun RecipeCard(vm: AppViewModel, r: Recipe, kcal: Double?) {
             r.imageUrl(500)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
         Text(r.altTitle ?: r.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-        kcal?.let { Box(Modifier.padding(top = 4.dp)) { Tag("≈ ${it.toInt()} kcal / pers.", MaterialTheme.colorScheme.primary) } }
+        kcal?.let { Box(Modifier.padding(top = 4.dp)) { Tag("≈ ${it.toInt()} kcal / part", MaterialTheme.colorScheme.primary) } }
     }
 }

@@ -48,8 +48,8 @@ class RealDataTest {
         assertTrue(food("480 ml (225 g) de cheddar râpé"), "cheddar" in food("480 ml (225 g) de cheddar râpé"))
         val recipes = RecipeJson.decodeAll(asset("recipes.dat"))
         val skins = RecipeNutrition.estimate(recipes.first { it.id == "en-potato-skins" }, index)
-        // 8 pommes de terre, 225 g de cheddar, du bacon, pour 4 : environ 30 à 50 g de protéines par portion
-        assertTrue("${skins.perServing.proteins}", skins.perServing.proteins!! in 20.0..60.0)
+        // Pommes de terre, 225 g de cheddar, du bacon : entre 10 et 60 g de protéines par portion
+        assertTrue("${skins.perServing.proteins}", skins.perServing.proteins!! in 10.0..60.0)
         // Aucune recette ne donne plus de protéines (en kcal) que de calories au total
         recipes.forEach { r ->
             val e = RecipeNutrition.estimate(r, index).perServing

@@ -1,0 +1,2052 @@
+{
+"portions": {
+"en-beef-and-guinness-casserole": 4,
+"en-beurre-manie": 6,
+"en-buttery-noodles-with-cheese": 2,
+"en-chocolate-truffles": 24,
+"de-flapjacks": 8,
+"de-sauce-hollandaise": 2,
+"en-mashed-potatoes": 4,
+"en-raita": 5,
+"de-reisbrei": 4,
+"de-utopenci": 4,
+"de-zitronencreme": 4,
+"es-pastel-de-carne": 4,
+"de-tomatensauce": 2,
+"it-bigoli-con-l-anatra": 4,
+"it-bandiera": 5,
+"it-barchette-di-peperoni-su-letto-di-rucola": 4,
+"it-bagnet-verd": 4,
+"it-cacciucco": 6,
+"it-crescentine-nelle-tigelle": 4,
+"it-creme-caramelle": 11,
+"it-farinata-di-ceci": 10,
+"it-frittelle-di-patate": 4,
+"it-frittata-alla-santelli": 8,
+"it-insalata-baccelli-e-pecorino": 7,
+"it-ghiotta": 6,
+"it-mee-rebus": 5,
+"it-pasta-alla-norma": 6,
+"it-passatelli-in-brodo": 4,
+"it-pastiera": 9,
+"it-pesce-spada-arrostito": 5,
+"it-ragu-bolognese": 4,
+"it-ragu-di-cavallo": 4,
+"it-pizzoccheri": 6,
+"it-ricotta-allo-zafferano": 5,
+"de-risotto-alla-milanese": 4,
+"it-sacher": 7,
+"it-seitan-in-spezzatino": 2,
+"it-semifreddo-al-croccantino": 9,
+"de-shortbread": 4,
+"it-tiramisu-alla-ricotta": 4,
+"it-torta-con-i-cicoli": 5,
+"it-zuppa-primavera": 5,
+"it-trippa-alla-romana": 4,
+"de-auberginensalat": 4,
+"de-birnen-bohnen-und-speck": 4,
+"de-blaue-zipfel": 4,
+"de-aubergine-mit-salsa": 2,
+"de-ausgebackener-brokkoli": 2,
+"de-avocadosuppe": 2,
+"de-blatterteigfisch": 6,
+"de-bohnenpackchen": 2,
+"de-curry-gemuse": 4,
+"de-currysauce": 4,
+"de-duppekuchen": 6,
+"de-chili-con-carne-einfach": 5,
+"de-chocolate-cookies": 4,
+"de-ensalada-de-patata-con-salsa-de-zanahoria": 4,
+"de-daeji-bulgogi": 4,
+"de-curry-suppe": 2,
+"de-dampfnudeln-bayerisch": 5,
+"de-dhal-curry-mit-gelben-linsen": 4,
+"de-dukatenbuchteln": 5,
+"de-crepes-mit-spargel": 2,
+"de-feuerzangenbowle": 10,
+"de-farfalle-mit-spinat": 1,
+"de-faule-leut-klo": 2,
+"de-fischsalat-insalata-di-pesce": 4,
+"de-farfalle-mit-erbsenrahm": 2,
+"de-frikadellen": 4,
+"de-feuriger-heringssalat": 4,
+"de-fenchelgemuse": 2,
+"de-fisch-mit-kartoffelkruste": 2,
+"de-gnocchi-in-tomaten-sugo": 4,
+"de-gemusedingens-mit-rauke-parve": 2,
+"de-graved-lachs": 10,
+"de-gegrillter-gruner-spargel-mit-tomaten-salsa": 2,
+"de-gebratene-fische": 4,
+"de-gefullte-paprika": 4,
+"de-geschmorter-wirsing-in-sauerrahm": 4,
+"de-geraucherte-lachspakete-mit-reissalat": 4,
+"de-glarner-pastete": 4,
+"de-gemusepfanne": 4,
+"de-gebackener-vacherin-mont-d-or": 2,
+"de-gefullte-zucchini": 2,
+"de-gebackene-ananas": 2,
+"de-garnelen-in-toastschalchen": 2,
+"de-gruner-spargel-in-schinken-teig-hulle": 4,
+"de-grie-brei": 4,
+"de-gurkensalat": 2,
+"de-hackbaellchen-zwiebel-pfanne": 4,
+"de-hamelner-rattenschwanze": 2,
+"de-gute-laune-drink": 4,
+"de-heringsstipp": 4,
+"de-heringssalat": 4,
+"de-gulasch": 8,
+"de-gruner-hering-gebraten": 2,
+"de-hering-unter-dem-pelzmantel": 4,
+"de-hering-blau": 4,
+"de-hamburger-pannfisch": 2,
+"de-hirsebrei": 4,
+"de-kadala-kichererbsen-masala": 4,
+"de-huhn-mit-knoblauch-und-chili": 2,
+"de-johannisbeer-salatso-e": 4,
+"de-kaesetoast": 4,
+"de-hornchennudeln-mit-letcho-und-mais": 2,
+"de-huhnerbrust-auf-rahmwirsing-mit-kartoffelpuree": 2,
+"de-jambalaya-mit-meeresfruchten-rauchwurstchen-und-putenfleisch": 6,
+"de-hirschgulasch": 2,
+"de-kalbsrollchen": 4,
+"de-kabeljau-mit-sellerie-apfel-gemuse": 2,
+"de-italienischer-brotauflauf": 2,
+"de-konigsberger-klopse": 4,
+"de-kumro-chola": 40,
+"de-knochensalat": 12,
+"de-krote-im-loch": 2,
+"de-kartoffelpfanne-mit-forelle-und-erbsenschoten": 2,
+"de-kesselgulasch": 6,
+"de-kurbis-kichererbsen-curry": 2,
+"de-lachs-in-vanille": 4,
+"de-mascarponecreme": 4,
+"de-lammcurry": 4,
+"de-lammkeule-geschmort": 5,
+"de-maultaschenlasagne": 2,
+"de-kurbis-risotto": 4,
+"de-lutticher-waffeln": 4,
+"de-lammlachs-mit-fenchel": 2,
+"de-limetten-mohren": 4,
+"de-lachslasagne": 2,
+"de-lachs-pie": 2,
+"de-lachsfilets-mit-walnuss-salsa": 4,
+"de-lachs-mit-kartoffelkruste": 2,
+"de-mutter-horns-nu-ecken": 5,
+"de-mohrengemuse": 6,
+"de-nonnenfurzchen": 4,
+"de-minestrone": 4,
+"de-mousse-au-chocolat-ohne-butter-ohne-sahne": 2,
+"de-paprika-bohnen-curry": 4,
+"de-pfannkuchenlachsrollchen": 4,
+"de-pav-bhaji": 4,
+"de-paprikasalat-mit-honigso-e": 4,
+"de-ossobuco": 2,
+"de-rinderzunge-in-sudweinsauce": 4,
+"de-rhabarbercreme": 4,
+"de-rheintaler-ribel": 4,
+"de-rollmops": 4,
+"de-plov": 9,
+"de-schinken-sahne-sauce-mit-pilzen": 4,
+"de-rote-beete-mit-kokosnuss": 4,
+"de-ruhrei": 4,
+"de-schmandcreme": 12,
+"de-schichtsalat": 6,
+"de-schinkennudeln": 4,
+"de-schmetterlingsgarnelen": 2,
+"de-saltimbocca-mit-salbeispaghetti": 2,
+"de-schinkensulze": 4,
+"de-szegediner-gulasch": 3,
+"de-spanische-fischplatte": 2,
+"de-spargel-kartoffel-gemuse-mit-lamm": 4,
+"de-thai-curry": 4,
+"de-thai-kokosmilch-curry": 4,
+"de-tomatenrisotto": 2,
+"de-thunfisch-in-blatterteig": 2,
+"de-torta-rosa": 4,
+"de-vanillekipferl": 4,
+"de-zimtsterne": 4,
+"de-tschechische-knodel": 4,
+"de-tschechischer-gurkensalat": 4,
+"de-schwedischer-gurkensalat": 4,
+"de-zucchinisuppe": 5,
+"de-wirsing-lachs-gratin": 2,
+"de-uberbackene-aubergine": 2,
+"de-zwiebel-und-garnelentempura": 2,
+"de-roter-salat": 8,
+"aligot": 6,
+"agneau-au-pesto": 4,
+"beigne": 12,
+"coq-au-vin": 6,
+"curry-japonais": 4,
+"galette-de-pommes-de-terre": 2,
+"gachas": 4,
+"gratin-savoyard": 6,
+"matoufet": 4,
+"pintade-a-la-normande": 4,
+"pithiviers": 6,
+"porc-au-lait-de-coco": 4,
+"sauce-bolognaise": 4,
+"thon-et-rascasse-crus-a-la-tahitienne": 6,
+"ufs-en-meurette": 4,
+"de-spritzkuchen": 20,
+"crumble-au-citron": 6,
+"crumble-au-citron2": 6
+},
+"types": {
+"en-basic-mayonnaise": [
+"Sauce"
+],
+"es-mayonessa-alioli": [
+"Sauce"
+],
+"es-salsa-mayonesa": [
+"Sauce"
+],
+"en-lemon-mayonnaise": [
+"Sauce"
+],
+"es-salsa-de-calcots": [
+"Sauce"
+],
+"es-salsa-agridulce-italiana": [
+"Sauce"
+],
+"es-salsa-romesco": [
+"Sauce"
+],
+"es-salsa-california": [
+"Sauce"
+],
+"es-salsa-bearnesa": [
+"Sauce"
+],
+"es-salsa-de-albaricoques": [
+"Sauce"
+],
+"es-salsa-holandesa": [
+"Sauce"
+],
+"es-coulis-de-frambuesas": [
+"Sauce"
+],
+"es-pico-de-gallo": [
+"Sauce"
+],
+"en-coconut-chutney-south-indian": [
+"Sauce"
+],
+"en-peach-chutney": [
+"Sauce"
+],
+"en-peach-curry-chutney": [
+"Sauce"
+],
+"en-egg-butter": [
+"Sauce"
+],
+"en-chunky-guacamole": [
+"Sauce"
+],
+"en-guacamole-dip": [
+"Sauce"
+],
+"es-salsa-de-cebolla-y-tomate-al-curry-en-microondas": [
+"Sauce"
+],
+"de-johannisbeer-salatso-e": [
+"Sauce"
+],
+"en-pulse-chutney": [
+"Sauce"
+],
+"en-leaf-masala": [
+"Sauce"
+],
+"en-caramelized-raspberry-sauce": [
+"Sauce"
+],
+"en-lemon-icing": [
+"Dessert"
+],
+"en-seven-minute-icing": [
+"Dessert"
+],
+"en-swiss-meringue-buttercream": [
+"Dessert"
+],
+"en-swiss-meringue": [
+"Dessert"
+],
+"es-besos-de-dama": [
+"Dessert"
+],
+"es-empanada-de-triguero": [
+"Dessert"
+],
+"es-empanadas-de-ayote": [
+"Dessert"
+],
+"es-gachas-anisadas": [
+"Dessert"
+],
+"es-orelletes": [
+"Dessert"
+],
+"es-mostachon": [
+"Dessert"
+],
+"es-mostachon-de-utrera": [
+"Dessert"
+],
+"es-nuegados": [
+"Dessert"
+],
+"es-migas-de-nino": [
+"Dessert"
+],
+"es-pasteles-de-belem": [
+"Dessert"
+],
+"es-pastel-de-belem": [
+"Dessert"
+],
+"es-pasta-de-almendras": [
+"Dessert"
+],
+"es-paparajotes": [
+"Dessert"
+],
+"es-roscon-de-reyes": [
+"Dessert"
+],
+"es-tocino-de-cielo": [
+"Dessert"
+],
+"es-tarta-de-chocolate": [
+"Dessert"
+],
+"it-miaccetto": [
+"Dessert"
+],
+"it-migliaccio": [
+"Dessert"
+],
+"it-torta-di-granoturco": [
+"Dessert"
+],
+"it-crostata-di-ricotta": [
+"Dessert"
+],
+"de-schmalznudeln": [
+"Dessert"
+],
+"de-zucchinikuchen": [
+"Dessert"
+],
+"en-zalabiyeh-sweet-fritters-ii": [
+"Dessert"
+],
+"en-thin-waffles": [
+"Dessert"
+],
+"en-baked-oatmeal": [
+"Dessert"
+],
+"en-fireweed-scones": [
+"Dessert"
+],
+"es-crema-espanola": [
+"Dessert"
+],
+"es-gominolas": [
+"Dessert"
+],
+"en-orange-sherbet-smoothie": [
+"Boisson"
+],
+"es-confitura-de-mango": [
+"Dessert"
+],
+"es-quesadilla-salvadorena": [
+"Dessert"
+],
+"es-rosquillas-de-anis": [
+"Dessert"
+],
+"es-bizcocho-en-panificadora": [
+"Dessert"
+],
+"en-hot-fudge-sauce": [
+"Dessert"
+],
+"de-kartoffel-lebkuchen": [
+"Dessert"
+],
+"es-gachas-serranas": [
+"Dessert"
+],
+"degue": [
+"Dessert"
+],
+"es-chilate-acapulqueno": [
+"Boisson"
+],
+"en-kunun-gyada-groundnut-and-rice-gruel": [
+"Boisson"
+],
+"milk-shake": [
+"Boisson"
+],
+"en-banana-milkshake": [
+"Boisson"
+],
+"en-classic-vanilla-milkshake": [
+"Boisson"
+],
+"en-creamy-delight-smoothie": [
+"Boisson"
+],
+"en-eggnog-milkshake-vegan": [
+"Boisson"
+],
+"en-oreo-milkshake": [
+"Boisson"
+],
+"en-peach-strawberry-and-ice-cream-smoothie": [
+"Boisson"
+],
+"en-strawberry-vanilla-lassi": [
+"Boisson"
+],
+"chocolat-chaud-a-la-cannelle": [
+"Boisson"
+],
+"en-traditional-pie-crust": [
+"Pain"
+],
+"en-paste-for-tarts": [
+"Pain"
+],
+"en-wheat-free-baking-mix": [
+"Pain"
+],
+"en-lady-arundel-s-manchet": [
+"Pain"
+],
+"it-civraxeddas": [
+"Pain"
+],
+"es-sopaipilla": [
+"Pain"
+],
+"en-savory-pumpkin-scones": [
+"Pain"
+],
+"en-brown-butter-biscuits": [
+"Pain"
+],
+"en-hilda-rolls": [
+"Pain"
+],
+"es-hard-tack": [
+"Pain"
+],
+"en-burrito-mix": [
+"Accompagnement"
+],
+"en-cheese-pierogi-filling": [
+"Accompagnement"
+],
+"en-cheese-filling-for-peynirli-borek": [
+"Accompagnement"
+],
+"en-egg-wash": [
+"Accompagnement"
+],
+"en-gravy-cakes-hartshorne": [
+"Accompagnement"
+],
+"en-applewood-bacon": [
+"Accompagnement"
+],
+"en-grand-union-bacon": [
+"Accompagnement"
+],
+"en-mashed-potatoes": [
+"Accompagnement"
+],
+"en-hash-browns": [
+"Accompagnement"
+],
+"en-cold-potatoes-fried": [
+"Accompagnement"
+],
+"en-baked-eggplant": [
+"Accompagnement"
+],
+"de-buttermais": [
+"Accompagnement"
+],
+"de-limetten-mohren": [
+"Accompagnement"
+],
+"de-randengemuse": [
+"Accompagnement"
+],
+"de-su-kartoffeln-in-sirup": [
+"Accompagnement"
+],
+"de-senfgurken": [
+"Accompagnement"
+],
+"es-baba-ghanoush": [
+"Accompagnement"
+],
+"es-papas-bravas": [
+"Accompagnement"
+],
+"it-purea-di-fave": [
+"Accompagnement"
+],
+"de-grunes-gemuse": [
+"Accompagnement"
+],
+"en-omo-tuo": [
+"Accompagnement"
+],
+"en-nigerian-eggplant-fufu": [
+"Accompagnement"
+],
+"en-vinegar-pickled-eggs-and-onions": [
+"Accompagnement",
+"Base"
+],
+"en-smothered-okra": [
+"Accompagnement"
+],
+"it-orecchiette-pugliesi": [
+"Accompagnement",
+"Base"
+],
+"en-oat-fufu": [
+"Accompagnement"
+],
+"it-spatzle": [
+"Accompagnement"
+],
+"es-papas-en-paseo": [
+"Accompagnement"
+],
+"en-pineapple-teriyaki": [
+"Accompagnement"
+],
+"en-chicken-stock": [
+"Soupe"
+],
+"en-beef-stock": [
+"Soupe"
+],
+"en-eel-chowder": [
+"Soupe"
+],
+"es-crema-de-langosta": [
+"Soupe"
+],
+"en-new-england-clam-chowder": [
+"Soupe"
+],
+"en-smoked-salmon-chowder": [
+"Soupe"
+],
+"en-southern-clam-chowder": [
+"Soupe"
+],
+"es-caldo-de-frijol": [
+"Soupe"
+],
+"es-caldillo-de-pollo-andaluz": [
+"Soupe"
+],
+"es-caldo-tlalpeno": [
+"Soupe"
+],
+"es-crema-de-berenjenas": [
+"Soupe"
+],
+"es-mondongo-antioqueno": [
+"Soupe"
+],
+"es-potaje-con-hojas-de-cardo": [
+"Soupe"
+],
+"es-sopa-de-colmenillas": [
+"Soupe"
+],
+"es-sopa-de-lima": [
+"Soupe"
+],
+"es-sopa-de-almendras-de-alborea": [
+"Soupe"
+],
+"it-brodetto-alla-vastese": [
+"Soupe"
+],
+"it-cipollata": [
+"Soupe"
+],
+"it-ciambotta-pugliese": [
+"Soupe"
+],
+"it-pancotto": [
+"Soupe"
+],
+"it-pasta-e-fagioli": [
+"Soupe"
+],
+"it-zuppa-di-carpino": [
+"Soupe"
+],
+"de-brokkoli-kartoffel-kase-suppe": [
+"Soupe"
+],
+"de-creamed-broccoli-soup": [
+"Soupe"
+],
+"bisque-de-homard": [
+"Soupe"
+],
+"potage-aux-pois-casses": [
+"Soupe"
+],
+"potage-aux-cinq-legumes": [
+"Soupe"
+],
+"potage-aux-courgettes": [
+"Soupe"
+],
+"veloute-de-legumes-varies": [
+"Soupe"
+],
+"veloute-de-champignons-aux-lardons": [
+"Soupe"
+],
+"en-corn-and-kelp-chowder": [
+"Soupe"
+],
+"es-pipirrana": [
+"Entrée"
+],
+"es-ensalada-chilena": [
+"Entrée"
+],
+"es-ensalada-de-fresas": [
+"Entrée"
+],
+"en-field-of-dreams-guacamole": [
+"Entrée"
+],
+"en-guacamole-i": [
+"Entrée"
+],
+"en-pickled-herring": [
+"Entrée"
+],
+"en-pickled-oysters": [
+"Entrée"
+],
+"en-spiced-oysters": [
+"Entrée"
+],
+"de-heringssalat": [
+"Entrée"
+],
+"de-feuriger-heringssalat": [
+"Entrée"
+],
+"de-rollmops": [
+"Entrée"
+],
+"de-leberwurst": [
+"Entrée"
+],
+"it-mousse-di-sogliola-in-bellavista": [
+"Entrée"
+],
+"it-carpaccio-di-pesce-spada": [
+"Entrée"
+],
+"es-saganaki": [
+"Entrée"
+],
+"en-eggplant-and-tahini-moutabbal": [
+"Entrée"
+],
+"en-quinoa-vegetable-slaw-with-peanut-dressing-gluten-free": [
+"Entrée"
+],
+"en-tuna-and-herb-salad": [
+"Entrée"
+],
+"it-insalata-turca": [
+"Entrée"
+],
+"es-culeca": [
+"Entrée"
+],
+"toast-aux-anchois": [
+"Entrée"
+],
+"en-barbecue-meatloaf": [
+"Plat"
+],
+"en-sandwich-layer-cake": [
+"Plat"
+],
+"en-sauce-gombo-okra-stew": [
+"Plat"
+],
+"en-sauce-feuilles-greens-stew": [
+"Plat"
+],
+"en-nigerian-corned-beef-sauce": [
+"Plat"
+],
+"blaff-de-poissons": [
+"Plat"
+],
+"gibelotte": [
+"Plat"
+],
+"en-albanian-fried-meatballs": [
+"Plat"
+],
+"en-aji-de-gallina-peruvian-chili-chicken": [
+"Plat"
+],
+"en-abula-nigerian-three-stews": [
+"Plat"
+],
+"en-african-cabbage-stew": [
+"Plat"
+],
+"en-algerian-chakhchoukha-vegetable-and-flatbread-stew": [
+"Plat"
+],
+"en-asian-barbecue-ribs": [
+"Plat"
+],
+"en-apple-stuffed-pork-chops": [
+"Plat"
+],
+"en-apple-stuffed-pork-loin": [
+"Plat"
+],
+"en-arancini-italian-fried-rice-balls": [
+"Plat"
+],
+"en-au-jus-sandwich": [
+"Plat"
+],
+"en-austrian-meatloaf-faschierter-braten": [
+"Plat"
+],
+"en-bachelor-fish-stew": [
+"Plat"
+],
+"en-atkilt-wat-ethiopian-cabbage-and-potato-stew": [
+"Plat"
+],
+"en-baked-ziti": [
+"Plat"
+],
+"en-baloney-sandwich": [
+"Plat"
+],
+"en-baked-chicken-with-onions-sumac-and-allspice-musakhan": [
+"Plat"
+],
+"en-barbecued-spare-ribs": [
+"Plat"
+],
+"en-bangladesh-curry": [
+"Plat"
+],
+"en-barbecue-fried-rice": [
+"Plat"
+],
+"en-bbq-pork-fried-rice": [
+"Plat"
+],
+"en-beef-and-barley-stew": [
+"Plat"
+],
+"en-beer-marinated-shrimp": [
+"Plat"
+],
+"en-beet-and-cabbage-stew": [
+"Plat"
+],
+"en-beef-croquettes": [
+"Plat"
+],
+"en-beef-stew-i": [
+"Plat"
+],
+"en-bean-chili": [
+"Plat"
+],
+"en-bell-pepper-chili": [
+"Plat"
+],
+"en-beef-and-guinness-casserole": [
+"Plat"
+],
+"en-beef-stew-ii": [
+"Plat"
+],
+"en-blt-sandwich": [
+"Plat"
+],
+"en-bigos-polish-cabbage-meat-stew": [
+"Plat"
+],
+"en-bison-loaf": [
+"Plat"
+],
+"en-bison-meatballs-baked-in-hoisin-sauce-marvin": [
+"Plat"
+],
+"en-braised-shortribs": [
+"Plat"
+],
+"en-breakfast-casserole": [
+"Plat"
+],
+"en-bread-filled-with-potato-curry-pani-puri": [
+"Plat"
+],
+"en-booyah-chicken-vegetable-stew": [
+"Plat"
+],
+"en-brazilian-feijoada": [
+"Plat"
+],
+"en-buffalo-chicken-sandwich": [
+"Plat"
+],
+"en-burgoo": [
+"Plat"
+],
+"en-buffalo-wings": [
+"Plat"
+],
+"en-callaloo-caribbean-stewed-greens": [
+"Plat"
+],
+"en-cajun-red-beans-and-rice": [
+"Plat"
+],
+"en-cachupa-cape-verdean-corn-stew": [
+"Plat"
+],
+"en-cauliflower-cheese": [
+"Plat"
+],
+"en-chakalaka-south-african-vegetable-stew": [
+"Plat"
+],
+"en-char-siu-chinese-bbq-pork": [
+"Plat"
+],
+"en-cheese-stuffed-crust-pizza": [
+"Plat"
+],
+"en-chanterelle-goulash": [
+"Plat"
+],
+"en-cheese-stuffed-chicken-breasts": [
+"Plat"
+],
+"en-cheesy-chicken-pasta": [
+"Plat"
+],
+"en-chereh-tamba-gambian-groundnut-stew": [
+"Plat"
+],
+"en-chicken-madras": [
+"Plat"
+],
+"en-chicken-parmesan": [
+"Plat"
+],
+"en-chicken-alfredo": [
+"Plat"
+],
+"en-chicken-alfredo-pizza": [
+"Plat"
+],
+"en-chicken-fried-rice": [
+"Plat"
+],
+"en-chicken-and-ricotta-paninis": [
+"Plat"
+],
+"en-chicken-and-pasta-alfredo": [
+"Plat"
+],
+"en-chicken-and-black-eyed-pea-stew": [
+"Plat"
+],
+"en-chicken-and-dumplings": [
+"Plat"
+],
+"en-chickpea-curry-masaledaar-chole": [
+"Plat"
+],
+"en-chili-vegan": [
+"Plat"
+],
+"en-chip-butty": [
+"Plat"
+],
+"en-chili-colorado": [
+"Plat"
+],
+"en-chipotle-chili": [
+"Plat"
+],
+"en-chickpea-stew": [
+"Plat"
+],
+"en-chipotle-lime-grilled-chicken": [
+"Plat"
+],
+"en-chicken-wings-asian-style": [
+"Plat"
+],
+"en-chikwanda-zambian-sweet-potato-stew": [
+"Plat"
+],
+"en-chivito-uruguayan-beef-sandwich": [
+"Plat"
+],
+"en-chipotle-lime-hot-wings": [
+"Plat"
+],
+"en-chuu-chee-fish": [
+"Plat"
+],
+"en-chuck-wagon-beans": [
+"Plat"
+],
+"en-cincinnati-style-chili": [
+"Plat"
+],
+"en-classic-pot-roast": [
+"Plat"
+],
+"en-coconut-chicken": [
+"Plat"
+],
+"en-cognac-beef-stew": [
+"Plat"
+],
+"en-coddle": [
+"Plat"
+],
+"en-crab-cakes": [
+"Plat"
+],
+"en-corn-bread-fish": [
+"Plat"
+],
+"en-crab-meat-ravioli-filling": [
+"Plat"
+],
+"en-crab-fried-rice": [
+"Plat"
+],
+"en-cornbread-and-chicken-casserole": [
+"Plat"
+],
+"en-crispy-chicken": [
+"Plat"
+],
+"en-crock-pot-beef-stew": [
+"Plat"
+],
+"en-cuban-sandwich-i": [
+"Plat"
+],
+"en-crunchy-baked-chicken": [
+"Plat"
+],
+"en-crispy-buffalo-shrimp": [
+"Plat"
+],
+"en-crispy-salmon": [
+"Plat"
+],
+"en-cuban-sandwich-ii": [
+"Plat"
+],
+"en-cucumber-sprout-sandwich": [
+"Plat"
+],
+"en-curry-fried-rice": [
+"Plat"
+],
+"en-dinuguan-pork-blood-stew": [
+"Plat"
+],
+"en-duck-fried-rice": [
+"Plat"
+],
+"en-dublin-lamb-stew": [
+"Plat"
+],
+"en-domoda-gambian-peanut-stew": [
+"Plat"
+],
+"en-dibi-senegalese-grilled-meat": [
+"Plat"
+],
+"en-easy-chili": [
+"Plat"
+],
+"en-egg-casserole": [
+"Plat"
+],
+"en-eel-alla-milanese": [
+"Plat"
+],
+"en-egyptian-lentil-stew": [
+"Plat"
+],
+"en-estofado-de-pollo-chicken-stew": [
+"Plat"
+],
+"en-egyptian-okra-stew": [
+"Plat"
+],
+"en-fattah-egyptian-layered-bread-dish": [
+"Plat"
+],
+"en-fasolia-ethiopian-green-bean-stew": [
+"Plat"
+],
+"en-fresh-mozzarella-bruschetta": [
+"Entrée"
+],
+"en-florida-style-crab-cakes": [
+"Plat"
+],
+"en-frikadeller-danish-meatballs": [
+"Plat"
+],
+"en-frijoles-antioquenos-colombian-bean-stew": [
+"Plat"
+],
+"en-garlic-tomato-and-cheddar-sandwich": [
+"Plat"
+],
+"en-garlic-lemon-chicken": [
+"Plat"
+],
+"en-garbanzo-bean-stew": [
+"Plat"
+],
+"en-fuk-thong-pad-khai-thai-stir-fried-pumpkin": [
+"Plat"
+],
+"en-fumbua-wild-spinach-stew": [
+"Plat"
+],
+"en-farikal-norwegian-lamb-and-cabbage-stew": [
+"Plat"
+],
+"en-german-meatballs": [
+"Plat"
+],
+"en-ghormeh-sabzi-iranian-herb-stew": [
+"Plat"
+],
+"en-grilled-cheese-sandwich": [
+"Plat"
+],
+"en-grilled-peanut-butter-sandwiches": [
+"Plat"
+],
+"en-grilled-cheese-sandwich-ii": [
+"Plat"
+],
+"en-green-chili-beef-stew": [
+"Plat"
+],
+"en-green-chicken-curry-with-coconut-milk": [
+"Plat"
+],
+"en-grilled-pork-tenderloin": [
+"Plat"
+],
+"en-grilled-mesquite-meatloaf": [
+"Plat"
+],
+"en-grilled-vegetable-sandwich": [
+"Plat"
+],
+"en-gudeg-green-jackfruit-stew": [
+"Plat"
+],
+"en-hachee-dutch-beef-stew": [
+"Plat"
+],
+"en-hickory-maple-glazed-wings": [
+"Plat"
+],
+"en-honey-apple-glazed-pork": [
+"Plat"
+],
+"en-honey-bbq-hot-wings": [
+"Plat"
+],
+"en-honey-lime-chicken-wings": [
+"Plat"
+],
+"en-idli-steamed-rice-and-black-gram-bread": [
+"Plat"
+],
+"en-honey-peppered-salmon": [
+"Plat"
+],
+"en-hot-wings": [
+"Plat"
+],
+"en-ifisashi-n-ubwoko-rwandan-peanut-spinach-stew-with-mushroom": [
+"Plat"
+],
+"en-ifisashi-zambian-peanut-and-spinach-stew": [
+"Plat"
+],
+"en-irish-stew": [
+"Plat"
+],
+"en-italian-meatballs": [
+"Plat"
+],
+"en-italian-crispy-chicken": [
+"Plat"
+],
+"en-irish-pastie": [
+"Plat"
+],
+"en-jerk-grilled-salmon": [
+"Plat"
+],
+"en-kabab-barg-persian-grilled-meat": [
+"Plat"
+],
+"en-jamaican-curry-chicken-with-bullga": [
+"Plat"
+],
+"en-jam-sandwich": [
+"Plat"
+],
+"en-keralan-vegetable-stew": [
+"Plat"
+],
+"en-khao-pad-gai-thai-chicken-fried-rice": [
+"Plat"
+],
+"en-khaman-dhokla-steamed-gram-bread": [
+"Plat"
+],
+"en-khao-pad-thai-fried-rice": [
+"Plat"
+],
+"en-kedjenou-chicken-chicken-and-vegetable-stew": [
+"Plat"
+],
+"en-kanda-peanut-stew": [
+"Plat"
+],
+"en-kung-pao-chicken": [
+"Plat"
+],
+"en-kipspek-bacon-wrapped-chicken": [
+"Plat"
+],
+"en-kik-alicha-yellow-split-pea-stew": [
+"Plat"
+],
+"en-lamb-and-okra-stew-khoresht-bamiye": [
+"Plat"
+],
+"en-lentils-and-rice-mjeddrah": [
+"Plat"
+],
+"en-leong-s-cashew-chicken": [
+"Plat"
+],
+"en-lentil-and-sausage-stew": [
+"Plat"
+],
+"en-lentil-potato-and-tomato-curry": [
+"Plat"
+],
+"en-liberian-palm-oil-stew": [
+"Plat"
+],
+"en-liberian-collard-greens-stew": [
+"Plat"
+],
+"en-macaroni-pie": [
+"Plat"
+],
+"en-maltese-rabbit-stew-stuffat-tal-fenek": [
+"Plat"
+],
+"en-maffe-west-african-peanut-stew-iii": [
+"Plat"
+],
+"en-maffe-west-african-peanut-stew-ii": [
+"Plat"
+],
+"en-maffe-west-african-peanut-stew-i": [
+"Plat"
+],
+"en-lumanda-zambian-okra-stew": [
+"Plat"
+],
+"en-mediterranean-green-chicken": [
+"Plat"
+],
+"en-meatloaf-iv": [
+"Plat"
+],
+"en-mediterranean-beef-stew": [
+"Plat"
+],
+"en-meatballs-with-honey-lime-sauce": [
+"Plat"
+],
+"en-meat-and-rice-stuffed-bell-peppers": [
+"Plat"
+],
+"en-matoke-and-beef-stew": [
+"Plat"
+],
+"en-mbongo-tchobi-cameroonian-black-stew": [
+"Plat"
+],
+"en-mesir-wat-spicy-ethiopian-lentil-stew": [
+"Plat"
+],
+"en-mbong-tchobi-cameroonian-spicy-black-stew": [
+"Plat"
+],
+"en-mirliton-casserole": [
+"Plat"
+],
+"en-middle-eastern-meatballs": [
+"Plat"
+],
+"en-middle-eastern-lamb-kabobs": [
+"Plat"
+],
+"en-moqueca-de-peixe-brazilian-seafood-stew": [
+"Plat"
+],
+"en-muffuletta-sandwich": [
+"Plat"
+],
+"en-mozzarella-sticks": [
+"Entrée"
+],
+"en-monte-cristo-sandwich": [
+"Plat"
+],
+"en-muceere-ugandan-pumpkin-stew": [
+"Plat"
+],
+"en-muboora-zimbabwean-pumpkin-leaves-stew": [
+"Plat"
+],
+"en-modern-reuben-sandwich": [
+"Plat"
+],
+"en-mushroom-fried-rice": [
+"Plat"
+],
+"en-musakhan-palestinian-spiced-chicken": [
+"Plat"
+],
+"en-nigerian-egg-stew": [
+"Plat"
+],
+"en-nyama-yemombe-zimbabwean-beef-stew": [
+"Plat"
+],
+"en-obe-eja-kika-nigerian-smoked-fish-stew": [
+"Plat"
+],
+"en-pad-kra-pao-gai-thai-basil-chicken-stir-fry": [
+"Plat"
+],
+"en-peanut-butter-and-jelly-sandwich": [
+"Plat"
+],
+"en-pasta-casserole-pastitsio": [
+"Plat"
+],
+"en-peanut-butter-sandwich": [
+"Plat"
+],
+"en-pattaya-fried-rice": [
+"Plat"
+],
+"en-philosopher-s-stew": [
+"Plat"
+],
+"en-po-boy": [
+"Plat"
+],
+"en-ploughman-s-sandwich": [
+"Plat"
+],
+"en-pig-s-trotters-and-ginger-vinegar-stew": [
+"Plat"
+],
+"en-pineapple-curry": [
+"Plat"
+],
+"en-portuguese-feijoada": [
+"Plat"
+],
+"en-potato-and-chicken-stew-ajiaco": [
+"Plat"
+],
+"en-potato-and-sausage-casserole-papa-turmada": [
+"Plat"
+],
+"en-potato-chickpea-curry": [
+"Plat"
+],
+"en-pudina-hilsa-bengali-fish-with-mint": [
+"Plat"
+],
+"en-potatoes-excaloped": [
+"Plat"
+],
+"en-radish-stew": [
+"Plat"
+],
+"en-quail-egg-and-chili-jangjorim": [
+"Plat"
+],
+"en-red-devils": [
+"Plat"
+],
+"en-rendang-indonesian-beef-and-coconut-stew": [
+"Plat"
+],
+"en-reuben-sandwich": [
+"Plat"
+],
+"en-roasted-meatballs-kyufteta": [
+"Plat"
+],
+"en-roast-pork-loin-with-cranberry-stuffing": [
+"Plat"
+],
+"en-roast-turkey-with-stuffing": [
+"Plat"
+],
+"en-rosemary-balsamic-chicken-wings": [
+"Plat"
+],
+"en-salted-fish-fried-rice": [
+"Plat"
+],
+"en-salmon-cakes": [
+"Plat"
+],
+"en-salmon-with-rice-and-sauce": [
+"Plat"
+],
+"en-sabich-vegetable-and-pita-sandwich": [
+"Plat"
+],
+"en-saka-saka-cassava-leaf-stew": [
+"Plat"
+],
+"en-seafood-pizza": [
+"Plat"
+],
+"en-seafood-fried-rice": [
+"Plat"
+],
+"en-scalloped-oysters": [
+"Plat"
+],
+"en-shashlik-russian-skewered-meat": [
+"Plat"
+],
+"en-sesame-shrimp-toast": [
+"Plat"
+],
+"en-shiro-wat-ethiopian-pea-stew": [
+"Plat"
+],
+"en-seasoned-bread-and-butter-balls": [
+"Plat"
+],
+"en-semmelknoedel-bavarian-bread-dumplings": [
+"Plat"
+],
+"en-shiro-ethiopian-spiced-chickpea-or-lentil-stew": [
+"Plat"
+],
+"en-sega-wat-spicy-ethiopian-beef-stew": [
+"Plat"
+],
+"en-shrimp-scampi-angel-hair-pasta-with-lemon-and-pine-nuts": [
+"Plat"
+],
+"en-shrimp-and-cheese-grits": [
+"Plat"
+],
+"en-slow-cooked-chicken-in-cream-sauce": [
+"Plat"
+],
+"en-sloppy-joes": [
+"Plat"
+],
+"en-smore-eurasian-beef-stew": [
+"Plat"
+],
+"en-smoky-chipotle-glazed-hot-wings": [
+"Plat"
+],
+"en-smoky-tuna-melts": [
+"Plat"
+],
+"en-smokehouse-turkey-panini": [
+"Plat"
+],
+"en-soy-sauce-chicken": [
+"Plat"
+],
+"en-spaghetti-and-meatballs": [
+"Plat"
+],
+"en-spaghetti-bake": [
+"Plat"
+],
+"en-soy-lentil-vegetable-stew": [
+"Plat"
+],
+"en-spicy-fried-rice": [
+"Plat"
+],
+"en-spicy-crab-cakes": [
+"Plat"
+],
+"en-spicy-chicken-stew": [
+"Plat"
+],
+"en-steamed-buns-with-bbq-pork": [
+"Plat"
+],
+"en-steak-tartare": [
+"Plat"
+],
+"en-steak-melts": [
+"Plat"
+],
+"en-steak-sandwiches": [
+"Plat"
+],
+"en-stuffed-mushrooms-with-crabmeat": [
+"Plat"
+],
+"en-stuffed-crabs-casquinha-de-siri": [
+"Plat"
+],
+"en-stuffed-grilled-chicken-breasts": [
+"Plat"
+],
+"en-swedish-meatballs-i": [
+"Plat"
+],
+"en-sweet-and-spicy-asian-chicken": [
+"Plat"
+],
+"en-sweet-and-sour-pork-loin": [
+"Plat"
+],
+"en-sweet-and-sour-grilled-tuna": [
+"Plat"
+],
+"en-sweet-and-spicy-shrimp": [
+"Plat"
+],
+"en-sweet-and-sour-chinese-pork": [
+"Plat"
+],
+"en-sweet-beef": [
+"Plat"
+],
+"en-tchakpolo-togolese-meat-and-vegetable-stew": [
+"Plat"
+],
+"en-texas-easy-chili": [
+"Plat"
+],
+"en-thai-green-curry-with-chicken": [
+"Plat"
+],
+"en-tequila-lime-hot-wings": [
+"Plat"
+],
+"en-thai-grilled-chicken-i": [
+"Plat"
+],
+"en-texas-brisket-sandwiches": [
+"Plat"
+],
+"en-thai-shrimp": [
+"Plat"
+],
+"en-three-sisters-stew": [
+"Plat"
+],
+"en-tomato-pasta": [
+"Plat"
+],
+"en-tonkatsu": [
+"Plat"
+],
+"en-tuna-fish-cakes": [
+"Plat"
+],
+"en-turkey-with-plantain-stuffing-pavo-relleno-de-mofongo": [
+"Plat"
+],
+"en-tuna-noodle-casserole": [
+"Plat"
+],
+"en-tuna-melt-fishcakes": [
+"Plat"
+],
+"en-vegetable-stew-and-dumplings": [
+"Plat"
+],
+"en-vegemite-sandwich": [
+"Plat"
+],
+"en-vegetable-party-sandwiches": [
+"Plat"
+],
+"en-ugba-stew": [
+"Plat"
+],
+"en-wakeup-sausage-casserole": [
+"Plat"
+],
+"en-xato-catalan-endives-and-fish": [
+"Plat"
+],
+"en-wine-braised-shortribs": [
+"Plat"
+],
+"en-yetsom-shiro-ethiopian-vegan-chickpea-stew": [
+"Plat"
+],
+"en-yetakelt-wot-ethiopian-spiced-vegetable-stew": [
+"Plat"
+],
+"en-zambian-fish-stew": [
+"Plat"
+],
+"en-zambian-beef-stew": [
+"Plat"
+],
+"es-arroz-tres-delicias-al-microondas": [
+"Plat"
+],
+"es-club-sandwich": [
+"Plat"
+],
+"es-completo": [
+"Plat"
+],
+"es-italiano": [
+"Plat"
+],
+"es-migas-a-la-pastora": [
+"Plat"
+],
+"es-pebre": [
+"Plat"
+],
+"es-pizza2": [
+"Plat"
+],
+"it-ragu-di-carne": [
+"Plat"
+],
+"it-sfiha": [
+"Plat"
+],
+"de-bratdog": [
+"Plat"
+],
+"de-brot-mit-kase-uberbacken": [
+"Plat"
+],
+"de-chili-con-carne-einfach": [
+"Plat"
+],
+"de-garnelen-in-toastschalchen": [
+"Plat"
+],
+"de-lammcurry": [
+"Plat"
+],
+"de-leckere-brotchen": [
+"Plat"
+],
+"de-saucijzenbroodje": [
+"Plat"
+],
+"en-haggis": [
+"Plat"
+],
+"en-steamed-sweet-rice": [
+"Accompagnement"
+],
+"en-olive-ascolane-stuffed-fried-olives": [
+"Entrée"
+],
+"en-tapai-ketan-indonesian-fermented-sticky-rice": [
+"Dessert"
+],
+"en-alkubus-nigerian-steamed-bread": [
+"Pain"
+],
+"en-chili-cornbread-casserole": [
+"Plat"
+],
+"en-dhokla-steamed-black-gram-bread": [
+"Pain"
+],
+"en-rice-milk": [
+"Boisson"
+],
+"porc-au-caramel": [
+"Plat"
+],
+"en-ekuru-white-bean-pudding": [
+"Plat"
+],
+"en-flammekueche-bacon-and-onion-flatbread": [
+"Plat"
+],
+"en-mince-pie-tartlets-with-pork": [
+"Plat"
+],
+"en-pan-de-jamon": [
+"Pain"
+],
+"en-stargazy-pie": [
+"Plat"
+],
+"en-stuffed-pork-roast": [
+"Plat"
+],
+"en-tyropita-greek-cheese-pie": [
+"Plat"
+],
+"en-egg-cheese-and-phyllo-casserole-banitsa": [
+"Plat"
+],
+"de-pikante-kekse": [
+"Entrée"
+],
+"de-zwiebelkuchen": [
+"Plat"
+],
+"en-corn-sticks": [
+"Pain"
+],
+"goulash": [
+"Plat"
+],
+"en-com-chien-vietnamese-fried-rice": [
+"Plat"
+],
+"en-thai-peanut-fried-rice": [
+"Plat"
+],
+"waterzooi": [
+"Plat"
+],
+"en-asian-grilled-duck-breasts": [
+"Plat"
+],
+"en-baked-brunch-omelet": [
+"Plat"
+],
+"en-cantonese-roast-duck": [
+"Plat"
+],
+"en-char-broiled-sirloin-steak-with-cabernet-butter-sauce": [
+"Plat"
+],
+"en-colonial-goose": [
+"Plat"
+],
+"en-denver-omelet": [
+"Plat"
+],
+"en-enchiladas-rojas": [
+"Plat"
+],
+"en-filipino-style-spaghetti": [
+"Plat"
+],
+"en-garlic-shrimp-with-lemon-butter-sauce": [
+"Plat"
+],
+"en-garlic-seared-halibut": [
+"Plat"
+],
+"en-greek-moussaka": [
+"Plat"
+],
+"en-hallaca-venezuelan-stuffed-corn-dough": [
+"Plat"
+],
+"en-herb-grilled-snapper": [
+"Plat"
+],
+"en-lasagne-with-red-and-white-sauce": [
+"Plat"
+],
+"en-meatballs-vegetarian": [
+"Plat"
+],
+"en-monte-cristo-burgers": [
+"Plat"
+],
+"en-pan-seared-scallops-with-cayenne-chocolate-sauce": [
+"Plat"
+],
+"en-penne-alla-casa-penne-in-creamy-tomato-sauce": [
+"Plat"
+],
+"en-poutine": [
+"Plat"
+],
+"en-potatoes-with-green-sauce": [
+"Plat"
+],
+"en-qarabag-li-mimli-maltese-stuffed-summer-squash": [
+"Plat"
+],
+"en-rigatoni-pasta-with-ricotta-in-tomato-cream-sauce": [
+"Plat"
+],
+"en-simple-italian-sausage-spaghetti-dinner": [
+"Plat"
+],
+"en-simmering-tofu-stir-fry": [
+"Plat"
+],
+"en-southwestern-scramble": [
+"Plat"
+],
+"en-spaghetti-with-bolognese-meat-sauce": [
+"Plat"
+],
+"en-spaghetti-with-clams-in-white-wine-sauce": [
+"Plat"
+],
+"en-spaghetti-with-meat-sauce-naporitan": [
+"Plat"
+],
+"en-strip-steaks-with-pepper-cream-reduction": [
+"Plat"
+],
+"en-zambian-vegetable-stir-fry": [
+"Plat"
+],
+"es-tomatican-cuyano": [
+"Plat"
+],
+"en-bacon-and-egg-stuffed-tomatoes": [
+"Plat"
+],
+"it-mirchi-ka-salan": [
+"Plat"
+],
+"en-buuz-mongolian-meat-dumplings": [
+"Plat"
+],
+"en-central-texan-pinto-beans": [
+"Plat"
+],
+"en-clams-steamed-in-aluminum-foil": [
+"Plat"
+],
+"en-mussels-with-potatoes": [
+"Plat"
+],
+"en-swedish-meatballs-ii": [
+"Plat"
+],
+"en-fried-pickle": [
+"Entrée"
+],
+"en-vegan-pate": [
+"Entrée"
+],
+"en-mushroom-caps-stuffed-with-bacon-and-cheese": [
+"Entrée"
+],
+"en-vegetable-stuffed-mushrooms": [
+"Entrée"
+],
+"en-island-ceviche": [
+"Entrée"
+],
+"en-english-field-bean-pate": [
+"Entrée"
+],
+"it-pinzimonio": [
+"Entrée"
+],
+"es-choritos-a-la-chalaca": [
+"Entrée"
+],
+"en-tea-eggs": [
+"Entrée"
+],
+"en-spring-onion-spelt-spread": [
+"Entrée"
+],
+"en-steamed-artichoke": [
+"Entrée"
+],
+"en-asparagus-with-sesame-seeds-and-soy-sauce": [
+"Entrée"
+],
+"en-cabbage-kimchi": [
+"Accompagnement"
+],
+"en-chipotle-lime-tortilla-chips": [
+"Accompagnement"
+],
+"en-grilled-radicchio-with-bacon-dressing": [
+"Accompagnement"
+],
+"en-spicy-fried-okra": [
+"Accompagnement"
+],
+"en-sauteed-morels": [
+"Accompagnement"
+],
+"en-brioche-stuffing": [
+"Accompagnement"
+],
+"en-holiday-stuffing": [
+"Accompagnement"
+],
+"en-cheesy-mascarpone-cornbread-stuffing": [
+"Accompagnement"
+],
+"en-stuffing": [
+"Accompagnement"
+],
+"en-ukrainian-cornmeal-stuffing-nachynka": [
+"Accompagnement"
+],
+"en-friggione-onion-and-tomato-relish": [
+"Accompagnement"
+],
+"en-dokunu-fermented-corn-dumplings": [
+"Accompagnement"
+],
+"en-kwacoco-cameroonian-steamed-taro-bundles": [
+"Accompagnement"
+],
+"en-la-boule-steamed-millet-bread": [
+"Accompagnement"
+],
+"en-kuli-kuli": [
+"Dessert"
+],
+"en-sirniki-russian-cheese-fritters": [
+"Dessert"
+],
+"en-yemenite-charoset-i": [
+"Dessert"
+],
+"en-coffee-rum-glazed-apples": [
+"Dessert"
+],
+"en-mascarpone-glazed-strawberries": [
+"Dessert"
+],
+"en-mocha-icing": [
+"Dessert"
+],
+"en-tiramisu-paninis": [
+"Dessert"
+],
+"es-dulce-de-cebada-pelada": [
+"Dessert"
+],
+"quinoa-au-lait": [
+"Dessert"
+],
+"es-quinua-con-leche": [
+"Dessert"
+],
+"es-bourbon-slush": [
+"Dessert"
+],
+"it-granita-siciliana": [
+"Dessert"
+],
+"it-sgroppino": [
+"Dessert"
+],
+"en-breakfast-sludge": [
+"Dessert"
+],
+"es-granadina": [
+"Sauce"
+],
+"en-alfredo-sauce": [
+"Plat"
+],
+"en-jalapeno-eggs": [
+"Plat"
+],
+"en-homemade-paneer": [
+"Accompagnement",
+"Base"
+],
+"it-panir": [
+"Accompagnement",
+"Base"
+],
+"en-ayib-ethiopian-fresh-cheese": [
+"Accompagnement",
+"Base"
+],
+"es-queso-de-mano": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-tempeh": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-seitan": [
+"Accompagnement",
+"Base"
+],
+"en-natto-japanese-fermented-soybeans": [
+"Accompagnement",
+"Base"
+],
+"en-masyaura-nepali-fermented-vegetable-balls": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-hominy": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-tahini": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-peanut-butter": [
+"Accompagnement",
+"Base"
+],
+"en-bulk-sausage": [
+"Accompagnement",
+"Base"
+],
+"es-anchoas-artesanas": [
+"Accompagnement",
+"Base"
+],
+"es-bacalao-salazon-artesanal": [
+"Accompagnement",
+"Base"
+],
+"en-sauerkraut-i": [
+"Accompagnement",
+"Base"
+],
+"en-sauerkraut-ii": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-tortilla-chips": [
+"Accompagnement",
+"Base"
+],
+"en-split-peas-cooked": [
+"Accompagnement",
+"Base"
+],
+"en-simple-boiled-chickpeas": [
+"Accompagnement",
+"Base"
+],
+"en-beet-pickled-eggs": [
+"Accompagnement",
+"Base"
+],
+"en-homemade-phyllo-dough": [
+"Accompagnement",
+"Base"
+],
+"tarte-a-la-tomme": [
+"Dessert"
+],
+"souffle-jasmina": [
+"Dessert"
+],
+"feves-au-cumin": [
+"Entrée"
+]
+},
+"retirees": [
+"en-placenta-with-broccoli",
+"en-placenta-stew",
+"en-spicy-placenta-with-rice-noodles",
+"en-cannabutter",
+"en-space-cake",
+"en-dog-biscuits",
+"en-green-turtle-soup",
+"en-bife-de-tartaruga",
+"en-magic-brownies",
+"cari-tortue",
+"es-suquet",
+"es-salsa-de-tomate-en-conserva",
+"it-canistrelli",
+"es-rollos-de-sushi-famosos",
+"en-perfect-three-course-dinner",
+"en-grilled-dog",
+"en-shark-fin-soup",
+"en-cola-iv"
+]
+}

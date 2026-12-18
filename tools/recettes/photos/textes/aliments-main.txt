@@ -1,0 +1,329 @@
+# id;mauvais mot français;bon|bons  — remplacé partout dans la recette (ingrédients, étapes, présentation), avec l'accord
+es-arroz-con-liebre;lapins?;lièvre|lièvres
+es-arroz-caldoso-con-galeras-sepi*;palourdes?;squille|squilles
+es-arroz-de-cebada-con-leche;seigle;orge|orge
+es-arroz-con-collejas;épinards?(?: crus)?;silène (collejas)|silènes (collejas)
+es-dulce-de-cebada-pelada;blés?;orge|orge
+es-cocido-boyacense;haricots verts;petit pois|petits pois
+es-cangrejo-guisados-estilo-leone*;crabes? de rivière|crabes?;écrevisse|écrevisses
+es-boios;épinards?;blette|blettes
+es-cardo-con-salsa-de-almendras;os de morue;os d'échine de porc|os d'échine de porc
+es-crema-de-langosta;homards?;langouste|langoustes
+es-crema-de-langosta;tiges? d'ail des ours|ail des ours;blanc de poireau|blancs de poireau
+es-gulash-de-ternera-en-olla-gm;curcuma;cumin|cumin
+es-jarretes-de-cordero-guisados;côtes? d'agneau|côtes?;jarret d'agneau|jarrets d'agneau
+es-judias-tiernas-al-vapor-en-oll*;fèves vertes|fèves;haricot vert|haricots verts
+es-jurel-con-cebolla;thon;chinchard|chinchards
+es-lentejas-ayerbenses;ragoût de porc;queue de porc|queues de porc
+es-lubina-rellena-de-almendras-y-*;lottes?|lotes?;bar|bars
+es-lubina-al-horno;lottes?|lotes?;bar|bars
+es-mejillones-al-vapor;coquilles saint-jacques|saint-jacques;moule|moules
+es-membrillo-de-matilde;quetsches?;coing|coings
+es-merluza-mar-y-tierra;palourdes?;moule|moules
+es-mermelada-de-porotos-blancos;fèves blanches|fèves;haricot blanc|haricots blancs
+es-pachamanca;lapins?;cochon d'Inde (ou lapin)|cochons d'Inde (ou lapin)
+es-pachamanca;ignames?;oca|ocas
+es-paletilla-de-ternasco-asada;carrés? d'agneau;épaule d'agneau|épaules d'agneau
+es-pollo-arvejado;fèves;petit pois|petits pois
+es-rocoto-relleno-a-la-cusquena;fèves;petit pois|petits pois
+es-popo-mexicano;pâte de cacao;axquiote (liane aromatique)|axquiote (liane aromatique)
+es-queso-de-mano;coagulant;présure|présure
+es-revolcado-de-menudos;déchets? de porc;abats de porc|abats de porc
+es-salsa-de-calcots;noix(?= grillées);noisettes|noisettes
+es-sopa-de-colmenillas;girolles?;morille|morilles
+es-sopa-juliana;ciboulette;céleri|céleri
+es-ragu-bolonesa;lard de porc doux;poitrine de porc non fumée|poitrine de porc non fumée
+es-ragu-bolonesa;carotte jaune;carotte|carottes
+es-urta-a-la-rotena;rougets?;pagre|pagres
+es-patatas-tostadas-con-col-de-go*;choux? frisés?;chou fourrager|choux fourragers
+es-arreglos-frutales;pastèques?;melon|melons
+es-chiles-en-nogada;pamplemousses?;pomme perón (acidulée)|pommes perón (acidulées)
+es-pepian;courges? courgettes?|courges?-courgettes?;christophine|christophines
+es-cocido-de-res;guisquiles?;christophine|christophines
+es-cocido-de-res;de rés;de bœuf|de bœuf
+es-verdinas-con-langostinos;fèves verdinas|fèves;haricot verdina|haricots verdinas
+es-fritada-de-asadura-de-ternasco;tripes d'agneau;fressure d'agneau|fressure d'agneau
+es-fritada-de-asadura-de-ternasco;laitances?;ris d'agneau|ris d'agneau
+es-migas-ilustradas;bacon;lard entrelardé|lard entrelardé
+es-anzac-biscuits;sirop d'érable;golden syrup|golden syrup
+es-habichuelas-con-oreja;jambon de palette;jarret de jambon|jarrets de jambon
+es-tortilla-de-bacalao;morue désossée;morue émiettée|morue émiettée
+es-arroz-con-habas-y-alcachofas;cubes de porc;côtelettes de porc|côtelettes de porc
+es-arroz-caldoso-con-habichuelas-*;citron râpé;citron pressé|citrons pressés
+it-quaglie-arrosto;pintades?;caille|cailles
+it-gnocchetti-ripieni-di-pesto-*;moules?;petit poulpe|petits poulpes
+it-cefalo-in-salsa;poissons?-chats?;mulet|mulets
+it-carpaccio-di-pesce-spada;thon(?: frais)?;espadon|espadon
+it-pesce-spada-alla-ghiotta;poissons?[- ]épées?;espadon|espadon
+it-pesce-spada-arrostito;poissons?[- ]épée?s?;espadon|espadon
+it-cotiche-e-fagioli;côtes? de porc;couenne de porc|couennes de porc
+it-cassoeula;jarrets? de porc;couenne de porc|couennes de porc
+it-chraima;coriandre;carvi|carvi
+it-cima-alla-genovese;moelle(?! épinière);ris de veau|ris de veau
+it-cocido;rutabagas?;navet|navets
+it-cocido;sanguinaccio;boudin noir|boudin noir
+it-cocido;betteraves?;blettes|blettes
+it-costine-all-indonesiana;côtes d'agneau;travers de porc|travers de porc
+it-funghi-in-insalata;champignons? de paris;cèpe|cèpes
+it-fave-dei-morti;levure de boulanger;levure chimique|levure chimique
+it-minestra-verde-di-carpin*;cardons?;chicorée catalogne|chicorée catalogne
+it-millefoglie;pâté de dattes;pâte feuilletée|pâte feuilletée
+it-orecchiette-con-le-cime-di-rapa;raves avec les cimes|raves?;fanes de navet (cime di rapa)|fanes de navet (cime di rapa)
+it-patate-arraganate;tomates séchées;tomates fraîches|tomates fraîches
+it-purea-di-fave;tomates séchées;tomates fraîches|tomates fraîches
+it-pizza-lariana;persil;serpolet (thym sauvage)|serpolet (thym sauvage)
+it-prescinsoea;caillé(?! );présure|présure
+it-mee-rebus;germes? de fève;pousses de soja|pousses de soja
+it-scarole-stufate;choux? frisés?;scarole|scaroles
+it-rustin-negaa;rognons? de veau;côte de veau|côtes de veau
+it-rostin-negaa;nœuds? de veau;côte de veau|côtes de veau
+it-brodetto-di-porto-recanati;trigles?;rouget|rougets
+it-brodetto-di-porto-recanati;gallinella;grondin|grondins
+it-brodetto-di-porto-recanati;raies?;lotte|lottes
+it-brodetto-di-porto-recanati;crevettes? de mer;squille (cigale de mer)|squilles (cigales de mer)
+it-cacciucco;dorades?;chien de mer (petit requin)|chiens de mer (petit requin)
+it-cacciucco;langoustines?;squille (cigale de mer)|squilles (cigales de mer)
+it-cacciucco;ailées;frottées à l'ail|frottées à l'ail
+it-ghiotta;grenouilles? de mer;lotte|lottes
+it-ossi-buchi-con-gremolata;côtes? de veau percées?;rouelle de jarret de veau (osso-buco)|rouelles de jarret de veau (osso-buco)
+it-triglie-alla-calabrese;thons? rouges?|thons?;rouget|rougets
+it-canederli;viande avancée;reste de viande|restes de viande
+it-coppa-di-maiale-coi-funghi;coupelle de porc;échine de porc|échine de porc
+it-cacuccili-sutt-ogghiu;cardons? \(artichauts?\);petits artichauts|petits artichauts
+it-crostata;crème de beurre de cacahuète;pâte à tartiner aux noisettes|pâte à tartiner aux noisettes
+it-crostini-cunesi;marronnes confites;châtaignes au sirop|châtaignes au sirop
+de-benachin;navets?;rutabaga|rutabagas
+de-bigos-nach-jagerart;cerises séchées|cerises;pruneau|pruneaux
+de-aprikosenschnetzelpfanne-mit-s*;choux? frisés?;chou pointu|choux pointus
+de-bananenmuffins;cupcake liners;caissettes en papier|caissettes en papier
+de-birnen-bohnen-und-speck;tranches de lardons;tranches de poitrine fumée|tranches de poitrine fumée
+de-blaue-zipfel;saucisses? de francfort;saucisse à griller|saucisses à griller
+de-bohnen-weizengrie*;purée de pois;purée de haricots|purée de haricots
+de-chefsalat;saucisses? de kasseler;kasseler (porc fumé)|kasseler (porc fumé)
+de-barlauchsuppe;bercin;ail des ours|ail des ours
+de-barlauch-pesto;ail des bois;ail des ours|ail des ours
+de-barlauch-pesto;botte(?= de (?:pignons|parmesan));sachet|sachets
+de-brokkoligratin-mit-dreierlei-k*;cerises? de tomates?;tomate cerise|tomates cerises
+de-brokkoligratin-mit-dreierlei-k*;fromage à raclette;fromage de montagne|fromage de montagne
+de-brokkoligratin-mit-dreierlei-k*;fromage alpage;fromage d'alpage|fromage d'alpage
+de-geraucherte-lachspakete-mit-*;cerises? de tomates?;tomate cerise|tomates cerises
+de-curry-suppe;brindille de citron vert;tige de citronnelle|tiges de citronnelle
+de-eierlikor;vin blanc;brandy|brandy
+de-daeji-bulgogi;filet ou de couenne de porc;poitrine ou d'échine de porc|poitrine ou d'échine de porc
+de-fantaschnitten-mit-pfirsichsch*;limonade au citron gazeuse;soda à l'orange|soda à l'orange
+de-farfalle-in-kasesauce;papillons;farfalle|farfalle
+de-fischsalat-insalata-di-pesce;morue;lotte|lottes
+de-fleischbruhe;navets?;céleri-rave|céleri-rave
+de-nudelsalat;branche de céleri;céleri-rave|céleri-rave
+de-rheinische-muscheln;pomme de terre;céleri-rave|céleri-rave
+de-fisch-curry;citronnelle;citron vert|citrons verts
+de-gemusedingens-mit-rauke-parve;épinards;roquette|roquette
+de-raukenpasta;épinards(?: frais)?;roquette|roquette
+de-ghormeh-sabzi;citrons séchés;citrons verts séchés|citrons verts séchés
+de-gruner-spargel-in-schinken-tei*;laitue;cresson|cresson
+de-gulaschsuppe;jambon de veau;jarret de bœuf|jarret de bœuf
+de-gulaschsuppe;poulet;poitrine de porc|poitrine de porc
+de-grunkohlcurry-mit-kokosmilch;choux? verts?;chou frisé (kale)|choux frisés (kale)
+de-hackbaellchen-zwiebel-pfanne;yaourts? battus?;pot de crème épaisse (Schmant)|pots de crème épaisse (Schmant)
+de-harissa;graines de carvi entier;graines de cumin entières|graines de cumin entières
+de-hering-unter-dem-pelzmantel;harengs? saurs?;hareng salé|harengs salés
+de-hornchennudeln-mit-letcho-*;nouilles en forme de petits cochons;coquillettes|coquillettes
+de-kadala-kichererbsen-masala;girofle(?=, fraîchement);cannelle|cannelle
+de-hahnchenschnitzel-exotisch;pimentons? d'espelette;baies roses|baies roses
+de-huhnersuppe-festlich;œuf en neige;flan d'œuf (Eierstich)|flan d'œuf (Eierstich)
+de-himbeerschnitten;gratin rouge;préparation rote Grütze (fruits rouges)|préparation rote Grütze (fruits rouges)
+de-kartoffelpfanne-mit-forelle-*;daurades?;lieu noir|lieus noirs
+de-lachs-spinat-auflauf;cabillauds?;lieu noir|lieu noir
+de-mandel-soja-milchshake-mit-san*;mandarine;argousier|argousier
+de-kichererbsensalat;poireaux;oignons nouveaux|oignons nouveaux
+de-marzipanschnitten;jus de citron;sirop de betterave|sirop de betterave
+de-linseneintopf;concentré de tomates;concentré de poivron|concentré de poivron
+de-lammkeule-geschmort;carré d'agneau;gigot d'agneau|gigots d'agneau
+de-lachs-pie;ciboulette;oignons nouveaux|oignons nouveaux
+de-lachs-pie;truites?;saumon fumé à chaud|saumon fumé à chaud
+de-lachsfilets-mit-walnuss-salsa;noyaux? d'amandes?|amandes?;cerneau de noix|cerneaux de noix
+de-einfacher-nusskuchen;noyaux de noisettes?;noisettes|noisettes
+de-mispel-parfait;mousse de mûres?;purée de nèfles|purée de nèfles
+de-nurnberger-lebkuchen;soude caustique;carbonate de potassium (potasse alimentaire)|carbonate de potassium (potasse alimentaire)
+de-nurnberger-lebkuchen;offrandes?;hostie (feuille azyme)|hosties (feuilles azymes)
+de-obstsalat;miam-miam;amandes|amandes
+de-pak-choi-salat;sauce externe;sauce d'huître|sauce d'huître
+de-ossobuco;hanche de veau;jarret de veau|jarret de veau
+de-rosenkohleintopf;choux?-fleurs?;chou de Bruxelles|choux de Bruxelles
+de-rollmops;maquereaux?;hareng|harengs
+de-schinkensulze;piments? rouges?;poivron rouge|poivrons rouges
+de-salbeimauschen;feuilles? de salades?;feuille de sauge|feuilles de sauge
+de-schmalznudeln;sucre vanillé(?=, pour);sucre à la cannelle|sucre à la cannelle
+de-schuttelbrot;son de seigle;seigle concassé|seigle concassé
+de-schuttelbrot;graines de fenouil;fenugrec|fenugrec
+de-senfgurken;courgettes?;concombre|concombres
+de-super-foamy;lait écrémé(?= *$);poudre de lactosérum doux|poudre de lactosérum doux
+de-teriyaki-chicken;blancs? de poulet;haut de cuisse de poulet désossé|hauts de cuisse de poulet désossés
+de-turkischer-honig;vinaigre blanc;crème de tartre|crème de tartre
+de-tortilla-espanola;deelasticsearch;d'oignon|d'oignon
+de-wei-kohl-chinastyle;choux?-fleurs?;chou de Milan|choux de Milan
+de-roter-salat;cerfeuil;livèche|livèche
+de-zwiebel-und-garnelentempura;ciboulette;oignon|oignons
+de-zimtschnecken;limaces?;roulé|roulés
+de-jagerschnitzel;pièce jointe;accompagnement au choix|accompagnement au choix
+de-torta-rosa;biscuits? à cuillères?;biscuit à la cuillère|biscuits à la cuillère
+de-szegediner-gulasch;chou fermenté;choucroute|choucroute
+de-randengemuse;randen;betteraves rouges|betteraves rouges
+en-acorn-crusted-salmon;noix de pins?(?: décortiquées)?;glands décortiqués|glands décortiqués
+en-acorn-squash-with-orange-marma*;potirons?;courge poivrée (acorn squash)|courges poivrées (acorn squash)
+en-affogato;boulettes?(?= de glace);boule|boules
+en-ale-mustard-and-winter-vegetab*;moutarde de qualité intégrale;moutarde à l'ancienne|moutarde à l'ancienne
+en-apple-and-almond-cake;pommes pelées et cuites;pommes à cuire, pelées|pommes à cuire, pelées
+en-arroz-negro-valencian-squid-ri*;sprats?;éperlan|éperlans
+en-asian-grilled-duck-breasts;piment de cayenne;flocons de piment rouge|flocons de piment rouge
+en-baby-back-ribs;côtelettes de porc de la ville;travers de porc (baby back ribs)|travers de porc (baby back ribs)
+en-banana-cream-crunch-pie;toffee;caramel dur (toffee)|caramel dur (toffee)
+en-banana-chocolate-chip-muffins;farine bio complète d'épeautre;farine bio complète de petit épeautre|farine bio complète de petit épeautre
+en-barbecue-prime-rib;pièce de 4 os à la française;côte de bœuf de 4 os|côtes de bœuf de 4 os
+en-bean-and-green-chili-soup;séchée d'haricots noirs;mélange sec pour soupe de haricots noirs|mélange sec pour soupe de haricots noirs
+en-beef-stir-fry;rumstecks?;entrecôte|entrecôtes
+en-grilled-ribeye-steak;cotes de bœuf;côtes de bœuf|côtes de bœuf
+en-burrito;poisson en flocons;poisson émietté|poisson émietté
+en-cheese-crisps;céréales soufflées;riz soufflé|riz soufflé
+en-chicken-curry-mediterranean-in*;poivrons? verts?(?: longs)?;piment vert|piments verts
+en-chicken-and-corn-empanadas;pâte feuilletée;pâte à croissants|pâte à croissants
+en-chipped-beef-on-toast;bœuf haché;bœuf séché en fines tranches|bœuf séché en fines tranches
+en-chocolate-cake-with-coconut-to*;groseilles;airelles rouges|airelles rouges
+en-chuu-chee-fish;bar;daurade|daurades
+en-classic-pot-roast;palette basse;gîte à la noix de bœuf|gîte à la noix de bœuf
+en-crab-cakes;crabes? farcis?;galette de crabe|galettes de crabe
+en-crown-roast-of-lamb;défrénés;aux os dégagés|aux os dégagés
+en-durian-pancake;farine de sagou;arrow-root|arrow-root
+en-eba-with-efo-gbure-cassava-fla*;feuilles de malanga;feuilles de pourpier tropical (waterleaf)|feuilles de pourpier tropical (waterleaf)
+en-eggplant-parmesan-melanzane-al*;fromage blanc de vache;mozzarella de vache|mozzarella de vache
+en-fish-and-chips;morue;lotte|lottes
+en-fireweed-scones;fleurs? de feuillage;fleur d'épilobe|fleurs d'épilobe
+en-euneo-juk-korean-sweetfish-por*;poissons?[- ]doux?ce?s?;ayu (poisson de rivière)|ayus (poissons de rivière)
+en-euneo-juk-korean-sweetfish-por*;feuilles d'hélichryse;feuilles de chrysanthème comestible|feuilles de chrysanthème comestible
+en-farofa;viande grasse transformée;charcuterie grasse|charcuterie grasse
+en-garlic-pork-chops-with-black-m*;champignons noirs séchés|champignons noirs;trompettes de la mort séchées|trompettes de la mort séchées
+en-gudeg-green-jackfruit-stew;fruits? à pain;jacquier|jacquiers
+en-sayur-asem-indonesian-tamarind*;fruits? à pain;jacquier|jacquiers
+en-ukwa;graines de pain de singe africain|pain de singe africain;graines d'arbre à pain africain|graines d'arbre à pain africain
+en-hallaca-venezuelan-stuffed-cor*;poulet de soja;simili-canard (gluten)|simili-canard (gluten)
+en-hartshorne-catsup-for-sea-stor*;anchois, dénoyautées et hachées;anchois sans arêtes, hachés|anchois sans arêtes, hachés
+en-igbouh-ahi-nigerian-roasted-ba*;noix de terre;pois bambara|pois bambara
+en-ifinkubala-zambian-fried-cater*;vers? de farine;chenille mopane|chenilles mopane
+en-inswa-zambian-fried-flying-ant*;mantes? volantes?;fourmi volante|fourmis volantes
+en-indonesian-style-fried-rice;graines de soja;pousses de soja|pousses de soja
+en-kwacoco-cameroonian-steamed-ta*;piments? de la jamaïque;piment scotch bonnet|piments scotch bonnet
+en-kunun-kanwa;farine de mil ou de sorgho ou de maïs;farine de sorgho|farine de sorgho
+en-maple-planked-salmon-with-rum-*;saumon de l'atlantique;saumon rouge (sockeye)|saumon rouge (sockeye)
+en-microwave-lemon-puddings;citrons? confits?;crème de citron (lemon curd)|crème de citron (lemon curd)
+en-mexican-chocolate-cake-with-mo*;beurre à la mocha;crème au beurre au moka|crème au beurre au moka
+en-mussels-in-onion-and-butter-sa*;décapitées;ébarbées|ébarbées
+en-muskrat-soup;ragondins?;rat musqué|rats musqués
+en-native-jollof-rice;thon;maquereau|maquereaux
+en-nigerian-ewa-agoyin;graines de caroube;graines de néré fermentées|graines de néré fermentées
+en-paella-valenciana;fèves(?= fraîches);haricots plats|haricots plats
+en-paella-de-marisco;homards? du noroeste;langoustine|langoustines
+en-papri-chaat-crispy-indian-snac*;carvi;ajowan|ajowan
+en-pasties;betteraves?;rutabaga|rutabagas
+en-pinakbet;poivrons? amers?;margose (melon amer)|margoses (melons amers)
+en-pork-stomach-filled-with-meat-*;lard de porc;poitrine de porc|poitrine de porc
+en-poached-salmon-with-wild-huckl*;airelles?;myrtille sauvage|myrtilles sauvages
+en-rendang-indonesian-beef-and-co*;macadamia;noix de bancoule (candlenuts)|noix de bancoule (candlenuts)
+en-kari-ayam-indonesian-chicken-c*;noix de candele;noix de bancoule|noix de bancoule
+en-rocky-road-confectionery-i;noix de pécan;noix|noix
+en-seasoned-salt-ii;asaï;asa-fœtida|asa-fœtida
+en-seafood-gumbo;écrevisses séchées;écrevisses|écrevisses
+en-shrimp-hooman-goan-shrimp-curr*;branches? de cardamome;gousse de moringa (drumstick)|gousses de moringa (drumstick)
+en-sinigang-philippine-sour-soup;patates? de terre;taro|taros
+en-simple-ayurvedic-sprout-salad;graines de moong germées;pousses de haricot mungo|pousses de haricot mungo
+en-smore-eurasian-beef-stew;canard de bœuf;jarret de bœuf|jarret de bœuf
+en-summer-pudding;mûres?;cassis|cassis
+en-strawberry-shortcut-cake;poudre de génoise;gelée en poudre (jello)|gelée en poudre (jello)
+en-sweet-beef;pointe de tabac;trait de Tabasco|traits de Tabasco
+en-table-point-boiled-beef-and-ve*;palette, de gîte ou de tranche;poitrine, gîte ou aloyau|poitrine, gîte ou aloyau
+en-tisane-ma-louisa-algerian-lemo*;feuilles? de menthe|menthe;feuilles de verveine|feuilles de verveine
+en-tom-yum-gai;champignons shiitakés;champignons de paille|champignons de paille
+en-xato-catalan-endives-and-fish;endives? frisées?;chicorée frisée|chicorée frisée
+en-white-house-honey-ale;sirop de maïs;sucre de maïs|sucre de maïs
+en-white-house-honey-porter;sirop de maïs;sucre de maïs|sucre de maïs
+en-mesquite-chicken-sandwich;petits pains au levain;petits pains ciabatta|petits pains ciabatta
+en-neapolitan-soup;chair à saucisse de volaille;farce de volaille|farce de volaille
+en-modern-reuben-sandwich;pain noir;pain noir|pain noir
+en-gingerbread-cookies-frosted-wi*;pulvérisation de cuisson sans farine;spray de cuisson|spray de cuisson
+en-ginger-peach-glazed-ham;jambon de ville;jambon cuit à l'os|jambon cuit à l'os
+en-grilled-cornish-hens;poulets de cornouailles/rochers spatchcock(?:és|ed)?;coquelets ouverts en crapaudine|coquelets ouverts en crapaudine
+en-coq-au-vin-iii;petite?s oignons de cornichon;petits oignons grelots|petits oignons grelots
+en-cucumber-and-radish-salad;concombres? marinés?;petit concombre à cornichon|petits concombres à cornichon
+en-baba-ganoush;poivrons?;aubergine|aubergines
+en-black-eyed-peas-and-kale;fèves?;haricot à œil noir|haricots à œil noir
+en-buttermilk-curry-soup-kadi-pako*;mélange d'yaourt;mélange de babeurre|mélange de babeurre
+en-chukauni-nepalese-potato-salad*;graines de fenouil;graines de fenugrec|graines de fenugrec
+en-chunky-cran-apple-bran-muffins;flocons d'avoine;son|son
+en-double-pea-soup;fèves vertes;petits pois|petits pois
+en-steamed-pork-with-mustard-green*;épinards;feuilles de moutarde|feuilles de moutarde
+en-spaghetti-with-clams-in-white-w*;huîtres?;palourde|palourdes
+en-south-texan-pinto-beans;fèves;haricots|haricots
+en-pasta-and-bean-soup-pasta-e-fag*;fèves;haricots|haricots
+en-pickled-herring;anguilles?;hareng|harengs
+en-poisson-braise-ivorian-grilled*;thon;poisson|poissons
+en-miyan-kuka-baobab-leaf-soup;crabes?;écrevisses séchées|écrevisses séchées
+en-miyan-kuka-baobab-leaf-soup;morues séchées;poisson séché|poissons séchés
+en-native-jollof-rice;crabes?;écrevisses séchées|écrevisses séchées
+en-mzembe-u-mgban-roasted-african*;pêches?;poire africaine (safou)|poires africaines (safous)
+en-mbongo-tchobi-cameroonian-black*;échalotes?;poireau|poireaux
+en-mbongo-tchobi-cameroonian-black*;patates douces;ignames|ignames
+en-nigerian-yam-and-potato-porridg*;manioc;igname|ignames
+en-yam-and-spicy-egg-sauce;manioc;igname|ignames
+en-soy-lentil-vegetable-stew;coriandre;carvi|carvi
+en-torta-de-acelga-chard-pie;épinards;blettes|blettes
+en-ukrainian-borscht;ail-persil-graisse;ail-aneth-graisse|ail-aneth-graisse
+es-ajo;fèves vertes;fèves fraîches|fèves fraîches
+es-caldereta-de-cordero;porc;agneau|agneau
+es-cherele;feuilles d'oseille;côtes de blettes|côtes de blettes
+es-cabrito-asado-a-la-barrena;agneau;chevreau|chevreaux
+es-ensalada-olivier;cerfeuil;aneth|aneth
+es-cuy-en-salsa-de-mani;amande mixée|amandes?;cacahuète|cacahuètes
+es-frijoles-blancos-con-espinazo;tomates cerises;tomatilles|tomatilles
+es-ketchup;graines de cumin;graines de fenouil|graines de fenouil
+es-pencas-de-acelga-con-bechamel;épinards;blettes|blettes
+es-peras-al-vino;pêches?;poire|poires
+es-pipian;échalotes?;oignon nouveau|oignons nouveaux
+es-salsa-de-calcots;noisettes et les noix;amandes et les noisettes|amandes et les noisettes
+es-sorbete-de-avellanas;amandes?;noisette|noisettes
+es-tarta-de-manzana-del-ocho;confiture de melon;confiture de pêche|confiture de pêche
+it-arista-all-uva;carré d'agneau;carré de porc|carré de porc
+it-bigoli-con-l-anatra;échalote d'ail;gousse d'ail|gousses d'ail
+it-canalini-innamorati-del-mare;échalotes?;gousse d'ail|gousses d'ail
+it-beef-in-guinness;échalotes?;oignon|oignons
+it-filetti-di-sogliole-allo-zafferano;merlu;sole|sole
+it-sugo-alla-pizzaiola;c[éè]pes?;câpre|câpres
+it-strauben;myrtilles?;airelle|airelles
+it-seppie-in-buridda;brocolis?;fanes de navet|fanes de navet
+de-aprikosenschnetzelpfanne-mit-s*;poulet;émincé|émincé
+de-chefsalat;tranches de chou;tranches de kasseler|tranches de kasseler
+de-erbsensuppe-mit-majoran;fèves;pois|pois
+de-elsasser-gugelhupf;noisettes?;amande|amandes
+de-dill-senf-so-e;miel;moutarde|moutarde
+de-curry-suppe;ail(?= et l');gingembre|gingembre
+de-curry-suppe;aneth citronné|aneth;citronnelle|citronnelle
+de-feuerzangenbowle;choux?-fleurs?;pain de sucre|pains de sucre
+de-feuriger-glasnudelsalat;tranches de tofu;morceaux de soja|morceaux de soja
+de-graved-lachs;aneth et au miel;aneth et à la moutarde|aneth et à la moutarde
+de-fruchteis;mûres noires;cassis|cassis
+de-gemusecurry-ii;échalotes?;oignon|oignons
+de-gemusesuppe-mit-su-kartoffel-un*;oignons?;poireau|poireaux
+de-harissa;graines de carvi;graines de cumin|graines de cumin
+de-kalafkalsch;jus de crabe;sauce aux crevettes|sauce aux crevettes
+de-lammkeule-geschmort;échalotes;oignons|oignons
+de-lammlachs-mit-fenchel;lottes? d'agneau;filet d'agneau|filets d'agneau
+de-lachsfilets-mit-walnuss-salsa;oignons et les échalotes;oignons nouveaux|oignons nouveaux
+de-mispel-parfait;purée de poires;purée de nèfles|purée de nèfles
+de-pfannkuchenlachsrollchen;morue;saumon|saumon
+de-kirschenmichel;groseilles;raisins secs|raisins secs
+de-schmalznudeln;sucre vanillé(?= avant de);sucre à la cannelle|sucre à la cannelle
+de-schinkennudeln;cerfeuil;ciboulette|ciboulette
+de-schweinsbraten;piment(?= et de la);piment de la Jamaïque|piment de la Jamaïque
+de-spargelrisotto;carottes?;échalote|échalotes
+de-westfalisches-blindhuhn;feuilles de sauge;feuilles de sarriette|feuilles de sarriette
+de-zucchinisuppe;ciboulette;aneth|aneth
+de-zucchinisuppe;coriandre;aneth|aneth
+de-vanilleeis;noisettes(?=\.);vermicelles|vermicelles

@@ -191,9 +191,9 @@ class LogicTest {
         assertEquals(3060, muscle.kcal); assertEquals(160, muscle.proteins)
         // Les macros font bien le total de calories (à l'arrondi près)
         assertEquals(keep.kcal.toDouble(), keep.proteins * 4.0 + keep.carbs * 4.0 + keep.fat * 9.0, 15.0)
-        // Jamais trop bas : petite femme sédentaire qui veut maigrir
+        // Petite femme sédentaire qui veut maigrir : dépense de 1 107 kcal, sous le plancher de 1 200 → l'objectif reste sa dépense (jamais au-dessus)
         val small = app.nutrifood.data.Profile(app.nutrifood.data.Sex.FEMALE, 60, 150, 45.0, app.nutrifood.data.Activity.SEDENTARY, app.nutrifood.data.Goal.LOSE)
-        assertEquals(1200, app.nutrifood.data.Targets.compute(small)!!.kcal)
+        assertEquals(1110, app.nutrifood.data.Targets.compute(small)!!.kcal)
         assertNull(app.nutrifood.data.Targets.compute(app.nutrifood.data.Profile()))
         // Profil enregistré puis relu
         val full = me.copy(allergies = setOf(app.nutrifood.data.Allergen.MILK, app.nutrifood.data.Allergen.NUTS), diet = app.nutrifood.data.Diet.VEGETARIAN)

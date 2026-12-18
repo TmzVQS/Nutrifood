@@ -4,8 +4,9 @@
  * Aucun accès au navigateur ici : le même fichier sert au script de préparation des données (Node).
  * Quand un calcul change dans l'appli, il doit changer ici aussi (tools/build-data.mjs le vérifie).
  */
-import { ALIAS_SOURCE } from './aliases.gen.js'
+import { ALIAS_SOURCE, ALIAS_CUTS } from './aliases.gen.js'
 import { DIET_SOURCE } from './dietwords.gen.js'
+import { UNIT_SOURCE, PIECE_SOURCE, DISH_SOURCE } from './weights.gen.js'
 
 // Limites de mot comme Java (\b connaît les lettres accentuées) : « g » ne doit pas trouver « gâteau »
 const WB = '(?<![\\p{L}\\p{N}_])'
@@ -267,9 +268,20 @@ export const RecipeSearch = {
 
 // ---------------------------------------------------------------------------------------------- quantités
 
-const VULGAR = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
-const NUM = '(\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+)?|[½¼¾⅓⅔])'
-const LEAD_QTY = new RegExp(`^(\\s*)${NUM}(?:(\\s*(?:à|-)\\s*)${NUM})?`, 'u')
+const VULGAR = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 }
+// « 1 ½ », « 1 1/2 », « 1,5 », « 3/4 », « ½ »
+const NUM = '(\\d+\\s?[½¼¾⅓⅔⅛⅜⅝⅞]|\\d+\\s\\d/\\d(?!\\d)|\\d+(?:[.,]\\d+)?(?:\\s*/\\s*\\d+)?|[½¼¾⅓⅔⅛⅜⅝⅞])'
+const END = '(?![\\p{L}\\d])'
+const MEASURE_UNIT = `(?:kg|g|gr|grammes?|ml|cl|dl|l|litres?)${END}`
+const LEAD_QTY = new RegExp(`^(\\s*(?:[-•*·]\\s*)?(?:(?:environ|env\\.|~|≈)\\s*)?)${NUM}(?:(\\s*(?:à|-|–|ou)\\s*)${NUM})?`, 'iu')
+const COUNT_WORDS = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12 }
+const WORD_LEAD = new RegExp(`^(${Object.keys(COUNT_WORDS).sort((a, b) => b.length - a.length).join('|')})\\s(?!(?:peu|bon peu|filet|trait|soupçon|fois|demi|demie|dizaine|douzaine|quart|peu)${END})`, 'iu')
+// « Farine : 250 g », « Beurre (100 g) » : la quantité après le nom
+const TAIL_QTY = new RegExp(`^([^\\d(:]{3,60}?\\s?[:,(–\\-]*\\s?(?:environ\\s)?)${NUM}(?=\\s?${MEASURE_UNIT})`, 'iu')
+// « 480 ml (225 g) de cheddar » : le poids entre parenthèses suit, sauf celui d'une boîte (« 2 boîtes (400 g) »)
+const PAREN_QTY = new RegExp(`\\((?:environ\\s)?${NUM}\\s?${MEASURE_UNIT}(?:\\s?/\\s?${NUM}\\s?${MEASURE_UNIT})*\\)`, 'iu')
+const NUM_UNIT = new RegExp(`${NUM}(?=\\s?${MEASURE_UNIT})`, 'giu')
+const PACKED = /^\s*(?:(?:petite?s?|grande?s?|grosse?s?)\s)?(?:bo[iî]te|bocal|bocaux|conserve|paquet|pot|brique|sachet|barquette|bouteille|canette|tranche|steak|pi[eè]ce|morceau|filet|blanc|pav)/iu
 
 export const fr1 = v => v.toFixed(1).replace('.', ',')
 
@@ -277,6 +289,10 @@ export const Quantities = {
   parse(s) {
     const t = s.trim()
     if (t.length === 1 && t in VULGAR) return VULGAR[t]
+    let mixed = /^(\d+)\s?([½¼¾⅓⅔⅛⅜⅝⅞])$/.exec(t)
+    if (mixed) return Number(mixed[1]) + VULGAR[mixed[2]]
+    mixed = /^(\d+)\s(\d\/\d)$/.exec(t)
+    if (mixed) { const f = Quantities.parse(mixed[2]); return f == null ? null : Number(mixed[1]) + f }
     if (t.includes('/')) {
       const parts = t.split('/').map(x => x.trim().replace(',', '.')).map(x => (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(x) ? Number(x) : NaN))
       if (parts.length < 2 || parts.some(Number.isNaN)) return null
@@ -306,17 +322,27 @@ export const Quantities = {
     return `${whole} ${fracText}`
   },
 
-  /** Ligne d'ingrédients pour [factor] fois plus de personnes (la quantité du début seulement). */
+  /** Ligne d'ingrédients pour [factor] fois plus de personnes. */
   scale(line, factor) {
     if (factor === 1) return line
     const m = LEAD_QTY.exec(line)
-    if (!m) return line
+    if (!m) {
+      const w = WORD_LEAD.exec(line)
+      if (w) return Quantities.format(COUNT_WORDS[w[1].toLowerCase()] * factor) + ' ' + line.slice(w[0].length)
+      const t = TAIL_QTY.exec(line)
+      const v = t ? Quantities.parse(t[2]) : null
+      return v == null ? line : t[1] + Quantities.format(v * factor) + line.slice(t[0].length)
+    }
     const a = Quantities.parse(m[2])
     if (a == null) return line
     const after = line.slice(m[0].length)
     if (rx('^\\s*(°|degr|cm\\b>|mm\\b>|min|h\\b>|heure)').test(after)) return line
     const b = m[4] ? Quantities.parse(m[4]) : null
-    return m[1] + Quantities.format(a * factor) + (b != null ? m[3] + Quantities.format(b * factor) : '') + after
+    const head = m[1] + Quantities.format(a * factor) + (b != null ? m[3] + Quantities.format(b * factor) : '')
+    const p = PACKED.test(after) ? null : PAREN_QTY.exec(after)
+    if (!p) return head + after
+    const inner = p[0].replace(NUM_UNIT, (all, n) => { const v = Quantities.parse(n); return v == null ? all : Quantities.format(v * factor) })
+    return head + after.slice(0, p.index) + inner + after.slice(p.index + p[0].length)
   },
 
   /** Durées citées dans une étape (en secondes), pour proposer des minuteurs. */
@@ -379,7 +405,7 @@ const isRaw = name => RAW.test(name)
 const isPrepared = f => f.group === 'entrées et plats composés' || f.group === 'aliments infantiles' || PREPARED.test(f.name)
 
 export const Ciqual = {
-  wordMatches(foodWord, w) { return foodWord === w || (foodWord.startsWith(w) && foodWord.length - w.length <= 2) },
+  wordMatches(foodWord, w) { return foodWord === w || (foodWord.startsWith(w) && ['s', 'x', 'e', 'es'].includes(foodWord.slice(w.length))) },
 
   /** Aliments dont le nom contient les mots tapés (début de mot) : le premier mot compte le plus. */
   search(foods, query, limit = 50) {
@@ -396,8 +422,12 @@ export const Ciqual = {
     const matched = f => q.filter(w => f.words.some(x => wm(x, w))).length
     const starts = f => f.words.length > 0 && q.some(w => wm(f.words[0], w))
     const score = f => matched(f) + (starts(f) ? 1 : 0)
-    const withHead = candidates.filter(f => f.words.some(x => wm(x, q[0])))
-    const pool = withHead.length ? withHead : candidates
+    // … ou dans le premier mot d'un aliment (« vrai beurre ») : « charbon de bois » n'est pas du lait
+    const first = candidates.filter(f => f.words.length && wm(f.words[0], q[0]))
+    const pool0 = first.length ? first : candidates.filter(f => q.slice(0, 3).some(w => f.words.length && wm(f.words[0], w)))
+    const simple = pool0.filter(f => !isPrepared(f))
+    const pool = simple.length ? simple : pool0
+    if (!pool.length) return null
     return minBy(pool, by(f => -score(f), f => (f.words.length && wm(f.words[0], q[0]) ? 0 : 1), f => (isPrepared(f) ? 1 : 0),
       f => (isRaw(f.name) ? 0 : 1), f => f.words.filter(fw => !q.some(w => wm(fw, w))).length, f => f.name.length, f => f.code))
   },
@@ -418,7 +448,7 @@ export class CiqualIndex {
     let s = this.memo.get(w)
     if (!s) {
       s = new Set()
-      for (const k of this.keys) if (k === w || (k.startsWith(w) && k.length - w.length <= 2)) for (const f of this.byWord.get(k)) s.add(f)
+      for (const k of this.keys) if (Ciqual.wordMatches(k, w)) for (const f of this.byWord.get(k)) s.add(f)
       this.memo.set(w, s)
     }
     return s
@@ -430,7 +460,7 @@ export class CiqualIndex {
     if (this.matches.has(key)) return this.matches.get(key)
     const aliasName = Aliases.find(q)
     let r = aliasName ? this.byName.get(aliasName) : undefined
-    if (!r) { const set = new Set(); for (const w of q) for (const f of this.with(w)) set.add(f); r = Ciqual.best([...set], q) }
+    if (!r && aliasName !== '?') { const c = Aliases.core(q); const set = new Set(); for (const w of c) for (const f of this.with(w)) set.add(f); r = Ciqual.best([...set], c) }
     this.matches.set(key, r || null)
     return r || null
   }
@@ -441,41 +471,179 @@ export class CiqualIndex {
 const RULES = ALIAS_SOURCE.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
   const [left, name] = l.split('=>').map(x => x.trim())
   const parts = left.split(' ').filter(Boolean)
-  return { head: parts[0], need: parts.slice(1).filter(p => p.startsWith('+')).map(p => p.slice(1)), not: parts.slice(1).filter(p => p.startsWith('-')).map(p => p.slice(1)), name }
+  return { head: Text.singular(parts[0]), need: parts.slice(1).filter(p => p.startsWith('+')).map(p => p.slice(1)), not: parts.slice(1).filter(p => p.startsWith('-')).map(p => p.slice(1)), name }
 })
-const CONTAINERS = new Set(['morceau', 'morceaux', 'tranche', 'tranches', 'boite', 'boites', 'sachet', 'sachets', 'pot', 'pots', 'brique', 'briques', 'paquet', 'paquets', 'rondelle', 'rondelles', 'des', 'cube', 'cubes', 'lamelle', 'lamelles'])
+const CONTAINERS = new Set(ALIAS_CUTS.split(' '))
 
 export const Aliases = {
   find(q) {
     if (!q.length) return null
-    if (q.length > 1 && CONTAINERS.has(q[0])) return Aliases.find(q.slice(1))
     const has = w => q.some(x => Ciqual.wordMatches(x, w))
-    return RULES.find(r => q[0] === r.head && r.need.every(has) && !r.not.some(has))?.name ?? null
+    const r = RULES.find(r => q[0] === r.head && r.need.every(has) && !r.not.some(has))
+    if (r) return r.name
+    return q.length > 1 && CONTAINERS.has(q[0]) ? Aliases.find(q.slice(1)) : null
   },
-  names() { return new Set(RULES.map(r => r.name)) },
+  /** Les mots sans les découpes et contenants du début. */
+  core(q) { let i = 0; while (i < q.length && CONTAINERS.has(q[i])) i++; return i < q.length ? q.slice(i) : q },
+  names() { return new Set(RULES.map(r => r.name).filter(n => n !== '?')) },
 }
 
 // ---------------------------------------------------------------------------------------------- valeurs d'une recette
 
-const PIECES = [['jaune', 18], ['blanc oeuf', 35], ['feuille', 1], ['oeuf', 55], ['oignon', 100], ['echalote', 30], ['gousse', 5], ['ail', 5], ['tomate', 120], ['pomme', 150],
-  ['banane', 120], ['citron', 100], ['orange', 180], ['carotte', 80], ['pomme terre', 150], ['courgette', 200],
-  ['aubergine', 250], ['poivron', 150], ['poireau', 150], ['concombre', 300], ['avocat', 170], ['poire', 170],
-  ['yaourt', 125], ['tranche', 30], ['filet', 150], ['escalope', 120], ['cuisse', 200], ['steak', 120],
-  ['branche', 2], ['brin', 1], ['pincee', 0.5], ['sachet', 10], ['botte', 100]].map(([k, g]) => [k.split(' '), g])
-const UNITS = [
-  ['^(kg|kilos?)\\b>', 1000], ['^(g|gr|grammes?)\\b>', 1], ['^mg\\b>', 0.001],
-  ['^(l|litres?)\\b>', 1000], ['^(dl|décilitres?)\\b>', 100], ['^(cl|centilitres?)\\b>', 10], ['^(ml|millilitres?)\\b>', 1],
-  ['^(cuillères? à soupe|cuil+(?:\\.|ères?|ère)?\\s*à\\s*soupe|c\\.?\\s*à\\s*soupe|c\\.?\\s*à\\s*s\\.?|cs\\b>)', 15],
-  ['^(cuillères? à café|cuil+(?:\\.|ères?|ère)?\\s*à\\s*café|c\\.?\\s*à\\s*café|c\\.?\\s*à\\s*c\\.?|cc\\b>)', 5],
-  ['^(verres?)\\b>', 200], ['^(tasses?|bols?)\\b>', 240], ['^(pincées?)\\b>', 0.5],
-  ['^(noix)\\b>', 10], ['^(gousses?)\\b>', 5], ['^(tranches?)\\b>', 30],
-  ['^(sachets?)\\b>', 10], ['^(boîtes?)\\b>', 400], ['^(pots?)\\b>', 125],
-].map(([s, g]) => [rx(s), g])
-const VOLUME_UNITS = new Set([3, 4, 5, 6, 7, 8, 9, 10])
+/** Poids d'une ligne d'ingrédient (jumeau de data/Weights.kt, mêmes tables). Tout se lit en minuscules et sans accents. */
+const UNITS = UNIT_SOURCE.split('\n').map(l => { const c = l.split(' | ').map(x => x.trim()); return { re: new RegExp('^(?:' + c[0] + ')'), grams: c[1] === '?' ? null : Number(c[1]), volume: c[2] === 'v' } })
+const PIECES = PIECE_SOURCE.split(/[\n,]/).map(x => x.trim().split('=')).map(([k, g]) => [Text.words(k), Number(g)])
+const DISHES = DISH_SOURCE.split('\n').map(l => { const c = l.split(' | ').map(x => x.trim()); return { grams: Number(c[1]), max: Number(c[2]), words: c[3].split(',').map(x => Text.words(x)) } })
+const QN = '(\\d+ ?[½¼¾⅓⅔]|\\d+ \\d/\\d(?!\\d)|\\d+(?:[.,]\\d+)?(?: ?/ ?\\d+)?|[½¼¾⅓⅔⅛⅞])'
+const NUMBER_WORDS = new Map(Object.entries({ un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12, quinze: 15, vingt: 20, demi: 0.5, demie: 0.5,
+  'un demi': 0.5, 'une demi': 0.5, 'une demie': 0.5, quelques: 3, plusieurs: 3, 'une dizaine': 10, 'une douzaine': 12, 'un quart': 0.25, 'la moitie': 0.5, chaque: 1 }))
+const WORD_QTY = new RegExp('^(' + [...NUMBER_WORDS.keys()].sort((a, b) => b.length - a.length).join('|') + ")(?: de |[ -]|\\b)(?:d'|de )?")
+const LEAD_NOISE = /^(?:[-•*·] ?|\((?:optionnel|facultatif|eventuellement)\) ?|(?:optionnel|facultatif|eventuellement) ?[:,]? ?|(?:environ|env\.?|a peu pres|soit|encore|jusqu'a|au moins)\b ?|[~≈±+] ?|(?:le|la|les|du|des|de la) (?=\d))+/
+const SPLIT_QTY = /^(\d) (\d{3}) ?(g|ml)\b/
+const COUNT = new RegExp(`^${QN} ?(?:(?:a|-|–|ou) ?${QN})? ?`)
+const SIZE_WORD = /^((?:petit|grand|gros|bon|beau|bel|moyen|jeune|belle|grosse|bonne|moyenne|petite|grande|plein|pleine|joli|jolie|beaux)(?:s|es)?) /
+const INNER = new RegExp(`^[a-z' ]{0,30}?(?:de|d'|d'environ|\\() ?(?:environ )?${QN} ?(kg|g|gr|grammes?|ml|cl|dl|l|litres?)\\b(?! \\d)(?: chacune?s?| chaque)?`)
+const PART = /^(?:de |d')(?:une? )?(?=cuill|tasse|verre|litre|kilo|kg|botte|bouquet|miche|boite|paquet|sachet|poivron|oignon|chou|citron)/
+const HALF = /^ ?et demie?\b/
+const PLUS = new RegExp(`^ ?(?:plus|et|\\+) ${QN} ?`)
+const PAREN_WEIGHT = /\((?:environ |env\. |soit |~ ?|≈ ?)?(\d{1,3}(?: \d{3})+|\d+(?:[.,]\d+)?)(?: ?(?:-|a) ?\d+)? ?(kg|g|gr|grammes?)\b[^)]*\)/
+const AFTER = new RegExp(`^([^\\d(:]{3,60}?) ?[:,(–-]* ?(?:environ )?${QN} ?(kg|g|gr|grammes?|ml|cl|dl|l|litres?)\\b`)
+// « Sucre (4 cuillères à soupe) », « Jaunes d'œufs (7) », « Chou, 1 moyen » : remis dans l'ordre habituel
+const LATER = new RegExp(`^([^\\d(:]{2,60}?[a-z]) ?[:,(–-]* \\(?(?:environ )?(${QN}(?: ?(?:a|-|–|ou) ?${QN})?)(?= |\\)|,|$) ?([^),]*)`)
+const LATER_SIZE = /^(?:(petite?s?|grande?s?|gros|grosses?|moyen(?:ne)?s?)\b|(?:unites?|pieces?|entiere?s?)\b|$)/
+const JUICE = /^(?:le )?jus (?:de |d')(?:(\d ?\/ ?\d|\d+|[½¼¾])|(un|une|deux|un demi|une demi|demi))?[ -]?(gros |petits? |grands? )?(citron|orange|lime|pamplemousse)s?/
+const OF = /^ ?(?:\. ?)?(?:de la |de l'|de |d'|des |du )?/
+const CONTAINER = /^(boite|bocal|bocaux|conserve|paquet|pot|brique|sachet|bouteille|barquette|bloc|plaquette|tablette|canette|tranche|morceau|piece|pave|blanc|steak|filet|contenant|poche|tube|miche|boule)/
+const unitGrams = u => (u === 'kg' || u === 'l' || u.startsWith('litre') ? 1000 : u === 'cl' ? 10 : u === 'dl' ? 100 : 1)
+const isVolume = u => u.endsWith('l') || u.startsWith('litre')
+
+export const Weights = {
+  number(s) { return Quantities.parse(s) },
+
+  /** Minuscules sans accents ; même longueur que [soft]. */
+  plain(s) { return Weights.soft(s).normalize('NFD').replace(/\p{M}+/gu, '') },
+  soft(s) { return s.normalize('NFC').toLocaleLowerCase('fr').replaceAll('œ', 'oe').replaceAll('æ', 'ae').replaceAll('’', "'").replaceAll('[', '(').replaceAll(']', ')').replace(/[\s\u00a0\u202f]+/g, ' ').trim() },
+
+  /** { grams (ou ml si volume), null si la ligne ne le dit pas ; name : l'aliment ; counted : une quantité est donnée }. */
+  /** « 1 bavette de bœuf de 1 kg », « 1 petit caneton de 1,4 kg » : une seule pièce, dont le poids est donné après. Comme Weights.kt */
+  read(line) {
+    const r = Weights.readRaw(line)
+    if (r.grams != null) return r
+    const m = /^(?:1|une?) ([^\d]{3,60}?),? (?:de |d'environ |environ |env\.? |pesant (?:environ )?)(\d+(?:[.,]\d+)?) ?(kg|g|gr|grammes?)\b/.exec(Weights.plain(line))
+    if (!m) return r
+    return { grams: parseFloat(m[2].replace(',', '.')) * (m[3] === 'kg' ? 1000 : 1), name: m[1].trim(), volume: false, counted: true }
+  },
+  readRaw(line) {
+    let t = Weights.plain(line).replaceAll('-a-', ' a ').replace(LEAD_NOISE, '')
+    const out = (grams, name, volume, counted) => ({ grams, name, volume, counted })
+    if (SPLIT_QTY.test(t)) t = t.slice(2)
+    const j = JUICE.exec(t)
+    if (j) {
+      const n = (j[1] ? Weights.number(j[1]) : null) ?? NUMBER_WORDS.get(j[2]) ?? 1
+      return out(n * (j[4] === 'orange' || j[4] === 'pamplemousse' ? 80 : 40), 'jus de ' + j[4], false, true)
+    }
+    const q = COUNT.exec(t)
+    const w = q ? null : WORD_QTY.exec(t)
+    if (!q && !w) {
+      // « farine de blé (type 55) : 600 g » : la parenthèse cachait la quantité
+      const m = AFTER.exec(t) ?? AFTER.exec(t.replace(/\([^)]*\)/g, ' ').replace(/ {2,}/g, ' '))
+      if (m) {
+        const n = Weights.number(m[2])
+        return out(n == null ? null : n * unitGrams(m[3]), m[1].trim(), isVolume(m[3]), true)
+      }
+      const l = LATER.exec(t.replaceAll('(', ' (').replace(/ {2,}/g, ' '))
+      if (l) {
+        const name = l[1].trim(); const tail = l[5].trim()
+        for (const u of UNITS) { const x = u.re.exec(tail); if (x) return Weights.read(`${l[2]} ${x[0].trim()} de ${name}`) }
+        const z = LATER_SIZE.exec(tail)
+        if (z && !/\b(type|no|farine|t)$/.test(name)) return Weights.read(`${l[2]} ${z[1] || ''} ${name}`.replace('  ', ' '))
+      }
+      return out(null, t, false, false)
+    }
+    let count; let rest
+    if (q) {
+      count = Weights.number(q[1])
+      if (count == null) return out(null, t, false, false)
+      const b = q[2] ? Weights.number(q[2]) : null
+      if (b != null && b > count) count = (count + b) / 2
+      // « 1/4 de cuillère à café », « 1/4 d'une tasse »
+      rest = t.slice(q[0].length).replace(PART, '')
+    } else { count = NUMBER_WORDS.get(w[1]); rest = t.slice(w[0].length) }
+    // « 300 cc de crème » : centimètres cubes ; « 2 cc » : cuillères à café
+    if (count >= 10) rest = rest.replace(/^cc\b/, 'ml')
+    const paren = PAREN_WEIGHT.exec(rest)
+    let inParen = null
+    if (paren) {
+      const v = Weights.number(paren[1].replaceAll(' ', ''))
+      if (v != null) inParen = v * unitGrams(paren[2])
+      rest = (rest.slice(0, paren.index) + rest.slice(paren.index + paren[0].length)).replace(/ {2,}/g, ' ').trim()
+    }
+    let size = 1
+    const sized = SIZE_WORD.exec(rest)
+    let bare = rest
+    if (sized) { bare = rest.slice(sized[0].length); size = sized[0].startsWith('petit') ? 0.7 : /^(gros|grand)/.test(sized[0]) ? 1.35 : 1 }
+    let grams = null; let volume = false; let name = bare
+    let unit = null; let um = null
+    for (const u of UNITS) { const m = u.re.exec(bare); if (m) { unit = u; um = m; break } }
+    name = name.replace(/^(?:ou plus |de plus )(?:de |d')?/, '')
+    const container = CONTAINER.test(bare)
+    const inner = container ? INNER.exec(bare) : null
+    if (inner) {
+      const v = Weights.number(inner[1])
+      grams = v == null ? null : v * (count * unitGrams(inner[2])); volume = isVolume(inner[2])
+      name = bare.slice(inner[0].length).replace(/^[ )]+/, '').replace(OF, '')
+      if (!name.trim()) name = bare
+    } else if (unit) {
+      grams = unit.grams == null ? null : unit.grams * count; volume = unit.volume
+      name = bare.slice(um[0].length)
+      if (unit.grams === 1000 && !volume) { const m = /^ ?(\d{3})\b/.exec(name); if (m) { grams += Number(m[1]); name = name.slice(m[0].length) } }
+    }
+    if (unit && !inner) {
+      // « 1 verre et demi de lait »
+      const h = HALF.exec(name)
+      if (h) { if (grams != null) grams += (unit.grams ?? 0) / 2; name = name.slice(h[0].length) }
+      // « 1 cuillère à soupe plus ½ cuillère à café de sel »
+      const p = PLUS.exec(name)
+      if (p) {
+        const after = name.slice(p[0].length)
+        const u = UNITS.find(x => x.re.test(after) && x.volume === volume)
+        if (u) { if (grams != null) grams += (u.grams ?? 0) * (Weights.number(p[1]) ?? 0); name = after.replace(u.re, '') }
+      }
+    }
+    name = name.replace(OF, '').trim()
+    if (!unit && !inner) {
+      const full = Text.words(bare.split('(')[0])
+      // La pièce nommée en premier ; la plus précise (« tomate cerise » avant « tomate »)
+      let p = null
+      for (let i = 0; i < Math.min(full.length, 4) && !p; i++) for (const x of PIECES) if (Text.matchesAt(full, x[0], i) && (!p || x[0].length > p[0].length)) p = x
+      if (p && count <= 200) grams = count * p[1] * (p[0].includes('oeuf') || p[0].includes('jaune') ? 1 : size)
+    }
+    if (inParen != null) {
+      // « 2 boîtes (400 g) » : chacune ; « 2 boîtes (810 g) » ou « 4 blancs (1 115 g) » : le tout
+      const each = ((container || !unit) && /chacun|chaque/.test(paren[0])) || (count >= 2 && inParen <= 500 && !inner && /^(boite|bocal|paquet|pot|brique|sachet|barquette|conserve|bouteille)/.test(bare))
+      grams = each ? inParen * count : inParen; volume = false
+    }
+    return out(grams, name, volume, true)
+  },
+}
+
+/** Alcools et sirops servis par petits verres, pas par verres de 25 cl. */
+const STRONG = new Set(['liqueur', 'limoncello', 'grappa', 'rhum', 'nocino', 'resoli', 'rosolio', 'sirop', 'extrait', 'concentre', 'vie', 'umeshu', 'aufgesetzter', 'grenadine'])
 const FRYING = /friture|friteuse|pour frire|à frire|bain d'huile/iu
-const QTY = /^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?|[½¼¾⅓⅔]|une?|deux|trois|quatre)\s*(?:(?:à|-)\s*(\d+(?:[.,]\d+)?))?\s*/u
-const PAREN = /\s*\((\d+(?:[.,]\d+)?)\s*(g|kg)\)/u
 const SAUCE_TITLE = /^(huile|ghee|beurre clarifié|mayonnaise|vinaigrette|pesto|confit)/iu
+const OPTIONAL_LINE = /facultati|optionnel|servir|accompagn|decor|garni|au gout|selon|a volonte|badigeon|graisser|le moule|la poele|plan de travail|saupoudr|dorure|dorer|parsemer/
+const MINOR = /^(Huile|Beurre à|Matière grasse|Saindoux|Farine|Sucre|Amidon|Crème \d|Miel|Moutarde|Graisse|Chapelure|Levure|Cacao|Parmesan|Emmental ou emmenthal, râpé|Bouillon|Gélatine|Sésame|Mayonnaise|Ketchup|Vin |Rhum|Liqueur|Sirop)|poudre|séché|graine/
+const ASIDE = /\((?!par )[^)]*\)/g
+/** « Riz basmati, cuit » */
+const COOKED_ASIDE = /^(riz|pates|lentilles|pois chiches|haricots)\b[^,(]*, (deja |bien |pre)?cuite?s?\b/
+/** Sans quantité, ne change rien au total : « Ail », « Noix de muscade », « Thym, laurier » */
+const SEASONING = /^(quelques |un peu (de |d')|\d+ )?(gousses? d'|gousses |tetes? d')?(ails?|noix de muscade|muscade|safran|thym|romarin|laurier|origan|clous? de girofle|epices?|glacons?|cubes? de glace|persil|sauge|cannelle|cumin|paprika|moutarde|capres)\b/
+const SPICE = /piment|poudre|paprika|pimenton|^huile|concentre|pate de (tomate|curry)|extrait|menthe|estragon|bord du verre/
+const MAIN_GROUPS = new Set(['', 'produits céréaliers', 'viandes, œufs, poissons et assimilés', 'fruits, légumes, légumineuses et oléagineux'])
+const FLAVOR = /bouquet|colorant|epice|levain|levure|presure|arome|feuilles?\b|sachet|bouillon|(?<!en )(?<!en petits )cube|pincee|goutte|zeste|herbe|assaison|poivre|sel\b|papier|brin|branche|baton|clou|gousse|etoile|rub\b|melange|marinade|eau\b|bois|charbon|galanga|racine|tige|fleur|noyau|baie|grains? de|glacon|spray|sumac/
+const VERB = /^(faites|[a-z]{3,}ez)\b/
+const STOCK = /\b(bouillon|fond|fumet|sauce|cube|graisse|gelatine|jus de|arome|extrait|saindoux|concentre|maggi|consomme|boyau|os)\b/
+const DRY = /^(Riz .*cru|Pâtes .*crues|Pâtes ou nouilles.*crues|Vermicelles.*crues|Quinoa, cru|Boulgour de blé, cru|Graine de couscous|Polenta.*cuire|Lentille.*sèche|Pois (chiche|cassé), sec|Haricot.*sec$|Fève, sèche|Semoule de blé dur, crue)/
 
 export const RecipeNutrition = {
   /** Grammes par ml d'un aliment mesuré en volume (une tasse de farine pèse 130 g, pas 240). */
@@ -484,82 +652,133 @@ export const RecipeNutrition = {
     const has = (...w) => w.some(x => new RegExp('\\b' + x).test(n))
     if (has('huile', 'matiere grasse')) return 0.92
     if (has('miel', 'sirop', 'melasse')) return 1.4
+    if (has('confiture')) return 1.3
     if (has('beurre', 'saindoux', 'margarine')) return 0.95
     if (has('sel blanc', 'sel marin')) return 1.2
     if (has('sucre glace')) return 0.5
-    if (has('sucre') && !has('cacao', 'lait', 'yaourt')) return 0.85
-    if (has('farine', 'amidon', 'fecule', 'chapelure', 'cacao')) return 0.55
-    if (has('flocon', 'avoine')) return 0.4
-    if (has('riz', 'semoule', 'lentille', 'pois', 'haricot', 'quinoa', 'boulgour', 'couscous') && has('cru')) return 0.8
-    if (has('rape', 'emmental', 'parmesan', 'gruyere', 'cheddar', 'mozzarella')) return 0.45
-    if (has('amande', 'noisette', 'noix', 'pignon', 'cacahuete', 'pistache', 'raisin sec', 'sesame', 'graine')) return 0.6
+    if (has('sucre') && !has('cacao', 'lait', 'yaourt', 'guimauve')) return 0.85
+    if (has('farine', 'amidon', 'fecule', 'chapelure', 'cacao sans', 'lait en poudre', 'pain')) return 0.55
+    if (has('guimauve')) return 0.2
+    if (has('flocon', 'avoine crue')) return 0.4
+    if (has('pates seches', 'nouilles')) return 0.45
+    if (has('riz blanc cuit', 'riz complet cuit')) return 0.75
+    if (has('olive', 'croutons?', 'cracker', 'biscuit', 'cereales', 'petales', 'cafe moulu') && !has('huile')) return 0.5
+    if (has('orge perlee', 'sorgho')) return 0.8
+    if (has('feta', 'pecorino')) return 0.55
+    if (has('safran', 'estragon', 'cerfeuil', 'sauge', 'herbes aromatiques', 'agar')) return 0.3
+    if (has('ail cru', 'gingembre racine')) return 0.6
+    // Viande et jambon en dés : une tasse pèse 140 g
+    if (f.group.startsWith('viandes') && !has('oeuf', 'hache', 'farce', 'sang', 'bouillon')) return 0.6
+    if (has('riz', 'semoule', 'polenta', 'lentille', 'pois', 'haricot', 'quinoa', 'boulgour', 'couscous') && has('cru', 'sec', 'seche', 'a cuire')) return 0.8
+    if (has('rape', 'emmental', 'parmesan', 'gruyere', 'cheddar', 'mozzarella', 'fromage aliment moyen', 'chair seche')) return 0.45
+    if (has('chocolat')) return 0.65
+    if (has('amande', 'noisette', 'noix', 'pignon', 'cacahuete', 'pistache', 'raisin sec', 'sesame', 'graine') && !has('boisson', 'lait')) return 0.6
     if (has('persil', 'coriandre', 'basilic', 'menthe', 'ciboul', 'aneth', 'epinard', 'salade', 'laitue', 'roquette')) return 0.25
     if (has('poudre', 'seche', 'paprika', 'cannelle', 'cumin', 'curcuma', 'origan', 'thym', 'romarin', 'muscade', 'girofle', 'poivre')) return 0.5
     if (has('levure', 'bicarbonate')) return 0.9
-    if (f.group.startsWith('fruits, légumes')) return 0.6
+    if (f.group.startsWith('fruits, légumes') && !has('coulis', 'puree', 'concentre', 'jus', 'lait')) return 0.6
     return 1.0
   },
 
-  /** [grammes ou null, ce que désigne la ligne, volume ?] */
-  parse(line) {
-    const t = line.toLocaleLowerCase('fr').replaceAll('’', "'").trim()
-    const m = QTY.exec(t)
-    if (!m) return [null, t, false]
-    const g1 = m[1]
-    const n = g1 === 'un' || g1 === 'une' ? 1 : g1 === 'deux' ? 2 : g1 === 'trois' ? 3 : g1 === 'quatre' ? 4 : Quantities.parse(g1)
-    if (n == null) return [null, t, false]
-    let count = n
-    if (m[2]) { const b = Quantities.parse(m[2]); if (b != null) count = (n + b) / 2 }
-    let rest = t.slice(m[0].length)
-    let grams = null; let volume = false
-    const p = PAREN.exec(rest)
-    let parenGrams = null
-    if (p) {
-      const v = Quantities.parse(p[1]); if (v != null) parenGrams = v * (p[2] === 'kg' ? 1000 : 1)
-      rest = rest.slice(0, p.index) + rest.slice(p.index + p[0].length)
+  /** [grammes ou null, ce que désigne la ligne]. Le nom garde ses accents : il s'affiche dans les courses et les magasins. */
+  parseLine(line) {
+    const r = Weights.read(line)
+    const plain = Weights.plain(line); const soft = Weights.soft(line)
+    for (let n = r.name.length; n >= Math.min(r.name.length, 4) && n > 0; n--) {
+      const i = plain.lastIndexOf(r.name.slice(0, n))
+      if (i >= 0 && soft.length === plain.length) return [r.grams, soft.slice(i).trim()]
+      if (!line.includes('(')) break
     }
-    for (let i = 0; i < UNITS.length; i++) {
-      const [re, g] = UNITS[i]
-      const u = re.exec(rest)
-      if (!u) continue
-      grams = count * g; volume = VOLUME_UNITS.has(i)
-      rest = rest.slice(u[0].length)
-      break
-    }
-    rest = rest.replace(/^\s*(de |d'|des |du )/u, '').trim()
-    if (grams == null) {
-      const w = Text.words(rest)
-      const key = PIECES.find(([k]) => Text.containsPhrase(w, k))
-      if (key) grams = count * key[1]
-    }
-    return [parenGrams ?? grams, rest, volume && parenGrams == null]
+    return [r.grams, r.name]
   },
 
-  parseLine(line) { const [g, w] = RecipeNutrition.parse(line); return [g, w] },
+  /** Grammes d'une part, et nombre de parts au plus, quand la recette ne dit pas pour combien elle est. */
+  dish(recipe, sauce) {
+    if (sauce) return [30, 80]
+    const has = k => recipe.kinds.includes(k)
+    const w = Text.words(recipe.title)
+    // « Pâte brisée » et « pâté » se partagent en petites parts ; « pâtes aux tomates » est une assiette
+    if (/^p[âa]tes(?![\p{L}\d])/iu.test(recipe.title) && !has('Soupe')) return [380, 12]
+    if (w[0] === 'pate' && !has('Soupe')) return [80, 24]
+    if (has('Boisson') && w.some(x => STRONG.has(x))) return [40, 40]
+    if (!has('Boisson') && !has('Soupe')) {
+      if (!has('Plat') && !has('Entrée')) for (const d of DISHES) if (d.words.some(k => Text.containsPhrase(w, k))) return [d.grams, d.max]
+      if (has('Pain')) return [80, 24]
+      if (has('Dessert')) return [130, 24]
+    }
+    if (has('Boisson')) return [250, 40]
+    if (has('Soupe')) return [400, 12]
+    if (has('Entrée') || has('Accompagnement')) return [200, 12]
+    return [380, 12]
+  },
 
   /** Valeurs d'une portion, et la part des ingrédients reconnus. */
   estimate(recipe, index) {
     const sauce = recipe.kinds.includes('Sauce') || SAUCE_TITLE.test(recipe.title)
-    const parts = ingredientsOf(recipe).map(l => {
-      const [raw, what, volume] = RecipeNutrition.parse(l.text)
-      const name = what.replace(/\([^)]*\)/g, ' ').split(',')[0].trim()
-      let food = null
-      if (raw != null) food = index.bestMatch(name) || (l.keys.length ? index.bestMatch(l.keys[0]) : null)
-      const g = volume && food ? raw * RecipeNutrition.density(food) : raw
+    const titled = new Set(Text.words(recipe.title).filter(x => x.length >= 4))
+    let missing = null
+    const parts = ingredientsOf(recipe).map((l, i) => {
+      const r = Weights.read(l.text)
+      const name = r.name.replace(/\([^)]*\)/g, ' ').split(',')[0].split(' ou ')[0].trim()
+      // La ligne elle-même d'abord (« levure chimique », pas seulement le mot-clé « levure »), puis le mot-clé
+      const found = VERB.test(name) ? null : index.bestMatch(COOKED_ASIDE.test(r.name) ? name + ' cuit' : name) || (l.keys.length ? index.bestMatch(l.keys[0]) : null)
+      // « 1 litre de bouillon de cube » : prêt à boire, pas en poudre
+      const food = r.volume && (r.grams ?? 0) >= 60 && found?.name.endsWith('déshydraté') ? index.bestMatch('bouillon de legumes') : found
+      const one = r.volume && food && r.grams != null ? r.grams * RecipeNutrition.density(food) : r.grams
+      const g = one != null && /par (personne|convive)/i.test(l.text.replace(ASIDE, '')) ? one * (recipe.servings ?? 4) : one
+      // Bain de friture : la pâte n'en absorbe qu'une petite partie (environ 10 %)
       const bath = g != null && (FRYING.test(l.text) || (g > 400 && !sauce && food && (food.name.startsWith('Huile') || food.name.startsWith('Graisse'))))
-      return { line: l.text, grams: bath ? g * 0.1 : g, food }
+      if ((g == null || !food) && missing == null && RecipeNutrition.matters(l.text, g, food, titled, r.counted)) missing = l.text
+      // Le premier ingrédient sans quantité (« Farine de blé » d'un pain) : c'est en général le principal
+      if (i === 0 && g == null && food && missing == null && (food.per100.kcal ?? 0) >= 50 && MAIN_GROUPS.has(food.group) && !/^(Huile|Matière grasse|Saindoux|Graisse|Beurre|Margarine)/.test(food.name) && !SPICE.test(Weights.plain(l.text)) && !FRYING.test(l.text) && !FLAVOR.test(Weights.plain(l.text)) &&
+        !OPTIONAL_LINE.test(Weights.plain(l.text))) missing = l.text
+      return { line: l.text, grams: bath ? g * 0.1 : g, food: g == null ? null : food }
     })
     const counted = parts.filter(p => p.grams != null && p.food)
     const total = counted.reduce((acc, p) => N.plus(acc, N.times(p.food.per100, p.grams)), {})
-    const weight = counted.reduce((s, p) => s + p.grams, 0)
-    const byWeight = Math.min(Math.max(Math.round(weight / (sauce ? 30 : 300)), 2), sauce ? 40 : 12)
+    const wet = recipe.kinds.includes('Soupe') || recipe.kinds.includes('Boisson') || sauce
+    // Poids dans l'assiette : le riz ou les pâtes gonflent, l'eau de cuisson s'en va
+    const weight = counted.reduce((s, p) => s + p.grams * (DRY.test(p.food.name) ? 2.4 : !wet && (p.food.name === 'Eau du robinet' || p.food.name.startsWith('Bouillon')) ? 0.2 : 1), 0)
+    const [portion, most] = RecipeNutrition.dish(recipe, sauce)
+    const kcal = total.kcal ?? 0
+    // Une part estimée ne dépasse pas 900 kcal : on coupe en plus de parts
+    const byWeight = Math.min(Math.max(Math.round(weight / portion), Math.ceil(kcal / 900), 2), most)
+    // « Pour 1 » sur une fournée entière (pâte à tarte, glace, gâteau) : plus de 1 200 kcal par part ne tient pas
     const s = recipe.servings
-    const declared = s != null && ((total.kcal ?? 0) / s <= 1500 || s >= byWeight) ? s : null
+    const declared = s != null && (kcal / s <= (portion <= 130 ? 800 : 1200) || s >= byWeight) ? s : null
     const n = Math.max(declared ?? byWeight, 1)
     const perServing = N.times(total, 100 / n)
     const known = counted.length
-    const reliable = known >= 2 && known * 2 >= parts.length && (perServing.kcal ?? 0) >= 40 && (perServing.kcal ?? 0) <= 2000
-    return { perServing, servings: n, known, total: parts.length, parts, reliable }
+    const each = perServing.kcal ?? 0
+    const reliable = missing == null && known >= 2 && known * 2 >= parts.length && each >= (RecipeNutrition.light(recipe, sauce) ? 5 : 80) && each <= 1200 && (perServing.p ?? 0) <= 110
+    return { perServing, servings: n, known, total: parts.length, parts, missing, reliable }
+  },
+
+  /** Sauce, boisson, soupe, entrée, accompagnement, dessert, pain : une petite valeur y est normale ; pas dans un plat. */
+  light(recipe, sauce) { return sauce || (recipe.kinds.length > 0 && !recipe.kinds.includes('Plat')) },
+
+  /** Pour combien sont les quantités affichées, comment on appelle une part, et ce qu'il faut en dire. */
+  base(recipe, e) {
+    const said = recipe.servings
+    const n = (e?.reliable ? e.servings : null) ?? said ?? 4
+    if (said === n) return { count: n, word: 'personne', note: null }
+    if (said != null) return { count: n, word: 'part', note: `La recette annonce « pour ${said} », mais ses quantités donnent plutôt environ ${n} parts.` }
+    if (e?.reliable) return { count: n, word: 'part', note: `Nombre de parts non précisé par la recette : environ ${n}, estimé d'après les quantités.` }
+    return { count: n, word: 'personne', note: `Nombre de personnes non précisé par la recette : ${n} par défaut.` }
+  },
+
+  /** Cet ingrédient non compté change-t-il vraiment le total ? (viande, riz, fromage… ; pas le sel, les herbes ni l'huile de la poêle) */
+  matters(line, grams, food, titled, counted) {
+    const t = Weights.plain(line)
+    if (OPTIONAL_LINE.test(t)) return false
+    if (dietFind(line).has('MEAT') && !STOCK.test(t)) return true
+    if (grams == null && SEASONING.test(t)) return false
+    // L'ingrédient du titre sans quantité (« Grosses pommes de terre » de pommes de terre frites) compte, même peu calorique
+    if (food) return ((food.per100.kcal ?? 0) >= 100 && !MINOR.test(food.name)) ||
+      (grams == null && (food.per100.kcal ?? 0) >= 40 && !MINOR.test(food.name) && !FLAVOR.test(t) && !SPICE.test(t) && Text.words(line).some(x => titled.has(x)))
+    if (grams != null) return grams >= 60
+    // « 2 coquelets », ou les tortellonis d'un plat de tortellonis : on ne sait pas les compter
+    return !FLAVOR.test(t) && (counted || Text.words(line).some(x => titled.has(x)))
   },
 }
 
@@ -604,14 +823,24 @@ export function readProfile(o) {
 export const profileComplete = p => p.sex != null && p.age != null && p.h != null && p.w != null
 
 export const Targets = {
+  loseNote(p) {
+    const t = Targets.tdee(p); if (t == null) return ''
+    const floor = p.sex === 'MALE' ? 1500 : 1200
+    if ((p.age ?? 18) < 18) return "Avant 18 ans, pas de régime sans l'avis d'un médecin : l'objectif est ta dépense, pour bien grandir."
+    if (t <= floor) return `Ta dépense est déjà sous ${floor} kcal : manger moins serait risqué. L'objectif est donc ta dépense ; pour perdre, bouge davantage et parles-en à un médecin.`
+    if (t - 500 < floor) return `On ne descend pas sous ${floor} kcal par jour : la perte sera plus lente que 0,5 kg par semaine. Bouger davantage aide.`
+    return 'Pour perdre environ 0,5 kg par semaine : 500 kcal de moins, et beaucoup de protéines pour garder le muscle.'
+  },
   bmr(p) { if (p.w == null || p.h == null || p.age == null || p.sex == null) return null; return 10 * p.w + 6.25 * p.h - 5 * p.age + (p.sex === 'MALE' ? 5 : -161) },
   tdee(p) { const b = Targets.bmr(p); return b == null ? null : b * ACTIVITY[p.act][2] },
   compute(p) {
     const t = Targets.tdee(p)
     if (t == null || p.w == null) return null
     const floor = p.sex === 'MALE' ? 1500 : 1200
-    const kcal = p.goal === 'LOSE' ? Math.max(t - 500, floor) : p.goal === 'MAINTAIN' ? t : t + 300
-    const protein = p.w * (p.goal === 'LOSE' ? 1.8 : p.goal === 'MAINTAIN' ? 1.2 : 2.0)
+    // Jamais plus que la dépense pour perdre du poids ; protéines au poids « de référence » (IMC 25) en cas de surpoids. Comme Profile.kt
+    const kcal = p.goal === 'LOSE' ? ((p.age ?? 18) < 18 ? t : Math.min(Math.max(t - 500, floor), t)) : p.goal === 'MAINTAIN' ? t : t + 300
+    const ref = Math.min(p.w, 25 * (p.h / 100) ** 2)
+    const protein = ref * (p.goal === 'LOSE' ? 1.8 : p.goal === 'MAINTAIN' ? 1.2 : 2.0)
     const fat = kcal * 0.30 / 9
     const carbs = Math.max((kcal - protein * 4 - fat * 9) / 4, 50)
     return { kcal: Math.round(kcal / 10) * 10, proteins: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) }
@@ -634,7 +863,7 @@ for (const line of DIET_SOURCE.split('\n')) {
 const PLANT_BASED = new Set(['vegetal', 'vegetale', 'vegetarien', 'vegetarienne', 'vegetalien', 'vegetalienne', 'vegan', 'vegane', 'veggie'])
 const ANIMALS = new Set(['MEAT', 'FISH', 'CRUSTACEANS', 'MOLLUSCS'])
 /** Ce que contient une ligne d'ingrédient : allergènes, MEAT (viande, poisson, fruits de mer) et HONEY. */
-function dietFind(line) {
+export function dietFind(line) {
   const w = Text.words(line), out = new Set()
   w.forEach((first, i) => {
     for (const e of DIET_FIRST.get(first) || []) {
@@ -654,10 +883,12 @@ export function dietLine(l) {
   return [l.text, ...l.keys.filter(k => !Text.words(k).every(x => w.has(x)))].join(' ; ')
 }
 /** Le titre trahit parfois ce que la liste d'ingrédients oublie. Pas le gluten (« pain de viande »), ni les plats qui imitent la viande. */
-const dietTitle = t => { if (/sans viande|seitan|tofu|soja|falafel|agar|v[ée]g[ée]t|vegan|cioccolato|chocolat/i.test(t)) return new Set(); const f = dietFind(t); f.delete('GLUTEN'); return f }
+const MEATLESS = /sans viande|seitan|tofu|soja|falafel|agar|v[ée]g[ée]t|vegan|cioccolato|chocolat/i
+const dietTitle = t => { const f = dietFind(t); f.delete('GLUTEN'); if (MEATLESS.test(t)) for (const k of [...ANIMALS, 'MILK', 'EGGS', 'HONEY']) f.delete(k); return f }
 const bannedBy = diet => (diet === 'VEGETARIAN' ? ['MEAT'] : ['MEAT', 'HONEY', 'MILK', 'EGGS'])
 /** « bouillon de poulet ou de légumes », « jambon (facultatif) » : on peut s'en passer. */
-const avoidable = line => /\b(ou|facultati[fv]e?s?|optionnel(le)?s?|option)\b/i.test(line)
+/** « bouillon de poulet ou de légumes », « jambon (facultatif) » : on peut s'en passer. Pas « viande hachée (bœuf, agneau ou porc) ». */
+const avoidable = line => /facultati[fv]|optionnel|en option/i.test(line) || (/(^|\s)ou\s/i.test(line) && /légume|vég[ée]ta|vegan|agar|champignon|citron|airelle|tofu|soja|[àa] la place/i.test(line))
 
 export const Dietary = {
   allergensIn(lines) {
@@ -673,6 +904,13 @@ export const Dietary = {
     if (!Dietary.fitsDiet(ingredientsOf(r).map(dietLine), r.tags, diet)) return false
     const title = dietTitle(r.title)
     return r.tags.includes('Végétarien') || r.tags.includes('Végétalien') || !bannedBy(diet).some(b => title.has(b))
+  },
+  /** Étiquettes affichées : seulement celles que les ingrédients confirment (comme dans l'appli). */
+  shownTags(r) {
+    return [...new Set(r.tags.map(t =>
+      t === 'Végétalien' ? (Dietary.fits(r, 'VEGAN') ? t : Dietary.fits(r, 'VEGETARIAN') ? 'Végétarien' : null)
+        : t === 'Végétarien' ? (Dietary.fits(r, 'VEGETARIAN') ? t : null)
+        : t === 'Sans gluten' ? (Dietary.allergensOf(r).has('GLUTEN') ? null : t) : t).filter(Boolean))]
   },
   fitsDiet(lines, tags, diet) {
     if (diet === 'ALL') return true
@@ -759,10 +997,34 @@ export const Levels = {
 
 const r0 = v => Math.round(v)
 /** Ce qui ne fait pas un repas, même riche en protéines : pas dans les idées. */
-const NOT_A_MEAL = new Set(['Boisson', 'Sauce', 'Dessert', 'Pain'])
+const NOT_A_MEAL = new Set(['Boisson', 'Sauce', 'Dessert', 'Pain', 'Base'])
 const NOT_A_MEAL_WORDS = new Set(['epice', 'sauce', 'marinade', 'biere', 'bouillon', 'fumet', 'fond', 'lait', 'leche', 'vinaigrette', 'confiture', 'gateau', 'biscuit',
-  'cookie', 'croissant', 'sorbet', 'glace', 'pain', 'sirop', 'liqueur', 'boisson', 'dip', 'assaisonnement', 'assaisonne', 'beurre', 'yaourt', 'dessert', 'mousse', 'muffin', 'smoothie'])
+  'cookie', 'croissant', 'sorbet', 'glace', 'pain', 'sirop', 'liqueur', 'boisson', 'dip', 'assaisonnement', 'assaisonne', 'beurre', 'yaourt', 'dessert', 'mousse', 'muffin', 'smoothie',
+  'farce', 'fermente', 'fermentee', 'natto'])
+// Aliments conseillés : comme Advice.kt
+const NOT_ADVICE = /(?<![\p{L}\p{N}])(crue?s?|s[eè]c(he)?s?|feuille)(?![\p{L}\p{N}])|poudre|déshydraté|lyophilisé|moulu|farine|graine entière|pâte (brisée|feuilletée|sablée)|biscuit/iu
+const READY_MADE = /préemballé|appertisé/i
+const SUBSTITUTE = /soja|seitan|tempeh|tofu|v[ée]g[ée]tal|convient aux v/i
+const NOT_VEGAN = /ne convient pas aux v|fromage|œuf|oeuf/i
+const PLANT_MILK = /v[ée]g[ée]tal|soja|(?<![\p{L}\p{N}])riz(?![\p{L}\p{N}])|amande|avoine|coco|noisette|cajou/iu
+const ANIMAL_GROUP = 'viandes, œufs, poissons et assimilés', DAIRY_GROUP = 'produits laitiers et assimilés'
+
 export const Advice = {
+  foodAllergens(f) {
+    const found = Dietary.allergensIn([f.name])
+    if (f.group === DAIRY_GROUP && !PLANT_MILK.test(f.name)) found.add('MILK')
+    return found
+  },
+  foodFits(f, diet) {
+    if (diet === 'ALL') return true
+    if (!Dietary.fitsDiet([f.name], [], diet)) return false
+    const egg = /^(œuf|oeuf)/i.test(f.name)
+    const plant = SUBSTITUTE.test(f.name) && (diet === 'VEGETARIAN' || !NOT_VEGAN.test(f.name))
+    if (f.group === ANIMAL_GROUP) return plant || (diet === 'VEGETARIAN' && egg)
+    if (f.group === DAIRY_GROUP) return diet === 'VEGETARIAN' || PLANT_MILK.test(f.name)
+    if (f.group === 'entrées et plats composés') return plant
+    return true
+  },
   product(p, profile) {
     const out = []
     const [has, traces] = Dietary.productAlerts(p, profile.all)
@@ -796,9 +1058,9 @@ export const Advice = {
 
   foods(foods, profile, limit = 30) {
     const skip = new Set(['aides culinaires et ingrédients divers', 'matières grasses', 'aliments infantiles', 'glaces et sorbets', 'produits sucrés'])
-    const notRaw = rx('\\b<crue?s?\\b>|poudre|déshydraté|lyophilisé', 'i')
-    const ok = foods.filter(f => !skip.has(f.group) && !f.group.startsWith('boissons') && (f.per100.kcal ?? 0) > 0 &&
-      ![...Dietary.allergensIn([f.name])].some(a => profile.all.includes(a)) && Dietary.fitsDiet([f.name], [], profile.diet) && !notRaw.test(f.name))
+    const ok = foods.filter(f => !skip.has(f.group) && !f.group.includes('boissons') && (f.per100.kcal ?? 0) > 0 && !NOT_ADVICE.test(f.name) &&
+      (!READY_MADE.test(f.name) && f.group !== 'entrées et plats composés' || SUBSTITUTE.test(f.name) && profile.diet !== 'ALL') &&
+      ![...Advice.foodAllergens(f)].some(a => profile.all.includes(a)) && Advice.foodFits(f, profile.diet))
     const n = f => f.per100
     let ranked
     if (profile.goal === 'MUSCLE') ranked = ok.filter(f => (n(f).p ?? 0) >= 15).sort((a, b) => (n(b).p ?? 0) / (n(b).kcal ?? 1) - (n(a).p ?? 0) / (n(a).kcal ?? 1))
@@ -854,27 +1116,43 @@ export const Advice = {
     return { days, kcal: avg('kcal') / goals.kcal - 1, p: avg('p') / goals.proteins - 1, g: avg('g') / goals.carbs - 1, l: avg('l') / goals.fat - 1 }
   },
 
-  weekTip(g, goal) {
-    if (g.p < -0.15) return { level: 'WARN', text: 'Il te manque des protéines : œufs, poisson, viande blanche, légumineuses, skyr ou fromage blanc à chaque repas.' }
-    if (goal === 'LOSE' && g.kcal > 0.05) return { level: 'WARN', text: 'Tu dépasses ton objectif calorique en moyenne : regarde les collations et les boissons sucrées.' }
-    if (goal === 'MUSCLE' && g.kcal < -0.1) return { level: 'WARN', text: 'Tu manges moins que ton objectif : ajoute une collation (fruits secs, laitage, pain complet).' }
-    if (g.g < -0.25) return { level: 'WARN', text: 'Peu de glucides : féculents complets, fruits et légumineuses donnent de l\'énergie.' }
-    if (g.l > 0.25) return { level: 'WARN', text: 'Beaucoup de lipides : privilégie les cuissons douces et les huiles végétales en petite quantité.' }
+  /** Ce qu'il manque dans la semaine. On ne cite que des aliments permis par le régime et les allergies. Comme Advice.kt. */
+  weekTip(g, p) {
+    const rank = { ALL: 0, VEGETARIAN: 1, VEGAN: 2 }
+    const allowed = all => all.filter(([, diet, ...al]) => rank[p.diet] <= rank[diet] && !al.some(a => p.all.includes(a))).map(x => x[0])
+    const proteins = [...allowed([['œufs', 'VEGETARIAN', 'EGGS'], ['poisson', 'ALL', 'FISH'], ['viande blanche', 'ALL'], ['légumineuses', 'VEGAN'], ['skyr ou fromage blanc', 'VEGETARIAN', 'MILK']]),
+      ...(p.diet !== 'ALL' && !p.all.includes('SOY') ? ['tofu'] : [])].join(', ')
+    const snack = allowed([['fruits secs', 'VEGAN', 'NUTS', 'SULPHITES'], ['laitage', 'VEGETARIAN', 'MILK'], ['pain complet', 'VEGAN', 'GLUTEN'], ['banane', 'VEGAN']]).join(', ')
+    const worst = Math.max(Math.abs(g.kcal), Math.abs(g.p), Math.abs(g.g), Math.abs(g.l))
+    const warn = text => ({ level: 'WARN', text })
+    if (g.kcal < -0.3) return warn('Tu notes beaucoup moins que ton objectif : des repas oubliés dans le journal, ou des portions trop petites ?')
+    if (g.p < -0.15) return warn(`Il te manque des protéines : ${proteins} à chaque repas.`)
+    if (p.goal === 'LOSE' && g.kcal > 0.05) return warn('Tu dépasses ton objectif calorique en moyenne : regarde les collations et les boissons sucrées.')
+    if (p.goal === 'MUSCLE' && g.kcal < -0.1) return warn(`Tu manges moins que ton objectif : ajoute une collation (${snack}).`)
+    if (g.kcal > 0.15) return warn('Tu manges plus que ton objectif en moyenne : regarde les portions, les collations et les boissons sucrées.')
+    if (g.kcal < -0.15) return warn(`Tu manges moins que ton objectif en moyenne : ajoute une collation (${snack}).`)
+    if (g.g < -0.25) return warn("Peu de glucides : féculents complets, fruits et légumineuses donnent de l'énergie.")
+    if (g.l > 0.25) return warn('Beaucoup de lipides : privilégie les cuissons douces et les huiles végétales en petite quantité.')
+    if (g.l < -0.25) return warn("Peu de lipides : un filet d'huile d'olive ou de colza, ou un avocat, en apporte de bons.")
+    if (worst > 0.25) return { level: 'GOOD', text: "Tes calories sont proches de ton objectif. Regarde ci-dessus ce qui s'en écarte encore." }
     return { level: 'GOOD', text: 'Ta semaine est bien équilibrée par rapport à tes objectifs.' }
   },
 
-  general(goal) {
-    if (goal === 'LOSE') return ["Des légumes à chaque repas (la moitié de l'assiette) : volume et fibres pour peu de calories.",
+  general(p) {
+    const nuts = !p.all.includes('NUTS')
+    const out = p.goal === 'LOSE' ? ["Des légumes à chaque repas (la moitié de l'assiette) : volume et fibres pour peu de calories.",
       "Des protéines à chaque repas pour garder le muscle et tenir jusqu'au repas suivant.",
-      'Limite les boissons sucrées, l\'alcool et les produits ultra-transformés (NOVA 4).',
+      "Limite les boissons sucrées, l'alcool et les produits ultra-transformés (NOVA 4).",
       'Vise environ 0,5 kg par semaine : plus vite, on perd aussi du muscle.']
-    if (goal === 'MUSCLE') return ['Des protéines réparties sur 3 à 4 repas (20 à 40 g à chaque fois).',
-      "Un repas avec glucides et protéines dans les heures qui suivent l'entraînement.",
-      "Des féculents complets et des bonnes graisses (huile d'olive, noix, avocat) pour l'énergie.",
-      'Sans musculation régulière, les protéines en plus ne construisent pas de muscle.']
-    return ['Cinq fruits et légumes par jour, des féculents complets, des légumineuses deux fois par semaine.',
-      'Du poisson deux fois par semaine, dont un gras (sardine, maquereau, saumon).',
-      "Fais-toi plaisir de temps en temps : c'est l'équilibre sur la semaine qui compte."]
+      : p.goal === 'MUSCLE' ? ['Des protéines réparties sur 3 à 4 repas (20 à 40 g à chaque fois).',
+        "Un repas avec glucides et protéines dans les heures qui suivent l'entraînement.",
+        `Des féculents complets et des bonnes graisses (huile d'olive, ${nuts ? 'noix, ' : ''}avocat) pour l'énergie.`,
+        'Sans musculation régulière, les protéines en plus ne construisent pas de muscle.']
+        : ['Cinq fruits et légumes par jour, des féculents complets, des légumineuses deux fois par semaine.',
+          p.diet === 'ALL' && !p.all.includes('FISH') ? 'Du poisson deux fois par semaine, dont un gras (sardine, maquereau, saumon).'
+            : `Des oméga-3 tous les jours : huile de colza${nuts ? ', noix' : ''}, graines de lin ou de chia.`,
+          "Fais-toi plaisir de temps en temps : c'est l'équilibre sur la semaine qui compte."]
+    return p.diet === 'VEGAN' ? [...out, "Sans aucun produit animal, un complément de vitamine B12 est nécessaire : parles-en à ton médecin ou à ton pharmacien."] : out
   },
 }
 
@@ -967,7 +1245,7 @@ export const Stats = {
     const daysOnTarget = [...logged.values()].filter(t => { const k = t.kcal ?? 0; return k >= goals.kcal * 0.9 && k <= goals.kcal * 1.1 }).length
     const proteinDays = [...logged.values()].filter(t => (t.p ?? 0) >= goals.proteins * 0.95).length
     const infos = new Map(inRange.map(e => [e, info(e)]))
-    const fruitVeg = inRange.filter(e => infos.get(e).fruitVeg).reduce((s, e) => s + e.grams, 0)
+    const fruitVeg = inRange.filter(e => infos.get(e).fruitVeg).reduce((s, e) => s + (e.grams > 0 ? e.grams : 0), 0)
     const names = inRange.map(Stats.foodName)
     const before = new Set(all.filter(e => e.day < from).map(e => Stats.foodName(e).toLowerCase()))
     const seenNew = new Set(); const newFoods = []

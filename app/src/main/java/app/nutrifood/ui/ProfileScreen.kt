@@ -119,7 +119,7 @@ fun ProfileScreen(vm: AppViewModel) {
                 Column(Modifier.padding(14.dp)) {
                     Text("Dépense estimée : ${Targets.tdee(profile)!!.roundToInt()} kcal/jour", fontSize = 14.sp)
                     Text(when (profile.goal) {
-                        Goal.LOSE -> "Pour perdre environ 0,5 kg par semaine : 500 kcal de moins, et beaucoup de protéines pour garder le muscle."
+                        Goal.LOSE -> Targets.loseNote(profile)
                         Goal.MAINTAIN -> "Pour garder ton poids : autant que ta dépense."
                         Goal.MUSCLE -> "Pour prendre du muscle : 300 kcal de plus et 2 g de protéines par kg, avec de la musculation."
                     }, fontSize = 13.sp, color = c.onSurfaceVariant)

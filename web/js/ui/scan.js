@@ -282,7 +282,7 @@ function AddProductDialog({ p, onClose, onDone }) {
   const [meal, setMeal] = useState(mealNow())
   const [grams, setGrams] = useState(String(Math.round(p.serv ?? 100)))
   const g = Number(grams.replace(',', '.'))
-  const ok = grams && !Number.isNaN(g) && g > 0
+  const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
   return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(meal, g)}>Ajouter</button>`}>
     <label class="field"><span class="lab">Quantité (g ou ml)</span><input inputmode="decimal" value=${grams} onInput=${e => setGrams(e.target.value.replace(/[^\d.,]/g, '').slice(0, 6))} />
       <span class="help">${[p.serv && `Portion : ${Math.round(p.serv)} g`, ok && p.n?.kcal != null && `≈ ${Math.round(p.n.kcal * g / 100)} kcal`].filter(Boolean).join(' · ')}</span></label>

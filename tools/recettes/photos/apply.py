@@ -42,8 +42,11 @@ for r in base:
         if c['sim']: q['ill']=1
         else: q.pop('ill',None)
     out.append(q)
+import sys; sys.path.insert(0,'textes')
+import textes; avant=out; out=textes.corrige(out)
 if __name__=='__main__':
-    for r,q in ch: print(r['id'],'|',' / '.join(b for a,b in zip(re.split(r'(?<=")',json.dumps(r,ensure_ascii=False)),re.split(r'(?<=")',json.dumps(q,ensure_ascii=False))) if a!=b)[:170])
+    for x in textes.JOURNAL: print('LIGNE NON TROUVÉE',x)
+    for r,q in []: print(r['id'],'|',' / '.join(b for a,b in zip(re.split(r'(?<=")',json.dumps(r,ensure_ascii=False)),re.split(r'(?<=")',json.dumps(q,ensure_ascii=False))) if a!=b)[:170])
     b=json.dumps(out,ensure_ascii=False,separators=(',',':')).encode()
     s=b.decode(); print('restes',re.findall(r'.{0,20}(?:&#?\w+;|√|Ã|Â|â€|�).{0,15}',s)[:20])
     print(len(out),'recettes',sum(1 for r in out if r.get('img')),'avec photo',sum(1 for r in out if r.get('ill')),'plat semblable')

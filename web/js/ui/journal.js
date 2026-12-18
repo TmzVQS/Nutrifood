@@ -155,10 +155,11 @@ export function QuantityDialog({ name, per100, proposed, onClose, onDone, meals 
   const [grams, setGrams] = useState(String(Math.round(proposed ?? 100)))
   const [meal, setMeal] = useState(null)
   const g = Number(grams.replace(',', '.'))
-  const ok = grams && !Number.isNaN(g) && g > 0
+  // Une faute de frappe (« 10000 » pour « 100 ») fausserait le journal et les bilans : 5 kg au plus
+  const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
   return html`<${Dialog} title=${name} onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(g, meal)}>Ajouter</button>`}>
     <label class="field"><span class="lab">Quantité (g)</span><input inputmode="decimal" value=${grams} onInput=${e => { const v = decimal(e.target.value); setGrams(v); e.target.value = v }} /></label>
-    ${ok && html`<p class="small" style="margin:8px 0 0">${nutriText(N.times(per100, g))}</p>`}
+    ${ok ? html`<p class="small" style="margin:8px 0 0">${nutriText(N.times(per100, g))}</p>` : grams && html`<p class="small err" style="margin:8px 0 0">Entre 1 g et 5 kg.</p>`}
   </${Dialog}>`
 }
 
@@ -169,7 +170,7 @@ function EditEntryDialog({ e, onClose, onSave, onDelete }) {
   const [meal, setMeal] = useState(e.meal)
   const [amount, setAmount] = useState(inGrams ? String(Math.round(EntryEdit.amount(e))) : Quantities.format(EntryEdit.amount(e)))
   const parsed = Number(amount.replace(',', '.'))
-  const a = amount && !Number.isNaN(parsed) && parsed > 0 ? parsed : null
+  const a = amount && !Number.isNaN(parsed) && parsed > 0 && parsed <= (inGrams ? 5000 : 50) ? parsed : null
   return html`<${Dialog} title="Modifier" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button>
     <button class="btn text" disabled=${a == null} onClick=${() => onSave(EntryEdit.apply(e, name, meal, a))}>Enregistrer</button>`}>
     <label class="field"><span class="lab">Nom</span><input value=${name} maxlength="120" onInput=${ev => setName(ev.target.value)} /></label>

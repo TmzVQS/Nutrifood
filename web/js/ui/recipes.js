@@ -7,7 +7,7 @@ import { store } from '../store.js'
 import { data } from '../data.js'
 import { community } from '../community.js'
 import {
-  RecipeSearch, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, imagePage, sourceUrl, ingredientsOf, capitalize, allergenLabel,
+  RecipeSearch, RecipeNutrition, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, imagePage, sourceUrl, ingredientsOf, capitalize, allergenLabel,
   profileComplete, GOAL, DIET, MEALS, mealNow, D, N, encodeRecipe, parseRecipeFile,
 } from '../core.js'
 
@@ -39,7 +39,7 @@ export function RecipesScreen() {
   const hiding = profile.hide && (profile.all.length > 0 || profile.diet !== 'ALL')
   const results = useMemo(() => {
     if (home) return null
-    const keep = r => (s.kind == null || r.kinds.includes(s.kind)) && (!s.veg || r.tags.includes('Végétarien')) && (!s.favOnly || favorites.includes(r.id)) &&
+    const keep = r => (s.kind == null || r.kinds.includes(s.kind)) && (!s.veg || (data.facts.get(r.id)?.veg ?? Dietary.fits(r, 'VEGETARIAN'))) && (!s.favOnly || favorites.includes(r.id)) &&
       (s.cuisine == null || r.origins[0] === s.cuisine) && (!hiding || (() => {
         const f = data.facts.get(r.id); if (!f) return true
         return !f.allergens.some(a => profile.all.includes(a)) && (profile.diet === 'ALL' || (profile.diet === 'VEGETARIAN' ? f.veg : f.vegan))
@@ -201,7 +201,7 @@ function RecipeCard({ r, kcal }) {
   return html`<div class="rcard" onClick=${() => ui.push({ name: 'recipe', id: r.id })} role="link" tabindex="0">
     <div class="img" style=${`background:${tint(bg, 45)}`}><span style="font-size:40px">${emoji}</span><${Img} src=${imageUrl(r, 400)} /></div>
     <div class="t clamp2">${r.altTitle || r.title}</div>
-    ${kcal != null && html`<div style="margin-top:4px"><${Tag} text=${`≈ ${Math.trunc(kcal)} kcal / pers.`} /></div>`}
+    ${kcal != null && html`<div style="margin-top:4px"><${Tag} text=${`≈ ${Math.trunc(kcal)} kcal / part`} /></div>`}
   </div>`
 }
 
@@ -210,14 +210,17 @@ function RecipeCard({ r, kcal }) {
 export function RecipeScreen({ id }) {
   const loading = useSharedRecipe(id)
   const r = data.get(id)
-  const base = r?.servings ?? 4
-  const [servings, setServings] = useState(base)
+  const estimate = useMemo(() => (r ? ui.nutrition(r) : null), [r])
+  // Les quantités de la recette sont pour [base] parts ; [chosen] : ce que la personne a choisi avec − / +
+  const base = useMemo(() => (r ? RecipeNutrition.base(r, estimate) : { count: 4, word: 'personne' }), [r, estimate])
+  const [chosen, setServings] = useState(null)
+  const servings = chosen ?? base.count
+  const many = n => `${n} ${base.word}${n > 1 ? 's' : ''}`
   const [checked, setChecked] = useState(new Set())
   const [dialog, setDialog] = useState(null)
-  const estimate = useMemo(() => (r ? ui.nutrition(r) : null), [r])
   if (!r && loading === 'loading') return html`<div class="page"><${TopBarBack} title="" /><div style="display:grid;place-items:center;padding:40px"><${Spinner} /></div></div>`
   if (!r) return html`<div class="page"><${TopBarBack} title="" /><${Hint}>Cette recette n'existe plus.</${Hint}></div>`
-  const factor = servings / base
+  const factor = servings / base.count
   const fav = store.isFavorite(r.id)
   const profile = store.profile
   const mine = [...Dietary.allergensOf(r)].filter(a => profile.all.includes(a))
@@ -225,7 +228,7 @@ export function RecipeScreen({ id }) {
   const toggle = i => setChecked(old => { const n = new Set(old); n.has(i) ? n.delete(i) : n.add(i); return n })
 
   const share = async () => {
-    let text = `${r.title}\n\nIngrédients (pour ${servings}) :\n`
+    let text = `${r.title}\n\nIngrédients (pour ${many(servings)}) :\n`
     r.lines.forEach(l => { text += l.header ? `\n${l.text} :\n` : `• ${Quantities.scale(l.text, factor)}\n` })
     text += '\nPréparation :\n'
     let n = 0; r.steps.forEach(s => { text += s.header ? `\n${s.text} :\n` : `${++n}. ${s.text}\n` })
@@ -233,7 +236,7 @@ export function RecipeScreen({ id }) {
     try { if (navigator.share) await navigator.share({ title: r.title, text }); else { await navigator.clipboard.writeText(text); ui.say('Recette copiée') } } catch { /* annulé */ }
   }
 
-  const meta = [r.kinds[0], r.origins[0] && 'Cuisine ' + r.origins[0] + (r.origins[1] ? ` (${r.origins[1]})` : ''), r.minutes && Quantities.formatDuration(r.minutes * 60), ...r.tags].filter(Boolean)
+  const meta = [r.kinds[0], r.origins[0] && 'Cuisine ' + r.origins[0] + (r.origins[1] ? ` (${r.origins[1]})` : ''), r.minutes && Quantities.formatDuration(r.minutes * 60), ...Dietary.shownTags(r)].filter(Boolean)
   const e = estimate?.reliable ? estimate : null
   let stepNo = 0
   const src = sourceUrl(r)
@@ -270,17 +273,17 @@ export function RecipeScreen({ id }) {
         ${mine.length > 0 && html`<${TipRow} tip=${{ level: 'BAD', text: 'Contient : ' + mine.map(a => allergenLabel(a).toLowerCase()).join(', ') + ' (tes allergies)' }} />`}
         ${!dietOk && html`<${TipRow} tip=${{ level: 'WARN', text: `Pas ${DIET[profile.diet].toLowerCase()} d'après ses ingrédients` }} />`}
         ${e && html`<div class="nutri-box">
-          <div class="center small bold primary" style="margin-bottom:6px">${servings === 1 ? 'Pour 1 personne' : `Pour ${servings} personnes`}</div>
+          <div class="center small bold primary" style="margin-bottom:6px">Pour ${many(servings)}</div>
           <div class="cells">${[['kcal', e.perServing.kcal, ''], ['protéines', e.perServing.p, 'g'], ['glucides', e.perServing.g, 'g'], ['lipides', e.perServing.l, 'g']].map(([l, v, u]) =>
             html`<div class="cell"><div class="v">${v == null ? '—' : Math.round(v * servings) + u}</div><div class="l">${l}</div></div>`)}</div>
         </div>
-        <div class="xsmall muted" style="margin-top:4px">${servings > 1 && e.perServing.kcal != null ? `Soit ${Math.round(e.perServing.kcal)} kcal par personne. ` : ''}Estimé à partir de ${e.known} ingrédient${e.known > 1 ? 's' : ''} sur ${e.total} (table Ciqual).</div>`}
+        <div class="xsmall muted" style="margin-top:4px">${servings > 1 && e.perServing.kcal != null ? `Soit ${Math.round(e.perServing.kcal)} kcal par ${base.word}. ` : ''}Estimé à partir de ${e.known} ingrédient${e.known > 1 ? 's' : ''} sur ${e.total} (table Ciqual).</div>`}
 
         <div class="row" style="margin-top:16px"><h2 class="grow" style="font-size:20px;font-weight:600">Ingrédients</h2>
-          <${IconBtn} n="minus" label="Moins de personnes" onClick=${() => servings > 1 && setServings(servings - 1)} />
-          <span style="font-weight:500">${servings} pers.</span>
-          <${IconBtn} n="plus" label="Plus de personnes" onClick=${() => servings < 50 && setServings(servings + 1)} /></div>
-        ${r.servings == null && html`<div class="xsmall muted">Nombre de personnes non précisé par la recette : 4 par défaut.</div>`}
+          <${IconBtn} n="minus" label=${`Moins de ${base.word}s`} onClick=${() => servings > 1 && setServings(servings - 1)} />
+          <span style="font-weight:500">${base.word === 'part' ? many(servings) : servings + ' pers.'}</span>
+          <${IconBtn} n="plus" label=${`Plus de ${base.word}s`} onClick=${() => servings < 100 && setServings(servings + 1)} /></div>
+        ${base.note && html`<div class="xsmall muted">${base.note}</div>`}
         ${r.lines.map((l, i) => (l.header ? html`<div class="subhead">${l.text}</div>`
           : html`<label class=${'ing' + (checked.has(i) ? ' done' : '')}><input type="checkbox" class="check" checked=${checked.has(i)} onChange=${() => toggle(i)} /><span>${Quantities.scale(l.text, factor)}</span></label>`))}
         <div style="margin-top:8px"><button class="btn tonal" onClick=${() => ui.addToShopping(r, r.lines.filter((l, i) => !l.header && !checked.has(i)).map(l => l.text), factor)}>
@@ -302,10 +305,10 @@ export function RecipeScreen({ id }) {
     </div>
     <div class="bottom-actions"><div>
       <button class="btn outline" onClick=${() => setDialog('eat')}>J'en ai mangé</button>
-      <button class="btn" onClick=${() => ui.push({ name: 'cook', id: r.id, servings })}>Cuisiner</button>
+      <button class="btn" onClick=${() => ui.push({ name: 'cook', id: r.id, servings, base: base.count, word: base.word })}>Cuisiner</button>
     </div></div>
     ${dialog === 'eat' && html`<${EatDialog} onClose=${() => setDialog(null)} onDone=${(day, meal, p) => { ui.ateRecipe(r, day, meal, p); setDialog(null) }} />`}
-    ${dialog === 'plan' && html`<${PlanDialog} base=${servings} onClose=${() => setDialog(null)} onDone=${(day, meal, n) => { store.addPlan(day, meal, r.id, n); ui.say('Ajouté à la semaine'); setDialog(null) }} />`}
+    ${dialog === 'plan' && html`<${PlanDialog} base=${servings} word=${base.word} onClose=${() => setDialog(null)} onDone=${(day, meal, n) => { store.addPlan(day, meal, r.id, n); ui.say('Ajouté à la semaine'); setDialog(null) }} />`}
     ${dialog === 'publish' && html`<${PublishDialog} r=${r} onClose=${() => setDialog(null)} />`}
     ${dialog === 'delete' && html`<${Dialog} title=${`Supprimer « ${r.title} » ?`} onClose=${() => setDialog(null)} actions=${html`
       <button class="btn text" onClick=${() => setDialog(null)}>Annuler</button>
@@ -330,22 +333,24 @@ export function EatDialog({ onClose, onDone }) {
 }
 
 /** Prévoir la recette un jour (aujourd'hui et les 13 jours suivants). */
-function PlanDialog({ base, onClose, onDone }) {
+function PlanDialog({ base, word, onClose, onDone }) {
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => D.add(D.today(), i)), [])
   const [day, setDay] = useState(days[0]); const [meal, setMeal] = useState(2); const [n, setN] = useState(base)
   return html`<${Dialog} title="Prévoir cette recette" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" onClick=${() => onDone(day, meal, n)}>Prévoir</button>`}>
     <div class="chips wrap" style="padding:0">${days.map(d => html`<${Chip} on=${day === d} onClick=${() => setDay(d)}>${d === days[0] ? "Aujourd'hui" : D.fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })}</${Chip}>`)}</div>
     <div class="chips wrap" style="padding:8px 0 0">${[1, 2].map(i => html`<${Chip} on=${meal === i} onClick=${() => setMeal(i)}>${MEALS[i]}</${Chip}>`)}</div>
-    <div class="row" style="margin-top:8px"><span class="grow">Personnes</span>
+    <div class="row" style="margin-top:8px"><span class="grow">${word === 'part' ? 'Parts' : 'Personnes'}</span>
       <${IconBtn} n="minus" label="Moins" onClick=${() => n > 1 && setN(n - 1)} /><span style="font-size:18px">${n}</span><${IconBtn} n="plus" label="Plus" onClick=${() => setN(n + 1)} /></div>
   </${Dialog}>`
 }
 
 // ---------------------------------------------------------------------------------------------- mode cuisine
 
-export function CookScreen({ id, servings: asked }) {
+export function CookScreen({ id, servings: asked, base: from, word }) {
   const r = data.get(id)
-  const servings = asked > 0 ? asked : r?.servings ?? 4
+  // Page rouverte sans ces informations (rechargement) : on les recalcule
+  const known = useMemo(() => (r && !(from > 0) ? RecipeNutrition.base(r, ui.nutrition(r)) : { count: from, word: word ?? 'personne' }), [r, from])
+  const servings = asked > 0 ? asked : known.count ?? 4
   const [page, setPage] = useState(0)
   const [timers, setTimers] = useState([])
   const [, tick] = useState(0)
@@ -372,7 +377,7 @@ export function CookScreen({ id, servings: asked }) {
   }, [timers.length])
   useEffect(() => { window.scrollTo(0, 0) }, [page])
   if (!r) return null
-  const factor = servings / (r.servings ?? 4)
+  const factor = servings / (known.count ?? 4)
   const pages = []
   let header = null
   r.steps.forEach(s => { if (s.header) header = s.text; else { pages.push([header, s.text]); header = null } })
@@ -392,7 +397,7 @@ export function CookScreen({ id, servings: asked }) {
         <${Icon} n="timer" size=${18} />${left > 0 ? `${t.label} · ${Quantities.formatDuration(left)}` : `${t.label} · terminé !`} ✕</button>`
     })}</div>`}
     <div class="body">
-      ${page === 0 ? html`<h2 style="font-size:24px">Ingrédients pour ${servings} personne${servings > 1 ? 's' : ''}</h2>
+      ${page === 0 ? html`<h2 style="font-size:24px">Ingrédients pour ${servings} ${known.word}${servings > 1 ? 's' : ''}</h2>
         ${r.lines.map(l => html`<div class="ingl" style=${l.header ? 'font-weight:600' : ''}>${l.header ? l.text : '• ' + Quantities.scale(l.text, factor)}</div>`)}`
       : html`<div class="primary">Étape ${page} sur ${total}</div>
         ${pages[page - 1][0] && html`<div style="font-size:18px;font-weight:600;margin-top:4px">${pages[page - 1][0]}</div>`}

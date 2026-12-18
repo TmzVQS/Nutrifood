@@ -2,6 +2,7 @@
 /*
  * Prépare les données du site à partir de celles de l'appli (une seule source) :
  *   - js/aliases.gen.js      : la table des correspondances ingrédient → aliment Ciqual (lue dans Aliases.kt)
+ *   - js/weights.gen.js      : unités, poids à la pièce, tailles de portion (lus dans Weights.kt)
  *   - js/dietwords.gen.js    : les mots des allergènes et régimes (lus dans DietWords.kt)
  *   - data/recipes.json.gz   : les recettes (copie de recipes.dat)
  *   - data/recipes-alias.json, data/ciqual.tsv.gz
@@ -25,11 +26,17 @@ const kt = readFileSync(join(app, 'java/app/nutrifood/data/Aliases.kt'), 'utf8')
 const m = /private val SOURCE = """([\s\S]*?)"""/.exec(kt)
 if (!m) throw new Error('SOURCE introuvable dans Aliases.kt')
 const rules = m[1].split('\n').map(l => l.trim()).filter(Boolean).join('\n')
-writeFileSync(join(web, 'js/aliases.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Aliases.kt : ne pas modifier à la main.\nexport const ALIAS_SOURCE = ' + JSON.stringify(rules) + '\n')
+writeFileSync(join(web, 'js/aliases.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Aliases.kt : ne pas modifier à la main.\nexport const ALIAS_SOURCE = ' + JSON.stringify(rules) + '\nexport const ALIAS_CUTS = ' + JSON.stringify(/CUTS = "([^"]*)"/.exec(kt)[1]) + '\n')
 
 const dw = /private val SOURCE = """([\s\S]*?)"""/.exec(readFileSync(join(app, 'java/app/nutrifood/data/DietWords.kt'), 'utf8'))
 if (!dw) throw new Error('SOURCE introuvable dans DietWords.kt')
 writeFileSync(join(web, 'js/dietwords.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/DietWords.kt : ne pas modifier à la main.\nexport const DIET_SOURCE = ' + JSON.stringify(dw[1].trim()) + '\n')
+
+// Unités, poids à la pièce et tailles de portion
+const wt = readFileSync(join(app, 'java/app/nutrifood/data/Weights.kt'), 'utf8')
+const table = n => { const t = new RegExp(`val ${n} = """([\\s\\S]*?)"""`).exec(wt); if (!t) throw new Error(n + ' introuvable dans Weights.kt'); return t[1].trim() }
+const tables = ['UNIT', 'PIECE', 'DISH'].map(n => `export const ${n}_SOURCE = ${JSON.stringify(table({ UNIT: 'UNITS', PIECE: 'PIECES', DISH: 'DISHES' }[n]))}`).join('\n')
+writeFileSync(join(web, 'js/weights.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Weights.kt : ne pas modifier à la main.\n' + tables + '\n')
 
 const core = await import(join(web, 'js/core.js'))
 
@@ -55,7 +62,7 @@ for (const r of recipes) {
   facts[r.id] = [r1(f.kcal), r1(f.p), r1(f.g), r1(f.l), f.reliable ? 1 : 0, f.allergens.join(','), f.veg ? 1 : 0, f.vegan ? 1 : 0]
 }
 console.log(`${recipes.length} recettes calculées en ${Date.now() - t0} ms, ${Object.values(facts).filter(f => f[4]).length} fiables`)
-const version = createHash('sha256').update(readFileSync(join(app, 'assets/recipes.dat'))).update(readFileSync(join(web, 'js/core.js'))).update(rules).update(dw[1]).digest('hex').slice(0, 12)
+const version = createHash('sha256').update(readFileSync(join(app, 'assets/recipes.dat'))).update(readFileSync(join(web, 'js/core.js'))).update(kt).update(wt).update(dw[1]).digest('hex').slice(0, 12)
 writeFileSync(join(web, 'data/facts.json.gz'), gzipSync(JSON.stringify({ v: version, r: facts }), { level: 9 }))
 
 // 4. Cache hors connexion : liste des fichiers du site, et version = empreinte de leur contenu
@@ -69,7 +76,19 @@ const shell = all.digest('hex').slice(0, 12)
 writeFileSync(sw, readFileSync(sw, 'utf8').replace(/const VERSION = '[^']*'/, `const VERSION = '${shell}'`).replace(/const FILES = \[[^\]]*\]/, `const FILES = ${JSON.stringify(['./', ...files.filter(f => f !== 'index.html')])}`))
 console.log(`Cache hors connexion : ${files.length} fichiers, version ${shell}`)
 
-// 5. Comparaison avec l'appli
+// 5. Comparaison avec l'appli : mêmes valeurs, allergènes et régimes que valeurs.dat (calculées par le code Kotlin)
+{
+  const ref = JSON.parse(gunzipSync(readFileSync(join(app, 'assets/valeurs.dat'))).toString('utf8'))
+  const list = s => (s ? s.split(',').sort().join(',') : '')
+  const bad = Object.keys(facts).filter(id => {
+    const a = ref[id]; const b = facts[id]
+    return !a || [0, 1, 2, 3].some(i => Math.abs((a[i] ?? -1) - (b[i] ?? -1)) > 0.11) || !!a[4] !== !!b[4] || list(a[5]) !== list(b[5]) || !!a[6] !== !!b[6] || !!a[7] !== !!b[7]
+  })
+  console.log(`Appli et site : ${Object.keys(facts).length - bad.length} recettes identiques, ${bad.length} différentes`)
+  bad.slice(0, 20).forEach(id => console.log('  ', id, JSON.stringify(ref[id]), JSON.stringify(facts[id])))
+  if (bad.length) process.exitCode = 1
+}
+
 const ref = process.argv[2]
 if (ref) {
   let same = 0; const diffs = []
@@ -89,3 +108,6 @@ if (ref) {
   diffs.slice(0, 30).forEach(d => console.log('  ' + d))
   if (diffs.length) process.exitCode = 1
 }
+
+// Objectifs, bilans, aliments conseillés : mêmes cas que AuditTest.kt
+await import('./verif-site.mjs')

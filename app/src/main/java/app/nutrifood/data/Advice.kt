@@ -18,7 +18,7 @@ class CiqualIndex(val foods: List<CiqualFood>) {
 
     /** Aliments dont un mot vaut [w] (ou le prolonge de 2 lettres au plus : « pomme » → « pommes »), mémorisé par mot. */
     private fun with(w: String): Set<CiqualFood> = memo.getOrPut(w) {
-        keys.filter { it == w || it.startsWith(w) && it.length - w.length <= 2 }.flatMap { byWord.getValue(it) }.toSet()
+        keys.filter { Ciqual.wordMatches(it, w) }.flatMap { byWord.getValue(it) }.toSet()
     }
 
     /** Même résultat que [Ciqual.bestMatch], beaucoup plus vite. */
@@ -29,8 +29,9 @@ class CiqualIndex(val foods: List<CiqualFood>) {
         val q = Text.ingredientWords(ingredient)
         if (q.isEmpty()) return null
         return matches.getOrPut(q.joinToString(" ")) {
-            val alias = Aliases.find(q)?.let { byName[it] }
-            java.util.Optional.ofNullable(alias ?: Ciqual.best(q.flatMap { with(it) }.toSet(), q))
+            val name = Aliases.find(q)
+            val core = Aliases.core(q)
+            java.util.Optional.ofNullable(if (name == Aliases.UNKNOWN) null else byName[name] ?: Ciqual.best(core.flatMap { with(it) }.toSet(), core))
         }.orElse(null)
     }
 }
@@ -85,9 +86,9 @@ object Advice {
     /** Aliments à privilégier selon l'objectif (sans mes allergènes ni ce que mon régime exclut). */
     fun foods(foods: List<CiqualFood>, profile: Profile, limit: Int = 30): List<CiqualFood> {
         val ok = foods.filter { f ->
-            f.group !in skipGroups && !f.group.startsWith("boissons") && (f.per100.kcal ?: 0.0) > 0 &&
-                Dietary.allergensIn(listOf(f.name)).none { it in profile.allergies } && Dietary.fitsDiet(listOf(f.name), emptyList(), profile.diet) &&
-                !Regex("""\bcrue?s?\b|poudre|déshydraté|lyophilisé""", RegexOption.IGNORE_CASE).containsMatchIn(f.name)
+            f.group !in skipGroups && "boissons" !in f.group && (f.per100.kcal ?: 0.0) > 0 && !notAdvice.containsMatchIn(f.name) &&
+                (!readyMade.containsMatchIn(f.name) && f.group != "entrées et plats composés" || substitute.containsMatchIn(f.name) && profile.diet != Diet.ALL) &&
+                foodAllergens(f).none { it in profile.allergies } && foodFits(f, profile.diet)
         }
         val n = { f: CiqualFood -> f.per100 }
         val ranked = when (profile.goal) {
@@ -100,10 +101,41 @@ object Advice {
         return ranked.distinctBy { it.words.firstOrNull() }.take(limit)
     }
 
+    /** Pas des aliments à conseiller tels quels : crus, secs (valeurs avant cuisson), poudres, feuilles de thé, café moulu, farines. */
+    private val notAdvice = Regex("""\bcrue?s?\b|poudre|déshydraté|lyophilisé|\bs[eè]c(he)?s?\b|\bfeuille\b|moulu|farine|graine entière|pâte (brisée|feuilletée|sablée)|biscuit""", RegexOption.IGNORE_CASE)
+    /** Plats tout prêts : leurs allergènes ne se lisent pas dans le nom (sauf les substituts de viande, utiles aux végétariens). */
+    private val readyMade = Regex("préemballé|appertisé", RegexOption.IGNORE_CASE)
+    private val substitute = Regex("""soja|seitan|tempeh|tofu|v[ée]g[ée]tal|convient aux v""", RegexOption.IGNORE_CASE)
+    private val notVegan = Regex("""ne convient pas aux v|fromage|œuf|oeuf""", RegexOption.IGNORE_CASE)
+    private val plantMilk = Regex("""v[ée]g[ée]tal|soja|\briz\b|amande|avoine|coco|noisette|cajou""", RegexOption.IGNORE_CASE)
+    private const val ANIMAL = "viandes, œufs, poissons et assimilés"
+    private const val DAIRY = "produits laitiers et assimilés"
+
+    /** Le nom Ciqual ne dit pas tout (« Julienne ou lingue », « Galantine », « Tomme ») : le groupe complète. */
+    fun foodAllergens(f: CiqualFood): Set<Allergen> {
+        val found = Dietary.allergensIn(listOf(f.name)).toMutableSet()
+        if (f.group == DAIRY && !plantMilk.containsMatchIn(f.name)) found += Allergen.MILK
+        return found
+    }
+
+    fun foodFits(f: CiqualFood, diet: Diet): Boolean {
+        if (diet == Diet.ALL) return true
+        if (!Dietary.fitsDiet(listOf(f.name), emptyList(), diet)) return false
+        val egg = Regex("""^(œuf|oeuf)""", RegexOption.IGNORE_CASE).containsMatchIn(f.name)
+        val plant = substitute.containsMatchIn(f.name) && (diet == Diet.VEGETARIAN || !notVegan.containsMatchIn(f.name))
+        return when (f.group) {
+            ANIMAL -> plant || (diet == Diet.VEGETARIAN && egg)
+            DAIRY -> diet == Diet.VEGETARIAN || plantMilk.containsMatchIn(f.name)
+            "entrées et plats composés" -> plant
+            else -> true
+        }
+    }
+
     /** Ce qui ne fait pas un repas, même riche en protéines : pas dans les idées. */
-    private val notAMeal = setOf("Boisson", "Sauce", "Dessert", "Pain")
+    private val notAMeal = setOf("Boisson", "Sauce", "Dessert", "Pain", "Base")
     private val notAMealWords = setOf("epice", "sauce", "marinade", "biere", "bouillon", "fumet", "fond", "lait", "leche", "vinaigrette", "confiture", "gateau", "biscuit",
-        "cookie", "croissant", "sorbet", "glace", "pain", "sirop", "liqueur", "boisson", "dip", "assaisonnement", "assaisonne", "beurre", "yaourt", "dessert", "mousse", "muffin", "smoothie")
+        "cookie", "croissant", "sorbet", "glace", "pain", "sirop", "liqueur", "boisson", "dip", "assaisonnement", "assaisonne", "beurre", "yaourt", "dessert", "mousse", "muffin", "smoothie",
+        "farce", "fermente", "fermentee", "natto")
 
     /**
      * Idées de recettes pour ce qu'il reste à manger aujourd'hui : dans les calories restantes, riches
@@ -146,5 +178,50 @@ object Advice {
         if (days == 0) return null
         fun avg(sel: (Nutrients) -> Double?) = totals.filter { (it.kcal ?: 0.0) > 0 }.sumOf { sel(it) ?: 0.0 } / days
         return WeekGap(days, avg { it.kcal } / goals.kcal - 1, avg { it.proteins } / goals.proteins - 1, avg { it.carbs } / goals.carbs - 1, avg { it.fat } / goals.fat - 1)
+    }
+
+    private class Suggestion(val name: String, val diet: Diet, vararg val allergens: Allergen)
+    private fun allowed(p: Profile, all: List<Suggestion>) = all.filter { s -> p.diet <= s.diet && s.allergens.none { it in p.allergies } }.map { it.name }
+
+    /** Ce qu'il manque dans la semaine. On ne cite que des aliments permis par le régime et les allergies. */
+    fun weekTip(g: WeekGap, p: Profile): Tip {
+        val proteins = allowed(p, listOf(Suggestion("œufs", Diet.VEGETARIAN, Allergen.EGGS), Suggestion("poisson", Diet.ALL, Allergen.FISH), Suggestion("viande blanche", Diet.ALL),
+            Suggestion("légumineuses", Diet.VEGAN), Suggestion("skyr ou fromage blanc", Diet.VEGETARIAN, Allergen.MILK))) +
+            (if (p.diet != Diet.ALL && Allergen.SOY !in p.allergies) listOf("tofu") else emptyList())
+        val snack = allowed(p, listOf(Suggestion("fruits secs", Diet.VEGAN, Allergen.NUTS, Allergen.SULPHITES), Suggestion("laitage", Diet.VEGETARIAN, Allergen.MILK),
+            Suggestion("pain complet", Diet.VEGAN, Allergen.GLUTEN), Suggestion("banane", Diet.VEGAN)))
+        val worst = maxOf(kotlin.math.abs(g.kcal), kotlin.math.abs(g.proteins), kotlin.math.abs(g.carbs), kotlin.math.abs(g.fat))
+        return when {
+            g.kcal < -0.3 -> Tip(Tip.Level.WARN, "Tu notes beaucoup moins que ton objectif : des repas oubliés dans le journal, ou des portions trop petites ?")
+            g.proteins < -0.15 -> Tip(Tip.Level.WARN, "Il te manque des protéines : ${proteins.joinToString(", ")} à chaque repas.")
+            p.goal == Goal.LOSE && g.kcal > 0.05 -> Tip(Tip.Level.WARN, "Tu dépasses ton objectif calorique en moyenne : regarde les collations et les boissons sucrées.")
+            p.goal == Goal.MUSCLE && g.kcal < -0.1 -> Tip(Tip.Level.WARN, "Tu manges moins que ton objectif : ajoute une collation (${snack.joinToString(", ")}).")
+            g.kcal > 0.15 -> Tip(Tip.Level.WARN, "Tu manges plus que ton objectif en moyenne : regarde les portions, les collations et les boissons sucrées.")
+            g.kcal < -0.15 -> Tip(Tip.Level.WARN, "Tu manges moins que ton objectif en moyenne : ajoute une collation (${snack.joinToString(", ")}).")
+            g.carbs < -0.25 -> Tip(Tip.Level.WARN, "Peu de glucides : féculents complets, fruits et légumineuses donnent de l'énergie.")
+            g.fat > 0.25 -> Tip(Tip.Level.WARN, "Beaucoup de lipides : privilégie les cuissons douces et les huiles végétales en petite quantité.")
+            g.fat < -0.25 -> Tip(Tip.Level.WARN, "Peu de lipides : un filet d'huile d'olive ou de colza, ou un avocat, en apporte de bons.")
+            worst > 0.25 -> Tip(Tip.Level.GOOD, "Tes calories sont proches de ton objectif. Regarde ci-dessus ce qui s'en écarte encore.")
+            else -> Tip(Tip.Level.GOOD, "Ta semaine est bien équilibrée par rapport à tes objectifs.")
+        }
+    }
+
+    fun general(p: Profile): List<String> {
+        val nuts = Allergen.NUTS !in p.allergies
+        val out = when (p.goal) {
+            Goal.LOSE -> listOf("Des légumes à chaque repas (la moitié de l'assiette) : volume et fibres pour peu de calories.",
+                "Des protéines à chaque repas pour garder le muscle et tenir jusqu'au repas suivant.",
+                "Limite les boissons sucrées, l'alcool et les produits ultra-transformés (NOVA 4).",
+                "Vise environ 0,5 kg par semaine : plus vite, on perd aussi du muscle.")
+            Goal.MUSCLE -> listOf("Des protéines réparties sur 3 à 4 repas (20 à 40 g à chaque fois).",
+                "Un repas avec glucides et protéines dans les heures qui suivent l'entraînement.",
+                "Des féculents complets et des bonnes graisses (huile d'olive, ${if (nuts) "noix, " else ""}avocat) pour l'énergie.",
+                "Sans musculation régulière, les protéines en plus ne construisent pas de muscle.")
+            Goal.MAINTAIN -> listOf("Cinq fruits et légumes par jour, des féculents complets, des légumineuses deux fois par semaine.",
+                if (p.diet == Diet.ALL && Allergen.FISH !in p.allergies) "Du poisson deux fois par semaine, dont un gras (sardine, maquereau, saumon)."
+                else "Des oméga-3 tous les jours : huile de colza${if (nuts) ", noix" else ""}, graines de lin ou de chia.",
+                "Fais-toi plaisir de temps en temps : c'est l'équilibre sur la semaine qui compte.")
+        }
+        return if (p.diet == Diet.VEGAN) out + "Sans aucun produit animal, un complément de vitamine B12 est nécessaire : parles-en à ton médecin ou à ton pharmacien." else out
     }
 }
