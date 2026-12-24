@@ -127,6 +127,15 @@ const NUMBERS = { une: 1, un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, 
 const NW = 'quarante cinq|' + Object.keys(NUMBERS).filter(n => n !== 'quarante cinq').join('|')
 const TIME = edge(`(?:(?:en|sous|max|maximum|moins|pas plus|pret|prete|de|d|dans|les) )*(?:(\\d{1,4}) ?(?:h|heures?)(?: ?(\\d{1,2}))?( et demie)?|(\\d{1,4}) ?(?:minutes?|min|mn)|(${NW}) (heures?|minutes?)( et demie)?|(une? demie? heure|demie? heure)|(un quart d heure|quart d heure)|(trois quarts? d heure))(?: (?:minutes?|min|mn|max|maximum|chrono|top|au plus|au maximum|de preparation|de cuisson|en tout))*`)
 
+/**
+ * Mots d'allergie ou d'interdit : dans une telle phrase, un allergène cité est à éviter, quelle que soit la tournure (« œufs interdits »,
+ * « allergique aux noix et aux œufs »), sauf après « avec ». Se tromper dans ce sens cache une recette ; dans l'autre, c'est dangereux.
+ */
+const ALARM = /\b(?:all?ergi\w*|intoll?eran\w*|anaphyla\w*|[co]{1,2}eliaques?|aplv|interdit\w*|interdiction|eviction|exempte?s?|depourvue?s?|denuee?s?|privee?s?|malades?|dangereu\w*|free)\b/
+/** … et si rien n'a pu être exclu, il faut le dire. */
+const ILL = /\b(?:all?ergi\w*|intoll?eran\w*|anaphyla\w*|interdit\w*|free)\b/
+const GLUED = /(?<![a-z])sans(?=(?:gluten|lactose|lait|oeufs?|arachides?|noix)(?![a-z]))/g
+
 /** Minuscules sans accents ; la ponctuation qui sépare devient « , ». */
 const flat = s => ' ' + String(s).replace(/(\d)[.,](\d)/g, '$1 $2').split(/[,;+.!?\n:()]/).map(Text.norm).filter(Boolean).join(' , ') + ' '
 
@@ -150,7 +159,8 @@ export function parsePhrase(text, lex) {
 }
 
 function read(input, lex, typing) {
-  let s = input
+  let s = input.replace(GLUED, 'sans ')
+  const alarm = ALARM.test(s), ill = ILL.test(s)
   const out = []; const fixes = []
   const add = (type, key, label, words) => { const id = type + ':' + key; if (!out.some(c => c.id === id)) out.push({ id, type, key: String(key), label, ...(words ? { words } : {}) }) }
   const ignored = t => { const v = t.replaceAll('_', ' ').trim(); if (v) add('IGNORED', v, '« ' + v + ' »') }
@@ -232,10 +242,14 @@ function read(input, lex, typing) {
         if (!items && !x.pre.length && QUALIFIERS.has(x.w)) { i++; continue }
         neg = !!allergy?.abstract
       }
+      // « allergique aux fraises et aux kiwis » : la liste continue
+      else if (ill && (x.pre.includes('au') || x.pre.includes('aux') || x.pre.includes('a')) && !items?.some(t => t.type === 'KIND')) neg = true
       else if (PARTITIVE(x.pre)) neg = false
       else if (lastType === 'TOOL') neg = kind === 'TOOL'
       else if (conn === ',') neg = kind === 'ALLERGY' || lastType !== 'ALLERGY'
     }
+    // Mot d'allergie quelque part, ou gluten et lactose tout court : jamais une envie
+    if (!neg && !afterWith && (allergy?.abstract || (alarm && (allergy || (phrase && hiddenAllergy(phrase)))))) neg = true
     // « sans lait d'amande », « sans pâte de fruits » : ce qui suit « de » précise ce qu'on refuse
     if (neg) {
       let end = i + Math.max(size, 1)
@@ -293,6 +307,7 @@ function read(input, lex, typing) {
     }
     i += size; fresh = false; conn = null
   }
+  if (ill && !out.some(c => ['ALLERGY', 'EXCLUDE', 'NOGROUP'].includes(c.type) || c.key.startsWith('sans '))) add('UNKNOWN', 'sans allergie', '« allergie »')
   return { criteria: out, fixes }
 }
 

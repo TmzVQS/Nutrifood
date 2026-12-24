@@ -77,6 +77,20 @@
    41,
    "706aaf2204c82624"
   ],
+  "ma fille ne mange pas d'œufs": [
+   "ALLERGY:EGGS=Sans œufs",
+   0,
+   4448,
+   0,
+   "ee5f996f2a868af3"
+  ],
+  "exempt de gluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
+  ],
   "plat chinois sans gluten": [
    "KIND:Plat=Plat | CUISINE:chinoise=Cuisine chinoise | ALLERGY:GLUTEN=Sans gluten",
    0,
@@ -98,12 +112,33 @@
    0,
    "698e5296adb42050"
   ],
+  "j'ai plus d'oeufs, un gâteau": [
+   "ALLERGY:EGGS=Sans œufs | WANT:gateau=Gâteau",
+   0,
+   54,
+   0,
+   "464ea3371d1199ef"
+  ],
   "Dessert Sans Œufs !": [
    "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
    0,
    620,
    0,
    "47f03c9b24ef85e3"
+  ],
+  "dessert 0 gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
+  ],
+  "enceinte, plat sans alcool": [
+   "UNKNOWN:enceinte=« enceinte » | KIND:Plat=Plat | NOGROUP:ALCOOL=Sans alcool",
+   0,
+   1480,
+   0,
+   "11c44a4b0b984127"
   ],
   "SANS GLUTEN SANS LACTOSE": [
    "ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
@@ -153,6 +188,13 @@
    71,
    0,
    "481471c073796618"
+  ],
+  "j'ai une allergie sévère à l'arachide mais pas au lait": [
+   "ALLERGY:PEANUTS=Sans arachides | ALLERGY:MILK=Sans lait",
+   0,
+   3070,
+   0,
+   "754279306a1d1ccd"
   ],
   "quelque chose de chaud, sans four, en 20 minutes, avec des œufs": [
    "TIME:20=20 min au plus | HOT:=Chaud | NOTOOL:OVEN=Sans four | WANT:oeuf=Œuf",
@@ -210,12 +252,26 @@
    0,
    "33f0edec70c79a08"
   ],
+  "dessert sanslait": [
+   "KIND:Dessert=Dessert | ALLERGY:MILK=Sans lait",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
+  ],
   "prêt en un quart d'heure": [
    "TIME:15=15 min au plus",
    0,
    294,
    1726,
    "1a2d567746b7e2cb"
+  ],
+  "je suis tres allergique aux arachides": [
+   "ALLERGY:PEANUTS=Sans arachides",
+   0,
+   6372,
+   0,
+   "32885700ccf05af5"
   ],
   "lait de coco": [
    "WANT:lait coco=Lait de coco",
@@ -237,6 +293,13 @@
    1627,
    0,
    "997f05a73ba327cc"
+  ],
+  "éviter le poisson, plat du soir": [
+   "ALLERGY:FISH=Sans poisson | KIND:Plat=Plat",
+   0,
+   1419,
+   0,
+   "37b8e302c097a910"
   ],
   "végétarien et sans gluten": [
    "VEGETARIAN:=Végétarien | ALLERGY:GLUTEN=Sans gluten",
@@ -287,6 +350,20 @@
    395,
    "65ee9bfcdc2d0f83"
   ],
+  "allergie : lait, œufs": [
+   "ALLERGY:MILK=Sans lait | ALLERGY:EGGS=Sans œufs",
+   0,
+   2594,
+   0,
+   "6ff4fc39205df508"
+  ],
+  "je suis intolérante au gluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
+  ],
   "pizza sans fromage": [
    "WANT:pizza=Pizza | NOGROUP:FROMAGE=Sans fromage",
    0,
@@ -300,6 +377,13 @@
    473,
    0,
    "c619acc56a980a88"
+  ],
+  "je n'ai pas droit au gluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
   ],
   "riz au lait": [
    "WANT:riz=Riz | WANT:lait=Lait",
@@ -420,6 +504,13 @@
    0,
    "5bbca80be39d0662"
   ],
+  "gâteau non laitier": [
+   "WANT:gateau=Gâteau | ALLERGY:MILK=Sans lait",
+   0,
+   60,
+   0,
+   "cf54b0fb20a2f501"
+  ],
   "quelque chose sans cuisson": [
    "NOCOOK:=Sans cuisson",
    0,
@@ -455,6 +546,13 @@
    0,
    "22a997ef79f8f0ac"
   ],
+  "riz pour malade": [
+   "WANT:riz=Riz | UNKNOWN:malade=« malade »",
+   0,
+   582,
+   0,
+   "b183b8db4c10fd94"
+  ],
   "dessert sans oeufs et du chocolat": [
    "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs | WANT:chocolat=Chocolat",
    0,
@@ -476,12 +574,26 @@
    2106,
    "b90efa64ef075530"
   ],
+  "mon fils est allergique aux noix et aux œufs, idée de goûter": [
+   "ALLERGY:NUTS=Sans fruits à coque | ALLERGY:EGGS=Sans œufs | KIND:Dessert=Dessert",
+   0,
+   475,
+   0,
+   "4062a198ab93dd42"
+  ],
   "beurre salé": [
    "WANT:beurre sale=Beurre salé",
    1,
    0,
    0,
    "822774673528fd11"
+  ],
+  "j'ai arrêté le lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
   ],
   "vegetarein avec des lentiles": [
    "VEGETARIAN:=Végétarien | WANT:lentille=Lentille",
@@ -546,6 +658,20 @@
    0,
    "e4a0d0e29aec2c4e"
   ],
+  "recette où il n'y a pas de lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "sans le moindre œuf": [
+   "ALLERGY:EGGS=Sans œufs",
+   0,
+   4448,
+   0,
+   "ee5f996f2a868af3"
+  ],
   "gâteau sans gluten et sans lactose": [
    "WANT:gateau=Gâteau | ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
    0,
@@ -559,6 +685,13 @@
    0,
    0,
    "d3d65425326b8012"
+  ],
+  "APLV dessert": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
   ],
   "dessert pas lourd": [
    "LIGHT:=Léger | KIND:Dessert=Dessert",
@@ -581,12 +714,26 @@
    0,
    "e4a0d0e29aec2c4e"
   ],
+  "coeliaque, tarte": [
+   "ALLERGY:GLUTEN=Sans gluten | WANT:tarte=Tarte",
+   0,
+   9,
+   0,
+   "6577a213e62deb6f"
+  ],
   "sans robot": [
    "NOTOOL:MIXER=Sans mixeur",
    0,
    5679,
    0,
    "c3e9d9a48a5ca3bd"
+  ],
+  "œufs interdits": [
+   "ALLERGY:EGGS=Sans œufs | UNKNOWN:interdits=« interdits »",
+   0,
+   4448,
+   0,
+   "ee5f996f2a868af3"
   ],
   "je ne mange pas de porc, plat avec des pâtes": [
    "NOGROUP:PORC=Sans porc | KIND:Plat=Plat | WANT:PATES=Pâtes",
@@ -629,6 +776,13 @@
    4401,
    477,
    "9eb7a04c732de60b"
+  ],
+  "nut free": [
+   "UNKNOWN:nut=« nut » | UNKNOWN:sans allergie=« allergie »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
   ],
   "un repas halal": [
    "IGNORED:halal=« halal » | KIND:Plat=Plat",
@@ -714,6 +868,20 @@
    1726,
    "5ad9eff3841c4644"
   ],
+  "alergique aux oeufs": [
+   "ALLERGY:EGGS=Sans œufs",
+   0,
+   4448,
+   0,
+   "ee5f996f2a868af3"
+  ],
+  "aucune trace d'arachide": [
+   "ALLERGY:PEANUTS=Sans arachides",
+   0,
+   6372,
+   0,
+   "32885700ccf05af5"
+  ],
   "une soupe froide pour ce soir": [
    "COLD:=Froid | KIND:Soupe=Soupe",
    0,
@@ -727,6 +895,41 @@
    410,
    0,
    "62c088422f8b05b3"
+  ],
+  "plat avec gluten": [
+   "KIND:Plat=Plat | UNKNOWN:gluten=« gluten »",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "gâteau sans aucun fruit à coque": [
+   "WANT:gateau=Gâteau | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   222,
+   0,
+   "1cf719eda1685801"
+  ],
+  "recette pour allergique au lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "un plat, surtout pas de cacahuète": [
+   "KIND:Plat=Plat | UNKNOWN:surtout=« surtout » | ALLERGY:PEANUTS=Sans arachides",
+   0,
+   1771,
+   0,
+   "41b9bbea9ec8f80e"
+  ],
+  "dessert laitier": [
+   "KIND:Dessert=Dessert | WANT:laitier=Laitier",
+   0,
+   1,
+   0,
+   "d4037ca7c5d8c89e"
   ],
   "dessert espagnol": [
    "KIND:Dessert=Dessert | CUISINE:espagnole=Cuisine espagnole",
@@ -762,6 +965,13 @@
    14,
    0,
    "8112ad0bef5c4607"
+  ],
+  "je ne supporte pas le lait, un dessert": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
   ],
   "plat sans": [
    "KIND:Plat=Plat",
@@ -882,6 +1092,13 @@
    0,
    "997f05a73ba327cc"
   ],
+  "mon fils est allergique aux moules, un plat": [
+   "ALLERGY:MOLLUSCS=Sans mollusques | KIND:Plat=Plat",
+   0,
+   1756,
+   0,
+   "e40030a87dada7bc"
+  ],
   "sans noix de cajou": [
    "ALLERGY:NUTS=Sans fruits à coque",
    0,
@@ -909,6 +1126,13 @@
    171,
    0,
    "ea03a2adf36fd3b2"
+  ],
+  "interdit : noisettes": [
+   "UNKNOWN:interdit=« interdit » | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
   ],
   "dessert sans gluten ni lactose": [
    "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
@@ -952,6 +1176,13 @@
    0,
    "6e5e5c6bea20ebd6"
   ],
+  "gâteau mais pas d'œufs": [
+   "WANT:gateau=Gâteau | ALLERGY:EGGS=Sans œufs",
+   0,
+   54,
+   0,
+   "464ea3371d1199ef"
+  ],
   "un gateau au chocolat sans oeuf ni lait": [
    "WANT:gateau=Gâteau | WANT:chocolat=Chocolat | ALLERGY:EGGS=Sans œufs | ALLERGY:MILK=Sans lait",
    0,
@@ -959,12 +1190,26 @@
    0,
    "7e35a79a5e44bf04"
   ],
+  "il me reste des œufs mais pas de lait": [
+   "WANT:oeuf=Œuf | ALLERGY:MILK=Sans lait",
+   0,
+   531,
+   0,
+   "7a16224d5a2de08d"
+  ],
   "courge butternut": [
    "WANT:courge=Courge | WANT:butternut=Butternut",
    1,
    0,
    0,
    "44d6d05095a89f49"
+  ],
+  "le lait me rend malade": [
+   "ALLERGY:MILK=Sans lait | UNKNOWN:malade=« malade »",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
   ],
   "dessert avec ou sans gluten": [
    "IGNORED:avec ou sans gluten=« avec ou sans gluten » | KIND:Dessert=Dessert",
@@ -987,12 +1232,26 @@
    0,
    "cb756a7e81eb41c0"
   ],
+  "plus de lait, crêpes": [
+   "ALLERGY:MILK=Sans lait | WANT:crepe=Crêpe",
+   0,
+   6,
+   0,
+   "0df985952c8b5f03"
+  ],
   "cuisine japonaise": [
    "CUISINE:japonaise=Cuisine japonaise",
    0,
    38,
    0,
    "581202ac99eb0dd3"
+  ],
+  "excepté le soja": [
+   "ALLERGY:SOY=Sans soja",
+   0,
+   6128,
+   0,
+   "ff5b3b31996e75de"
   ],
   "sans farine de blé": [
    "ALLERGY:GLUTEN=Sans gluten",
@@ -1029,6 +1288,27 @@
    0,
    "8e15c3bf0d7045f5"
   ],
+  "dessert sans-gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
+  ],
+  "allergique aux fraises et aux kiwis": [
+   "EXCLUDE:fraise=Sans fraise | EXCLUDE:kiwi=Sans kiwi",
+   0,
+   6495,
+   0,
+   "f3876054c6dd0497"
+  ],
+  "dépourvu de gluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
+  ],
   "sans arachydes": [
    "ALLERGY:PEANUTS=Sans arachides",
    0,
@@ -1043,12 +1323,26 @@
    0,
    "418523093a5d61a0"
   ],
+  "dessert pour allergiques": [
+   "KIND:Dessert=Dessert | UNKNOWN:sans allergie=« allergie »",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
   "en 45 mn": [
    "TIME:45=45 min au plus",
    0,
    1786,
    1726,
    "faefada69bd06a04"
+  ],
+  "allergique aux noix, un gâteau avec des œufs": [
+   "ALLERGY:NUTS=Sans fruits à coque | WANT:gateau=Gâteau | WANT:oeuf=Œuf",
+   0,
+   178,
+   0,
+   "46c61176008a37d2"
   ],
   "pommes de terre et lardons": [
    "WANT:pomme terre=Pomme de terre | WANT:lardon=Lardon",
@@ -1070,6 +1364,13 @@
    300,
    0,
    "ee5b172723dd0a62"
+  ],
+  "sansgluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
   ],
   "plat en une demi-heure": [
    "TIME:30=30 min au plus | KIND:Plat=Plat",
@@ -1099,12 +1400,26 @@
    0,
    "1241504aeb2702aa"
   ],
+  "allergique lait oeuf arachide": [
+   "ALLERGY:MILK=Sans lait | ALLERGY:EGGS=Sans œufs | ALLERGY:PEANUTS=Sans arachides",
+   0,
+   2479,
+   0,
+   "943d478c1af0b2ac"
+  ],
   "sans pâte de fruits": [
    "EXCLUDE:pate fruit=Sans pate de fruits",
    0,
    6570,
    0,
    "787b18c52c6ea709"
+  ],
+  "hors crustacés, plat de fête": [
+   "ALLERGY:CRUSTACEANS=Sans crustacés | KIND:Plat=Plat | WANT:fete=Fêtes",
+   0,
+   2,
+   0,
+   "53f63aed69716305"
   ],
   "glace à la vanille sans œuf": [
    "WANT:glace=Glace | WANT:vanille=Vanille | ALLERGY:EGGS=Sans œufs",
@@ -1133,6 +1448,13 @@
    38,
    0,
    "6de2ebfa8459d3c7"
+  ],
+  "allergique au lait, tarte aux pommes": [
+   "ALLERGY:MILK=Sans lait | WANT:tarte=Tarte | WANT:pomme=Pomme",
+   0,
+   3,
+   0,
+   "2b412d9b2a068e83"
   ],
   "curry sans lait de coco": [
    "WANT:curry=Curry | EXCLUDE:lait coco=Sans lait de coco",
@@ -1197,6 +1519,13 @@
    0,
    "8644993921a57dd8"
   ],
+  "privé de lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
   "sans céleri": [
    "ALLERGY:CELERY=Sans céleri",
    0,
@@ -1225,6 +1554,34 @@
    0,
    "daeed63826c9e3c1"
   ],
+  "j'aime pas le poisson": [
+   "ALLERGY:FISH=Sans poisson",
+   0,
+   5738,
+   0,
+   "0d32dd279d79704e"
+  ],
+  "ni lait ni œufs": [
+   "ALLERGY:MILK=Sans lait | ALLERGY:EGGS=Sans œufs",
+   0,
+   2594,
+   0,
+   "6ff4fc39205df508"
+  ],
+  "je digère mal le lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "pas trop de lait": [
+   "IGNORED:pas trop de lait=« pas trop de lait »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
   "recette sans arachide ni fruits à coque": [
    "ALLERGY:PEANUTS=Sans arachides | ALLERGY:NUTS=Sans fruits à coque",
    0,
@@ -1252,6 +1609,13 @@
    390,
    670,
    "3cdaa739f6672389"
+  ],
+  "dessert zéro lactose": [
+   "KIND:Dessert=Dessert | ALLERGY:MILK=Sans lait",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
   ],
   "pizza maison": [
    "WANT:pizza=Pizza",
@@ -1288,6 +1652,13 @@
    0,
    "f9b1a52acafe6611"
   ],
+  "allergie fruits de mer": [
+   "ALLERGY:CRUSTACEANS=Sans crustacés | ALLERGY:MOLLUSCS=Sans mollusques",
+   0,
+   6204,
+   0,
+   "8e15c3bf0d7045f5"
+  ],
   "avec des œufs et des pommes de terre": [
    "WANT:oeuf=Œuf | WANT:pomme terre=Pomme de terre",
    0,
@@ -1309,6 +1680,20 @@
    0,
    "61ed71b9d3558ef9"
   ],
+  "dessert ss gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
+  ],
+  "remplacer les œufs dans un gâteau": [
+   "ALLERGY:EGGS=Sans œufs | WANT:gateau=Gâteau",
+   0,
+   54,
+   0,
+   "464ea3371d1199ef"
+  ],
   "souper léger et rapide sans viande": [
    "TIME:30=Rapide (30 min au plus) | LIGHT:=Léger | VEGETARIAN:=Végétarien | KIND:Plat=Plat",
    0,
@@ -1316,12 +1701,26 @@
    109,
    "172b13b98269da8d"
   ],
+  "pour cœliaque": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
+  ],
   "chaud": [
    "HOT:=Chaud",
    34,
    0,
    0,
    "3c48d7034bdf3f0e"
+  ],
+  "dessert s/ gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
   ],
   "crêpes sans lait": [
    "WANT:crepe=Crêpe | ALLERGY:MILK=Sans lait",
@@ -1470,12 +1869,33 @@
    2361,
    "c35c9898f8ff5903"
   ],
+  "lactose free dessert": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
+  ],
   "pommes au four": [
    "WANT:pomme=Pomme | TOOL:OVEN=Four",
    12,
    0,
    0,
    "b28e92e2ea50c02a"
+  ],
+  "gâteau sans noisette, ni amande, ni noix, ni pistache": [
+   "WANT:gateau=Gâteau | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   222,
+   0,
+   "1cf719eda1685801"
+  ],
+  "dessert (sans œufs)": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   620,
+   0,
+   "47f03c9b24ef85e3"
   ],
   "pas végétarien": [
    "IGNORED:pas vegetarien=« pas vegetarien »",
@@ -1498,6 +1918,13 @@
    2106,
    "7f9a99a6d02897a4"
   ],
+  "intolérance au lactose dessert chocolat": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert | WANT:chocolat=Chocolat",
+   0,
+   41,
+   0,
+   "828dece081903c7d"
+  ],
   "entree facile et rapide": [
    "SIMPLE:=Simple (8 ingrédients au plus) | TIME:30=Rapide (30 min au plus) | KIND:Entrée=Entrée",
    0,
@@ -1518,6 +1945,13 @@
    6372,
    0,
    "ae32dd55a9357542"
+  ],
+  "mon mari supporte mal le lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
   ],
   "soupe": [
    "KIND:Soupe=Soupe",
@@ -1540,6 +1974,13 @@
    0,
    "4399ba6c7dbeb965"
   ],
+  "gluten free cake": [
+   "ALLERGY:GLUTEN=Sans gluten | WANT:cake=Cake",
+   0,
+   3,
+   0,
+   "a642dd7bae31ec74"
+  ],
   "plat de la mer sans moules": [
    "KIND:Plat=Plat | WANT:mer=Mer | ALLERGY:MOLLUSCS=Sans mollusques",
    0,
@@ -1560,6 +2001,13 @@
    0,
    0,
    "e3b0c44298fc1c14"
+  ],
+  "sans lait, oeufs, gluten, noix": [
+   "ALLERGY:MILK=Sans lait | ALLERGY:EGGS=Sans œufs | ALLERGY:GLUTEN=Sans gluten | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   1535,
+   0,
+   "97904c8acfbfaf52"
   ],
   "dessert en 10 minutes": [
    "TIME:10=10 min au plus | KIND:Dessert=Dessert",
@@ -1602,6 +2050,13 @@
    1843,
    0,
    "e4a0d0e29aec2c4e"
+  ],
+  "intolérant au lactose et au gluten, dessert": [
+   "ALLERGY:MILK=Sans lait | ALLERGY:GLUTEN=Sans gluten | KIND:Dessert=Dessert",
+   0,
+   166,
+   0,
+   "17949e1f712a2deb"
   ],
   "dessert avec": [
    "KIND:Dessert=Dessert",
@@ -1715,6 +2170,20 @@
    0,
    "fef5439b350139f1"
   ],
+  "sans aucune trace de fruits à coque": [
+   "ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
+  "les noix me rendent malade": [
+   "ALLERGY:NUTS=Sans fruits à coque | UNKNOWN:malade=« malade »",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
   "riz au lait sans lactose": [
    "WANT:riz=Riz | WANT:lait=Lait | ALLERGY:MILK=Sans lait",
    0,
@@ -1757,6 +2226,13 @@
    0,
    "a7287923b6cbafce"
   ],
+  "enlève le lait, dessert": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert",
+   0,
+   392,
+   0,
+   "fcb48ce9c54b321e"
+  ],
   "dîner léger": [
    "LIGHT:=Léger | KIND:Plat=Plat",
    0,
@@ -1770,6 +2246,13 @@
    0,
    0,
    "214be69298ba4b33"
+  ],
+  "allergique au poisson et aux crustacés et au soja": [
+   "ALLERGY:FISH=Sans poisson | ALLERGY:CRUSTACEANS=Sans crustacés | ALLERGY:SOY=Sans soja",
+   0,
+   5294,
+   0,
+   "167554fe455263b4"
   ],
   "sans oignons, ail ou échalote": [
    "EXCLUDE:oignon=Sans oignon | EXCLUDE:ail=Sans ail | EXCLUDE:echalote=Sans échalote",

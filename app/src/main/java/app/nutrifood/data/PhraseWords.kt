@@ -14,13 +14,14 @@ object PhraseWords {
      */
     const val SOURCE = """
 PROTEGE | noix de saint jacques, coquilles saint jacques, coquille saint jacques, saint jacques, chocolat chaud, chocolats chauds, vin chaud, chevre chaud, chevres chauds, hot dog, cafe glace, the glace, marrons glaces, marron glace, creme glacee, sucre glace, creme fraiche, creme legere, fromage frais, fromages frais, pates fraiches, pate fraiche, basilic frais, poisson frais, saumon frais, oignon frais, ail frais, thon frais, gingembre frais, coriandre fraiche, menthe fraiche, fruits frais, epinards frais, petits fours, petit four, pain d epice, pain d epices, pain perdu, pain de mie, pain de viande, cocotte minute, steak minute, sauce soja, sauce tomate, sauce piquante, fruits de mer, fruit de mer, yaourt grec, yaourt a la grecque, creme anglaise, creme chantilly, creme patissiere, chou chinois, beurre sale, caramel beurre sale, quatre quarts, petits pois, petit pois, petit dejeuner, petits suisses, petit suisse, riz cantonais, soupe au lait, the vert, sale sucre, sucre sale, chaud froid, viande rouge, viandes rouges, viande blanche, viandes blanches, viande de porc, viande de boeuf, viande hachee, viande de veau, viande de cheval, beurre d arachide, matiere grasse, matieres grasses
-NEGATION | (?:je |j |on |nous |il |elle )?(?:suis |est |sommes )?(?:n )?(?:ai |a |avons )?(?:une? )?(?:allergiques?|intolerante?s?|intolerances?|allergies?) (?:a la|a l|aux?|a)
+NEGATION | sans (?:aucune? |la moindre |une )?(?:traces?|gouttes?|pointe|miette) (?:de|d|du|des)|pas (?:le )?droit (?:au|aux|a la|a l|a)|horreur (?:de la|de l|du|des|de|d)|(?:retire[rz]?|enleve[rz]?|supprime[rz]?|remplace[rz]?|bannir|proscrire|arrete[rz]?)(?: le| la| les| l)?|(?:digere|digerons|tolere|tolerons)(?:nt)? (?:tres )?mal(?: (?:le|la|les|l))?
+NEGATION | (?:je |j |on |nous |il |elle )?(?:suis |est |sommes )?(?:n )?(?:ai |a |avons )?(?:une? )?(?:tres |fortement |severement |gravement )?(?:all?ergiques?|intoll?erante?s?|intoll?erances?|all?ergies?)(?: (?:severes?|graves?|fortes?|legeres?|alimentaires?|connues?|severement|gravement|fortement|aussi|surtout|notamment|est|sont|c))*(?: (?:a la|a l|aux?|a))?
 NEGATION | (?:je |j |on |nous )?(?:n )?(?:aime|aimons|mange|mangeons|supporte|supportons|digere|digerons|veux|veut|ai|a)s? pas(?: de| d| le| la| les| l| du| des)*|(?:je |on )?(?:deteste|hais)
-NEGATION | sans (?:aucune?|pas de|du tout de)|(?:pas|jamais|plus) (?:de|d|du|des)|hors|hormis|sauf|excepte|exclure|evite[rz]?|aucune?|zero
+NEGATION | sans (?:aucune?|pas de|du tout de)|(?:pas|jamais|plus) (?:de|d|du|des)|hors|hormis|sauf|excepte|exclure|evite[rz]?|aucune?|zero|sans (?:le |la )?(?:moindre|une? seule?)|(?:prive|depourvu|exempt|denue|interdit)e?s? (?:de|d|du|des)|(?:interdiction|eviction) (?:de|d|du|des)|(?:s|ss|0)(?= (?:gluten|lactose|lait|oeufs?|arachides?|noix|sucre|viande))|non(?= laitiere?s?)|supporten?t? (?:tres )?mal(?: (?:le|la|les|l))?
 AVEC | sans (?:oublier|hesiter|faute)|pourquoi pas
 REGLE IGNORE | avec ou sans (?:de |d )?[a-z_]+
 REGLE IGNORE | (?:sans|pas|ni) (?:trop |tres )(?:epice|piment|relev|piquant)[a-z]*
-REGLE IGNORE | pour (?:un |une |les |des |mon |ma |femmes? )?(?:bebes?|enceintes?|diabetiques?|allergiques?|sportifs?|coeliaques?)|d (?:hiver|ete|automne|anniversaire)|de printemps|reconfortante?s?|rassasiante?s?|equilibree?s?|saine?s?
+REGLE IGNORE | pour (?:un |une |les |des |mon |ma |femmes? )?(?:bebes?|enceintes?|diabetiques?|sportifs?)|d (?:hiver|ete|automne|anniversaire)|de printemps|reconfortante?s?|rassasiante?s?|equilibree?s?|saine?s?
 REGLE IGNORE | (?:sans|pas) (?:trop|exces) (?:de |d )(?!temps)[a-z_]+|(?:pas|sans|ni) trop sucree?s?|peu sucree?s?|peu de (?!temps|calories|gras|matiere)[a-z_]+
 REGLE IGNORE | (?:plus|au moins|minimum) (?:de |d )?(?:\d+ ?(?:h|heures?|min|mn|minutes?)|une heure)(?: \d+)?
 REGLE IGNORE | (?:pour )?(?:\d+|une|deux|trois|quatre|cinq|six|huit|dix|douze) (?:personnes?|parts?|convives|portions?)
@@ -40,8 +41,8 @@ REGLE COLD | (?:pas|non) (?:trop )?chaud(?:e|s|es)?|(?<!pas )(?<!pas trop )(?<!n
 REGLE HOT | (?:pas|non) (?:trop )?(?:froid|froide|froids|froides)|(?:bien |plutot |tres |servie?s? |tout )*(?:chaude?s?|rechauffante?s?)|qui (?:me |nous )?rechauffe
 REGLE SWEET | (?:un truc|quelque chose|envie|plat|chose|repas|recette) (?:de |d )?sucree?s?|sucrees?
 REGLE SALTY | (?:un truc|quelque chose|envie|plat|chose|repas|recette) (?:de |d )?salee?s?|salees?|pas (?:de )?sucree?s?
-ALLERGENE GLUTEN | gluten*, ble, froment, farine ble, coeliaque*, cereale gluten*
-ALLERGENE MILK | lait, lactose*, laitage, produit laitier, lait vache, lait chevre, lait brebis, proteine lait, caseine*, lactoserum
+ALLERGENE GLUTEN | gluten*, ble, froment, farine ble, coeliaque*, celiaque*, cereale gluten*
+ALLERGENE MILK | lait, lactose*, laitage, produit laitier, laitier, aplv*, lait vache, lait chevre, lait brebis, proteine lait, caseine*, lactoserum
 ALLERGENE EGGS | oeuf, jaune oeuf, blanc oeuf, oeuf cru, oeuf entier, euf, eufs
 ALLERGENE NUTS | fruit coque, noix, noisette, amande, pistache, cajou, noix cajou, noix pecan, pecan, macadamia, noix macadamia, fruit sec coque
 ALLERGENE NUTS+PEANUTS | fruit sec
@@ -113,7 +114,7 @@ CUISINE portugaise | portugais, portugal
 CUISINE algérienne | algerien, algerie
 CUISINE provençale | provencal
 CUISINE asiatique | asie
-VIDE | bonjour, salut, merci, vous, specialite, specialites, maison, cuisson, traditionnel, traditionnelle, je, j, ai, on, nous, veux, veut, voudrais, voudrait, aimerais, aimerait, cherche, cherchons, trouve, trouver, donne, propose, besoin, faim, envie, un, une, le, la, les, l, d, de, du, des, truc, trucs, machin, quelque, quelques, chose, choses, recette, recettes, idee, idees, manger, cuisiner, cuisine, faire, preparer, fait, ce, cette, cet, ces, soir, midi, matin, demain, aujourd, hui, weekend, week, end, qui, que, quoi, est, sont, soit, il, elle, y, se, avec, et, ou, mais, a, au, aux, en, dans, moi, me, mon, ma, mes, nos, stp, svp, plait, te, s, si, possible, bon, bonne, bons, bonnes, delicieux, delicieuse, tres, assez, plutot, bien, tout, toute, tous, facon, style, type, genre, base, comme, pour, contenant, contient, utilisant, utiliser, reste, restes, minutes, minute, max, maximum, peut, puis, aussi, vraiment, original, originale, sympa, enfants, enfant, invites, famille, prete, pret, prets, moins, n, ne, pas, c, qu, non, oui, peu, plus, super, sur
+VIDE | free, mari, fils, fille, femme, enfant, enfants, rend, rendent, bonjour, salut, merci, vous, specialite, specialites, maison, cuisson, traditionnel, traditionnelle, je, j, ai, on, nous, veux, veut, voudrais, voudrait, aimerais, aimerait, cherche, cherchons, trouve, trouver, donne, propose, besoin, faim, envie, un, une, le, la, les, l, d, de, du, des, truc, trucs, machin, quelque, quelques, chose, choses, recette, recettes, idee, idees, manger, cuisiner, cuisine, faire, preparer, fait, ce, cette, cet, ces, soir, midi, matin, demain, aujourd, hui, weekend, week, end, qui, que, quoi, est, sont, soit, il, elle, y, se, avec, et, ou, mais, a, au, aux, en, dans, moi, me, mon, ma, mes, nos, stp, svp, plait, te, s, si, possible, bon, bonne, bons, bonnes, delicieux, delicieuse, tres, assez, plutot, bien, tout, toute, tous, facon, style, type, genre, base, comme, pour, contenant, contient, utilisant, utiliser, reste, restes, minutes, minute, max, maximum, peut, puis, aussi, vraiment, original, originale, sympa, enfants, enfant, invites, famille, prete, pret, prets, moins, n, ne, pas, c, qu, non, oui, peu, plus, super, sur
 """
 
     /**

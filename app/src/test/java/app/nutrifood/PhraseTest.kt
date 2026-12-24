@@ -216,3 +216,23 @@ class MealPhraseTest {
         val ms = (System.nanoTime() - t) / 20_000_000; println("Repas en une phrase : $ms ms"); assertTrue("$ms", ms < 200)
     }
 }
+
+/** Dans une phrase d'allergie ou de refus, l'allergène cité est toujours exclu, jamais demandé. */
+class PhraseAllergyTest {
+    private val words = listOf(listOf("le lait", "de lait", "au lait", "lait", "MILK"), listOf("les œufs", "d'œufs", "aux œufs", "œufs", "EGGS"), listOf("les noix", "de noix", "aux noix", "noix", "NUTS"),
+        listOf("les fruits à coque", "de fruits à coque", "aux fruits à coque", "fruits à coque", "NUTS"), listOf("les arachides", "d'arachides", "aux arachides", "arachides", "PEANUTS"),
+        listOf("le gluten", "de gluten", "au gluten", "gluten", "GLUTEN"), listOf("le poisson", "de poisson", "au poisson", "poisson", "FISH"), listOf("les crevettes", "de crevettes", "aux crevettes", "crevettes", "CRUSTACEANS"),
+        listOf("les moules", "de moules", "aux moules", "moules", "MOLLUSCS"), listOf("le soja", "de soja", "au soja", "soja", "SOY"), listOf("le sésame", "de sésame", "au sésame", "sésame", "SESAME"),
+        listOf("la moutarde", "de moutarde", "à la moutarde", "moutarde", "MUSTARD"), listOf("le céleri", "de céleri", "au céleri", "céleri", "CELERY"))
+    private val ways = listOf("sans %4\$s", "je suis allergique %3\$s", "allergie %4\$s", "%4\$s : allergique", "mon fils a une allergie sévère %3\$s", "%1\$s interdit", "%1\$s me rend malade", "exempt %2\$s", "privé %2\$s",
+        "je digère mal %1\$s", "je ne supporte pas %1\$s", "je n'ai pas droit %3\$s", "sans traces %2\$s", "on évite %1\$s", "surtout pas %2\$s", "zéro %4\$s", "%4\$s free", "enlève %1\$s", "je ne peux pas manger %2\$s", "j'ai arrêté %1\$s")
+    private fun refused(q: String, vararg keys: String) { val ids = PhraseData.ids(q); for (k in keys) assertTrue("« $q » : $ids", "ALLERGY:$k" in ids) }
+
+    @Test fun everyWording() {
+        for (w in words) for (t in ways) { val q = t.format(*w.toTypedArray()); for (s in listOf(q, "un dessert, $q", "$q, un plat rapide", "plat chaud $q")) refused(s, w[4]) }
+    }
+    @Test fun twoAllergens() {
+        for (a in words) for (b in words) if (a[4] != b[4]) for (q in listOf("allergique ${a[2]} et ${b[2]}", "allergique ${a[2]}, ${b[2]}, un dessert", "allergies : ${a[3]}, ${b[3]}", "ni ${a[3]} ni ${b[3]}", "pas ${a[1]} ni ${b[1]}")) refused(q, a[4], b[4])
+    }
+    @Test fun saidWhenNothingExcluded() = assertTrue(PhraseData.ids("dessert pour allergiques").any { it.startsWith("UNKNOWN:sans ") })
+}

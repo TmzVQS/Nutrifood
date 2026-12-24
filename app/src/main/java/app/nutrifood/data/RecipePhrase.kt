@@ -226,6 +226,15 @@ object RecipePhrase {
     private val decimal = Regex("""(\d)[.,](\d)""")
     private val punctuation = Regex("""[,;+.!?\n:()]""")
 
+    /**
+     * Mots d'allergie ou d'interdit : dans une telle phrase, un allergène cité est à éviter, quelle que soit la tournure (« œufs interdits »,
+     * « allergique aux noix et aux œufs »), sauf après « avec ». Se tromper dans ce sens cache une recette ; dans l'autre, c'est dangereux.
+     */
+    private val alarmWords = Regex("""\b(?:all?ergi\w*|intoll?eran\w*|anaphyla\w*|[co]{1,2}eliaques?|aplv|interdit\w*|interdiction|eviction|exempte?s?|depourvue?s?|denuee?s?|privee?s?|malades?|dangereu\w*|free)\b""")
+    /** … et si rien n'a pu être exclu, il faut le dire. */
+    private val illWords = Regex("""\b(?:all?ergi\w*|intoll?eran\w*|anaphyla\w*|interdit\w*|free)\b""")
+    private val glued = Regex("""(?<![a-z])sans(?=(?:gluten|lactose|lait|oeufs?|arachides?|noix)(?![a-z]))""")
+
     /** Minuscules sans accents ; la ponctuation qui sépare devient « , ». */
     private fun flat(s: String) = " " + decimal.replace(s, "$1 $2").split(punctuation).map { Text.norm(it) }.filter { it.isNotEmpty() }.joinToString(" , ") + " "
 
@@ -247,7 +256,8 @@ object RecipePhrase {
     private fun String.cap() = replaceFirstChar { it.titlecase(Locale.FRENCH) }
 
     private fun read(input: String, lex: Lexicon, typing: Boolean): Pair<List<Criterion>, List<Pair<String, String>>> {
-        var s = input
+        var s = glued.replace(input, "sans ")
+        val alarm = alarmWords.containsMatchIn(s); val ill = illWords.containsMatchIn(s)
         val out = ArrayList<Criterion>(); val fixes = ArrayList<Pair<String, String>>()
         fun add(type: String, key: String, label: String, parts: List<Criterion.Part> = emptyList()) { val c = Criterion(type, key, label, parts); if (out.none { it.id == c.id }) out += c }
         fun ignored(t: String) { val v = t.replace('_', ' ').trim(); if (v.isNotEmpty()) add("IGNORED", v, "« $v »") }
@@ -333,10 +343,14 @@ object RecipePhrase {
                     if (allergy == null && its == null && x.pre.isEmpty() && x.w in qualifiers) { i++; continue }
                     neg = allergy?.abstract == true
                 }
+                // « allergique aux fraises et aux kiwis » : la liste continue
+                else if (ill && ("au" in x.pre || "aux" in x.pre || "a" in x.pre) && its?.any { it.type == "KIND" } != true) neg = true
                 else if (partitive(x.pre)) neg = false
                 else if (lastType == "TOOL") neg = kind == "TOOL"
                 else if (conn == ",") neg = kind == "ALLERGY" || lastType != "ALLERGY"
             }
+            // Mot d'allergie quelque part, ou gluten et lactose tout court : jamais une envie
+            if (!neg && !afterWith && (allergy?.abstract == true || (alarm && (allergy != null || hiddenAllergy(phrase) != null)))) neg = true
             // « sans lait d'amande », « sans pâte de fruits » : ce qui suit « de » précise ce qu'on refuse
             if (neg) {
                 var end = i + maxOf(size, 1)
@@ -391,6 +405,7 @@ object RecipePhrase {
             }
             i += size; fresh = false; conn = null
         }
+        if (ill && out.none { it.type in setOf("ALLERGY", "EXCLUDE", "NOGROUP") || it.key.startsWith("sans ") }) add("UNKNOWN", "sans allergie", "« allergie »")
         return out to fixes
     }
 
