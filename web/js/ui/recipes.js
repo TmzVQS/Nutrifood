@@ -77,6 +77,7 @@ export function RecipesScreen() {
             onClick=${() => set({ wanted: [...s.wanted, ...pantry].filter((w, i, a) => a.findIndex(x => Text.norm(x) === Text.norm(w)) === i), onlyMine: true })} />`}
       </div>
     </div>
+    ${home && html`<${CookingShortcuts} />`}
     ${s.byIngredients && html`
       ${suggestions.length > 0 && html`<div class="chips" style="padding-top:8px">${suggestions.map(v => html`<button class="chip" onClick=${() => addWanted(v)}>${v}</button>`)}</div>`}
       ${s.wanted.length > 0 && html`<div class="chips wrap" style="padding-top:8px">
@@ -98,6 +99,14 @@ export function RecipesScreen() {
         onCuisine=${c => set({ cuisine: c })} onPickCuisine=${() => setPickCuisine(true)} onAll=${() => set({ showAll: true })} />`
       : html`<${Results} s=${s} r=${results} resetKey=${resetKey} />`}
   </div>`
+}
+
+/** Ce qu'on cherche le plus souvent en cuisine, à portée de pouce : semaine, mes recettes, placard, communauté. */
+function CookingShortcuts() {
+  const items = [['week', 'calendar', C.violet, 'Ma semaine'], ['myRecipes', 'book', C.berry, 'Mes recettes'], ['pantry', 'pantry', C.primary, 'Mon placard'],
+    ...(community.available ? [['community', 'users', C.teal, 'Communauté']] : [])]
+  return html`<div class="quick pad">${items.map(([name, icon, color, label]) => html`<button key=${name} onClick=${() => ui.push({ name })}>
+    <${Badge} n=${icon} color=${color} /><span>${label}</span></button>`)}</div>`
 }
 
 function Results({ s, r, resetKey }) {

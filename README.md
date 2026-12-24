@@ -36,7 +36,7 @@ Télécharge l'APK de la [dernière version](https://github.com/TmzVQS/Nutrifood
 
 ## Tes livres de cuisine
 
-Les recettes de tes propres livres (PDF) peuvent être converties en un fichier `.json` à importer dans **Plus › Mes recettes › Importer un fichier**. Ce fichier reste sur ton téléphone : il n'est jamais publié ici (droits d'auteur). Format :
+Les recettes de tes propres livres (PDF) peuvent être converties en un fichier `.json` à importer dans **Recettes › Mes recettes › Importer un fichier**. Ce fichier reste sur ton téléphone : il n'est jamais publié ici (droits d'auteur). Format :
 
 ```json
 {"recettes": [

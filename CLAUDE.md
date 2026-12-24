@@ -10,7 +10,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (18/12/2026) — dernière version publiée : 2.0.0
+## État (18/12/2026) — dernière version publiée : 2.0.3
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 572 recettes (18 retirées en 1.1.49 : placenta, cannabis, tortue, aileron de requin, chien…), toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 466 recettes, médiane 325 kcal/part (un ingrédient principal sans quantité = pas de chiffres plutôt que des chiffres faux).
@@ -67,6 +67,14 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - Textes des recettes : `tools/recettes/photos/textes/` (copie de `~/Downloads/APPS/Nutrifood-recettes/work/img2/textes/`), appliqués par `apply.py` (lancé depuis son dossier) : `regles.txt` (remplacements), `lignes-main5.txt` (`id|iN|ancien=>nouveau`, `id|sN|=texte entier`, `id|p|` pour l'astuce), `ajouts.txt` (ingrédients oubliés, dont les allergènes cités seulement dans les étapes : on les AJOUTE à la liste, l'appli ne lit pas les étapes), `suites.txt` (étapes perdues), `titres-*.txt`, `divers.json` (types ; « Base » = préparation de base, jamais proposée en idée).
 - Poids des unités et pièces : `data/Weights.kt` seulement (copié dans `web/js/weights.gen.js`).
 - Objectifs : « perdre » ne dépasse jamais la dépense, pas de régime avant 18 ans, protéines au poids de référence (IMC 25) en cas de surpoids.
+
+## Organisation des écrans (refonte 2.0.3, appli et site identiques)
+- **Une chose = un seul endroit.** Recettes : raccourcis Ma semaine, Mes recettes, Mon placard, Communauté. Plus : compte, santé, aide et réglages seulement (ne rien y remettre de la cuisine).
+- **Mon compte** est une page à part (`ui/Account.kt`, `Screen.Account(thenBack)`), jamais une fenêtre au-dessus de Communauté. `thenBack` : retour d'où l'on vient après connexion (publier, noter, commenter, corriger).
+- **Communauté** : liste gardée dans `vm.shared` (retour sans recharger), fiche en pleine page `Screen.SharedRecipe`. Vide sur le vrai serveur au 24/12/2026.
+- **Journal** : résumé, repas, eau, conseils. « Prévu : … » note le repas de Ma semaine en un geste.
+- **Ajouter un aliment** : un seul champ (produits scannés, aliments, recettes fiables) ; `Screen.ScanFor(jour, repas)` scanne pour ce repas puis `vm.closeScan()` revient au journal. Pièces proposées : `data/Portions.kt`.
+- Écrans avec compte testables sans Supabase : petit faux serveur HTTP local + `-PnutrifoodSupabaseUrl=http://127.0.0.1:<port>`.
 
 ## Ce qui se touche doit se voir
 Pas de phrase cliquable nue : appli `TextButton`/`LinkButton`/`LinkCard` de `ui/Kit.kt` (jamais le `TextButton` de Material), site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Plus.

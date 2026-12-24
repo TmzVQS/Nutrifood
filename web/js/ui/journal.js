@@ -1,10 +1,10 @@
 /* Journal : repas du jour et objectifs, ajout d'un aliment (Ciqual, récents, produits), modification d'une ligne. */
 import { html, useState, useMemo } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, tint, Badge, EmojiBadge, Ring, Bar, Hint, Dialog, NutriScore, Radio, Chip, ScreenTitle, TopBar } from './kit.js'
+import { Icon, IconBtn, C, tint, Badge, EmojiBadge, Ring, Bar, Hint, Dialog, NutriScore, RecipeThumb, Radio, Chip, ScreenTitle, TopBar } from './kit.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
-import { Ciqual, MEALS, D, N, EntryEdit, Advice, Quantities } from '../core.js'
+import { Ciqual, MEALS, D, N, EntryEdit, Advice, Quantities, RecipeSearch, Text } from '../core.js'
 
 export function dayLabel(d) {
   const t = D.today()
@@ -28,6 +28,7 @@ export function JournalScreen() {
   const goals = store.goals
   const total = N.sum(entries.map(e => e.values))
   const week = store.totalsByDay(D.add(day, -6), day)
+  const planned = store.plan(day, day)
   const [editing, setEditing] = useState(null)
   const kcal = total.kcal ?? 0
   const over = kcal > goals.kcal * 1.1
@@ -44,7 +45,7 @@ export function JournalScreen() {
       <${IconBtn} n="right" label="Jour suivant" disabled=${day >= D.today()} onClick=${() => setDay(D.add(day, 1))} />
     </div>
     <div class="journal-grid" style="margin-top:12px">
-      <div class="cards">
+      <div class="cards j-day">
         <div class="card">
           <div class="row" style="gap:18px">
             <${Ring} progress=${kcal / goals.kcal} color=${over ? C.error : C.primary}>
@@ -66,16 +67,8 @@ export function JournalScreen() {
           })}</div>
           <button class="btn text" style="margin-top:6px" onClick=${() => ui.push({ name: 'stats' })}><${Icon} n="chart" size=${18} />Voir mes statistiques</button>
         </div>
-        <div class="card secondary-c click" onClick=${() => ui.push({ name: 'advice' })}>
-          <div class="row"><${Badge} n="bulb" color=${C.secondary} />
-            <div class="grow"><div class="bold">Conseils pour mon objectif</div>
-              <div class="small">${gap && gap.days >= 3 && gap.p < -0.15 ? `Cette semaine : il te manque ${Math.round(-gap.p * 100)} % de protéines en moyenne`
-                : protLeft > 15 && day === D.today() ? `Encore ${Math.round(protLeft)} g de protéines aujourd'hui : voir des idées de repas`
-                : 'Idées de repas, aliments à privilégier, bilan de la semaine'}</div></div>
-            <${Icon} n="right" /></div>
-        </div>
       </div>
-      <div class="cards">
+      <div class="cards j-meals">
         ${MEALS.map((name, meal) => {
           const list = entries.filter(e => e.meal === meal)
           const [emoji, color] = MEAL_LOOK[meal]
@@ -85,6 +78,10 @@ export function JournalScreen() {
                 <div class="small muted">${list.length ? `${Math.round(list.reduce((s, e) => s + (e.values.kcal ?? 0), 0))} kcal · ${list.length} aliment${list.length > 1 ? 's' : ''}` : "Rien pour l'instant"}</div></div>
               <button class="icon-btn" style=${`background:${tint(color)};color:${color}`} aria-label=${'Ajouter au ' + name} onClick=${() => ui.push({ name: 'addFood', day, meal })}><${Icon} n="plus" /></button>
             </div>
+            ${!list.length && planned.filter(p => p.meal === meal).map(p => { const x = data.get(p.recipe); if (!x) return null
+              const k = data.facts.get(x.id)?.kcal
+              return html`<button key=${p.id} class="btn text wrap planned" onClick=${() => ui.ateRecipe(x, day, meal, 1)} title="Noter une part dans le journal"><${Icon} n="ok" size=${18} />
+                <span>Prévu : ${x.title}${k != null ? ` · ${Math.round(k)} kcal` : ''}</span></button>` })}
             ${list.map(e => html`<div class="entry" onClick=${() => setEditing(e)} title="Modifier">
               <div class="grow" style="padding:6px 0"><div class="clip">${e.name}</div>
                 <div class="small muted">${[e.grams > 0 && `${Math.round(e.grams)} g`, e.values.kcal != null && `${Math.round(e.values.kcal)} kcal`].filter(Boolean).join(' · ')}</div></div>
@@ -92,6 +89,16 @@ export function JournalScreen() {
             </div>`)}
           </div>`
         })}
+      </div>
+      <div class="cards j-more">
+        <div class="card secondary-c click" onClick=${() => ui.push({ name: 'advice' })}>
+          <div class="row"><${Badge} n="bulb" color=${C.secondary} />
+            <div class="grow"><div class="bold">Conseils pour mon objectif</div>
+              <div class="small">${gap && gap.days >= 3 && gap.p < -0.15 ? `Cette semaine : il te manque ${Math.round(-gap.p * 100)} % de protéines en moyenne`
+                : protLeft > 15 && day === D.today() ? `Encore ${Math.round(protLeft)} g de protéines aujourd'hui : voir des idées de repas`
+                : 'Idées de repas, aliments à privilégier, bilan de la semaine'}</div></div>
+            <${Icon} n="right" /></div>
+        </div>
       </div>
     </div>
     ${editing && html`<${EditEntryDialog} e=${editing} onClose=${() => setEditing(null)}
@@ -109,46 +116,89 @@ const decimal = s => s.split('').filter(ch => /\d/.test(ch) || ch === ',' || ch 
 
 // ---------------------------------------------------------------------------------------------- ajouter un aliment
 
+/** Un seul écran : sans rien taper, ce qu'on mange d'habitude ; en tapant, produits, aliments et recettes ensemble. */
 export function AddFoodScreen({ day, meal }) {
-  const [tab, setTab] = useState(0)
+  const [q, setQ] = useState('')
   const [picked, setPicked] = useState(null) // { name, per100, grams, source }
+  const [recipe, setRecipe] = useState(null)
+  const [all, setAll] = useState(false)
+  const typed = q.trim().length >= 2
+  const products = store.products(true)
+  const found = useMemo(() => {
+    if (!typed) return null
+    const words = Text.norm(q).split(' ').filter(Boolean)
+    return {
+      products: products.filter(([p]) => { const w = Text.norm(`${p.name} ${p.brand || ''}`).split(' '); return words.every(x => w.some(y => y.startsWith(x))) }).slice(0, 8),
+      foods: Ciqual.search(data.foods, q),
+      recipes: RecipeSearch.byName(data.index, q).filter(r => r.own || data.facts.get(r.id)?.kcal != null)
+        .sort((a, b) => (b.own || store.isFavorite(b.id)) - (a.own || store.isFavorite(a.id))).slice(0, 5),
+    }
+  }, [q, store.revision])
+  const habits = store.habits().sort((a, b) => (b.meal === meal) - (a.meal === meal))
+  const recent = store.recentFoods(15)
+  const pickProduct = p => setPicked({ name: p.name, per100: p.n || {}, grams: p.serv, source: 'produit:' + p.b })
+  const again = e => { ui.addFood(day, meal, e.name, e.grams > 0 ? e.grams : 100, e.grams > 0 ? N.times(e.values, 100 / e.grams) : N.times(e.values, 100), e.source); ui.back() }
+  const productRow = ([p]) => html`<${FoodRow} key=${'p' + p.b} name=${p.name} sub=${[p.brand, p.n?.kcal != null && `${Math.round(p.n.kcal)} kcal/100 g`]} onClick=${() => pickProduct(p)}><${NutriScore} grade=${p.ns} size=${26} /></${FoodRow}>`
+  const foodRow = f => html`<${FoodRow} key=${'c' + f.code} name=${f.name} sub=${[`${f.per100.kcal != null ? Math.round(f.per100.kcal) : '?'} kcal pour 100 g`]}
+    onClick=${() => setPicked({ name: f.name, per100: f.per100, grams: null, source: 'ciqual:' + f.code })} />`
+  // Les premiers aliments, puis les recettes : une longue liste d'aliments ne doit pas les cacher
+  const short = found && !all && found.foods.length > 10 ? found.foods.slice(0, 8) : found?.foods
   return html`<div class="page">
     <${TopBar} title=${`${MEALS[meal]} · ${dayLabel(day)}`} onBack=${() => ui.back()} />
-    <div class="tabs">${['Aliments', 'Récents', 'Produits'].map((l, i) => html`<button class=${tab === i ? 'on' : ''} onClick=${() => setTab(i)}>${l}</button>`)}</div>
-    ${tab === 0 && html`<${FoodSearch} onPick=${f => setPicked({ name: f.name, per100: f.per100, grams: null, source: 'ciqual:' + f.code })} />`}
-    ${tab === 1 && html`<${Recent} onPick=${e => { ui.addFood(day, meal, e.name, e.grams > 0 ? e.grams : 100, e.grams > 0 ? N.times(e.values, 100 / e.grams) : N.times(e.values, 100), e.source); ui.back() }} />`}
-    ${tab === 2 && html`<${Products} onPick=${p => setPicked({ name: p.name, per100: p.n, grams: p.serv, source: 'produit:' + p.b })} />`}
-    <p class="small muted pad20" style="margin-top:16px">La reconnaissance d'un plat en photo n'existe que dans l'appli Android (elle se fait sur le téléphone).</p>
+    <div class="col pad" style="padding-top:8px;gap:10px">
+      <div class="search"><${Icon} n="search" />
+        <input value=${q} onInput=${e => { setQ(e.target.value); setAll(false) }} placeholder="Pomme, yaourt, lasagnes…" aria-label="Chercher un aliment, un produit ou une recette" enterkeyhint="search" />
+        ${q && html`<${IconBtn} n="close" label="Effacer" onClick=${() => setQ('')} />`}</div>
+      <div><button class="btn text" onClick=${() => ui.push({ name: 'scan', day, meal })}><${Icon} n="scan" size=${18} />Scanner un produit</button></div>
+    </div>
+    ${found ? html`
+      ${!found.products.length && !found.foods.length && !found.recipes.length && html`<${Hint}>Rien ne correspond. Essaie un mot plus simple, ou scanne le code-barres.</${Hint}>`}
+      ${found.products.length > 0 && html`<div class="section">Mes produits</div>${found.products.map(productRow)}`}
+      ${short.length > 0 && html`<div class="section">Aliments</div>${short.map(foodRow)}`}
+      ${short.length < found.foods.length && html`<div class="pad" style="padding-top:12px"><button class="btn text" onClick=${() => setAll(true)}><${Icon} n="plus" size=${18} />Voir ${found.foods.length - short.length} autres aliments</button></div>`}
+      ${found.recipes.length > 0 && html`<${RecipeHits} list=${found.recipes} onPick=${setRecipe} />`}`
+    : html`
+      ${habits.length > 0 && html`<div class="section">Mes repas habituels</div>${habits.map(h => html`<${FoodRow} key=${'h' + h.id} name=${h.name}
+        sub=${[MEALS[h.meal], `${Math.round(h.items.reduce((t, i) => t + (i.v?.kcal ?? 0), 0))} kcal`, h.items.map(i => i.n).join(', ')]} onClick=${() => { ui.useHabit(h, day, meal); ui.back() }}><${Icon} n="plus" /></${FoodRow}>`)}`}
+      ${recent.length > 0 && html`<div class="section">Ajoutés récemment</div>${recent.map(e => html`<${FoodRow} key=${'r' + e.id} name=${e.name}
+        sub=${[e.grams > 0 && `${Math.round(e.grams)} g`, e.values.kcal != null && `${Math.round(e.values.kcal)} kcal`]} onClick=${() => again(e)}><${Icon} n="plus" /></${FoodRow}>`)}`}
+      ${products.length > 0 && html`<div class="section">Produits déjà scannés</div>${products.map(productRow)}`}
+      ${!habits.length && !recent.length && !products.length && html`<${Hint}>Tape ce que tu as mangé : plus de 2 000 aliments, et toutes les recettes de Nutrifood. Ce que tu ajoutes sera proposé ici la prochaine fois.</${Hint}>`}`}
     ${picked && html`<${QuantityDialog} name=${picked.name} per100=${picked.per100} proposed=${picked.grams} onClose=${() => setPicked(null)}
       onDone=${g => { ui.addFood(day, meal, picked.name, g, picked.per100, picked.source); setPicked(null); ui.back() }} />`}
+    ${recipe && html`<${PortionDialog} r=${recipe} onClose=${() => setRecipe(null)} onDone=${n => { ui.ateRecipe(recipe, day, meal, n); setRecipe(null); ui.back() }} />`}
   </div>`
 }
 
-function FoodSearch({ onPick }) {
-  const [q, setQ] = useState('')
-  const results = useMemo(() => (q.trim().length < 2 ? [] : Ciqual.search(data.foods, q)), [q])
-  return html`<div>
-    <div class="pad" style="padding-top:16px;padding-bottom:8px"><div class="search"><${Icon} n="search" />
-      <input value=${q} onInput=${e => setQ(e.target.value)} placeholder="Pomme, riz cuit, yaourt…" aria-label="Chercher un aliment" enterkeyhint="search" /></div></div>
-    ${q.trim().length < 2 ? html`<${Hint}>Plus de 2 000 aliments de la table Ciqual (ANSES), utilisables sans Internet.</${Hint}>`
-      : !results.length ? html`<${Hint}>Aucun aliment ne correspond. Essaie un mot plus simple.</${Hint}>`
-      : results.map(f => html`<div class="list-row" onClick=${() => onPick(f)}><div class="grow"><div class="clamp2">${f.name}</div>
-          <div class="small muted">${f.per100.kcal != null ? Math.round(f.per100.kcal) : '?'} kcal pour 100 g</div></div></div>`)}
-  </div>`
+function FoodRow({ name, sub, onClick, children }) {
+  return html`<div class="list-row" role="button" tabindex="0" onClick=${onClick} onKeyDown=${e => e.key === 'Enter' && onClick()}><div class="grow" style="min-width:0"><div class="clamp2">${name}</div>
+    <div class="small muted clip">${sub.filter(Boolean).join(' · ')}</div></div>${children}</div>`
 }
 
-function Recent({ onPick }) {
-  const recent = store.recentFoods()
-  if (!recent.length) return html`<${Hint}>Ce que tu ajoutes au journal apparaîtra ici pour le rajouter en un geste.</${Hint}>`
-  return html`<div>${recent.map(e => html`<div class="list-row" onClick=${() => onPick(e)}><div class="grow"><div class="clip">${e.name}</div>
-    <div class="small muted">${[e.grams > 0 && `${Math.round(e.grams)} g`, e.values.kcal != null && `${Math.round(e.values.kcal)} kcal`].filter(Boolean).join(' · ')}</div></div><${Icon} n="plus" /></div>`)}</div>`
+function RecipeHits({ list, onPick }) {
+  return html`<div class="section">Recettes</div>${list.map(r => html`<div class="list-row" key=${r.id} role="button" tabindex="0" onClick=${() => onPick(r)} onKeyDown=${e => e.key === 'Enter' && onPick(r)}>
+    <${RecipeThumb} r=${r} size=${44} /><div class="grow" style="min-width:0"><div class="clamp2">${r.title}</div>
+    <div class="small muted">${[data.facts.get(r.id)?.kcal != null && `${Math.round(data.facts.get(r.id).kcal)} kcal par part`, r.own && 'ma recette'].filter(Boolean).join(' · ')}</div></div></div>`)}`
 }
 
-function Products({ onPick }) {
-  const products = store.products(true)
-  if (!products.length) return html`<${Hint}>Les produits que tu scannes apparaîtront ici.</${Hint}>`
-  return html`<div>${products.map(([p]) => html`<div class="list-row" onClick=${() => onPick(p)}><div class="grow"><div class="clip">${p.name}</div>
-    <div class="small muted">${[p.brand, p.n?.kcal != null && `${Math.round(p.n.kcal)} kcal/100 g`].filter(Boolean).join(' · ')}</div></div><${NutriScore} grade=${p.ns} size=${26} /></div>`)}</div>`
+/** Combien de parts d'une recette (jour et repas déjà choisis). */
+function PortionDialog({ r, onClose, onDone }) {
+  const [n, setN] = useState(1)
+  const v = useMemo(() => ui.nutrition(r).perServing, [r])
+  return html`<${Dialog} title=${r.title} onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" onClick=${() => onDone(n)}>Ajouter</button>`}>
+    <div class="row"><span class="grow">Parts</span>
+      <${IconBtn} n="minus" label="Moins" disabled=${n <= 0.5} onClick=${() => setN(n - 0.5)} /><span style="font-size:18px">${Quantities.format(n)}</span>
+      <${IconBtn} n="plus" label="Plus" onClick=${() => setN(n + 0.5)} /></div>
+    <p class="small" style="margin:8px 0 0">${nutriText(N.times(v, 100 * n))}</p>
+  </${Dialog}>`
+}
+
+/** Quantités courantes d'un geste, et la portion de l'emballage si on la connaît. */
+export function QuickGrams({ value, serving, onPick }) {
+  const s = serving > 0 ? Math.round(serving) : null
+  return html`<div class="chips wrap" style="padding:10px 0 0">
+    ${s && html`<${Chip} on=${value === s} onClick=${() => onPick(s)}>1 portion (${s} g)</${Chip}>`}
+    ${[30, 50, 100, 150, 200, 300].filter(x => x !== s).map(x => html`<${Chip} key=${x} on=${value === x} onClick=${() => onPick(x)}>${x} g</${Chip}>`)}</div>`
 }
 
 export function QuantityDialog({ name, per100, proposed, onClose, onDone, meals = false }) {
@@ -159,6 +209,7 @@ export function QuantityDialog({ name, per100, proposed, onClose, onDone, meals 
   const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
   return html`<${Dialog} title=${name} onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(g, meal)}>Ajouter</button>`}>
     <label class="field"><span class="lab">Quantité (g)</span><input inputmode="decimal" value=${grams} onInput=${e => { const v = decimal(e.target.value); setGrams(v); e.target.value = v }} /></label>
+    <${QuickGrams} value=${g} serving=${proposed} onPick=${x => setGrams(String(x))} />
     ${ok ? html`<p class="small" style="margin:8px 0 0">${nutriText(N.times(per100, g))}</p>` : grams && html`<p class="small err" style="margin:8px 0 0">Entre 1 g et 5 kg.</p>`}
   </${Dialog}>`
 }

@@ -106,6 +106,14 @@ export const store = {
     return [...seen.values()].sort((a, b) => b.added - a.added).slice(0, limit)
   },
 
+  // ------------------------------------------------------------------ repas habituels (créés dans l'appli)
+  habits() {
+    const items = s => { try { const l = typeof s === 'string' ? JSON.parse(s) : s; return Array.isArray(l) ? l : [] } catch { return [] } }
+    return (this.extra.habit || []).map(h => ({ id: h.id, name: h.name, meal: h.meal, used: h.used || 0, items: items(h.items) }))
+      .filter(h => h.items.length).sort((a, b) => b.used - a.used)
+  },
+  usedHabit(id) { const h = (this.extra.habit || []).find(x => x.id === id); if (h) { h.used = Date.now(); this.changed('extra') } },
+
   // ------------------------------------------------------------------ poids
   setWeight(day, kg) { this.tables.weight = this.tables.weight.filter(w => w.day !== day); this.tables.weight.push({ day, kg }); this.tables.weight.sort((a, b) => (a.day < b.day ? -1 : 1)); this.changed('tables') },
   weights() { return [...this.tables.weight].sort((a, b) => (a.day < b.day ? -1 : 1)) },

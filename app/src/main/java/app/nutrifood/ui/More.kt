@@ -53,7 +53,6 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Storefront
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -139,7 +138,10 @@ fun ShoppingScreen(vm: AppViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     EmojiBadge("🛒", c.primary)
                     Spacer(Modifier.width(12.dp))
-                    Text("Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses ») ou ta semaine.", fontSize = 14.sp, color = c.onSurfaceVariant)
+                    Text("Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses »).", fontSize = 14.sp, color = c.onSurfaceVariant)
+                }
+                TextButton(onClick = { vm.push(Screen.Week) }, modifier = Modifier.padding(top = 10.dp)) {
+                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Prévoir ma semaine et ses courses")
                 }
             }
         } else item {
@@ -221,35 +223,26 @@ fun MoreScreen(vm: AppViewModel) {
             NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
                 val acc = vm.app.community.account
                 MenuRow(Icons.Rounded.Person, c.primary, if (acc != null) "Mon compte · ${acc.pseudo}" else "Se connecter ou créer un compte",
-                    if (acc != null) "Pseudo, déconnexion, mes données sur le serveur" else "Facultatif : pour partager des recettes et retrouver mes données ailleurs") {
-                    vm.openLogin = true; vm.push(Screen.Community)
+                    if (acc != null) "Mes données, mes recettes publiées" else "Facultatif : retrouver mes données ailleurs") {
+                    vm.push(Screen.Account())
                 }
             }
         }
         SectionLabel("Ma santé")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
             MenuRow(Icons.Rounded.Flag, Nutri.teal(), "Mes objectifs", "Poids, taille, objectif, allergies, régime") { vm.push(Screen.Profile) }
-            MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui manque, idées de repas, aliments à privilégier") { vm.push(Screen.Advice) }
-            MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Jour, semaine, mois, année : évolution et comparaisons") { vm.push(Screen.Stats) }
-            MenuRow(Icons.Rounded.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste", "PDF de ce que tu as mangé, sur la période de ton choix") { report = true }
+            MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui me manque, idées de repas") { vm.push(Screen.Advice) }
+            MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Par jour, semaine, mois et année") { vm.push(Screen.Stats) }
+            MenuRow(Icons.Rounded.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste", "Ce que j'ai mangé, en PDF") { report = true }
         }
         if (report) ReportDialog(vm, null, null) { report = false }
-        SectionLabel("Cuisine")
-        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
-            MenuRow(Icons.Rounded.Kitchen, c.primary, "Mon placard", "Ce que tu as chez toi : trouve quoi cuisiner avec") { vm.push(Screen.Pantry) }
-            MenuRow(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine", "Repas prévus, et la liste de courses qui va avec") { vm.push(Screen.Week) }
-            MenuRow(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes", "Écrire, importer depuis un lien ou un fichier, exporter") { vm.push(Screen.MyRecipes) }
-            if (vm.app.community.available) MenuRow(Icons.Rounded.Groups, Nutri.teal(), "Recettes de la communauté", "Celles des autres utilisateurs, et partager les tiennes") { vm.push(Screen.Community) }
-        }
         SectionLabel("Aide et réglages")
         NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
-            MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, c.secondary, "Aide et questions", "Comment ça marche, mes données, qui voit quoi, tout effacer") { vm.push(Screen.Help) }
-            MenuRow(Icons.Rounded.Backup, Nutri.teal(), "Sauvegarde", "Chaque jour dans un dossier ; restaurer") { vm.push(Screen.Backup) }
-            MenuRow(Icons.Rounded.SystemUpdate, if (update is Updater.State.Available) c.secondary else c.onSurfaceVariant, "Mises à jour", when (val u = update) {
-                is Updater.State.Available -> "Version ${u.release.version} disponible"
-                else -> "Version ${BuildConfig.VERSION_NAME}"
-            }) { vm.push(Screen.Settings) }
-            MenuRow(Icons.Rounded.Info, c.onSurfaceVariant, "À propos et sources", "Recettes, données, licences") { vm.push(Screen.Settings) }
+            MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, c.secondary, "Aide et questions", "Comment ça marche, mes données") { vm.push(Screen.Help) }
+            MenuRow(Icons.Rounded.Backup, Nutri.teal(), "Sauvegarde", "Garder ou retrouver mes données") { vm.push(Screen.Backup) }
+            val u = update
+            MenuRow(Icons.Rounded.Info, if (u is Updater.State.Available) c.secondary else c.onSurfaceVariant, "Mises à jour et à propos",
+                if (u is Updater.State.Available) "Version ${u.release.version} disponible" else "Version ${BuildConfig.VERSION_NAME}, sources, licences") { vm.push(Screen.Settings) }
         }
     }
 }
@@ -340,12 +333,14 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
                 }
             }
         }
-        (0..6).map { vm.weekStart.plusDays(it.toLong()) }.forEach { d ->
+        // Les jours passés sans rien de prévu n'apprennent rien : aujourd'hui arrive tout de suite
+        val today = java.time.LocalDate.now()
+        (0..6).map { vm.weekStart.plusDays(it.toLong()) }.filter { d -> d >= today || vm.weekStart.plusDays(6) < today || plan.any { it.day == d } }.forEach { d ->
             val list = plan.filter { it.day == d }
             item(key = d.toString()) {
                 val kcal = list.sumOf { p -> facts?.get(vm.recipe(p.recipeId)?.id ?: p.recipeId)?.kcal ?: 0.0 }
                 Row(Modifier.padding(start = 20.dp, top = 14.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(fmt.format(d).replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold, color = c.primary, modifier = Modifier.weight(1f))
+                    Text(if (d == today) "Aujourd'hui" else fmt.format(d).replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold, color = c.primary, modifier = Modifier.weight(1f))
                     if (kcal > 0) Text("Repas prévus ≈ ${kcal.roundToInt()} kcal / pers.", fontSize = 12.sp, color = c.onSurfaceVariant)
                 }
                 if (list.isEmpty()) Text("—", color = c.onSurfaceVariant, modifier = Modifier.padding(start = 20.dp))
@@ -404,7 +399,7 @@ private fun ComposeWeekDialog(initial: app.nutrifood.data.MenuPlanner.Options, o
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
-        confirmButton = { TextButton(onClick = { onGo(initial.copy(meals = meals, servings = servings, maxMinutes = minutes, usePantry = pantry, seed = initial.seed + 1)) }) { Text("Composer") } },
+        confirmButton = { Button(onClick = { onGo(initial.copy(meals = meals, servings = servings, maxMinutes = minutes, usePantry = pantry, seed = initial.seed + 1)) }) { Text("Composer") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }
 
@@ -524,14 +519,12 @@ fun EditRecipeScreen(vm: AppViewModel, id: String?) {
 // ---------------------------------------------------------------------- Objectifs, mises à jour, à propos
 
 @Composable
-fun SettingsScreen(vm: AppViewModel) = Page(vm, "Réglages") {
+fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
     val update by vm.updater.state.collectAsStateWithLifecycle()
     var auto by remember { mutableStateOf(vm.app.prefs.getBoolean("autoUpdate", !vm.updater.fromStore)) }
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Section0("Objectifs")
-        TextButton(onClick = { vm.push(Screen.Profile) }) { Text("Objectifs, profil, allergies et régime") }
         Section0("Mises à jour de Nutrifood")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -602,14 +595,15 @@ private fun GoalField(label: String, value: Int, onChange: (Int) -> Unit) {
 // ---------------------------------------------------------------------- Aide
 
 private val FAQ = listOf(
-    "Comment l'appli me propose-t-elle des repas ?" to "Plus › Ma semaine › « Composer le menu ». Choisis les repas (déjeuners, dîners), le nombre de personnes, le temps de préparation et si ton placard doit servir d'abord. Nutrifood remplit les repas libres de la semaine affichée, à partir d'aujourd'hui, avec des plats qui conviennent à ton objectif (environ 35 % de tes calories au déjeuner, 30 % au dîner, assez de protéines), à tes allergies et à ton régime, en favorisant ce que tu as au placard et ce qui t'a manqué ces derniers jours (fer, calcium…). Pas deux fois la même viande, le même poisson ou les mêmes légumineuses deux jours de suite. Le petit-déjeuner et les collations restent libres. Pour la semaine suivante, avance avec la flèche puis compose.",
+    "Comment l'appli me propose-t-elle des repas ?" to "Recettes › Ma semaine › « Composer le menu ». Choisis les repas (déjeuners, dîners), le nombre de personnes, le temps de préparation et si ton placard doit servir d'abord. Nutrifood remplit les repas libres de la semaine affichée, à partir d'aujourd'hui, avec des plats qui conviennent à ton objectif (environ 35 % de tes calories au déjeuner, 30 % au dîner, assez de protéines), à tes allergies et à ton régime, en favorisant ce que tu as au placard et ce qui t'a manqué ces derniers jours (fer, calcium…). Pas deux fois la même viande, le même poisson ou les mêmes légumineuses deux jours de suite. Le petit-déjeuner et les collations restent libres. Pour la semaine suivante, avance avec la flèche puis compose.",
     "Un repas proposé ne me plaît pas." to "Dans Ma semaine, touche ↻ « Une autre recette » sur ce repas : lui seul change. ✕ le retire. « Compléter le menu » remplit ensuite les repas libres sans toucher aux autres. Tu peux aussi prévoir une recette toi-même : ouvre-la, puis « Prévoir un jour ».",
     "Les courses de la semaine se font-elles toutes seules ?" to "Oui, si « Courses qui suivent le menu » est activé dans Ma semaine (c'est le cas au départ) : les ingrédients des repas à venir sont ajoutés à la liste de courses, sans ce qui est déjà dans ton placard ni les basiques (sel, huile…). Quand tu changes ou retires un repas, la liste suit.",
-    "Comment noter mes repas plus vite ?" to "Dans le Journal, un repas vide propose « Comme hier » (le même repas que la veille) et tes repas habituels. Pour créer un repas habituel : note-le une fois, puis touche « Garder comme repas habituel » sous ce repas. Ils sont aussi dans l'onglet Récents de l'ajout d'aliment. L'eau se note au verre près (carte Eau du Journal, ou widget).",
+    "Comment noter mes repas plus vite ?" to "Dans le Journal, un repas vide propose « Comme hier » (le même repas que la veille) et tes repas habituels. Pour créer un repas habituel : note-le une fois, puis touche « Garder comme repas habituel » sous ce repas. Ils sont aussi en haut de l'écran d'ajout, avec tes derniers aliments. Si un repas est prévu dans Ma semaine, « Prévu : … » le note en un geste. L'eau se note au verre près (carte Eau du Journal, ou widget).",
     "Comment ajouter un widget sur l'écran d'accueil ?" to "Appui long sur un endroit vide de l'écran d'accueil › Widgets › Nutrifood. Il y en a cinq : Eau (1×1, une touche = un verre), Calories (l'anneau, 1×1 à 2×2), Raccourcis (4×1 : ce qui reste, Repas, Scanner, Eau), Mon jour (4×2) et Ma journée (4×4 : chaque repas du jour et le repas prévu dans Ma semaine). Ils se mettent à jour quand tu notes ou retires un plat, sans user la batterie.",
     "Vitamines et minéraux : comment ça marche ?" to "Plus › Conseils (ou Statistiques) › Vitamines et minéraux. Nutrifood fait la moyenne de ce que tu as noté sur 7, 14 ou 30 jours (seulement les jours assez remplis) et la compare aux repères de l'ANSES pour un adulte : fer, calcium, magnésium, zinc, potassium, iode, vitamines D, B12, B9, C et A. Touche une ligne pour voir les aliments et les recettes qui en apportent. Ce sont des estimations (table Ciqual) : pour un vrai manque, parles-en à un médecin.",
     "Le scanner ne connaît pas un produit." to "Touche « Lire le tableau nutritionnel en photo » : le tableau est lu sur le téléphone, sans Internet. Vérifie les valeurs, donne un nom, et le produit est gardé pour le noter. Tu peux aussi l'ajouter à Open Food Facts pour tout le monde (« Ajouter ce produit », avec ton compte Open Food Facts).",
     "À quoi sert Santé Connect ?" to "C'est l'endroit d'Android où les applis de santé partagent leurs données. Dans Mes objectifs, tu peux : importer ton poids et ta taille, envoyer tes repas (pour les retrouver dans d'autres applis), et ajuster ton budget du jour à ton activité (calories dépensées ou pas lus dans Santé Connect ; seule la moitié de l'activité en plus de ton niveau habituel compte). Tout est facultatif et reste sur le téléphone.",
+    "Où sont les recettes des autres utilisateurs ?" to "Recettes › Communauté. Tu peux les lire sans compte. Pour partager la tienne : Recettes › Mes recettes, ouvre-la, puis touche le nuage « Publier » en haut.",
     "Faut-il créer un compte ?" to "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil.",
     "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Plus › Sauvegarde), pour les retrouver si tu changes de téléphone.",
     "Sans compte, est-ce que quelque chose part sur Internet ?" to "Rien de personnel. Pour fonctionner, Nutrifood demande seulement : la fiche d'un produit à Open Food Facts (le code-barres scanné), les photos des recettes à Wikimedia, la liste des corrections de recettes à notre serveur, et les magasins proches à OpenStreetMap (la ville ou la position que tu indiques). L'appli regarde aussi sur GitHub s'il existe une nouvelle version.",
@@ -640,7 +634,7 @@ fun WelcomeDialog(vm: AppViewModel, onClose: () -> Unit) {
                 Choice(Icons.Rounded.QrCodeScanner, Nutri.teal(), "Scanner un produit", "Savoir s'il est bon pour la santé, grâce à son code-barres", Tab.SCAN)
                 Choice(Icons.Rounded.Today, c.secondary, "Noter ce que je mange", "Les calories et les protéines sont comptées pour moi", Tab.JOURNAL)
                 Choice(Icons.Rounded.ShoppingCart, Nutri.violet(), "Faire ma liste de courses", "À la main, ou en un geste depuis une recette", Tab.SHOPPING)
-                LinkCard({ onClose(); vm.tab = Tab.MORE; vm.push(Screen.Week) }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
+                LinkCard({ onClose(); vm.tab = Tab.RECIPES; vm.push(Screen.Week) }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
                     IconBadge(Icons.Rounded.Today, c.primary, 38.dp); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Avoir un menu pour la semaine", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -662,11 +656,11 @@ fun HelpScreen(vm: AppViewModel) = Page(vm, "Aide et questions") {
             fontSize = 16.sp, lineHeight = 24.sp)
         Section0("Les 5 onglets")
         listOf(
-            "Recettes" to "Tape le nom d'un plat (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as.",
+            "Recettes" to "Tape le nom d'un plat (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. En haut : ta semaine de repas (que Nutrifood peut composer pour toi), tes recettes, ton placard et les recettes de la communauté.",
             "Scanner" to "Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé.",
-            "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche l'aliment, indique la quantité. Les calories sont comptées pour toi. « Comme hier », tes repas habituels et le compteur d'eau font gagner du temps.",
+            "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche un aliment, un produit ou une recette, ou scanne-le, puis indique la quantité. Les calories sont comptées pour toi. « Comme hier », tes repas habituels et le compteur d'eau font gagner du temps.",
             "Courses" to "Ta liste de courses : ajoute un article, coche-le quand il est dans ton panier.",
-            "Plus" to "Tes objectifs, tes statistiques, tes vitamines et minéraux, ton placard, ta semaine de repas (que Nutrifood peut composer pour toi), la sauvegarde, et ton compte si tu en veux un.",
+            "Plus" to "Tes objectifs, tes conseils, tes statistiques, tes vitamines et minéraux, la sauvegarde, et ton compte si tu en veux un.",
         ).forEach { (t, d) ->
             Text(t, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(top = 10.dp))
             Text(d, fontSize = 15.sp, lineHeight = 22.sp, color = c.onSurfaceVariant)

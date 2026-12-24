@@ -1,0 +1,1 @@
+« Mon compte » a enfin sa propre page. Semaine, recettes, placard et communauté dès l'accueil. Ajout d'un aliment : une seule recherche (aliments, produits, recettes), scan pour le repas choisi, quantités en un geste. Les repas en premier dans le Journal.

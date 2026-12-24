@@ -31,6 +31,9 @@ import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Kitchen
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -171,7 +174,10 @@ fun RecipesScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Recettes", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            IconButton(onClick = { vm.push(Screen.Profile) }) { Icon(Icons.Rounded.Person, "Mon profil et objectifs") }
+            if (vm.app.community.available) IconButton(onClick = { vm.push(Screen.Account()) }) {
+                Icon(Icons.Rounded.Person, if (vm.app.community.account != null) "Mon compte" else "Se connecter ou créer un compte",
+                    tint = if (vm.app.community.account != null) c.primary else c.onSurfaceVariant)
+            }
         }
         Segmented(listOf(false to "Par nom", true to "Avec mes ingrédients"), byIngredients,
             Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { byIngredients = it; query = "" }
@@ -351,6 +357,15 @@ private fun RecipesHome(
         all.mapNotNull { it.origins.firstOrNull() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(12).map { it.key }
     }
     LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        // Tout ce qui touche à la cuisine, au même endroit
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Shortcut(Icons.Rounded.CalendarMonth, Nutri.violet(), "Ma semaine") { vm.push(Screen.Week) }
+                Shortcut(Icons.AutoMirrored.Rounded.MenuBook, Nutri.berry(), "Mes recettes") { vm.push(Screen.MyRecipes) }
+                Shortcut(Icons.Rounded.Kitchen, c.primary, "Mon placard") { vm.push(Screen.Pantry) }
+                if (vm.app.community.available) Shortcut(Icons.Rounded.Groups, Nutri.teal(), "Communauté") { vm.openCommunity() }
+            }
+        }
         // Mon objectif : où j'en suis aujourd'hui
         item {
             NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), color = c.primaryContainer,
@@ -405,6 +420,21 @@ private fun RecipesHome(
         item {
             TextButton(onClick = onAll, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { Text("Voir toutes les recettes (${all.size})") }
         }
+    }
+}
+
+/** Raccourci de l'accueil : pastille et libellé dans une petite carte, à parts égales. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.Shortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, label: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(18.dp)
+    Column(Modifier.weight(1f).padding(horizontal = 4.dp).clip(shape).background(c.surfaceContainerLowest).border(1.dp, c.outlineVariant, shape)
+        .clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        IconBadge(icon, tint, 40.dp)
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.foundation.text.BasicText(label, maxLines = 1, softWrap = false,
+            style = androidx.compose.ui.text.TextStyle(color = c.onSurface, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
     }
 }
 

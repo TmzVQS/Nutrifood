@@ -17,6 +17,10 @@ export function ideasSeed() {
   return seed
 }
 
+/** Onglet auquel appartient un écran : ce qui touche à la cuisine est dans Recettes, le reste dans Plus. */
+const COOKING = new Set(['week', 'myRecipes', 'pantry', 'community'])
+export const tabOf = name => (COOKING.has(name) ? 'RECIPES' : 'MORE')
+
 const listeners = new Set()
 export const ui = {
   tab: 'RECIPES',
@@ -92,9 +96,16 @@ export const ui = {
     this.say('Ajouté au journal')
   },
   addFood(day, meal, name, grams, per100, source) { store.addEntry(day, meal, name, grams, N.times(per100, grams), source); this.say('Ajouté au journal') },
-  onBarcode(code) {
+  /** Code lu ou tapé ; « target » : { day, meal } quand on scanne pour remplir un repas du journal. */
+  onBarcode(code, target = null) {
     if (!Levels.validBarcode(code)) { this.say('Code-barres illisible, réessaie'); return }
-    if (this.current?.name !== 'product') this.push({ name: 'product', barcode: code })
+    if (this.current?.name !== 'product') this.push({ name: 'product', barcode: code, ...(target || {}) })
+  },
+  /** Repas habituel de l'appli : toutes ses lignes ajoutées d'un geste. */
+  useHabit(h, day, meal) {
+    h.items.forEach(i => store.addEntry(day, meal, i.n, i.g || 0, i.v || {}, i.src))
+    store.usedHabit(h.id)
+    this.say(`« ${h.name} » ajouté`)
   },
   deleteEntry(e) {
     store.deleteEntry(e.id)
@@ -131,6 +142,6 @@ export function openFromHash() {
   if (tab) { ui.tab = tab[0]; history.replaceState({ depth: 0 }, '', '#' + h); return }
   // Recette du livre, ou partagée par la communauté (c-…, chargée depuis le serveur par l'écran)
   if (h.startsWith('recette/') && (data.get(h.slice(8)) || h.startsWith('recette/c-'))) ui.push({ name: 'recipe', id: h.slice(8) })
-  else if (h === 'community' || h === 'account') { ui.tab = 'MORE'; ui.push({ name: h }) }
+  else if (h === 'community' || h === 'account') { ui.tab = tabOf(h); ui.push({ name: h }) }
   else if (h.startsWith('produit/') && Levels.validBarcode(h.slice(8))) { ui.tab = 'SCAN'; ui.push({ name: 'product', barcode: h.slice(8) }) }
 }

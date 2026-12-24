@@ -1,7 +1,7 @@
 /* Nutrifood sur le web : onglets (barre en bas sur téléphone, colonne à gauche sur grand écran), écrans empilés. */
 import { html, render, useState, useEffect, useErrorBoundary } from './vendor/preact-htm.js'
 import { Icon, Logo, Spinner } from './ui/kit.js'
-import { ui, TABS, openFromHash } from './app-state.js'
+import { ui, TABS, tabOf, openFromHash } from './app-state.js'
 import { store } from './store.js'
 import { data } from './data.js'
 import { community } from './community.js'
@@ -9,7 +9,7 @@ import { sync } from './sync.js'
 import { applyTheme } from './theme.js'
 import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen, EditRecipeScreen } from './ui/recipes.js'
 import { JournalScreen, AddFoodScreen } from './ui/journal.js'
-import { ScanScreen, ProductScreen } from './ui/scan.js'
+import { ScanScreen, ScanForMealScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
 import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen, HelpScreen } from './ui/more.js'
 import { StatsScreen, ReportScreen } from './ui/stats.js'
@@ -45,7 +45,7 @@ function watchKeyboard() {
 
 const SCREENS = {
   recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
-  addFood: AddFoodScreen, product: ProductScreen, stores: StoresScreen,
+  addFood: AddFoodScreen, scan: ScanForMealScreen, product: ProductScreen, stores: StoresScreen,
   profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen, help: HelpScreen,
   stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen, suggest: SuggestScreen,
 }
@@ -77,7 +77,7 @@ function App() {
         <${Icon} n=${icon} />${label}${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount}</span>`}</button>`)}
       <div class="sep"></div>
       <div class="label row" style="justify-content:space-between">Raccourcis<button class="side-edit" aria-label="Choisir mes raccourcis" title="Choisir mes raccourcis" onClick=${() => setEditShortcuts(true)}><${Icon} n="edit" size=${16} /></button></div>
-      ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: sc.id })}><${Icon} n=${sc.icon} />${sc.label}</button>`)}
+      ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab(tabOf(sc.id), { name: sc.id })}><${Icon} n=${sc.icon} />${sc.label}</button>`)}
       ${!shortcuts().length && html`<button class="muted" onClick=${() => setEditShortcuts(true)}><${Icon} n="plus" />Ajouter un raccourci</button>`}
       <div style="flex:1"></div>
       <button class=${cur?.name === 'help' ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: 'help' })}><${Icon} n="help" />Aide</button>

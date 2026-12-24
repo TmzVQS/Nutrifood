@@ -2,6 +2,7 @@
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, Hint, Dialog, NutriScore, TipRow, Spinner, Radio, ScreenTitle, TopBar, Img, LinkBtn } from './kit.js'
 import { ui } from '../app-state.js'
+import { QuickGrams } from './journal.js'
 import { store } from '../store.js'
 import { productFromOff, Levels, Advice, GOAL, MEALS, mealNow, D, fr1 } from '../core.js'
 
@@ -125,7 +126,10 @@ function Camera({ onCode, torch, onTorchAvailable }) {
   </div>`
 }
 
-export function ScanScreen() {
+/** Scanner pour remplir un repas : le jour et le repas choisis dans le journal sont gardés jusqu'à l'ajout. */
+export function ScanForMealScreen({ day, meal }) { return html`<${ScanScreen} target=${{ day, meal }} />` }
+
+export function ScanScreen({ target = null }) {
   const [manual, setManual] = useState(false)
   const [torch, setTorch] = useState(false)
   const [hasTorch, setHasTorch] = useState(false)
@@ -134,11 +138,10 @@ export function ScanScreen() {
   useEffect(() => { if (!on) return; setSlow(false); const t = setTimeout(() => setSlow(true), 10000); return () => clearTimeout(t) }, [on])
   const history = store.products(true)
   const start = () => { localStorage.setItem('nutrifood-camera', '1'); setOn(true) }
+  const lamp = on && hasTorch && html`<${IconBtn} n="flash" label=${torch ? 'Éteindre la lampe' : 'Allumer la lampe'} fill=${torch} onClick=${() => setTorch(!torch)} />`
   return html`<div class="page wide">
-    <${ScreenTitle} title="Scanner">
-      ${on && hasTorch && html`<${IconBtn} n="flash" label=${torch ? 'Éteindre la lampe' : 'Allumer la lampe'} fill=${torch} onClick=${() => setTorch(!torch)} />`}
-    </${ScreenTitle}>
-    ${on && !ui.current ? html`<${Camera} torch=${torch} onTorchAvailable=${setHasTorch} onCode=${c => ui.onBarcode(c)} />`
+    ${target ? html`<${TopBar} title=${`Scanner · ${MEALS[target.meal]}`} onBack=${() => ui.back()}>${lamp}</${TopBar}>` : html`<${ScreenTitle} title="Scanner">${lamp}</${ScreenTitle}>`}
+    ${on && (target ? ui.current?.name === 'scan' : !ui.current) ? html`<${Camera} torch=${torch} onTorchAvailable=${setHasTorch} onCode=${c => ui.onBarcode(c, target)} />`
       : html`<div class="camera"><div class="msg">Nutrifood a besoin de la caméra pour lire les codes-barres. Les images restent sur ton appareil.
         <div style="margin-top:12px"><button class="btn" onClick=${start}><${Icon} n="camera" size=${18} />Allumer la caméra</button></div></div></div>`}
     <p class=${'small pad20 ' + (slow ? 'primary' : 'muted')} style="margin:0">${slow
@@ -146,16 +149,16 @@ export function ScanScreen() {
       : "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule."}</p>
     <div class="pad20" style="padding-top:10px"><button class="btn outline" onClick=${() => setManual(true)}><${Icon} n="edit" size=${18} />Taper les chiffres du code-barres</button></div>
     ${history.length > 0 && html`<div class="section">Déjà scannés</div>
-      <div class="rlist grid">${history.map(([p, fav]) => html`<${ProductRow} key=${p.b} p=${p} fav=${fav} />`)}</div>`}
-    ${manual && html`<${ManualDialog} onClose=${() => setManual(false)} />`}
+      <div class="rlist grid">${history.map(([p, fav]) => html`<${ProductRow} key=${p.b} p=${p} fav=${fav} target=${target} />`)}</div>`}
+    ${manual && html`<${ManualDialog} target=${target} onClose=${() => setManual(false)} />`}
   </div>`
 }
 
-function ManualDialog({ onClose }) {
+function ManualDialog({ onClose, target }) {
   const [code, setCode] = useState('')
   const bad = code.length >= 8 && !Levels.validBarcode(code)
   const ok = Levels.validBarcode(code)
-  const go = () => { onClose(); ui.onBarcode(code) }
+  const go = () => { onClose(); ui.onBarcode(code, target) }
   return html`<${Dialog} title="Code-barres" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${go}>Voir le produit</button>`}>
     <label class=${'field' + (bad ? ' error' : '')}><span class="lab">8 ou 13 chiffres sous le code</span>
       <input inputmode="numeric" value=${code} onInput=${e => { const v = e.target.value.replace(/\D/g, '').slice(0, 13); setCode(v); e.target.value = v }} onKeyDown=${e => e.key === 'Enter' && ok && go()} />
@@ -163,8 +166,8 @@ function ManualDialog({ onClose }) {
   </${Dialog}>`
 }
 
-function ProductRow({ p, fav }) {
-  return html`<div class="rrow" onClick=${() => ui.push({ name: 'product', barcode: p.b })}>
+function ProductRow({ p, fav, target }) {
+  return html`<div class="rrow" onClick=${() => ui.push({ name: 'product', barcode: p.b, ...(target || {}) })}>
     <div class="thumb" style="width:52px;height:52px;background:var(--c-high)"><${Img} src=${p.img} /></div>
     <div class="grow"><div class="clip" style="font-size:16px">${p.name}</div>
       <div class="small muted clip">${[p.brand, p.qty, p.n?.kcal != null && `${Math.round(p.n.kcal)} kcal/100 g`].filter(Boolean).join(' · ')}</div></div>
@@ -175,7 +178,8 @@ function ProductRow({ p, fav }) {
 
 // ---------------------------------------------------------------------------------------------- fiche produit
 
-export function ProductScreen({ barcode }) {
+/** « day » et « meal » : présents quand on vient d'un repas du journal (l'ajout y revient). */
+export function ProductScreen({ barcode, day = null, meal = null }) {
   const [state, setState] = useState({ loading: true })
   const [refresh, setRefresh] = useState(0)
   const [dialog, setDialog] = useState(null)
@@ -204,9 +208,10 @@ export function ProductScreen({ barcode }) {
       : state.unknown ? html`<div style="padding:24px"><h2 style="font-size:20px;font-weight:600">Produit inconnu (code ${barcode})</h2>
           <p>Open Food Facts ne connaît pas encore ce produit. Tu peux l'ajouter sur leur site (ou avec l'appli Android de Nutrifood) : il sera ensuite disponible pour tout le monde.</p>
           <a class="btn" href=${`https://world.openfoodfacts.org/cgi/product.pl?type=add&code=${barcode}`} target="_blank" rel="noopener">Ajouter ce produit sur Open Food Facts</a></div>`
-      : html`<${ProductDetails} p=${p} onAdd=${() => setDialog('add')} />`}
-    ${dialog === 'add' && p && html`<${AddProductDialog} p=${p} onClose=${() => setDialog(null)} onDone=${(meal, g) => {
-      ui.addFood(D.today(), meal, p.name + (p.brand ? ` (${p.brand})` : ''), g, p.n, 'produit:' + p.b); setDialog(null)
+      : html`<${ProductDetails} p=${p} day=${day} meal=${meal} onAdd=${() => setDialog('add')} />`}
+    ${dialog === 'add' && p && html`<${AddProductDialog} p=${p} start=${meal} onClose=${() => setDialog(null)} onDone=${(m, g) => {
+      setDialog(null); if (day) ui.setTab('JOURNAL')
+      ui.addFood(day || D.today(), m, p.name + (p.brand ? ` (${p.brand})` : ''), g, p.n, 'produit:' + p.b)
     }} />`}
     ${dialog === 'delete' && html`<${Dialog} title="Retirer de l'historique ?" onClose=${() => setDialog(null)} actions=${html`<button class="btn text" onClick=${() => setDialog(null)}>Annuler</button>
       <button class="btn text" onClick=${() => { store.deleteProduct(barcode); setDialog(null); ui.back() }}>Retirer</button>`}></${Dialog}>`}
@@ -216,7 +221,7 @@ export function ProductScreen({ barcode }) {
 const NS_TEXT = { a: 'Très bonne qualité nutritionnelle', b: 'Bonne qualité nutritionnelle', c: 'Qualité moyenne', d: 'Qualité médiocre : à limiter', e: 'Mauvaise qualité nutritionnelle : à limiter' }
 const NOVA_TEXT = { 1: 'aliment brut ou peu transformé', 2: 'ingrédient culinaire', 3: 'aliment transformé', 4: 'ultra-transformé' }
 
-function ProductDetails({ p, onAdd }) {
+function ProductDetails({ p, onAdd, day, meal }) {
   const profile = store.profile
   const tips = Advice.product(p, profile)
   const n = p.n || {}
@@ -234,7 +239,7 @@ function ProductDetails({ p, onAdd }) {
     ${p.nova && html`<p style=${`font-size:14px;margin:8px 0 0;${p.nova === 4 ? 'color:var(--error)' : ''}`}>NOVA ${p.nova} · ${NOVA_TEXT[p.nova]}</p>`}
     ${extra.length > 0 && html`<p class="muted" style="font-size:14px;margin:6px 0 0">${extra.join(' · ')}</p>`}
     ${tips.length > 0 && html`<div class="card high" style="margin-top:12px;padding:12px"><div class="small muted">Pour toi (${GOAL[profile.goal].toLowerCase()})</div>${tips.map(t => html`<${TipRow} tip=${t} />`)}</div>`}
-    <button class="btn block" style="margin-top:16px" onClick=${onAdd}>Ajouter au journal</button>
+    <button class="btn block" style="margin-top:16px" onClick=${onAdd}>${day ? `Ajouter · ${MEALS[meal]}` : 'Ajouter au journal'}</button>
     <div class="section-label" style="padding-left:0;padding-right:0">Pour 100 g</div>
     <${NLine} label="Énergie" v=${n.kcal} unit="kcal" />
     <${NLine} label="Matières grasses" v=${n.l} unit="g" level=${n.l != null && Levels.fat(n.l)} />
@@ -249,7 +254,7 @@ function ProductDetails({ p, onAdd }) {
     ${p.all?.length > 0 && html`<div class="section-label" style="padding-left:0">Allergènes</div><p class="err" style="margin:0">${p.all.join(', ').replace(/^./, c => c.toUpperCase())}</p>`}
     ${p.add?.length > 0 && html`<div class="section-label" style="padding-left:0">Additifs (${p.add.length})</div><p style="margin:0">${p.add.join(', ')}</p>`}
     ${p.ing && html`<div class="section-label" style="padding-left:0">Ingrédients</div><p style="font-size:14px;margin:0">${p.ing}</p>`}
-    <${Better} p=${p} />
+    <${Better} p=${p} day=${day} meal=${meal} />
     <p class="xsmall muted" style="padding:20px 0">Données : Open Food Facts (licence ODbL), complétées par ses contributeurs.</p>
   </div>`
 }
@@ -263,7 +268,7 @@ function NLine({ label, v, unit, level, indent }) {
     <span class="xsmall" style=${`width:56px;color:${color}`}>${word}</span></div>`
 }
 
-function Better({ p }) {
+function Better({ p, day, meal }) {
   const [asked, setAsked] = useState(false)
   const [res, setRes] = useState(null)
   useEffect(() => { setAsked(false); setRes(null) }, [p.b])
@@ -273,19 +278,20 @@ function Better({ p }) {
   return html`<div><div class="section-label" style="padding-left:0">Mieux notés dans la même catégorie</div>
     ${!res ? html`<${Spinner} />` : res.error ? html`<p class="muted">Recherche indisponible pour l'instant : ${res.error}</p>`
       : !res.list.length ? html`<p class="muted">Aucun produit mieux noté dans cette catégorie.</p>`
-      : res.list.slice(0, 10).map(b => html`<button class="link-row" style="width:100%;cursor:pointer;text-align:left" onClick=${() => ui.push({ name: 'product', barcode: b.b })}>
+      : res.list.slice(0, 10).map(b => html`<button class="link-row" style="width:100%;cursor:pointer;text-align:left" onClick=${() => ui.push({ name: 'product', barcode: b.b, ...(day ? { day, meal } : {}) })}>
           <${NutriScore} grade=${b.ns} size=${28} /><span class="clip grow">${b.name}${b.brand ? ' · ' + b.brand : ''}</span><${Icon} n="right" size=${18} /></button>`)}</div>`
 }
 
 /** Quantité mangée d'un produit (portion indiquée sur l'emballage proposée). */
-function AddProductDialog({ p, onClose, onDone }) {
-  const [meal, setMeal] = useState(mealNow())
+function AddProductDialog({ p, start = null, onClose, onDone }) {
+  const [meal, setMeal] = useState(start ?? mealNow())
   const [grams, setGrams] = useState(String(Math.round(p.serv ?? 100)))
   const g = Number(grams.replace(',', '.'))
   const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
   return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(meal, g)}>Ajouter</button>`}>
     <label class="field"><span class="lab">Quantité (g ou ml)</span><input inputmode="decimal" value=${grams} onInput=${e => setGrams(e.target.value.replace(/[^\d.,]/g, '').slice(0, 6))} />
       <span class="help">${[p.serv && `Portion : ${Math.round(p.serv)} g`, ok && p.n?.kcal != null && `≈ ${Math.round(p.n.kcal * g / 100)} kcal`].filter(Boolean).join(' · ')}</span></label>
+    <${QuickGrams} value=${g} serving=${p.serv} onPick=${x => setGrams(String(x))} />
     <div style="margin-top:8px">${MEALS.map((n, i) => html`<${Radio} name="pm" checked=${meal === i} onChange=${() => setMeal(i)}>${n}</${Radio}>`)}</div>
   </${Dialog}>`
 }

@@ -26,8 +26,9 @@ export function ShoppingScreen() {
           <input value=${text} placeholder="Ajouter un article" aria-label="Ajouter un article" enterkeyhint="done" onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add()} /></div>
         <button class="icon-btn filled" style="width:52px;height:52px" aria-label="Ajouter" onClick=${add}><${Icon} n="plus" /></button>
       </div>
-      ${!items.length ? html`<div class="card low row"><${EmojiBadge} emoji="🛒" color=${C.primary} />
-          <span class="small muted">Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses ») ou ta semaine.</span></div>`
+      ${!items.length ? html`<div class="card low"><div class="row"><${EmojiBadge} emoji="🛒" color=${C.primary} />
+          <span class="small muted">Ta liste est vide. Ajoute un article ci-dessus, ou les ingrédients d'une recette (« Ajouter aux courses »), ou ceux de toute ta semaine.</span></div>
+          <button class="btn tonal block" style="margin-top:12px" onClick=${() => ui.push({ name: 'week' })}><${Icon} n="calendar" size=${18} />Prévoir ma semaine</button></div>`
         : html`<div class="card">
           <div class="row"><span class="grow" style="font-size:16px;font-weight:600">${todo.length ? `${todo.length} article${todo.length > 1 ? 's' : ''} à acheter` : 'Tout est dans le panier !'}</span>
             ${done.length > 0 && html`<span class="small primary">${done.length} dans le panier</span>`}</div>

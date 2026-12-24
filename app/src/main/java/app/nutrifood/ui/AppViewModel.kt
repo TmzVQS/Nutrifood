@@ -63,7 +63,14 @@ sealed interface Screen {
     data object Pantry : Screen
     data object Week : Screen
     data object MyRecipes : Screen
-    data object Community : Screen
+    /** Recettes partagées ; [mine] : seulement les miennes. */
+    data class Community(val mine: Boolean = false) : Screen
+    /** Une recette partagée, en pleine page (l'objet est dans [AppViewModel.shared]). */
+    data class SharedRecipe(val id: String) : Screen
+    /** Connexion ou mon compte ; [thenBack] : revenir d'où l'on vient une fois connecté (publier, noter, corriger). */
+    data class Account(val thenBack: Boolean = false) : Screen
+    /** Scanner un produit pour un repas précis, depuis « Ajouter un aliment ». */
+    data class ScanFor(val day: LocalDate, val meal: Int) : Screen
     data object Settings : Screen
     data object Profile : Screen
     data object Advice : Screen
@@ -78,6 +85,21 @@ sealed interface Screen {
 
 enum class Tab(val label: String) { RECIPES("Recettes"), SCAN("Scanner"), JOURNAL("Journal"), SHOPPING("Courses"), MORE("Plus") }
 
+/** Recettes de la communauté déjà chargées, avec la recherche et le tri choisis. */
+class SharedList {
+    val items = mutableStateListOf<app.nutrifood.net.Community.Shared>()
+    var query by mutableStateOf("")
+    var sort by mutableStateOf(app.nutrifood.net.Community.Sort.RECENT)
+    var end by mutableStateOf(false)
+    /** Recherche, tri et compte auxquels [items] correspond. */
+    var loaded: String? = null
+    fun reset(mine: Boolean) {
+        items.clear(); query = ""; end = false; loaded = null
+        sort = if (mine) app.nutrifood.net.Community.Sort.MINE else app.nutrifood.net.Community.Sort.RECENT
+    }
+    fun update(s: app.nutrifood.net.Community.Shared) { val i = items.indexOfFirst { it.id == s.id }; if (i >= 0) items[i] = s }
+}
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     val app = application as NutrifoodApp
     val db get() = app.db
@@ -85,8 +107,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val updater: Updater get() = app.updater
 
     var tab by mutableStateOf(Tab.RECIPES)
-    /** Ouvrir directement la connexion en arrivant sur l'écran Communauté. */
-    var openLogin by mutableStateOf(false)
+    /** Liste des recettes partagées : gardée ici pour la retrouver telle quelle en revenant d'une recette. */
+    val shared = SharedList()
+    fun openCommunity(mine: Boolean = false) { shared.reset(mine); push(Screen.Community(mine)) }
     val stack = mutableStateListOf<Screen>()
     val current: Screen? get() = stack.lastOrNull()
 
@@ -241,6 +264,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             p ?: cached
         }.recoverCatching { if (cached != null) cached else throw it }
     }
+
+    /** Repas pour lequel on scanne (null : simple curiosité, depuis l'onglet Scanner). */
+    val scanTarget: Screen.ScanFor? get() = stack.lastOrNull { it is Screen.ScanFor } as? Screen.ScanFor
+    /** Produit scanné noté dans le repas choisi : retour direct au journal. */
+    fun closeScan() { while (stack.isNotEmpty() && current !is Screen.AddFood) back(); back() }
 
     fun onBarcode(code: String) {
         if (!Levels.validBarcode(code)) { say("Code-barres illisible, réessaie"); return }

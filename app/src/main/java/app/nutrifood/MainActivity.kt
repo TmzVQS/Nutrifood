@@ -112,7 +112,8 @@ class MainActivity : ComponentActivity() {
 private fun App(vm: AppViewModel) {
     val snack = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snack.showSnackbar(it) } }
-    BackHandler(enabled = vm.stack.isNotEmpty()) { vm.back() }
+    // Retour depuis un autre onglet : l'onglet de départ d'abord, puis on quitte
+    BackHandler(enabled = vm.stack.isNotEmpty() || vm.tab != Tab.RECIPES) { if (!vm.back()) vm.tab = Tab.RECIPES }
     val current = vm.current
     val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     // Marges des barres du système appliquées une seule fois : par les barres du haut des écrans, la barre d'onglets, ou ici
@@ -161,7 +162,10 @@ private fun App(vm: AppViewModel) {
                 Screen.Profile -> app.nutrifood.ui.ProfileScreen(vm)
                 Screen.Advice -> app.nutrifood.ui.AdviceScreen(vm)
                 Screen.Stores -> app.nutrifood.ui.StoresScreen(vm)
-                Screen.Community -> app.nutrifood.ui.CommunityScreen(vm)
+                is Screen.Community -> app.nutrifood.ui.CommunityScreen(vm)
+                is Screen.SharedRecipe -> app.nutrifood.ui.SharedRecipeScreen(vm, current.id)
+                is Screen.Account -> app.nutrifood.ui.AccountScreen(vm, current.thenBack)
+                is Screen.ScanFor -> ScanScreen(vm, current)
                 Screen.Stats -> app.nutrifood.ui.StatsScreen(vm)
                 Screen.Micros -> app.nutrifood.ui.MicrosScreen(vm)
                 Screen.Backup -> app.nutrifood.ui.BackupScreen(vm)

@@ -41,7 +41,9 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -117,6 +119,10 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
     val yesterday = remember(day, vm.revision) { vm.db.entries(day.minusDays(1)) }
     val habits = remember(vm.revision) { vm.habits() }
     val water = remember(day, vm.revision) { vm.water(day) }
+    val profile by vm.app.profile.profile.collectAsStateWithLifecycle()
+    // Ce que « Ma semaine » prévoit ce jour-là (les titres arrivent avec les recettes)
+    val book by vm.recipes.all.collectAsStateWithLifecycle()
+    val planned = remember(day, vm.revision, book) { vm.db.plan(day, day).mapNotNull { p -> vm.recipe(p.recipeId)?.let { p.meal to it } } }
     var savingHabit by remember { mutableStateOf<Int?>(null) }
     savingHabit?.let { meal ->
         HabitNameDialog(Meals.names[meal], onDismiss = { savingHabit = null }) { name ->
@@ -180,7 +186,7 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                     }
                 }
                 // Les 7 derniers jours (touche un jour pour l'ouvrir)
-                Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(64.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                if (week.values.any { it > 0 }) Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(64.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                     (6 downTo 0).map { day.minusDays(it.toLong()) }.forEach { d ->
                         val v = week[d] ?: 0.0
                         val col = when { v > goals.kcal * 1.1 -> c.error; v >= goals.kcal * 0.9 -> c.primary; else -> Nutri.carbs() }
@@ -195,28 +201,7 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                 }
             }
         }
-        item(key = "eau") { WaterCard(water) { vm.setWater(day, it) } }
-        item(key = "conseils") {
-            val totals = remember(day, vm.revision) { vm.db.totalsByDay(day.minusDays(7), day.minusDays(1)) }
-            val gap = app.nutrifood.data.Advice.week(totals.values, goals)
-            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.secondaryContainer, onClick = { vm.push(Screen.Advice) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.Lightbulb, c.secondary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Conseils pour mon objectif", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
-                        val protLeft = goals.proteins - (total.proteins ?: 0.0)
-                        Text(when {
-                            gap != null && gap.days >= 3 && gap.proteins < -0.15 -> "Cette semaine : il te manque ${(-gap.proteins * 100).roundToInt()} % de protéines en moyenne"
-                            protLeft > 15 && day == LocalDate.now() -> "Encore ${protLeft.roundToInt()} g de protéines aujourd'hui : voir des idées de repas"
-                            else -> "Idées de repas, aliments à privilégier, bilan de la semaine"
-                        }, fontSize = 13.sp, color = c.onSecondaryContainer)
-                    }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
-                }
-            }
-        }
-        // Un carte par repas : pastille, total, aliments, bouton +
+        // Les repas d'abord : c'est ce qu'on vient noter. Une carte par repas : pastille, total, aliments, bouton +
         Meals.names.forEachIndexed { meal, name ->
             val list = entries.filter { it.meal == meal }
             item(key = "m$meal") {
@@ -238,9 +223,16 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                     // Ajouter en un geste : le même repas qu'hier, ou un repas habituel
                     val before = yesterday.filter { it.meal == meal }
                     val mine = habits.filter { it.meal == meal }.take(3)
-                    if (list.isEmpty() && (before.isNotEmpty() || mine.isNotEmpty())) {
+                    val plan = planned.filter { it.first == meal }.map { it.second }
+                    if (list.isEmpty() && (before.isNotEmpty() || mine.isNotEmpty() || plan.isNotEmpty())) {
                         androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 54.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            plan.forEach { r ->
+                                TextButton(onClick = { vm.ateRecipe(r, day, meal, 1.0) }) {
+                                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                                    Text("Prévu : ${r.title}", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
                             if (before.isNotEmpty()) TextButton(onClick = { vm.copyMeal(day.minusDays(1), day, meal) }) {
                                 Icon(Icons.Rounded.Replay, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
                                 Text("Comme hier · ${before.sumOf { it.values.kcal ?: 0.0 }.roundToInt()} kcal", fontSize = 13.sp)
@@ -279,6 +271,28 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
                 }
             }
         }
+        item(key = "eau") { WaterCard(water) { vm.setWater(day, it) } }
+        item(key = "conseils") {
+            val totals = remember(day, vm.revision) { vm.db.totalsByDay(day.minusDays(7), day.minusDays(1)) }
+            val gap = app.nutrifood.data.Advice.week(totals.values, goals)
+            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.secondaryContainer, onClick = { vm.push(if (profile.complete) Screen.Advice else Screen.Profile) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Lightbulb, c.secondary)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (profile.complete) "Conseils pour mon objectif" else "Règle ton objectif", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
+                        val protLeft = goals.proteins - (total.proteins ?: 0.0)
+                        Text(when {
+                            !profile.complete -> "Pour l'instant : ${goals.kcal} kcal par jour, une moyenne. Donne ton poids et ta taille pour ton vrai chiffre."
+                            gap != null && gap.days >= 3 && gap.proteins < -0.15 -> "Cette semaine : il te manque ${(-gap.proteins * 100).roundToInt()} % de protéines en moyenne"
+                            protLeft > 15 && day == LocalDate.now() -> "Encore ${protLeft.roundToInt()} g de protéines aujourd'hui : voir des idées de repas"
+                            else -> "Idées de repas, aliments à privilégier, bilan de la semaine"
+                        }, fontSize = 13.sp, color = c.onSecondaryContainer)
+                    }
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
+                }
+            }
+        }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
@@ -297,57 +311,141 @@ private fun Macro(label: String, v: Double?, goal: Int, color: androidx.compose.
     }
 }
 
-/** Ajouter un aliment : recherche Ciqual, récents, produits scannés, photo du repas. */
+/** Ce qu'on a choisi d'ajouter : valeurs pour 100 g, quantité proposée, d'où ça vient (pour les statistiques). */
+private class Picked(val name: String, val per100: Nutrients, val grams: Double?, val source: String?, val unit: String? = null)
+
+/** Résultats d'une recherche, réunis : mes produits scannés, les aliments, les recettes. */
+private class Found(val products: List<app.nutrifood.data.Product>, val foods: List<CiqualFood>, val recipes: List<Pair<app.nutrifood.data.Recipe, Double?>>)
+
+/**
+ * Ajouter un aliment : un seul champ cherche partout. Sans rien taper : repas habituels, derniers ajouts et produits
+ * déjà scannés. Deux raccourcis : scanner un produit, prendre le plat en photo.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
-    var tab by remember { mutableIntStateOf(0) }
-    var picked by remember { mutableStateOf<Triple<String, Nutrients, Double?>?>(null) } // nom, valeurs pour 100 g, quantité proposée
-    var source by remember { mutableStateOf<String?>(null) } // « ciqual:code » ou « produit:code » (pour les statistiques)
-    Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("${Meals.names[meal]} · ${dayLabel(day)}") },
-            navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
-        PrimaryTabRow(tab) {
-            listOf("Aliments", "Récents", "Produits", "Photo").forEachIndexed { i, l -> Tab(tab == i, { tab = i }, text = { Text(l) }) }
+    var q by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    var photo by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<Picked?>(null) }
+    var dish by remember { mutableStateOf<Pair<app.nutrifood.data.Recipe, Double?>?>(null) }
+    val recent = remember(vm.revision) { vm.db.recentFoods() }
+    val habits = remember(vm.revision) { vm.habits().sortedBy { if (it.meal == meal) 0 else 1 } }
+    val products = remember(vm.revision) { vm.db.products(favFirst = true).map { it.first } }
+    val book by vm.recipes.all.collectAsStateWithLifecycle()
+    val facts by vm.app.facts.facts.collectAsStateWithLifecycle()
+    val found by produceState<Found?>(null, q, products, book, facts) {
+        value = if (q.trim().length < 2) null else withContext(Dispatchers.Default) {
+            val words = app.nutrifood.data.Text.norm(q).split(' ').filter { it.isNotBlank() }
+            Found(products.filter { p -> app.nutrifood.data.Text.norm(p.name + " " + (p.brand ?: "")).let { n -> words.all { it in n } } }.take(5),
+                vm.searchFoods(q),
+                // Seulement les recettes dont les calories sont fiables : sinon le journal serait faux
+                app.nutrifood.data.RecipeSearch.byName(vm.recipes.index(book.orEmpty()), q).asSequence()
+                    .mapNotNull { r -> facts?.get(r.id)?.takeIf { it.reliable && it.kcal != null }?.let { r to it.kcal } }.take(5).toList())
         }
-        when (tab) {
-            0 -> FoodSearch(vm) { f -> source = "ciqual:${f.code}"; picked = Triple(f.name, f.per100, null) }
-            1 -> {
-                val recent = remember(vm.revision) { vm.db.recentFoods() }
-                val habits = remember(vm.revision) { vm.habits().sortedBy { if (it.meal == meal) 0 else 1 } }
-                if (recent.isEmpty() && habits.isEmpty()) Hint("Ce que tu ajoutes au journal apparaîtra ici pour le rajouter en un geste.")
-                LazyColumn {
-                    if (habits.isNotEmpty()) {
-                        item { SectionLabel("Mes repas habituels") }
-                        items(habits, key = { "h" + it.id }) { h -> HabitRow(h, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
-                        if (recent.isNotEmpty()) item { SectionLabel("Ajoutés récemment") }
-                    }
-                    items(recent, key = { it.id }) { e -> RecentRow(e) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } }
-                }
-            }
-            2 -> {
-                val products = remember(vm.revision) { vm.db.products(favFirst = true) }
-                if (products.isEmpty()) Hint("Les produits que tu scannes apparaîtront ici.")
-                LazyColumn {
-                    items(products, key = { it.first.barcode }) { (p, _) ->
-                        Row(Modifier.fillMaxWidth().clickable { source = "produit:${p.barcode}"; picked = Triple(p.name, p.per100, p.servingGrams) }.padding(horizontal = 20.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(listOfNotNull(p.brand, p.per100.kcal?.let { "${it.roundToInt()} kcal/100 g" }).joinToString(" · "), fontSize = 13.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    val c = MaterialTheme.colorScheme
+    fun pickProduct(p: app.nutrifood.data.Product) { picked = Picked(p.name + (p.brand?.let { " ($it)" } ?: ""), p.per100, p.servingGrams, "produit:${p.barcode}", p.servingGrams?.let { "1 portion" }) }
+    androidx.activity.compose.BackHandler(enabled = photo || q.isNotEmpty()) { if (photo) photo = false else q = "" }
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(title = { Text(if (photo) "Photo du plat" else "${Meals.names[meal]} · ${dayLabel(day)}") },
+            navigationIcon = { IconButton(onClick = { if (photo) photo = false else vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
+        if (photo) PhotoGuess(vm) { food, grams -> picked = Picked(food.name, food.per100, grams, "ciqual:${food.code}") }
+        else {
+            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Pomme, riz, lasagnes…") },
+                leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = RoundedCornerShape(28.dp),
+                trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Effacer") } })
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
+                val f = found
+                if (q.trim().length < 2) {
+                    item {
+                        Row(Modifier.fillMaxWidth().padding(16.dp, 12.dp, 16.dp, 0.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            TextButton(onClick = { vm.push(Screen.ScanFor(day, meal)) }, modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); OneLine("Scanner")
                             }
-                            NutriScoreBadge(p.nutriScore, 26)
+                            TextButton(onClick = { photo = true }, modifier = Modifier.weight(1f)) {
+                                Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); OneLine("Photo du plat")
+                            }
                         }
                     }
+                    if (recent.isEmpty() && habits.isEmpty() && products.isEmpty())
+                        item { Hint("Cherche un aliment, un produit ou une recette. Ce que tu ajoutes apparaîtra ici, pour le remettre en un geste.") }
+                    if (habits.isNotEmpty()) item { SectionLabel("Mes repas habituels") }
+                    items(habits, key = { "h" + it.id }) { h -> HabitRow(h, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
+                    if (recent.isNotEmpty()) item { SectionLabel("Ajoutés récemment") }
+                    items(recent.take(15), key = { "j" + it.id }) { e -> RecentRow(e) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } }
+                    if (products.isNotEmpty()) item { SectionLabel("Produits déjà scannés") }
+                    items(products, key = { "p" + it.barcode }) { p -> ProductLine(p) { pickProduct(p) } }
+                } else if (f != null) {
+                    if (f.products.isEmpty() && f.foods.isEmpty() && f.recipes.isEmpty()) item { Hint("Rien trouvé. Essaie un mot plus simple, ou scanne le produit.") }
+                    if (f.products.isNotEmpty()) item { SectionLabel("Mes produits") }
+                    items(f.products, key = { "p" + it.barcode }) { p -> ProductLine(p) { pickProduct(p) } }
+                    // Recettes avant une longue liste d'aliments : sinon personne ne les verrait
+                    if (f.foods.isNotEmpty()) item { SectionLabel("Aliments") }
+                    val few = if (f.recipes.isEmpty()) f.foods.size else 6
+                    items(f.foods.take(few), key = { it.code }) { FoodLine(it) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
+                    if (f.recipes.isNotEmpty()) item { SectionLabel("Recettes") }
+                    items(f.recipes, key = { "r" + it.first.id }) { (r, kcal) ->
+                        Row(Modifier.fillMaxWidth().clickable { dish = r to kcal }.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RecipeThumb(r, 44); Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(r.altTitle ?: r.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text("≈ ${kcal?.roundToInt()} kcal par part", fontSize = 13.sp, color = c.onSurfaceVariant)
+                            }
+                            Icon(Icons.Rounded.Add, null, tint = c.primary)
+                        }
+                    }
+                    if (f.foods.size > few) item { SectionLabel("Autres aliments") }
+                    items(f.foods.drop(few), key = { it.code }) { FoodLine(it) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
                 }
             }
-            else -> PhotoGuess(vm) { food, grams -> source = "ciqual:${food.code}"; picked = Triple(food.name, food.per100, grams) }
         }
     }
-    picked?.let { (name, per100, grams) ->
-        QuantityDialog(name, per100, grams, onDismiss = { picked = null }) { g -> vm.addFood(day, meal, name, g, per100, source); picked = null; vm.back() }
+    picked?.let { p ->
+        QuantityDialog(p.name, p.per100, p.grams, p.unit, onDismiss = { picked = null }) { g -> vm.addFood(day, meal, p.name, g, p.per100, p.source); picked = null; vm.back() }
     }
+    dish?.let { (r, kcal) -> PartsDialog(r.altTitle ?: r.title, kcal, onDismiss = { dish = null }) { n -> vm.ateRecipe(r, day, meal, n); dish = null; vm.back() } }
+}
+
+@Composable
+private fun FoodLine(f: CiqualFood, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(f.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("${f.per100.kcal?.roundToInt() ?: "?"} kcal pour 100 g", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+private fun ProductLine(p: app.nutrifood.data.Product, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(p.brand, p.per100.kcal?.let { "${it.roundToInt()} kcal/100 g" }).joinToString(" · "), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        NutriScoreBadge(p.nutriScore, 26)
+    }
+}
+
+/** Combien de parts d'une recette. */
+@Composable
+private fun PartsDialog(title: String, kcal: Double?, onDismiss: () -> Unit, onDone: (Double) -> Unit) {
+    var n by remember { mutableStateOf(1.0) }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(title, maxLines = 3) },
+        text = {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Parts", modifier = Modifier.weight(1f))
+                    IconButton(onClick = { if (n > 0.5) n -= 0.5 }) { Icon(Icons.Rounded.Remove, "Moins") }
+                    Text(app.nutrifood.data.Quantities.format(n), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = { if (n < 20) n += 0.5 }) { Icon(Icons.Rounded.Add, "Plus") }
+                }
+                kcal?.let { Text("≈ ${(it * n).roundToInt()} kcal", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        },
+        confirmButton = { Button(onClick = { onDone(n) }) { Text("Ajouter") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }
 
 /** Valeurs pour 100 g d'une ligne du journal (pour la rajouter avec une autre quantité). */
@@ -422,29 +520,6 @@ private fun RecentRow(e: JournalEntry, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun FoodSearch(vm: AppViewModel, onPick: (CiqualFood) -> Unit) {
-    var q by remember { mutableStateOf("") }
-    val results by produceState(emptyList<CiqualFood>(), q) { value = withContext(Dispatchers.Default) { if (q.length < 2) emptyList() else vm.searchFoods(q) } }
-    Column {
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(16.dp), placeholder = { Text("Pomme, riz cuit, yaourt…") },
-            leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = RoundedCornerShape(28.dp))
-        if (q.length < 2) Hint("Plus de 2 000 aliments de la table Ciqual (ANSES), utilisables sans Internet.")
-        else if (results.isEmpty()) Hint("Aucun aliment ne correspond. Essaie un mot plus simple.")
-        LazyColumn {
-            items(results, key = { it.code }) { f ->
-                Row(Modifier.fillMaxWidth().clickable { onPick(f) }.padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(f.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text("${f.per100.kcal?.roundToInt() ?: "?"} kcal pour 100 g", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                HorizontalDivider(Modifier.padding(start = 20.dp))
-            }
-        }
-    }
-}
-
 /** Photo du repas : suggestions d'aliments (sur le téléphone), on choisit puis on ajuste la portion. */
 @Composable
 private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
@@ -488,7 +563,7 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
             if (busy) Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(22.dp)); Text("  Analyse…") }
             if (!guesses.isNullOrEmpty()) {
                 // Score mesuré : un plat dépasse presque toujours 0,19, une photo sans nourriture rarement
-                if (guesses!!.first().score < 0.19f) Text("Cette photo ne ressemble pas beaucoup à un plat : vérifie-la, ou cherche l'aliment dans « Aliments ».",
+                if (guesses!!.first().score < 0.19f) Text("Cette photo ne ressemble pas beaucoup à un plat : vérifie-la, ou reviens chercher l'aliment par son nom.",
                     color = MaterialTheme.colorScheme.error, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
                 Text("Portion : ${grams[portion].roundToInt()} g", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -508,14 +583,25 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
             }
         }
         if (!guesses.isNullOrEmpty()) item {
-            Text("Pas dans la liste ? Cherche l'aliment dans l'onglet « Aliments ».", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text("Pas dans la liste ? Reviens en arrière et cherche l'aliment par son nom.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 16.dp))
         }
     }
 }
 
+/** Quantités courantes à toucher : la pièce ou la portion de l'emballage d'abord, puis des poids ronds. */
 @Composable
-fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, onDismiss: () -> Unit, onDone: (Double) -> Unit) {
+fun GramChips(selected: Double?, one: Double?, unit: String?, onPick: (Double) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (one != null && unit != null) listOf(1, 2).forEach { n ->
+            FilterChip(selected == (one * n).roundToInt().toDouble(), { onPick(one * n) }, label = { Text((if (n == 1) unit else unit.replace("1 ", "$n ") + "s") + " · ${(one * n).roundToInt()} g") })
+        }
+        app.nutrifood.data.Portions.GRAMS.filter { v -> one == null || unit == null || (v != one && v != one * 2) }.forEach { v -> FilterChip(selected == v, { onPick(v) }, label = { Text("${v.roundToInt()} g") }) }
+    }
+}
+
+@Composable
+fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, unit: String? = null, onDismiss: () -> Unit, onDone: (Double) -> Unit) {
     var grams by remember { mutableStateOf((proposed ?: 100.0).roundToInt().toString()) }
     // Une faute de frappe (« 10000 » pour « 100 ») fausserait le journal et les bilans : 5 kg au plus
     val g = grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= 5000 }
@@ -523,8 +609,9 @@ fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, onDismiss
         text = {
             Column {
                 OutlinedTextField(grams, { grams = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }.take(6) }, label = { Text("Quantité (g)") }, singleLine = true, isError = g == null,
-                    supportingText = { if (g == null) Text("Entre 1 g et 5 kg") },
+                    supportingText = { if (g == null) Text("Entre 1 g et 5 kg") }, modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                GramChips(g, proposed.takeIf { unit != null }, unit) { grams = it.roundToInt().toString() }
                 if (g != null) {
                     val v = per100.times(g)
                     Text(listOfNotNull(v.kcal?.let { "${it.roundToInt()} kcal" }, v.proteins?.let { "protéines ${it.roundToInt()} g" },
@@ -533,7 +620,7 @@ fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, onDismiss
                 }
             }
         },
-        confirmButton = { TextButton(enabled = g != null && g > 0, onClick = { onDone(g!!) }) { Text("Ajouter") } },
+        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(g!!) }) { Text("Ajouter") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }
 

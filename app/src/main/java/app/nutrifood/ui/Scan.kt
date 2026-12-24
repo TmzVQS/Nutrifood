@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -117,7 +118,7 @@ private class BarcodeAnalyzer(private val onCode: (String) -> Unit) : ImageAnaly
 }
 
 @Composable
-fun ScanScreen(vm: AppViewModel) {
+fun ScanScreen(vm: AppViewModel, target: Screen.ScanFor? = null) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
@@ -127,16 +128,19 @@ fun ScanScreen(vm: AppViewModel) {
     var slow by remember { mutableStateOf(false) }
     // Oublié sur cet écran : la caméra s'éteint au bout d'une minute et demie (batterie, chauffe)
     var paused by remember { mutableStateOf(false) }
-    LaunchedEffect(allowed, vm.current, paused) {
+    val here = vm.current == target   // la caméra s'éteint dès qu'un autre écran passe devant
+    LaunchedEffect(allowed, here, paused) {
         slow = false
-        if (allowed && vm.current == null && !paused) { kotlinx.coroutines.delay(10_000); slow = true; kotlinx.coroutines.delay(80_000); torch = false; paused = true }
+        if (allowed && here && !paused) { kotlinx.coroutines.delay(10_000); slow = true; kotlinx.coroutines.delay(80_000); torch = false; paused = true }
     }
     val history = remember(vm.revision) { vm.db.products(favFirst = true) }
     val c = MaterialTheme.colorScheme
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, top = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Scanner", fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Row(Modifier.fillMaxWidth().then(if (target != null) Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp, top = 8.dp) else Modifier.padding(start = 20.dp, top = 16.dp, end = 8.dp)),
+            verticalAlignment = Alignment.CenterVertically) {
+            if (target != null) IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
+            Text(if (target != null) Meals.names[target.meal] else "Scanner", fontSize = if (target != null) 22.sp else 30.sp, fontWeight = if (target != null) FontWeight.Medium else FontWeight.Bold, modifier = Modifier.weight(1f))
             if (allowed && !paused) IconButton(onClick = { torch = !torch }) {
                 Icon(if (torch) Icons.Rounded.FlashlightOff else Icons.Rounded.FlashlightOn, if (torch) "Éteindre la lampe" else "Allumer la lampe")
             }
@@ -148,7 +152,7 @@ fun ScanScreen(vm: AppViewModel) {
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = { paused = false }) { Text("Reprendre") }
             }
-            else if (allowed && vm.current == null) CameraPreview(torch) {
+            else if (allowed && here) CameraPreview(torch) {
                 runCatching { context.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createOneShot(60, 120)) }
                 vm.onBarcode(it)
             }
@@ -163,7 +167,7 @@ fun ScanScreen(vm: AppViewModel) {
         Text(if (slow) "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
             else "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule.", fontSize = 13.sp,
             color = if (slow) c.primary else c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
-        if (history.isNotEmpty()) {
+        if (history.isNotEmpty() && target == null) {
             Section("Déjà scannés")
             LazyColumn {
                 items(history, key = { it.first.barcode }) { (p, fav) ->
@@ -254,6 +258,7 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
     var deleting by remember { mutableStateOf(false) }
     val favs = remember(vm.revision) { vm.db.products().filter { it.second }.map { it.first.barcode }.toSet() }
     val p = result?.getOrNull()
+    val target = vm.scanTarget   // ouvert depuis un repas du journal : le jour et le repas sont déjà choisis
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Produit") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
@@ -295,11 +300,12 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
                     }
                 }
             }
-            else -> ProductDetails(vm, p) { adding = true }
+            else -> ProductDetails(vm, p, if (target != null) "Ajouter au ${Meals.names[target.meal].lowercase()}".replace("au collations", "aux collations") else "Ajouter au journal") { adding = true }
         }
     }
-    if (adding && p != null) AddProductDialog(p, onDismiss = { adding = false }) { meal, grams ->
-        vm.addFood(LocalDate.now(), meal, p.name + (p.brand?.let { " ($it)" } ?: ""), grams, p.per100, "produit:${p.barcode}"); adding = false
+    if (adding && p != null) AddProductDialog(p, askMeal = target == null, onDismiss = { adding = false }) { meal, grams ->
+        vm.addFood(target?.day ?: LocalDate.now(), target?.meal ?: meal, p.name + (p.brand?.let { " ($it)" } ?: ""), grams, p.per100, "produit:${p.barcode}"); adding = false
+        if (target != null) vm.closeScan()
     }
     if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Retirer de l'historique ?") },
         confirmButton = { TextButton(onClick = { vm.db.deleteProduct(barcode); vm.changed(); deleting = false; vm.back() }) { Text("Retirer") } },
@@ -307,7 +313,7 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
 }
 
 @Composable
-private fun ProductDetails(vm: AppViewModel, p: Product, onAdd: () -> Unit) {
+private fun ProductDetails(vm: AppViewModel, p: Product, addLabel: String, onAdd: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -349,7 +355,7 @@ private fun ProductDetails(vm: AppViewModel, p: Product, onAdd: () -> Unit) {
             Text("Pour toi (${profile.goal.label.lowercase()})", fontSize = 13.sp, color = c.onSurfaceVariant)
             tips.forEach { TipRow(it) }
         }
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) { Text("Ajouter au journal") }
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) { Text(addLabel) }
 
         Section0("Pour 100 g")
         NutriLine("Énergie", p.per100.kcal, "kcal", null)
@@ -418,22 +424,23 @@ private fun NutriLine(label: String, v: Double?, unit: String, level: Levels.Lev
 
 /** Quantité mangée d'un produit (portion indiquée sur l'emballage proposée). */
 @Composable
-private fun AddProductDialog(p: Product, onDismiss: () -> Unit, onDone: (Int, Double) -> Unit) {
+private fun AddProductDialog(p: Product, askMeal: Boolean, onDismiss: () -> Unit, onDone: (Int, Double) -> Unit) {
     var meal by remember { mutableIntStateOf(mealNow()) }
     var grams by remember { mutableStateOf(((p.servingGrams ?: 100.0).roundToInt()).toString()) }
     val g = grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it <= 5000 }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Ajouter au journal") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(grams, { grams = it.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }.take(6) }, label = { Text("Quantité (g ou ml)") },
                     singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     supportingText = { Text(listOfNotNull(p.servingGrams?.let { "Portion : ${it.roundToInt()} g" },
                         g?.let { x -> p.per100.kcal?.let { "≈ ${(it * x / 100).roundToInt()} kcal" } }).joinToString(" · ")) })
-                Meals.names.forEachIndexed { i, n ->
+                GramChips(g, p.servingGrams, "1 portion") { grams = it.roundToInt().toString() }
+                if (askMeal) Meals.names.forEachIndexed { i, n ->
                     Row(Modifier.fillMaxWidth().clickable { meal = i }, verticalAlignment = Alignment.CenterVertically) { RadioButton(meal == i, { meal = i }); Text(n) }
                 }
             }
         },
-        confirmButton = { TextButton(enabled = g != null && g > 0, onClick = { onDone(meal, g!!) }) { Text("Ajouter") } },
+        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(meal, g!!) }) { Text("Ajouter") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
 }

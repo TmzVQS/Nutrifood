@@ -1,0 +1,1 @@
+My account now has its own page. Week, recipes, pantry and community right on the home screen. Adding food: one search for foods, products and recipes, scan for a chosen meal, one-tap amounts. Meals come first in the journal.

@@ -1,4 +1,4 @@
-/* Plus : profil et objectifs, conseils, placard, semaine, sauvegarde, à propos. */
+/* Plus : profil et objectifs, conseils, sauvegarde, à propos ; et les écrans placard et semaine (ouverts depuis Recettes). */
 import { html, useState, useMemo, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, Badge, MenuRow, Tag, Bar, Hint, Chip, Radio, Switch, NumberField, Dialog, ScreenTitle, TopBar, RecipeThumb, TipRow } from './kit.js'
 import { ui, ideasSeed } from '../app-state.js'
@@ -32,13 +32,6 @@ export function MoreScreen() {
           <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" subtitle="Ce que j'ai mangé par jour, semaine, mois, année" onClick=${() => ui.push({ name: 'stats' })} />
           <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" subtitle="Ce que j'ai mangé, à imprimer ou en PDF" onClick=${() => setReport(true)} />
         </div></div>
-      <div><div class="section-label">Cuisine</div>
-        <div class="card" style="padding:4px">
-          <${MenuRow} n="pantry" color=${C.primary} title="Mon placard" subtitle="Ce que j'ai chez moi : trouver quoi cuisiner avec" onClick=${() => ui.push({ name: 'pantry' })} />
-          <${MenuRow} n="calendar" color=${C.violet} title="Ma semaine" subtitle="Les repas prévus, et la liste de courses qui va avec" onClick=${() => ui.push({ name: 'week' })} />
-          <${MenuRow} n="book" color=${C.berry} title="Mes recettes" subtitle="Écrire mes propres recettes, les importer, les exporter" onClick=${() => ui.push({ name: 'myRecipes' })} />
-          ${community.available && html`<${MenuRow} n="users" color=${C.teal} title="Recettes de la communauté" subtitle="Celles des autres utilisateurs, et partager les miennes" onClick=${() => ui.push({ name: 'community' })} />`}
-        </div></div>
       <div><div class="section-label">Aide et réglages</div>
         <div class="card" style="padding:4px">
           <${MenuRow} n="help" color=${C.secondary} title="Aide et questions" subtitle="Comment ça marche, mes données, qui voit quoi, tout effacer" onClick=${() => ui.push({ name: 'help' })} />
@@ -53,7 +46,7 @@ export function MoreScreen() {
 const FAQ = [
  [
   "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets ?",
-  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Plus › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau et repas habituels dans le Journal, widgets sur l'écran d'accueil). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau et tes repas habituels quand il se synchronise : rien n'est perdu. Sur le site, tu peux prévoir tes repas toi-même dans Plus › Ma semaine."
+  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Recettes › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau dans le Journal, création des repas habituels, widgets sur l'écran d'accueil). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau quand il se synchronise, et tes repas habituels sont proposés quand tu ajoutes un aliment. Sur le site, tu peux prévoir tes repas toi-même dans Recettes › Ma semaine."
  ],
  [
   "Faut-il créer un compte ?",
@@ -124,15 +117,15 @@ export function HelpScreen() {
       <p>Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les boutons du bas de l'écran (sur ordinateur : la colonne de gauche).</p>
       <p class="small muted">Pas besoin de compte : tout reste sur cet appareil. Pour revenir en arrière, touche la flèche ← en haut à gauche.</p>
       <${Q} n="book" color=${C.primary} title="Recettes">
-        <p>Tape le nom d'un plat dans la barre de recherche (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as.</p>${go('RECIPES')}</${Q}>
+        <p>Tape le nom d'un plat dans la barre de recherche (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. Sous la recherche : ta semaine de repas, tes recettes, ton placard et les recettes de la communauté.</p>${go('RECIPES')}</${Q}>
       <${Q} n="scan" color=${C.teal} title="Scanner">
         <p>Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé. Si la caméra ne marche pas, touche « Taper les chiffres du code-barres » et écris les chiffres écrits sous les barres.</p>${go('SCAN')}</${Q}>
       <${Q} n="today" color=${C.secondary} title="Journal">
-        <p>Note ce que tu as mangé dans la journée : touche le bouton + du repas (petit-déjeuner, déjeuner…), cherche l'aliment, indique la quantité. Nutrifood fait le compte des calories pour toi.</p>${go('JOURNAL')}</${Q}>
+        <p>Note ce que tu as mangé dans la journée : touche le bouton + du repas (petit-déjeuner, déjeuner…), cherche l'aliment, le produit ou la recette (ou scanne-le), indique la quantité. Un plat prévu dans Ma semaine se note d'un seul geste. Nutrifood fait le compte des calories pour toi.</p>${go('JOURNAL')}</${Q}>
       <${Q} n="cart" color=${C.violet} title="Courses">
         <p>Ta liste de courses. Ajoute un article, et coche-le quand il est dans ton panier. Les ingrédients d'une recette s'ajoutent d'un seul geste depuis la recette.</p>${go('SHOPPING')}</${Q}>
       <${Q} n="more" color=${C.berry} title="Plus">
-        <p>Tes objectifs (poids, régime), tes statistiques, ton placard, ta semaine de repas, la sauvegarde, et ton compte si tu en veux un.</p>${go('MORE')}</${Q}>
+        <p>Tes objectifs (poids, régime), des conseils, tes statistiques, la sauvegarde, l'aide, et ton compte si tu en veux un.</p>${go('MORE')}</${Q}>
       ${community.available && html`<${Q} n="person" color=${C.primary} title="Le compte (facultatif)">
         <p>Le bouton « Se connecter », en haut à droite, sert seulement si tu veux partager des recettes ou retrouver tes données sur un autre téléphone ou ordinateur. Il faut une adresse e-mail et un mot de passe.</p>
         <button class="btn tonal" style="margin-top:10px" onClick=${() => ui.push({ name: 'account' })}>${community.account ? 'Mon compte' : 'Se connecter ou créer un compte'}</button></${Q}>`}

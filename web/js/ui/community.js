@@ -59,6 +59,7 @@ export function CommunityScreen() {
   useEffect(() => { const t = setTimeout(() => load(true), query ? 400 : 0); return () => clearTimeout(t) }, [query, sort])
   const sorts = [['recent', 'Récentes'], ['popular', 'Populaires'], ['rated', 'Mieux notées'], ...(me ? [['mine', 'Les miennes']] : [])]
     .map(([v, l]) => [v, html`<span class="long">${l}</span><span class="short">${{ recent: 'Récentes', popular: 'Populaires', rated: 'Top notes', mine: 'Miennes' }[v]}</span>`])
+  const shareBtn = html`<button class="btn" onClick=${() => ui.push({ name: 'myRecipes' })}><${Icon} n="share" size=${18} />Partager une recette</button>`
   return html`<div class="page wide">
     <${TopBar} title="Recettes de la communauté" onBack=${() => ui.back()}>
       ${community.staff && html`<${IconBtn} n="flag" label="Modération" onClick=${() => ui.push({ name: 'moderation' })} />`}
@@ -67,11 +68,13 @@ export function CommunityScreen() {
     <div class="col pad">
       <div class="search"><${Icon} n="search" /><input placeholder="Chercher (titre, ingrédient, cuisine…)" value=${query} onInput=${e => setQuery(e.target.value)} aria-label="Chercher une recette" /></div>
       <div class="sort-seg"><${Segmented} options=${sorts} value=${sort} onChange=${setSort} /></div>
-      <p class="small muted" style="margin:0">${me ? `Connecté : ${me.pseudo}. Pour partager une de tes recettes : Mes recettes › la recette › « Publier ».`
-        : html`Parcourir est libre. Pour publier, aimer, noter ou commenter, il faut un compte (e-mail + pseudo).`}</p>
-      ${!me && html`<div><button class="btn text" onClick=${() => ui.push({ name: 'account' })}><${Icon} n="person" size=${18} />Créer un compte ou me connecter</button></div>`}
+      ${(busy || items.length > 0 || query || error) && html`<div class="row wrap"><p class="small muted grow" style="margin:0;min-width:180px">Des recettes écrites par les autres utilisateurs.</p>${shareBtn}</div>`}
       ${error && html`<p class="err">${error}</p>`}
-      ${!busy && !error && !items.length && html`<${Hint}>${query ? 'Rien trouvé.' : sort === 'mine' ? "Tu n'as encore rien publié." : "Aucune recette partagée pour l'instant : sois le premier !"}</${Hint}>`}
+      ${!busy && !error && !items.length && (query ? html`<${Hint}>Rien trouvé. Essaie un mot plus simple.</${Hint}>` : html`<div class="card low empty">
+        <${Badge} n="users" color=${C.teal} size=${64} />
+        <div class="bold" style="font-size:18px">${sort === 'mine' ? "Tu n'as encore rien partagé" : 'Pas encore de recette ici'}</div>
+        <p class="small muted">${sort === 'mine' ? 'Choisis une de tes recettes, puis « Publier » : elle apparaîtra ici.' : 'Fais découvrir un de tes plats : ta recette sera la première !'}</p>
+        ${shareBtn}</div>`)}
     </div>
     <div class="shared-grid pad">${items.map(r => html`<div class="shared-card" key=${r.id} role="button" tabindex="0"
       onClick=${() => ui.push({ name: 'recipe', id: r.id })} onKeyDown=${e => e.key === 'Enter' && ui.push({ name: 'recipe', id: r.id })}>

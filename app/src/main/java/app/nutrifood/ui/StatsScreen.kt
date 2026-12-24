@@ -338,7 +338,7 @@ fun StatsScreen(vm: AppViewModel) {
                             fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         LineChart(points, from, to)
                     } else Text(if (points.size == 1) "Une seule pesée (${n1(points[0].second)} kg le ${dm.format(points[0].first)}) : il en faut deux pour voir l'évolution."
-                        else "Note ton poids dans Plus › Mon profil (ou importe-le depuis Santé Connect) : chaque changement est gardé ici.",
+                        else "Note ton poids dans Plus › Mes objectifs (ou importe-le depuis Santé Connect) : chaque changement est gardé ici.",
                         fontSize = 14.sp, color = c.onSurfaceVariant)
                 }
             }
