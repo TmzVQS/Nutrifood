@@ -14,7 +14,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Lit le tableau nutritionnel d'une photo, sur le téléphone (Tesseract, modèle français léger, sans Internet).
+ * Lit le tableau nutritionnel ou le ticket de caisse d'une photo, sur le téléphone (Tesseract, modèle français léger, sans Internet).
  * Le moteur est créé pour une photo puis libéré aussitôt : rien ne reste en mémoire ni ne tourne ensuite.
  */
 object LabelReader {
@@ -31,12 +31,12 @@ object LabelReader {
         return dir
     }
 
-    /** Photo du fichier, réduite (2 000 px au plus : assez pour lire, pas plus de calcul que nécessaire) et en gris. */
-    fun load(file: File): Bitmap? {
+    /** Photo du fichier, réduite ([max] px au plus, 2 000 pour une étiquette : assez pour lire, pas plus de calcul que nécessaire) et en gris. */
+    fun load(file: File, max: Int = 2000): Bitmap? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, o)
         var sample = 1
-        while (maxOf(o.outWidth, o.outHeight) / sample > 2000) sample *= 2
+        while (maxOf(o.outWidth, o.outHeight) / sample > max) sample *= 2
         val src = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         val rotated = rotate(file, src)
         val out = Bitmap.createBitmap(rotated.width, rotated.height, Bitmap.Config.ARGB_8888)
@@ -57,14 +57,18 @@ object LabelReader {
     }
 
     /** Texte lu sur la photo, puis les valeurs pour 100 g qu'on a pu en tirer. Hors du fil principal. */
-    suspend fun read(context: Context, photo: File): NutritionLabel.Result? = withContext(Dispatchers.Default) {
-        val bmp = load(photo) ?: return@withContext null
+    suspend fun read(context: Context, photo: File): NutritionLabel.Result? = text(context, photo)?.let { NutritionLabel.parse(it) }
+
+    /** Texte de la photo. [receipt] : long ticket étroit, lu comme un seul bloc pour garder l'article et son prix sur la même ligne. */
+    suspend fun text(context: Context, photo: File, receipt: Boolean = false): String? = withContext(Dispatchers.Default) {
+        val bmp = load(photo, if (receipt) 3600 else 2000) ?: return@withContext null
         val api = TessBaseAPI()
         try {
             if (!api.init(dataDir(context).path, "fra")) return@withContext null
-            api.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
+            api.pageSegMode = if (receipt) TessBaseAPI.PageSegMode.PSM_SINGLE_BLOCK else TessBaseAPI.PageSegMode.PSM_AUTO
+            if (receipt) api.setVariable("preserve_interword_spaces", "1")
             api.setImage(bmp)
-            NutritionLabel.parse(api.utF8Text.orEmpty())
+            api.utF8Text.orEmpty()
         } finally {
             api.recycle()
             bmp.recycle()
