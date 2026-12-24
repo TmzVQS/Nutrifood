@@ -55,5 +55,28 @@ for (const [line, g] of [['Farine de blé (type 55) : 600 g', 600], ['Purée de 
 }
 check(Dietary.allergensIn(['Fruits à coques et cacahuète']).has('NUTS'), 'mot « fruits à coque »')
 
+// Recherche par phrase et repas en une phrase : exactement ce que comprend l'appli (phrases-ref.json, écrit par PhraseParityTest)
+{
+  const { createHash } = await import('node:crypto')
+  const phrase = await import(join(web, 'js/phrase.js'))
+  const recipes = JSON.parse(gunzipSync(readFileSync(join(web, 'data/recipes.json.gz'))).toString('utf8')).map(core.decodeRecipe)
+  const values = JSON.parse(gunzipSync(readFileSync(join(web, '../app/src/main/assets/valeurs.dat'))).toString('utf8'))
+  const facts = r => { const v = values[r.id]; return { kcal: v[0], p: v[1], reliable: !!v[4], allergens: v[5] ? v[5].split(',') : [], veg: !!v[6], vegan: !!v[7] } }
+  const index = recipes.map(r => new core.Indexed(r)), lex = new phrase.Lexicon(recipes), ciqual = new core.CiqualIndex(foods)
+  const ref = JSON.parse(readFileSync(join(web, 'tools/phrases-ref.json'), 'utf8'))
+  const n = Object.keys(ref.recettes).length + Object.keys(ref.repas).length
+  for (const [q, wanted] of Object.entries(ref.recettes)) {
+    const r = phrase.searchPhrase(index, q, lex, facts)
+    const order = [...r.named.map(x => 'n' + x.id), ...r.sure.map(x => 's' + x.id + (r.notes[x.id] || '')), ...r.unsure.map(x => 'u' + x.id + (r.notes[x.id] || ''))].join('\n')
+    const got = [phrase.parsePhrase(q, lex).map(c => c.id + '=' + c.label).join(' | '), r.named.length, r.sure.length, r.unsure.length, createHash('sha256').update(order).digest('hex').slice(0, 16)]
+    check(JSON.stringify(got) === JSON.stringify(wanted), `phrase « ${q} » : ${JSON.stringify(got)} au lieu de ${JSON.stringify(wanted)}`)
+  }
+  for (const [q, wanted] of Object.entries(ref.repas)) {
+    const got = [phrase.looksLikeMeal(q), phrase.parseMeal(q, ciqual).map(l => [l.state, l.text, l.food?.name ?? '-', l.grams == null ? '-' : core.Quantities.format(l.grams), l.portion ?? '-', l.note ?? '-'].join('~')).join(' | ')]
+    check(JSON.stringify(got) === JSON.stringify(wanted), `repas « ${q} » : ${JSON.stringify(got)} au lieu de ${JSON.stringify(wanted)}`)
+  }
+  console.log(`Phrases : ${n} comparées à l'appli`)
+}
+
 console.log(failed ? `Vérifications du site : ${failed} échec(s)` : 'Vérifications du site : tout est juste')
 if (failed) process.exitCode = 1

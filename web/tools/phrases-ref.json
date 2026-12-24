@@ -1,0 +1,2410 @@
+{
+ "recettes": {
+  "gratin de courgettes": [
+   "WANT:gratin=Gratin | WANT:courgette=Courgette",
+   3,
+   0,
+   0,
+   "c7c68db0a519c078"
+  ],
+  "sans pâte d'amande": [
+   "ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
+  "petits pois sans lardons": [
+   "WANT:petit pois=Petit pois | EXCLUDE:lardon=Sans lardon",
+   0,
+   99,
+   0,
+   "5bc86f446ee51632"
+  ],
+  "cuisine mexicaine végétarienne": [
+   "VEGETARIAN:=Végétarien | CUISINE:mexicaine=Cuisine mexicaine",
+   0,
+   33,
+   0,
+   "f989b07d9175027b"
+  ],
+  "un plat italien en 1h30 maximum": [
+   "TIME:90=1 h 30 au plus | KIND:Plat=Plat | CUISINE:italienne=Cuisine italienne",
+   0,
+   101,
+   78,
+   "61363dd782be2bc8"
+  ],
+  "sans matière grasse": [
+   "NOGROUP:GRAS=Sans matière grasse",
+   0,
+   1863,
+   0,
+   "9e10441f63b277aa"
+  ],
+  "sans oignon ni ail": [
+   "EXCLUDE:oignon=Sans oignon | EXCLUDE:ail=Sans ail",
+   0,
+   3791,
+   0,
+   "524dcbc36229a3ca"
+  ],
+  "lasagnes végétariennes": [
+   "VEGETARIAN:=Végétarien | WANT:lasagne=Lasagne",
+   0,
+   7,
+   0,
+   "db8eab9c09302f83"
+  ],
+  "omelette protéinée": [
+   "PROTEIN:=Protéiné (20 g par part) | WANT:omelette=Omelette",
+   0,
+   18,
+   16,
+   "5cae8f435b28b66e"
+  ],
+  "pas trop épicé": [
+   "IGNORED:pas trop epice=« pas trop epice »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "bonjour, un plat chaud s'il vous plaît": [
+   "HOT:=Chaud | KIND:Plat=Plat",
+   0,
+   1718,
+   41,
+   "706aaf2204c82624"
+  ],
+  "plat chinois sans gluten": [
+   "KIND:Plat=Plat | CUISINE:chinoise=Cuisine chinoise | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   6,
+   0,
+   "430c38d4e02c57cc"
+  ],
+  "sans lait écrémé": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "sans viande ni poisson": [
+   "VEGETARIAN:=Végétarien",
+   0,
+   3860,
+   0,
+   "698e5296adb42050"
+  ],
+  "Dessert Sans Œufs !": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   620,
+   0,
+   "47f03c9b24ef85e3"
+  ],
+  "SANS GLUTEN SANS LACTOSE": [
+   "ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
+   0,
+   1833,
+   0,
+   "a5b03f917555b3da"
+  ],
+  "sans .": [
+   "",
+   106,
+   0,
+   0,
+   "d3d65425326b8012"
+  ],
+  "plat pas chaud": [
+   "COLD:=Froid | KIND:Plat=Plat",
+   0,
+   85,
+   41,
+   "49617fb1b7ef95a2"
+  ],
+  "soupe de potirron": [
+   "KIND:Soupe=Soupe | WANT:potiron=Potiron",
+   0,
+   13,
+   0,
+   "07e621997716c77b"
+  ],
+  "dessert sans euf": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   620,
+   0,
+   "47f03c9b24ef85e3"
+  ],
+  "sans noix": [
+   "ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
+  "courgettes sans fromage": [
+   "WANT:courgette=Courgette | NOGROUP:FROMAGE=Sans fromage",
+   0,
+   71,
+   0,
+   "481471c073796618"
+  ],
+  "quelque chose de chaud, sans four, en 20 minutes, avec des œufs": [
+   "TIME:20=20 min au plus | HOT:=Chaud | NOTOOL:OVEN=Sans four | WANT:oeuf=Œuf",
+   0,
+   40,
+   337,
+   "565c70abb49d63fc"
+  ],
+  "veggie": [
+   "VEGETARIAN:=Végétarien",
+   0,
+   3860,
+   0,
+   "698e5296adb42050"
+  ],
+  "idée de repas végétarien rapide": [
+   "TIME:30=Rapide (30 min au plus) | VEGETARIAN:=Végétarien | KIND:Plat=Plat",
+   0,
+   94,
+   112,
+   "22401364500a30df"
+  ],
+  "cocktail sans alcool": [
+   "KIND:Boisson=Boisson | NOGROUP:ALCOOL=Sans alcool",
+   1,
+   225,
+   0,
+   "6d8f8aac2bc9954b"
+  ],
+  "un plat mijoté à la cocotte": [
+   "KIND:Plat=Plat | WANT:mijote=Mijoté | TOOL:POT=Cocotte",
+   0,
+   4,
+   0,
+   "e09ab4f3229aa9a9"
+  ],
+  "avec peu d'ingrédients": [
+   "SIMPLE:=Simple (8 ingrédients au plus)",
+   0,
+   3812,
+   0,
+   "b9ebc02c823b9dd7"
+  ],
+  "sans lait d'amande": [
+   "ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
+  "gâteau sans farine": [
+   "WANT:gateau=Gâteau | EXCLUDE:farine=Sans farine",
+   2,
+   73,
+   0,
+   "33f0edec70c79a08"
+  ],
+  "prêt en un quart d'heure": [
+   "TIME:15=15 min au plus",
+   0,
+   294,
+   1726,
+   "1a2d567746b7e2cb"
+  ],
+  "lait de coco": [
+   "WANT:lait coco=Lait de coco",
+   19,
+   0,
+   0,
+   "1252f543c253c581"
+  ],
+  "cuisson au barbecue": [
+   "TOOL:BBQ=Barbecue",
+   0,
+   134,
+   0,
+   "9beec0596207d68c"
+  ],
+  "dessert pas trop sucré": [
+   "IGNORED:pas trop sucre=« pas trop sucre » | KIND:Dessert=Dessert",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
+  "végétarien et sans gluten": [
+   "VEGETARIAN:=Végétarien | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   1705,
+   0,
+   "fa757e41aa632083"
+  ],
+  "je suis allergique aux arachides, un plat indien": [
+   "ALLERGY:PEANUTS=Sans arachides | KIND:Plat=Plat | CUISINE:indienne=Cuisine indienne",
+   0,
+   36,
+   0,
+   "b2a458b713d6feb0"
+  ],
+  "plat vegetarien rapidd": [
+   "TIME:30=Rapide (30 min au plus) | VEGETARIAN:=Végétarien | KIND:Plat=Plat",
+   0,
+   94,
+   112,
+   "22401364500a30df"
+  ],
+  "végétarien avec des lentilles": [
+   "VEGETARIAN:=Végétarien | WANT:lentille=Lentille",
+   0,
+   56,
+   0,
+   "9e821af0086c5760"
+  ],
+  "plat sans porc ni alcool": [
+   "KIND:Plat=Plat | NOGROUP:PORC=Sans porc | NOGROUP:ALCOOL=Sans alcool",
+   0,
+   1151,
+   0,
+   "b74048524525477f"
+  ],
+  "poulet sans peau": [
+   "WANT:poulet=Poulet | IGNORED:sans peau=« sans peau »",
+   0,
+   640,
+   0,
+   "be602b04dbc766c9"
+  ],
+  "un plat pas trop long à faire": [
+   "TIME:30=Rapide (30 min au plus) | KIND:Plat=Plat",
+   0,
+   267,
+   395,
+   "65ee9bfcdc2d0f83"
+  ],
+  "pizza sans fromage": [
+   "WANT:pizza=Pizza | NOGROUP:FROMAGE=Sans fromage",
+   0,
+   13,
+   0,
+   "54cea90ee37be6f0"
+  ],
+  "3 ingrédients maximum": [
+   "MAXING:3=3 ingrédients au plus",
+   0,
+   473,
+   0,
+   "c619acc56a980a88"
+  ],
+  "riz au lait": [
+   "WANT:riz=Riz | WANT:lait=Lait",
+   19,
+   0,
+   0,
+   "33e66dfbdfafae3a"
+  ],
+  "poulet au citron": [
+   "WANT:poulet=Poulet | WANT:citron=Citron",
+   11,
+   0,
+   0,
+   "3cfb760428985c13"
+  ],
+  "???": [
+   "",
+   6572,
+   0,
+   0,
+   "99fadd1885ce3877"
+  ],
+  "sans beurre ni crème": [
+   "EXCLUDE:beurre=Sans beurre | EXCLUDE:creme=Sans crème",
+   1,
+   4322,
+   0,
+   "704f9e73977e7f19"
+  ],
+  "à la vapeur": [
+   "TOOL:STEAM=Vapeur",
+   13,
+   0,
+   0,
+   "8e8ecab8fc454a12"
+  ],
+  "a": [
+   "",
+   3755,
+   0,
+   0,
+   "e281faeb41149539"
+  ],
+  "dessert sans glutten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
+  ],
+  "léger": [
+   "LIGHT:=Léger",
+   4,
+   0,
+   0,
+   "1250c6bf0bcf392a"
+  ],
+  "sans lait entier": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "quelque chose de léger et protéiné avec du poulet": [
+   "LIGHT:=Léger | PROTEIN:=Protéiné (20 g par part) | WANT:poulet=Poulet",
+   0,
+   79,
+   189,
+   "22638f02cfebf1e0"
+  ],
+  "qu'est-ce que je peux faire avec des aubergines ?": [
+   "WANT:aubergine=Aubergine",
+   0,
+   102,
+   0,
+   "ac6137935e003dc2"
+  ],
+  "riz cantonais": [
+   "WANT:riz cantonai=Riz cantonais",
+   3,
+   0,
+   0,
+   "a8c835d295101eaa"
+  ],
+  "gâteau au yaourt sans four": [
+   "WANT:gateau=Gâteau | WANT:yaourt=Yaourt | NOTOOL:OVEN=Sans four",
+   0,
+   0,
+   3,
+   "055e19015f591a4f"
+  ],
+  "un truc épicé": [
+   "WANT:PIMENT=Piment",
+   0,
+   1258,
+   0,
+   "2dc3fe4852aba465"
+  ],
+  "4 ingrédients": [
+   "MAXING:4=4 ingrédients au plus",
+   0,
+   985,
+   0,
+   "6973ec49b025e4f7"
+  ],
+  "dessert avec 5 ingrédients": [
+   "MAXING:5=5 ingrédients au plus | KIND:Dessert=Dessert",
+   0,
+   461,
+   0,
+   "01c5ab48b60d8ab5"
+  ],
+  "sans soja ni sésame ni moutarde": [
+   "ALLERGY:SOY=Sans soja | ALLERGY:SESAME=Sans sésame | ALLERGY:MUSTARD=Sans moutarde",
+   0,
+   5667,
+   0,
+   "5bbca80be39d0662"
+  ],
+  "quelque chose sans cuisson": [
+   "NOCOOK:=Sans cuisson",
+   0,
+   762,
+   0,
+   "9277f098fde9c937"
+  ],
+  "gratin dauphinois sans crème": [
+   "WANT:gratin=Gratin | WANT:dauphinoi=Dauphinois | EXCLUDE:creme=Sans crème",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "chocolat chaud": [
+   "WANT:chocolat chaud=Chocolat chaud",
+   8,
+   0,
+   0,
+   "26fc86c0a4c9133a"
+  ],
+  "rapide sans four ni micro-ondes": [
+   "TIME:30=Rapide (30 min au plus) | NOTOOL:OVEN=Sans four | NOTOOL:MICRO=Sans micro-ondes",
+   0,
+   732,
+   1625,
+   "35d61c6c81bc943e"
+  ],
+  "fromage frais aux herbes": [
+   "WANT:fromage frais=Fromage frais | WANT:herbe=Herbes",
+   0,
+   3,
+   0,
+   "22a997ef79f8f0ac"
+  ],
+  "dessert sans oeufs et du chocolat": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs | WANT:chocolat=Chocolat",
+   0,
+   97,
+   0,
+   "e8fe8b0eff598cbc"
+  ],
+  "express": [
+   "TIME:30=Rapide (30 min au plus)",
+   4,
+   0,
+   0,
+   "1d25def625c845f4"
+  ],
+  "peu calorique et rassasiant": [
+   "IGNORED:rassasiant=« rassasiant » | LIGHT:=Léger",
+   0,
+   2756,
+   2106,
+   "b90efa64ef075530"
+  ],
+  "beurre salé": [
+   "WANT:beurre sale=Beurre salé",
+   1,
+   0,
+   0,
+   "822774673528fd11"
+  ],
+  "vegetarein avec des lentiles": [
+   "VEGETARIAN:=Végétarien | WANT:lentille=Lentille",
+   0,
+   56,
+   0,
+   "9e821af0086c5760"
+  ],
+  "dessert sans oeuf sans lait sans gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs | ALLERGY:MILK=Sans lait | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   126,
+   0,
+   "8e717ce74a4625ea"
+  ],
+  "un": [
+   "",
+   35,
+   0,
+   0,
+   "3a5080a957d031e3"
+  ],
+  "sans protéines de lait": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "plat sans tomate": [
+   "KIND:Plat=Plat | EXCLUDE:tomate=Sans tomate",
+   0,
+   1265,
+   0,
+   "4dbe2e9d0a4fd6eb"
+  ],
+  "curry indien végétalien": [
+   "VEGAN:=Végétalien | WANT:curry=Curry | CUISINE:indienne=Cuisine indienne",
+   0,
+   14,
+   0,
+   "4c929a27a66b0283"
+  ],
+  "pas froid": [
+   "HOT:=Chaud",
+   0,
+   2958,
+   2361,
+   "a1397ef03b49e907"
+  ],
+  "soupe de lentilles corail au micro-ondes": [
+   "KIND:Soupe=Soupe | WANT:lentille=Lentille | WANT:corail=Corail | TOOL:MICRO=Micro-ondes",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "plat pour femme enceinte": [
+   "IGNORED:pour femme enceinte=« pour femme enceinte » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "gâteau sans gluten et sans lactose": [
+   "WANT:gateau=Gâteau | ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
+   0,
+   3,
+   0,
+   "57a6a6b2bc50d23e"
+  ],
+  "sans": [
+   "",
+   106,
+   0,
+   0,
+   "d3d65425326b8012"
+  ],
+  "dessert pas lourd": [
+   "LIGHT:=Léger | KIND:Dessert=Dessert",
+   0,
+   530,
+   358,
+   "07045383e796d3cb"
+  ],
+  "froid": [
+   "COLD:=Froid",
+   16,
+   0,
+   0,
+   "b7a17cce6fb3c2d7"
+  ],
+  "plat d'hiver réconfortant": [
+   "IGNORED:d hiver=« d hiver » | IGNORED:reconfortant=« reconfortant » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "sans robot": [
+   "NOTOOL:MIXER=Sans mixeur",
+   0,
+   5679,
+   0,
+   "c3e9d9a48a5ca3bd"
+  ],
+  "je ne mange pas de porc, plat avec des pâtes": [
+   "NOGROUP:PORC=Sans porc | KIND:Plat=Plat | WANT:PATES=Pâtes",
+   0,
+   160,
+   0,
+   "c58dde429bbc4db2"
+  ],
+  "plat avec de la viande": [
+   "KIND:Plat=Plat | WANT:VIANDE=Viande",
+   0,
+   1106,
+   0,
+   "56c3b2e4856775a9"
+  ],
+  "tout sauf du poisson": [
+   "ALLERGY:FISH=Sans poisson",
+   0,
+   5738,
+   0,
+   "0d32dd279d79704e"
+  ],
+  "avec du saumon": [
+   "WANT:saumon=Saumon",
+   0,
+   67,
+   0,
+   "c2d9c8fcd24de44a"
+  ],
+  "quiche sans pâte": [
+   "WANT:quiche=Quiche | EXCLUDE:pate=Sans pâte",
+   0,
+   1,
+   0,
+   "5e6785a8c8ced4cb"
+  ],
+  "sans four": [
+   "NOTOOL:OVEN=Sans four",
+   1,
+   4401,
+   477,
+   "9eb7a04c732de60b"
+  ],
+  "un repas halal": [
+   "IGNORED:halal=« halal » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "lait d'amande sans fruits à coque": [
+   "WANT:lait=Lait | WANT:amande=Amande | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "sans gluten": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   6,
+   3000,
+   0,
+   "d84f7a25919e8461"
+  ],
+  "dessert sans chocolat": [
+   "KIND:Dessert=Dessert | EXCLUDE:chocolat=Sans chocolat",
+   0,
+   1325,
+   0,
+   "3ab0cb6cbd754d35"
+  ],
+  "soupe sans lait, sans gluten et sans céleri": [
+   "KIND:Soupe=Soupe | ALLERGY:MILK=Sans lait | ALLERGY:GLUTEN=Sans gluten | ALLERGY:CELERY=Sans céleri",
+   0,
+   82,
+   0,
+   "80707a1c48ca7ffc"
+  ],
+  "sans fruits secs": [
+   "ALLERGY:NUTS=Sans fruits à coque | ALLERGY:PEANUTS=Sans arachides",
+   1,
+   5693,
+   0,
+   "8c046fefe8272c0f"
+  ],
+  "en 20": [
+   "UNKNOWN:20=« 20 »",
+   2,
+   0,
+   0,
+   "eb179853186be374"
+  ],
+  "apéritif sans alcool": [
+   "KIND:Entrée=Entrée | NOGROUP:ALCOOL=Sans alcool",
+   0,
+   329,
+   0,
+   "90007cba5c9dacd4"
+  ],
+  "plat sans viande de porc": [
+   "KIND:Plat=Plat | NOGROUP:PORC=Sans porc",
+   0,
+   1381,
+   0,
+   "a9f836fbe47ce5b9"
+  ],
+  "dessert   sans    oeufs": [
+   "KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   620,
+   0,
+   "47f03c9b24ef85e3"
+  ],
+  "plat vegan riche en protéines": [
+   "PROTEIN:=Protéiné (20 g par part) | VEGAN:=Végétalien | KIND:Plat=Plat",
+   0,
+   23,
+   44,
+   "739e4e3e684ca685"
+  ],
+  "une demi heure max": [
+   "TIME:30=30 min au plus",
+   0,
+   982,
+   1726,
+   "5ad9eff3841c4644"
+  ],
+  "une soupe froide pour ce soir": [
+   "COLD:=Froid | KIND:Soupe=Soupe",
+   0,
+   29,
+   12,
+   "fd843c0e53a6104d"
+  ],
+  "pain sans machine à pain": [
+   "KIND:Pain=Pain | NOTOOL:BREADM=Sans machine à pain",
+   0,
+   410,
+   0,
+   "62c088422f8b05b3"
+  ],
+  "dessert espagnol": [
+   "KIND:Dessert=Dessert | CUISINE:espagnole=Cuisine espagnole",
+   0,
+   61,
+   0,
+   "adbc1bb8d692a998"
+  ],
+  "un dessert frais aux fraises": [
+   "COLD:=Froid | KIND:Dessert=Dessert | WANT:fraise=Fraise",
+   0,
+   30,
+   17,
+   "2c0ae1cdc992cc02"
+  ],
+  "dessert aux pommes et à la cannelle": [
+   "KIND:Dessert=Dessert | WANT:pomme=Pomme | WANT:cannelle=Cannelle",
+   0,
+   57,
+   0,
+   "aa646f190f2b3fe7"
+  ],
+  "pain sans gluten": [
+   "KIND:Pain=Pain | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   13,
+   0,
+   "56b3c0847500459c"
+  ],
+  "gâteau d'anniversaire sans gluten": [
+   "IGNORED:d anniversaire=« d anniversaire » | WANT:gateau=Gâteau | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   14,
+   0,
+   "8112ad0bef5c4607"
+  ],
+  "plat sans": [
+   "KIND:Plat=Plat",
+   1,
+   1842,
+   0,
+   "2f48e02da114064a"
+  ],
+  "sans mixeur": [
+   "NOTOOL:MIXER=Sans mixeur",
+   0,
+   5679,
+   0,
+   "c3e9d9a48a5ca3bd"
+  ],
+  "curry au lait de coco sans lait": [
+   "WANT:curry=Curry | WANT:lait coco=Lait de coco | ALLERGY:MILK=Sans lait",
+   0,
+   21,
+   0,
+   "de18afe0a270c998"
+  ],
+  "sans gluten, poulet": [
+   "ALLERGY:GLUTEN=Sans gluten | WANT:poulet=Poulet",
+   0,
+   314,
+   0,
+   "5f06be7743feccbd"
+  ],
+  "sans viande, lait ni œufs": [
+   "VEGETARIAN:=Végétarien | ALLERGY:MILK=Sans lait | ALLERGY:EGGS=Sans œufs",
+   0,
+   1380,
+   0,
+   "f0b37c1cf232f474"
+  ],
+  "sans champignons et sans poivrons": [
+   "NOGROUP:CHAMPIGNONS=Sans champignons | EXCLUDE:poivron=Sans poivron",
+   0,
+   5807,
+   0,
+   "9014ba41bb324042"
+  ],
+  "12345": [
+   "UNKNOWN:12345=« 12345 »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "rapide": [
+   "TIME:30=Rapide (30 min au plus)",
+   15,
+   0,
+   0,
+   "0b7b1eb71ac8467c"
+  ],
+  "lasagnes sans viande": [
+   "VEGETARIAN:=Végétarien | WANT:lasagne=Lasagne",
+   0,
+   7,
+   0,
+   "db8eab9c09302f83"
+  ],
+  "sans oeufs de caille": [
+   "ALLERGY:EGGS=Sans œufs",
+   0,
+   4448,
+   0,
+   "ee5f996f2a868af3"
+  ],
+  "plat en 1h": [
+   "TIME:60=1 h au plus | KIND:Plat=Plat",
+   0,
+   743,
+   395,
+   "cefeab3fde134f07"
+  ],
+  "gâteau au yaourt": [
+   "WANT:gateau=Gâteau | WANT:yaourt=Yaourt",
+   7,
+   0,
+   0,
+   "2b7c93588e96be99"
+  ],
+  "sans gluten sans": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   6,
+   3000,
+   0,
+   "d84f7a25919e8461"
+  ],
+  "une recette": [
+   "",
+   1,
+   0,
+   0,
+   "bd5d988298cb780b"
+  ],
+  "hot dog végétarien": [
+   "VEGETARIAN:=Végétarien | WANT:hot dog=Hot dogs",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "un quart d'heure chrono": [
+   "TIME:15=15 min au plus",
+   0,
+   294,
+   1726,
+   "1a2d567746b7e2cb"
+  ],
+  "goûter pour les enfants": [
+   "KIND:Dessert=Dessert",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
+  "sans noix de cajou": [
+   "ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5873,
+   0,
+   "00ff236018dae7e9"
+  ],
+  "boisson sans alcool": [
+   "KIND:Boisson=Boisson | NOGROUP:ALCOOL=Sans alcool",
+   0,
+   225,
+   0,
+   "31140631d0466948"
+  ],
+  "moins de 400 kcal": [
+   "KCAL:400=400 kcal au plus par part",
+   0,
+   2756,
+   2106,
+   "b90efa64ef075530"
+  ],
+  "je déteste le concombre, une salade": [
+   "EXCLUDE:concombre=Sans concombre | WANT:salade=Salade",
+   0,
+   171,
+   0,
+   "ea03a2adf36fd3b2"
+  ],
+  "dessert sans gluten ni lactose": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten | ALLERGY:MILK=Sans lait",
+   0,
+   166,
+   0,
+   "17949e1f712a2deb"
+  ],
+  "sans sulfites": [
+   "ALLERGY:SULPHITES=Sans sulfites",
+   0,
+   5426,
+   0,
+   "3cc22fd6b995ff69"
+  ],
+  "recette facile": [
+   "SIMPLE:=Simple (8 ingrédients au plus)",
+   0,
+   3812,
+   0,
+   "b9ebc02c823b9dd7"
+  ],
+  "un plat pas cher pour 4 personnes": [
+   "IGNORED:pour 4 personnes=« pour 4 personnes » | IGNORED:pas cher=« pas cher » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "végétarien avec des lent": [
+   "VEGETARIAN:=Végétarien | WANT:lent\u2026=Lent\u2026",
+   0,
+   58,
+   0,
+   "01a53d0abaa35f78"
+  ],
+  "four": [
+   "TOOL:OVEN=Four",
+   95,
+   0,
+   0,
+   "6e5e5c6bea20ebd6"
+  ],
+  "un gateau au chocolat sans oeuf ni lait": [
+   "WANT:gateau=Gâteau | WANT:chocolat=Chocolat | ALLERGY:EGGS=Sans œufs | ALLERGY:MILK=Sans lait",
+   0,
+   5,
+   0,
+   "7e35a79a5e44bf04"
+  ],
+  "courge butternut": [
+   "WANT:courge=Courge | WANT:butternut=Butternut",
+   1,
+   0,
+   0,
+   "44d6d05095a89f49"
+  ],
+  "dessert avec ou sans gluten": [
+   "IGNORED:avec ou sans gluten=« avec ou sans gluten » | KIND:Dessert=Dessert",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
+  "plat sans gluten avec du poulet et du riz en moins de 45 minutes": [
+   "TIME:45=45 min au plus | KIND:Plat=Plat | ALLERGY:GLUTEN=Sans gluten | WANT:poulet=Poulet | WANT:riz=Riz",
+   0,
+   12,
+   6,
+   "33e718fcc1748f52"
+  ],
+  "spécialité alsacienne": [
+   "CUISINE:alsacienne=Cuisine alsacienne",
+   0,
+   15,
+   0,
+   "cb756a7e81eb41c0"
+  ],
+  "cuisine japonaise": [
+   "CUISINE:japonaise=Cuisine japonaise",
+   0,
+   38,
+   0,
+   "581202ac99eb0dd3"
+  ],
+  "sans farine de blé": [
+   "ALLERGY:GLUTEN=Sans gluten",
+   1,
+   3001,
+   0,
+   "965d6aa9c5791c06"
+  ],
+  "allergie au poisson, plat chaud": [
+   "HOT:=Chaud | ALLERGY:FISH=Sans poisson | KIND:Plat=Plat",
+   0,
+   1332,
+   29,
+   "925da020670cd73d"
+  ],
+  "un truc chaud et rapide sans four": [
+   "TIME:30=Rapide (30 min au plus) | HOT:=Chaud | NOTOOL:OVEN=Sans four",
+   0,
+   385,
+   1338,
+   "f01c3da229840d73"
+  ],
+  "dessert sans œufs en moins de 20 min": [
+   "TIME:20=20 min au plus | KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   61,
+   165,
+   "51b96d45d1c0e461"
+  ],
+  "sans mollusques ni crustacés": [
+   "ALLERGY:MOLLUSCS=Sans mollusques | ALLERGY:CRUSTACEANS=Sans crustacés",
+   0,
+   6204,
+   0,
+   "8e15c3bf0d7045f5"
+  ],
+  "sans arachydes": [
+   "ALLERGY:PEANUTS=Sans arachides",
+   0,
+   6372,
+   0,
+   "32885700ccf05af5"
+  ],
+  "dessert sans noix de coco": [
+   "KIND:Dessert=Dessert | EXCLUDE:noix coco=Sans noix de coco",
+   0,
+   1550,
+   0,
+   "418523093a5d61a0"
+  ],
+  "en 45 mn": [
+   "TIME:45=45 min au plus",
+   0,
+   1786,
+   1726,
+   "faefada69bd06a04"
+  ],
+  "pommes de terre et lardons": [
+   "WANT:pomme terre=Pomme de terre | WANT:lardon=Lardon",
+   1,
+   0,
+   0,
+   "84f2619969c91c4e"
+  ],
+  "au four": [
+   "TOOL:OVEN=Four",
+   73,
+   0,
+   0,
+   "5fbd076a49ef77cf"
+  ],
+  "apéro sans porc": [
+   "KIND:Entrée=Entrée | NOGROUP:PORC=Sans porc",
+   0,
+   300,
+   0,
+   "ee5b172723dd0a62"
+  ],
+  "plat en une demi-heure": [
+   "TIME:30=30 min au plus | KIND:Plat=Plat",
+   0,
+   267,
+   395,
+   "65ee9bfcdc2d0f83"
+  ],
+  "soupe thaïe épicée": [
+   "KIND:Soupe=Soupe | CUISINE:thaïlandaise=Cuisine thaïlandaise | WANT:PIMENT=Piment",
+   0,
+   3,
+   0,
+   "10f651e9a4fbb209"
+  ],
+  "quelque chose de frais pour ce midi": [
+   "COLD:=Froid",
+   0,
+   1265,
+   2361,
+   "c35c9898f8ff5903"
+  ],
+  "sans gélatine": [
+   "EXCLUDE:gelatine=Sans gélatine",
+   0,
+   6536,
+   0,
+   "1241504aeb2702aa"
+  ],
+  "sans pâte de fruits": [
+   "EXCLUDE:pate fruit=Sans pate de fruits",
+   0,
+   6570,
+   0,
+   "787b18c52c6ea709"
+  ],
+  "glace à la vanille sans œuf": [
+   "WANT:glace=Glace | WANT:vanille=Vanille | ALLERGY:EGGS=Sans œufs",
+   1,
+   36,
+   0,
+   "8381ad424a69c8a5"
+  ],
+  "je n'aime pas les champignons, un plat de pâtes végétarien": [
+   "VEGETARIAN:=Végétarien | NOGROUP:CHAMPIGNONS=Sans champignons | KIND:Plat=Plat | WANT:PATES=Pâtes",
+   0,
+   80,
+   0,
+   "adf3e899a76717d0"
+  ],
+  "barbecue": [
+   "TOOL:BBQ=Barbecue",
+   50,
+   0,
+   0,
+   "52096babadfd14a4"
+  ],
+  "dessert italien sans gluten": [
+   "KIND:Dessert=Dessert | CUISINE:italienne=Cuisine italienne | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   38,
+   0,
+   "6de2ebfa8459d3c7"
+  ],
+  "curry sans lait de coco": [
+   "WANT:curry=Curry | EXCLUDE:lait coco=Sans lait de coco",
+   0,
+   165,
+   0,
+   "e4ba1a69c0095c8f"
+  ],
+  "quoi manger ce soir": [
+   "",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "plat pour bébé": [
+   "IGNORED:pour bebe=« pour bebe » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "caramel au beurre salé": [
+   "WANT:caramel=Caramel | WANT:beurre sale=Beurre salé",
+   1,
+   0,
+   0,
+   "822774673528fd11"
+  ],
+  "pas épicé": [
+   "NOGROUP:PIMENT=Sans piment",
+   0,
+   5314,
+   0,
+   "f43cbd633220d1d6"
+  ],
+  "eau": [
+   "WANT:eau=Eau",
+   21,
+   0,
+   0,
+   "105205da7a2a83a2"
+  ],
+  "au wok avec du tofu": [
+   "TOOL:WOK=Wok | WANT:tofu=Tofu",
+   0,
+   6,
+   0,
+   "c22d4c598af8df86"
+  ],
+  "sauf poisson": [
+   "ALLERGY:FISH=Sans poisson",
+   0,
+   5738,
+   0,
+   "0d32dd279d79704e"
+  ],
+  "sans PLV ni gluten": [
+   "UNKNOWN:sans plv=« sans plv » | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   3001,
+   0,
+   "8644993921a57dd8"
+  ],
+  "sans céleri": [
+   "ALLERGY:CELERY=Sans céleri",
+   0,
+   6018,
+   0,
+   "d1f52c773e49d6e4"
+  ],
+  "plat de plus de 30 minutes": [
+   "IGNORED:plus de 30 minutes=« plus de 30 minutes » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "burger végétarien": [
+   "VEGETARIAN:=Végétarien | WANT:burger=Burgers",
+   1,
+   13,
+   0,
+   "7c6bedf6680592c1"
+  ],
+  "sans noix de muscade": [
+   "EXCLUDE:noix muscade=Sans noix de muscade",
+   0,
+   6354,
+   0,
+   "daeed63826c9e3c1"
+  ],
+  "recette sans arachide ni fruits à coque": [
+   "ALLERGY:PEANUTS=Sans arachides | ALLERGY:NUTS=Sans fruits à coque",
+   0,
+   5694,
+   0,
+   "e125336cd239f458"
+  ],
+  "sans sésame plat japonais": [
+   "ALLERGY:SESAME=Sans sésame | KIND:Plat=Plat | CUISINE:japonaise=Cuisine japonaise",
+   0,
+   11,
+   0,
+   "94c86ebbf0a36bfa"
+  ],
+  "sans oeufs/sans lait": [
+   "ALLERGY:EGGS=Sans œufs | ALLERGY:MILK=Sans lait",
+   0,
+   2594,
+   0,
+   "6ff4fc39205df508"
+  ],
+  "plat pas trop gras": [
+   "LIGHT:=Léger | KIND:Plat=Plat",
+   0,
+   390,
+   670,
+   "3cdaa739f6672389"
+  ],
+  "pizza maison": [
+   "WANT:pizza=Pizza",
+   1,
+   0,
+   0,
+   "2e355a7b35cb5f1d"
+  ],
+  "riche en protéines sans viande": [
+   "PROTEIN:=Protéiné (20 g par part) | VEGETARIAN:=Végétarien",
+   0,
+   197,
+   1034,
+   "5ff955a57fb60941"
+  ],
+  "poulet": [
+   "WANT:poulet=Poulet",
+   311,
+   0,
+   0,
+   "77b4fef5237c7f25"
+  ],
+  "soupe chaude aux légumes": [
+   "HOT:=Chaud | KIND:Soupe=Soupe | WANT:LEGUMES=Légumes",
+   0,
+   280,
+   9,
+   "e11f69b9ef764159"
+  ],
+  "cuisine thaï sans cacahuètes": [
+   "CUISINE:thaïlandaise=Cuisine thaïlandaise | ALLERGY:PEANUTS=Sans arachides",
+   0,
+   29,
+   0,
+   "f9b1a52acafe6611"
+  ],
+  "avec des œufs et des pommes de terre": [
+   "WANT:oeuf=Œuf | WANT:pomme terre=Pomme de terre",
+   0,
+   167,
+   0,
+   "b8724da567f517a3"
+  ],
+  "sans oeuf, gâteau au chocolat": [
+   "ALLERGY:EGGS=Sans œufs | WANT:gateau=Gâteau | WANT:chocolat=Chocolat",
+   0,
+   9,
+   0,
+   "485fb34409508135"
+  ],
+  "petits fours": [
+   "WANT:petit four=Petits fours",
+   2,
+   0,
+   0,
+   "61ed71b9d3558ef9"
+  ],
+  "souper léger et rapide sans viande": [
+   "TIME:30=Rapide (30 min au plus) | LIGHT:=Léger | VEGETARIAN:=Végétarien | KIND:Plat=Plat",
+   0,
+   23,
+   109,
+   "172b13b98269da8d"
+  ],
+  "chaud": [
+   "HOT:=Chaud",
+   34,
+   0,
+   0,
+   "3c48d7034bdf3f0e"
+  ],
+  "crêpes sans lait": [
+   "WANT:crepe=Crêpe | ALLERGY:MILK=Sans lait",
+   0,
+   6,
+   0,
+   "0df985952c8b5f03"
+  ],
+  "sans crustacés mais avec du poisson": [
+   "ALLERGY:CRUSTACEANS=Sans crustacés | WANT:POISSON=Poisson",
+   0,
+   446,
+   0,
+   "6d529c3be27aac3e"
+  ],
+  "pancakes vegan": [
+   "VEGAN:=Végétalien | WANT:pancake=Pancake",
+   0,
+   9,
+   0,
+   "74ca026d1ab5c62a"
+  ],
+  "glace sans sorbetière": [
+   "WANT:glace=Glace | NOTOOL:ICE=Sans sorbetière",
+   0,
+   336,
+   0,
+   "e3f23576667c5db3"
+  ],
+  "pas de poisson, sans fruits de mer, plat chaud": [
+   "HOT:=Chaud | ALLERGY:FISH=Sans poisson | ALLERGY:CRUSTACEANS=Sans crustacés | ALLERGY:MOLLUSCS=Sans mollusques | KIND:Plat=Plat",
+   0,
+   1241,
+   24,
+   "f877095a5bc0981e"
+  ],
+  "frites sans friteuse": [
+   "WANT:frite=Frite | NOTOOL:FRYER=Sans friteuse",
+   0,
+   19,
+   0,
+   "bcff54f58674d866"
+  ],
+  "pas de viande ce soir": [
+   "VEGETARIAN:=Végétarien",
+   0,
+   3860,
+   0,
+   "698e5296adb42050"
+  ],
+  "dessert sans sucre ajouté": [
+   "KIND:Dessert=Dessert | NOGROUP:SUCRE=Sans sucre",
+   0,
+   125,
+   0,
+   "fef5439b350139f1"
+  ],
+  "plat végétalien sans soja": [
+   "VEGAN:=Végétalien | KIND:Plat=Plat | ALLERGY:SOY=Sans soja",
+   0,
+   130,
+   0,
+   "3a1ecf1561bb08af"
+  ],
+  "non végétarien": [
+   "IGNORED:non vegetarien=« non vegetarien »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "plat d'été": [
+   "IGNORED:d ete=« d ete » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "dessert en 10min": [
+   "TIME:10=10 min au plus | KIND:Dessert=Dessert",
+   0,
+   34,
+   334,
+   "beba4a17f42ed75e"
+  ],
+  "poulet avec du citron et du miel": [
+   "WANT:poulet=Poulet | WANT:citron=Citron | WANT:miel=Miel",
+   0,
+   14,
+   0,
+   "81b52f55296dabeb"
+  ],
+  "halal sans porc": [
+   "IGNORED:halal=« halal » | NOGROUP:PORC=Sans porc",
+   0,
+   5580,
+   0,
+   "8ec195b958f9023f"
+  ],
+  "petit déjeuner sans gluten": [
+   "WANT:petit dejeuner=Petits déjeuner | ALLERGY:GLUTEN=Sans gluten",
+   1,
+   2,
+   0,
+   "d65f6e99c4aedb56"
+  ],
+  "goûter sans cuisson": [
+   "NOCOOK:=Sans cuisson | KIND:Dessert=Dessert",
+   0,
+   145,
+   0,
+   "0d0780fb9f861f7e"
+  ],
+  "tarte aux pommes sans gluten": [
+   "WANT:tarte=Tarte | WANT:pomme=Pomme | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   2,
+   0,
+   "238bd7fa6f5988c1"
+  ],
+  "chocolat chaud sans lait": [
+   "WANT:chocolat chaud=Chocolat chaud | ALLERGY:MILK=Sans lait",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "salade sans vinaigre": [
+   "WANT:salade=Salade | EXCLUDE:vinaigre=Sans vinaigre",
+   0,
+   127,
+   0,
+   "03fd2a06eaa0d862"
+  ],
+  "entrée froide aux crevettes": [
+   "COLD:=Froid | KIND:Entrée=Entrée | WANT:crevette=Crevette",
+   0,
+   2,
+   6,
+   "f444d8ac1407e65f"
+  ],
+  "un truc glacé": [
+   "COLD:=Froid",
+   0,
+   1265,
+   2361,
+   "c35c9898f8ff5903"
+  ],
+  "pommes au four": [
+   "WANT:pomme=Pomme | TOOL:OVEN=Four",
+   12,
+   0,
+   0,
+   "b28e92e2ea50c02a"
+  ],
+  "pas végétarien": [
+   "IGNORED:pas vegetarien=« pas vegetarien »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "intolérante au lactose, dessert au chocolat": [
+   "ALLERGY:MILK=Sans lait | KIND:Dessert=Dessert | WANT:chocolat=Chocolat",
+   0,
+   41,
+   0,
+   "828dece081903c7d"
+  ],
+  "moins de 300 calories": [
+   "KCAL:300=300 kcal au plus par part",
+   0,
+   2075,
+   2106,
+   "7f9a99a6d02897a4"
+  ],
+  "entree facile et rapide": [
+   "SIMPLE:=Simple (8 ingrédients au plus) | TIME:30=Rapide (30 min au plus) | KIND:Entrée=Entrée",
+   0,
+   40,
+   103,
+   "87ac5d05529ae7e4"
+  ],
+  "j'ai des carottes et des pommes de terre": [
+   "WANT:carotte=Carotte | WANT:pomme terre=Pomme de terre",
+   0,
+   165,
+   0,
+   "85ee010ecf2249ed"
+  ],
+  "sans beurre de cacahuète": [
+   "ALLERGY:PEANUTS=Sans arachides",
+   4,
+   6372,
+   0,
+   "ae32dd55a9357542"
+  ],
+  "soupe": [
+   "KIND:Soupe=Soupe",
+   326,
+   0,
+   0,
+   "01fa0b50825f71f9"
+  ],
+  "salade avec du thon ou du poulet": [
+   "WANT:salade=Salade | WANT:thon|poulet=Thon ou poulet",
+   0,
+   32,
+   0,
+   "4eef12f7d0a506d0"
+  ],
+  "gateau facile sans oeufs": [
+   "SIMPLE:=Simple (8 ingrédients au plus) | WANT:gateau=Gâteau | ALLERGY:EGGS=Sans œufs",
+   0,
+   37,
+   0,
+   "4399ba6c7dbeb965"
+  ],
+  "plat de la mer sans moules": [
+   "KIND:Plat=Plat | WANT:mer=Mer | ALLERGY:MOLLUSCS=Sans mollusques",
+   0,
+   21,
+   0,
+   "36e61457047699d7"
+  ],
+  "desert sans gluten": [
+   "KIND:Dessert=Dessert | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   462,
+   0,
+   "d6d843b30b19a612"
+  ],
+  "sans fuits de mer": [
+   "UNKNOWN:sans fuits de mer=« sans fuits de mer »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "dessert en 10 minutes": [
+   "TIME:10=10 min au plus | KIND:Dessert=Dessert",
+   0,
+   34,
+   334,
+   "beba4a17f42ed75e"
+  ],
+  "tajine sans fruits secs": [
+   "WANT:tajine=Tajine | ALLERGY:NUTS=Sans fruits à coque | ALLERGY:PEANUTS=Sans arachides",
+   0,
+   3,
+   0,
+   "9250ca1bb3adfed6"
+  ],
+  "omelette sans œufs": [
+   "WANT:omelette=Omelette | ALLERGY:EGGS=Sans œufs",
+   0,
+   1,
+   0,
+   "271314fc4d511db2"
+  ],
+  "plat en moins d'une heure": [
+   "TIME:60=1 h au plus | KIND:Plat=Plat",
+   0,
+   743,
+   395,
+   "cefeab3fde134f07"
+  ],
+  "sans noix de saint-jacques": [
+   "ALLERGY:MOLLUSCS=Sans mollusques",
+   0,
+   6389,
+   0,
+   "b4d8b478385e4f13"
+  ],
+  "plat pour diabétique": [
+   "IGNORED:pour diabetique=« pour diabetique » | KIND:Plat=Plat",
+   0,
+   1843,
+   0,
+   "e4a0d0e29aec2c4e"
+  ],
+  "dessert avec": [
+   "KIND:Dessert=Dessert",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
+  "sans huile de palme": [
+   "EXCLUDE:huile palme=Sans huile de palme",
+   0,
+   6487,
+   0,
+   "6cdca31ec71ded09"
+  ],
+  "sans fromage gratin de courgettes": [
+   "NOGROUP:FROMAGE=Sans fromage | WANT:gratin=Gratin | WANT:courgette=Courgette",
+   0,
+   1,
+   0,
+   "57474f4be06a3b01"
+  ],
+  "poulet curry coco": [
+   "WANT:poulet=Poulet | WANT:curry=Curry | WANT:coco=Coco",
+   1,
+   0,
+   0,
+   "715636e5a749751d"
+  ],
+  "sans lait végétal": [
+   "ALLERGY:MILK=Sans lait",
+   0,
+   3208,
+   0,
+   "b37ed4409431346c"
+  ],
+  "tarte aux pommes": [
+   "WANT:tarte=Tarte | WANT:pomme=Pomme",
+   11,
+   0,
+   0,
+   "481d0954a9ff53bd"
+  ],
+  "végétarien ou vegan": [
+   "VEGETARIAN:=Végétarien",
+   0,
+   3860,
+   0,
+   "698e5296adb42050"
+  ],
+  "petits fours sans gluten": [
+   "WANT:petit four=Petits fours | ALLERGY:GLUTEN=Sans gluten",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "il me reste du riz et du poulet": [
+   "WANT:riz=Riz | WANT:poulet=Poulet",
+   0,
+   142,
+   0,
+   "91178d86e96b384d"
+  ],
+  "recette marocaine avec de l'agneau": [
+   "CUISINE:marocaine=Cuisine marocaine | WANT:agneau=Agneau",
+   0,
+   1,
+   0,
+   "091d1d3e2132e98b"
+  ],
+  "sans oublier le chocolat, un dessert": [
+   "WANT:chocolat=Chocolat | KIND:Dessert=Dessert",
+   0,
+   278,
+   0,
+   "02da3083f57164fd"
+  ],
+  "dessert de Noël": [
+   "KIND:Dessert=Dessert | WANT:noel=Noël",
+   0,
+   14,
+   0,
+   "ee12645120d5a2cc"
+  ],
+  "soupe sans crème avec des carottes et des poireaux": [
+   "KIND:Soupe=Soupe | EXCLUDE:creme=Sans crème | WANT:carotte=Carotte | WANT:poireau=Poireau",
+   0,
+   24,
+   0,
+   "1744748d67ead841"
+  ],
+  "petits pois carottes": [
+   "WANT:petit pois=Petit pois | WANT:carotte=Carotte",
+   0,
+   44,
+   0,
+   "a80693faf3b621e1"
+  ],
+  "plat sans lait de vache": [
+   "KIND:Plat=Plat | ALLERGY:MILK=Sans lait",
+   0,
+   944,
+   0,
+   "802dcde76f17a319"
+  ],
+  "dessert sans sucre": [
+   "KIND:Dessert=Dessert | NOGROUP:SUCRE=Sans sucre",
+   0,
+   125,
+   0,
+   "fef5439b350139f1"
+  ],
+  "riz au lait sans lactose": [
+   "WANT:riz=Riz | WANT:lait=Lait | ALLERGY:MILK=Sans lait",
+   0,
+   8,
+   0,
+   "3750de99cb6d78cc"
+  ],
+  "moins de 20": [
+   "UNKNOWN:20=« 20 »",
+   0,
+   0,
+   0,
+   "e3b0c44298fc1c14"
+  ],
+  "dessert sans xylophone": [
+   "KIND:Dessert=Dessert | UNKNOWN:sans xylophone=« sans xylophone »",
+   0,
+   1627,
+   0,
+   "997f05a73ba327cc"
+  ],
+  "avec des saint-jacques": [
+   "WANT:saint jacque=Saint jacques",
+   0,
+   12,
+   0,
+   "05930540e6e52d2b"
+  ],
+  "tarte sans pâte": [
+   "WANT:tarte=Tarte | EXCLUDE:pate=Sans pâte",
+   0,
+   28,
+   0,
+   "7afc780140e56859"
+  ],
+  "minute": [
+   "",
+   12,
+   0,
+   0,
+   "a7287923b6cbafce"
+  ],
+  "dîner léger": [
+   "LIGHT:=Léger | KIND:Plat=Plat",
+   0,
+   390,
+   670,
+   "3cdaa739f6672389"
+  ],
+  "dessert": [
+   "KIND:Dessert=Dessert",
+   23,
+   0,
+   0,
+   "214be69298ba4b33"
+  ],
+  "sans oignons, ail ou échalote": [
+   "EXCLUDE:oignon=Sans oignon | EXCLUDE:ail=Sans ail | EXCLUDE:echalote=Sans échalote",
+   0,
+   3729,
+   0,
+   "327bb6a78091c84a"
+  ],
+  "crevettes sans fuits de mer": [
+   "WANT:crevette=Crevette | UNKNOWN:sans fuits de mer=« sans fuits de mer »",
+   0,
+   132,
+   0,
+   "4b2c9a61e2c8052b"
+  ],
+  "dessert sans œufs et rapide": [
+   "TIME:30=Rapide (30 min au plus) | KIND:Dessert=Dessert | ALLERGY:EGGS=Sans œufs",
+   0,
+   100,
+   165,
+   "09497f1d053f6f73"
+  ]
+ },
+ "repas": {
+  "gratin de courgettes": [
+   false,
+   "unknown~gratin de courgettes~-~-~-~aliment à choisir"
+  ],
+  "une boule de glace": [
+   true,
+   "quantity~une boule de glace~Glace ou crème glacée, bac ou pot (aliment moyen)~-~-~-"
+  ],
+  "500 ml de soupe": [
+   true,
+   "ok~500 ml de soupe~Soupe (aliment moyen)~500~-~-"
+  ],
+  "un gloubiboulga et une pomme": [
+   true,
+   "unknown~un gloubiboulga~-~-~-~aliment à choisir | ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~-"
+  ],
+  "croque-monsieur et salade verte": [
+   true,
+   "quantity~croque-monsieur~Croque-monsieur, préemballé~-~-~- | quantity~salade verte~Salade verte, crue, sans assaisonnement~-~-~-"
+  ],
+  "pâtes crues": [
+   false,
+   "quantity~pâtes crues~Pâtes fraîches, aux oeufs, crues~-~-~-"
+  ],
+  "truc bidule": [
+   false,
+   "unknown~truc bidule~-~-~-~aliment à choisir"
+  ],
+  "café": [
+   false,
+   "quantity~café~Café, non instantané, sans sucres ajoutés, prêt à boire~-~-~-"
+  ],
+  "quelques amandes": [
+   true,
+   "quantity~quelques amandes~Amande, avec peau, sans sel ajouté~-~-~-"
+  ],
+  "rien": [
+   false,
+   "not~rien~-~-~-~non compté"
+  ],
+  "une poignée d'amandes, 3 carrés de chocolat noir": [
+   true,
+   "ok~une poignée d'amandes~Amande, avec peau, sans sel ajouté~30~1 poignée~- | ok~3 carrés de chocolat noir~Chocolat noir 70 % de cacao environ, de dégustation, tablette~24~3 carrés~-"
+  ],
+  "un grand café, une petite banane": [
+   true,
+   "ok~un grand café~Café, non instantané, sans sucres ajoutés, prêt à boire~135~1 tasse~- | ok~une petite banane~Banane, chair sans peau, crue~84~1 banane~-"
+  ],
+  "patate douce": [
+   false,
+   "quantity~patate douce~Patate douce, cuite~-~-~-"
+  ],
+  "du maïs et du thon": [
+   true,
+   "quantity~du maïs~Maïs doux, en épis, cuit~-~-~- | quantity~du thon~Thon, au naturel, appertisé, égoutté~-~-~-"
+  ],
+  "un kebab, une barquette de frites et une canette de coca": [
+   true,
+   "ok~un kebab~Sandwich grec ou kebab, pita, crudités~350~1 kebab~- | ok~une barquette de frites~Frites de pommes de terre, surgelées, cuites en friteuse~150~1 barquette~- | ok~une canette de coca~Cola, sucré~330~1 canette~-"
+  ],
+  "riz": [
+   false,
+   "quantity~riz~Riz blanc, cuit, sans sel ajouté~-~-~-"
+  ],
+  "2 figues, 1 avocat, 1/2 concombre": [
+   true,
+   "ok~2 figues~Figue, crue~90~2 pièces~- | ok~1 avocat~Avocat, chair sans peau, sans noyau, cru~140~1 avocat~- | ok~1/2 concombre~Concombre, chair et peau, cru~150~1/2 concombre~-"
+  ],
+  "une bouteille d'eau": [
+   true,
+   "ok~une bouteille d'eau~Eau minérale (aliment moyen)~500~1 bouteille~-"
+  ],
+  "un verre et demi de lait": [
+   true,
+   "ok~un verre et demi de lait~Lait demi-écrémé (aliment moyen)~300~1 1/2 verre~-"
+  ],
+  "une demi baguette, du fromage et un verre de vin rouge": [
+   true,
+   "ok~une demi baguette~Pain blanc (par ex. : baguette, boule\u2026)~125~1/2 baguette~- | quantity~du fromage~Fromage (aliment moyen)~-~-~- | ok~un verre de vin rouge~Vin rouge~125~1 verre~-"
+  ],
+  "au petit-déjeuner : un bol de muesli, un kiwi": [
+   true,
+   "ok~un bol de muesli~Muesli (aliment moyen)~50~1 bol~- | ok~un kiwi~Kiwi, chair sans peau, avec pépins, cru~80~1 kiwi~-"
+  ],
+  "¼ de melon": [
+   true,
+   "ok~¼ de melon~Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru~125~1/4 melon~-"
+  ],
+  "une tranche de jambon, pas de dessert": [
+   true,
+   "ok~une tranche de jambon~Jambon cuit, supérieur~40~1 tranche~- | not~pas de dessert~-~-~-~non compté"
+  ],
+  "hier soir une raclette": [
+   false,
+   "unknown~hier soir une raclette~-~-~-~aliment à choisir"
+  ],
+  "poulet rôti avec frites": [
+   true,
+   "quantity~poulet rôti~Poulet, cuisse, viande rôtie/cuite au four~-~-~- | quantity~frites~Frites de pommes de terre, surgelées, cuites en friteuse~-~-~-"
+  ],
+  "pâtes au fromage": [
+   false,
+   "quantity~pâtes au fromage~Pâtes en sauce aux fromages (spaghetti, tagliatelles\u2026), préemballées~-~-~-"
+  ],
+  "steak frites": [
+   false,
+   "quantity~steak~Boeuf, steak ou bifteck grillé/poêlé~-~-~- | quantity~frites~Frites de pommes de terre, surgelées, cuites en friteuse~-~-~-"
+  ],
+  "une pomme.": [
+   true,
+   "ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~-"
+  ],
+  "riz : 150 g": [
+   true,
+   "ok~riz : 150 g~Riz blanc, cuit, sans sel ajouté~150~-~-"
+  ],
+  "une assiette de lentilles et 2 merguez": [
+   true,
+   "ok~une assiette de lentilles~Lentille, bouillie/cuite à l'eau (aliment moyen)~200~1 assiette~- | ok~2 merguez~Merguez, boeuf et mouton, cuite~100~2 merguez~-"
+  ],
+  "soupe de légumes, pain": [
+   true,
+   "quantity~soupe de légumes~Soupe (aliment moyen)~-~-~- | quantity~pain~Pain (aliment moyen)~-~-~-"
+  ],
+  "omelette au fromage": [
+   false,
+   "quantity~omelette au fromage~Omelette au fromage, faite maison~-~-~-"
+  ],
+  "1/2 baguette, 40 g de comté": [
+   true,
+   "ok~1/2 baguette~Pain blanc (par ex. : baguette, boule\u2026)~125~1/2 baguette~- | ok~40 g de comté~Comté~40~-~-"
+  ],
+  "1,5 L d'eau, 200g de pâtes, 30 g de parmesan": [
+   true,
+   "ok~1,5 l d'eau~Eau minérale (aliment moyen)~1500~-~- | ok~200g de pâtes~Pâtes sèches, standard, cuites, sans sel ajouté~200~-~- | ok~30 g de parmesan~Parmesan~30~-~-"
+  ],
+  "10 cerises": [
+   true,
+   "ok~10 cerises~Ceriser, chair et peau, sans noyau, crue~70~10 cerises~-"
+  ],
+  "99999 bananes": [
+   true,
+   "quantity~99999 bananes~Banane, chair sans peau, crue~-~-~-"
+  ],
+  "bannane et yahourt": [
+   true,
+   "quantity~bannane~Banane, chair sans peau, crue~-~-~lu « banane » | quantity~yahourt~Yaourt ou lait fermenté, nature~-~-~lu « yaourt »"
+  ],
+  "chocollat": [
+   false,
+   "quantity~chocollat~Chocolat, tablette (aliment moyen)~-~-~lu « chocolat »"
+  ],
+  "200 g de pâtes au beurre": [
+   true,
+   "unknown~200 g de pâtes au beurre~-~-~-~aliment à choisir"
+  ],
+  "ce matin j'ai pris un bol de céréales avec 20 cl de lait et un jus d'orange": [
+   true,
+   "ok~un bol de céréales~Céréales pour petit déjeuner (aliment moyen)~40~1 bol~- | ok~20 cl de lait~Lait demi-écrémé (aliment moyen)~200~-~- | ok~un jus d'orange~Jus d'orange, pur jus~200~1 verre~-"
+  ],
+  "lait entier 250 ml": [
+   true,
+   "ok~lait entier 250 ml~Lait entier (aliment moyen)~250~-~-"
+  ],
+  "100 g de patate douce": [
+   true,
+   "ok~100 g de patate douce~Patate douce, cuite~100~-~-"
+  ],
+  "nutella": [
+   false,
+   "quantity~nutella~Pâte à tartiner chocolat et noisette~-~-~-"
+  ],
+  "0 pomme": [
+   true,
+   "unknown~0 pomme~-~-~-~aliment à choisir"
+  ],
+  "lait": [
+   false,
+   "quantity~lait~Lait demi-écrémé (aliment moyen)~-~-~-"
+  ],
+  "trois crêpes au sucre": [
+   true,
+   "ok~trois crêpes au sucre~Crêpe fourrée au sucre, préemballée~150~3 pièces~-"
+  ],
+  "une pomme, une poire, une banane": [
+   true,
+   "ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~- | ok~une poire~Poire, chair et peau, crue~160~1 poire~- | ok~une banane~Banane, chair sans peau, crue~120~1 banane~-"
+  ],
+  "une salade de maïs": [
+   true,
+   "unknown~une salade de maïs~-~-~-~aliment à choisir"
+  ],
+  "j'ai rien mangé": [
+   true,
+   "not~j'ai rien mangé~-~-~-~non compté"
+  ],
+  "eau": [
+   false,
+   "quantity~eau~Eau minérale (aliment moyen)~-~-~-"
+  ],
+  "33 cl de bière": [
+   true,
+   "ok~33 cl de bière~Bière \"coeur de marché\" (4-5° alcool)~330~-~-"
+  ],
+  "yaourt aux fruits": [
+   false,
+   "quantity~yaourt aux fruits~Yaourt ou lait fermenté, aux fruits, sucré~-~-~-"
+  ],
+  "2 tranches de pain complet et confiture de fraise": [
+   true,
+   "ok~2 tranches de pain complet~Pain complet ou intégral (à la farine T150)~70~2 tranches~- | quantity~confiture de fraise~Confiture de fraise (extra ou classique)~-~-~-"
+  ],
+  "lentilles crues": [
+   false,
+   "unknown~lentilles crues~-~-~-~aliment à choisir"
+  ],
+  "200 g de poulet, 150g de brocolis, une cuillère à soupe d'huile d'olive": [
+   true,
+   "ok~200 g de poulet~Poulet, viande et peau rôties/cuites au four~200~-~- | ok~150g de brocolis~Brocoli, cuit (aliment moyen)~150~-~- | ok~une cuillère à soupe d'huile d'olive~Huile d'olive vierge extra~14~-~-"
+  ],
+  "stek haché": [
+   false,
+   "unknown~stek haché~-~-~-~aliment à choisir"
+  ],
+  "une omelette de 3 œufs": [
+   true,
+   "unknown~une omelette de 3 œufs~-~-~-~aliment à choisir"
+  ],
+  "2 parts de pizza, 1 bière": [
+   true,
+   "ok~2 parts de pizza~Pizza (aliment moyen)~200~2 parts~- | ok~1 bière~Bière \"coeur de marché\" (4-5° alcool)~250~1 verre~-"
+  ],
+  "du poulet avec du riz et des brocolis": [
+   true,
+   "quantity~du poulet~Poulet, viande et peau rôties/cuites au four~-~-~- | quantity~du riz~Riz blanc, cuit, sans sel ajouté~-~-~- | quantity~des brocolis~Brocoli, cuit (aliment moyen)~-~-~-"
+  ],
+  "thon": [
+   false,
+   "quantity~thon~Thon, au naturel, appertisé, égoutté~-~-~-"
+  ],
+  "1000 kg de riz": [
+   true,
+   "quantity~1000 kg de riz~Riz blanc, cuit, sans sel ajouté~-~-~-"
+  ],
+  "une salade verte avec vinaigrette": [
+   true,
+   "quantity~une salade verte~Salade verte, crue, sans assaisonnement~-~-~- | unknown~vinaigrette~-~-~-~aliment à choisir"
+  ],
+  "yaourt sans sucre": [
+   false,
+   "quantity~yaourt sans sucre~Yaourt ou lait fermenté, nature~-~-~« sans sucre » n'est pas pris en compte"
+  ],
+  "...": [
+   false,
+   ""
+  ],
+  "une pomme, , et un café": [
+   true,
+   "ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~- | ok~un café~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~-"
+  ],
+  "saumon cru": [
+   false,
+   "quantity~saumon cru~Saumon, élevage, cru~-~-~-"
+  ],
+  "2 oeufs + 1 tranche de pain + 1 café": [
+   true,
+   "ok~2 œufs~Oeuf cru~110~2 œufs~- | ok~1 tranche de pain~Pain (aliment moyen)~35~1 tranche~- | ok~1 café~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~-"
+  ],
+  "fromage de chèvre": [
+   false,
+   "quantity~fromage de chèvre~Fromage de chèvre bûche~-~-~-"
+  ],
+  "poulet": [
+   false,
+   "quantity~poulet~Poulet, viande et peau rôties/cuites au four~-~-~-"
+  ],
+  "deux tartines de confiture": [
+   true,
+   "ok~deux tartines~Pain (aliment moyen)~70~2 tartines~- | quantity~confiture~Confiture ou marmelade, tout type de fruits, sans précision sur la teneur en sucres (aliment moyen)~-~-~-"
+  ],
+  "2 cuillères à soupe d'huile d'olive": [
+   true,
+   "ok~2 cuillères à soupe d'huile d'olive~Huile d'olive vierge extra~28~-~-"
+  ],
+  "1 cas de miel": [
+   true,
+   "ok~1 cas de miel~Miel~21~-~-"
+  ],
+  "2 tranches de saumon fumé": [
+   true,
+   "ok~2 tranches de saumon fumé~Saumon fumé~70~2 tranches~-"
+  ],
+  "kebab frites": [
+   false,
+   "quantity~kebab~Sandwich grec ou kebab, pita, crudités~-~-~- | quantity~frites~Frites de pommes de terre, surgelées, cuites en friteuse~-~-~-"
+  ],
+  "un sandwich jambon beurre": [
+   true,
+   "ok~un sandwich jambon beurre~Sandwich baguette, jambon beurre, fait maison~180~1 sandwich~-"
+  ],
+  "un café sans sucre et 2 croissants": [
+   true,
+   "ok~un café sans sucre~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~- | ok~2 croissants~Croissant, sans précision (aliment moyen)~110~2 croissants~-"
+  ],
+  "150 g de saumon, 200 g de pommes de terre et 10 g de beurre": [
+   true,
+   "ok~150 g de saumon~Saumon, cuit, sans précision (aliment moyen)~150~-~- | ok~200 g de pommes de terre~Pomme de terre, cuite (aliment moyen)~200~-~- | ok~10 g de beurre~Beurre à 80% MG minimum, doux~10~-~-"
+  ],
+  "je n'ai pas mangé de pain mais une pomme": [
+   true,
+   "not~je n'ai pas mangé de pain~-~-~-~non compté | ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~-"
+  ],
+  "un big mac": [
+   true,
+   "unknown~un big mac~-~-~-~aliment à choisir"
+  ],
+  "gâteau au chocolat maison": [
+   false,
+   "quantity~gâteau au chocolat maison~Gâteau au chocolat, préemballé~-~-~-"
+  ],
+  "une cuillère de miel dans un thé": [
+   true,
+   "ok~une cuillère de miel~Miel~14~-~- | ok~un thé~Thé infusé, sans sucres ajoutés~200~1 tasse~-"
+  ],
+  "un coca light et un hamburger": [
+   true,
+   "ok~un coca light~Cola, sans sucres ajoutés, avec édulcorants~330~1 canette~- | ok~un hamburger~Hamburger, de restauration rapide~110~1 pièce~-"
+  ],
+  "une dizaine de cerises": [
+   true,
+   "ok~une dizaine de cerises~Ceriser, chair et peau, sans noyau, crue~70~10 cerises~-"
+  ],
+  "2 oeufs au plat, bacon": [
+   true,
+   "ok~2 œufs au plat~Oeuf, au plat, frit, salé~100~2 œufs~- | unknown~bacon~-~-~-~aliment à choisir"
+  ],
+  "œufs, pain, café": [
+   true,
+   "quantity~œufs~Oeuf cru~-~-~- | quantity~pain~Pain (aliment moyen)~-~-~- | quantity~café~Café, non instantané, sans sucres ajoutés, prêt à boire~-~-~-"
+  ],
+  "filet de poulet": [
+   false,
+   "quantity~filet de poulet~Poulet, filet sans peau grillé/poêlé~-~-~-"
+  ],
+  "une part de quiche lorraine et de la salade": [
+   true,
+   "ok~une part de quiche lorraine~Quiche lorraine, préemballée~150~1 part~- | quantity~de la salade~Salade verte, crue, sans assaisonnement~-~-~-"
+  ],
+  "croissant beurre": [
+   false,
+   "quantity~croissant beurre~Croissant pur beurre, sans précision (aliment moyen)~-~-~-"
+  ],
+  "200 g de filet de poulet": [
+   true,
+   "ok~200 g de filet de poulet~Poulet, filet sans peau grillé/poêlé~200~-~-"
+  ],
+  "café x2": [
+   true,
+   "ok~café x2~Café, non instantané, sans sucres ajoutés, prêt à boire~200~2 tasses~-"
+  ],
+  "pas de pain": [
+   false,
+   "not~pas de pain~-~-~-~non compté"
+  ],
+  "compote sans sucre": [
+   false,
+   "quantity~compote sans sucre~Compote de pomme, sans précision sur la teneur en sucres ni sur le rayon (aliment moyen)~-~-~« sans sucre » n'est pas pris en compte"
+  ],
+  "J'ai pris deux tranches de jambon et une salade": [
+   true,
+   "ok~deux tranches de jambon~Jambon cuit, supérieur~80~2 tranches~- | quantity~une salade~Salade verte, crue, sans assaisonnement~-~-~-"
+  ],
+  "une petite tomate et une grosse carotte": [
+   true,
+   "ok~une petite tomate~Tomate sans précision, crue (aliment moyen)~84~1 tomate~- | ok~une grosse carotte~Carotte, crue~108~1 carotte~-"
+  ],
+  "un jus de pomme": [
+   true,
+   "ok~un jus de pomme~Jus de pomme, pur jus~200~1 verre~-"
+  ],
+  "céréales": [
+   false,
+   "quantity~céréales~Céréales pour petit déjeuner (aliment moyen)~-~-~-"
+  ],
+  "-2 pommes": [
+   false,
+   "unknown~-2 pommes~-~-~-~aliment à choisir"
+  ],
+  "2 petits suisses": [
+   true,
+   "ok~2 petits suisses~Fromage frais type petit suisse, nature, 10% MG environ~120~2 pièces~-"
+  ],
+  "je n'ai pas pris de dessert mais un café": [
+   true,
+   "not~je n'ai pas pris de dessert~-~-~-~non compté | ok~un café~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~-"
+  ],
+  "thon en boîte": [
+   false,
+   "quantity~thon en boîte~Thon, au naturel, appertisé, égoutté~-~-~-"
+  ],
+  "un verre d'eau": [
+   true,
+   "ok~un verre d'eau~Eau minérale (aliment moyen)~200~1 verre~-"
+  ],
+  "une boîte de thon": [
+   true,
+   "quantity~une boîte de thon~Thon, au naturel, appertisé, égoutté~-~-~-"
+  ],
+  "2 pommes de terre et 3 yaourts": [
+   true,
+   "ok~2 pommes de terre~Pomme de terre, cuite (aliment moyen)~260~2 pommes de terre~- | ok~3 yaourts~Yaourt ou lait fermenté, nature~375~3 pots~-"
+  ],
+  "un bol de soupe et une tranche de pain complet beurrée": [
+   true,
+   "ok~un bol de soupe~Soupe (aliment moyen)~250~1 bol~- | unknown~une tranche de pain complet beurrée~-~-~-~aliment à choisir"
+  ],
+  "0,5 l de lait": [
+   true,
+   "ok~0,5 l de lait~Lait demi-écrémé (aliment moyen)~500~-~-"
+  ],
+  "jambon blanc": [
+   false,
+   "quantity~jambon blanc~Jambon cuit, supérieur~-~-~-"
+  ],
+  "confiture": [
+   false,
+   "quantity~confiture~Confiture ou marmelade, tout type de fruits, sans précision sur la teneur en sucres (aliment moyen)~-~-~-"
+  ],
+  "banane": [
+   false,
+   "quantity~banane~Banane, chair sans peau, crue~-~-~-"
+  ],
+  "une banane et demie": [
+   true,
+   "ok~une banane et demie~Banane, chair sans peau, crue~180~1 1/2 banane~-"
+  ],
+  "quinoa": [
+   false,
+   "quantity~quinoa~Quinoa, bouilli/cuit à l'eau, sans sel ajouté~-~-~-"
+  ],
+  "un steak, des frites et une bière": [
+   true,
+   "ok~un steak~Boeuf, steak ou bifteck grillé/poêlé~120~1 steak~- | quantity~des frites~Frites de pommes de terre, surgelées, cuites en friteuse~-~-~- | ok~une bière~Bière \"coeur de marché\" (4-5° alcool)~250~1 verre~-"
+  ],
+  "un coca zéro": [
+   true,
+   "ok~un coca zéro~Cola, sans sucres ajoutés, avec édulcorants~330~1 canette~-"
+  ],
+  "yaourt light": [
+   false,
+   "unknown~yaourt light~-~-~-~aliment à choisir"
+  ],
+  "1 L d'eau": [
+   true,
+   "ok~1 l d'eau~Eau minérale (aliment moyen)~1000~-~-"
+  ],
+  "\"une pomme\"": [
+   false,
+   "ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~-"
+  ],
+  "salade de tomates": [
+   false,
+   "unknown~salade de tomates~-~-~-~aliment à choisir"
+  ],
+  "un verre de vin blanc": [
+   true,
+   "ok~un verre de vin blanc~Vin blanc sec~125~1 verre~-"
+  ],
+  "la moitié d'une pizza et un coca": [
+   true,
+   "ok~la moitié d'une pizza~Pizza (aliment moyen)~200~1/2 pizza~- | ok~un coca~Cola, sucré~330~1 canette~-"
+  ],
+  "soupe de légumes": [
+   false,
+   "quantity~soupe de légumes~Soupe (aliment moyen)~-~-~-"
+  ],
+  "une grosse part de gâteau au chocolat": [
+   true,
+   "ok~une grosse part de gâteau au chocolat~Gâteau au chocolat, préemballé~108~1 part~-"
+  ],
+  "œufs brouillés": [
+   false,
+   "quantity~œufs brouillés~Oeuf brouillé, avec matière grasse~-~-~-"
+  ],
+  "12 huîtres": [
+   true,
+   "unknown~12 huîtres~-~-~-~aliment à choisir"
+  ],
+  "pâtes au beurre": [
+   false,
+   "unknown~pâtes au beurre~-~-~-~aliment à choisir"
+  ],
+  "yaourt 0%": [
+   false,
+   "quantity~yaourt 0%~Yaourt ou lait fermenté, nature, 0% MG~-~-~-"
+  ],
+  "500 g de xylophone": [
+   true,
+   "unknown~500 g de xylophone~-~-~-~aliment à choisir"
+  ],
+  "5000 g de riz": [
+   true,
+   "quantity~5000 g de riz~Riz blanc, cuit, sans sel ajouté~-~-~-"
+  ],
+  "100g de riz": [
+   true,
+   "ok~100g de riz~Riz blanc, cuit, sans sel ajouté~100~-~-"
+  ],
+  "un pain au chocolat et un chocolat chaud": [
+   true,
+   "ok~un pain au chocolat~Pain au chocolat, artisanal~70~1 pièce~- | ok~un chocolat chaud~Chocolat chaud, boisson instantanée, sucrée, prête à boire (reconstituée avec du lait demi-écrémé)~250~1 tasse~-"
+  ],
+  "2x café": [
+   true,
+   "ok~2 café~Café, non instantané, sans sucres ajoutés, prêt à boire~200~2 tasses~-"
+  ],
+  "une cuillère à café de sucre": [
+   true,
+   "ok~une cuillère à café de sucre~Sucre blanc~4 1/4~-~-"
+  ],
+  "avocats": [
+   false,
+   "quantity~avocats~Avocat, chair sans peau, sans noyau, cru~-~-~-"
+  ],
+  "2 œufs, une tranche de pain et un café": [
+   true,
+   "ok~2 œufs~Oeuf cru~110~2 œufs~- | ok~une tranche de pain~Pain (aliment moyen)~35~1 tranche~- | ok~un café~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~-"
+  ],
+  "pain complet": [
+   false,
+   "quantity~pain complet~Pain complet ou intégral (à la farine T150)~-~-~-"
+  ],
+  "J'ai mangé une pomme et un yaourt nature": [
+   true,
+   "ok~une pomme~Pomme, chair et peau, crue~150~1 pomme~- | ok~un yaourt nature~Yaourt ou lait fermenté, nature~125~1 pot~-"
+  ],
+  "cuisse de poulet": [
+   false,
+   "quantity~cuisse de poulet~Poulet, cuisse, viande et peau rôtie/cuite au four~-~-~-"
+  ],
+  "rien ce midi": [
+   false,
+   "not~rien ce midi~-~-~-~non compté"
+  ],
+  "100 g de riz, un steak haché et des haricots verts": [
+   true,
+   "ok~100 g de riz~Riz blanc, cuit, sans sel ajouté~100~-~- | ok~un steak haché~Boeuf, steak haché, cuit (aliment moyen)~100~1 steak haché~- | quantity~des haricots verts~Haricot vert, cuit~-~-~-"
+  ],
+  "une tasse de thé vert et une madeleine": [
+   true,
+   "ok~une tasse de thé vert~Thé vert, infusé, sans sucres ajoutés~200~1 tasse~- | ok~une madeleine~Madeleine, pur beurre, préemballée~25~1 madeleine~-"
+  ],
+  "3 tranches de pain avec du beurre": [
+   true,
+   "ok~3 tranches de pain~Pain (aliment moyen)~105~3 tranches~- | quantity~du beurre~Beurre à 80% MG minimum, doux~-~-~-"
+  ],
+  "pour le déjeuner, une assiette de pâtes et un yaourt": [
+   true,
+   "ok~une assiette de pâtes~Pâtes sèches, standard, cuites, sans sel ajouté~230~1 assiette~- | ok~un yaourt~Yaourt ou lait fermenté, nature~125~1 pot~-"
+  ],
+  "trois quarts d'une pizza": [
+   true,
+   "ok~trois quarts d'une pizza~Pizza (aliment moyen)~300~3/4 pizza~-"
+  ],
+  "un avocat et demi": [
+   true,
+   "ok~un avocat et demi~Avocat, chair sans peau, sans noyau, cru~210~1 1/2 avocat~-"
+  ],
+  "2 sushis": [
+   true,
+   "ok~2 sushis~Sushi ou maki aux produits de la mer~50~2 pièces~-"
+  ],
+  "un quart de melon": [
+   true,
+   "ok~un quart de melon~Melon cantaloup (par ex.: Charentais), chair sans peau, sans pépins, cru~125~1/4 melon~-"
+  ],
+  "un café avec deux sucres": [
+   true,
+   "ok~un café~Café, non instantané, sans sucres ajoutés, prêt à boire~100~1 tasse~- | ok~deux sucres~Sucre blanc~10~2 morceaux~-"
+  ],
+  "petits pois": [
+   false,
+   "quantity~petits pois~Petits pois, cuits~-~-~-"
+  ],
+  "poulet cru": [
+   false,
+   "quantity~poulet cru~Poulet, pilon cru~-~-~-"
+  ],
+  "brocolli": [
+   false,
+   "quantity~brocolli~Brocoli, cuit (aliment moyen)~-~-~lu « brocoli »"
+  ],
+  "un demi avocat": [
+   true,
+   "ok~un demi avocat~Avocat, chair sans peau, sans noyau, cru~70~1/2 avocat~-"
+  ],
+  "lentilles": [
+   false,
+   "quantity~lentilles~Lentille, bouillie/cuite à l'eau (aliment moyen)~-~-~-"
+  ],
+  "100 grammes de riz basmati": [
+   true,
+   "ok~100 grammes de riz basmati~Riz basmati, cuit, sans sel ajouté~100~-~-"
+  ],
+  "un verre de jus d'orange": [
+   true,
+   "ok~un verre de jus d'orange~Jus d'orange, pur jus~200~1 verre~-"
+  ],
+  "8 makis": [
+   true,
+   "ok~8 makis~Sushi ou maki aux produits de la mer~200~8 pièces~-"
+  ]
+ }
+}

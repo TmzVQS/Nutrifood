@@ -38,6 +38,12 @@ const table = n => { const t = new RegExp(`val ${n} = """([\\s\\S]*?)"""`).exec(
 const tables = ['UNIT', 'PIECE', 'DISH'].map(n => `export const ${n}_SOURCE = ${JSON.stringify(table({ UNIT: 'UNITS', PIECE: 'PIECES', DISH: 'DISHES' }[n]))}`).join('\n')
 writeFileSync(join(web, 'js/weights.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Weights.kt : ne pas modifier à la main.\n' + tables + '\n')
 
+// Mots pour comprendre une phrase (recherche de recettes, repas dicté en une ligne)
+const pw = readFileSync(join(app, 'java/app/nutrifood/data/PhraseWords.kt'), 'utf8')
+const phrase = n => { const t = new RegExp(`const val ${n} = """([\\s\\S]*?)"""`).exec(pw); if (!t) throw new Error(n + ' introuvable dans PhraseWords.kt'); return t[1].trim() }
+writeFileSync(join(web, 'js/phrase.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/PhraseWords.kt : ne pas modifier à la main.\n' +
+  `export const PHRASE_SOURCE = ${JSON.stringify(phrase('SOURCE'))}\nexport const EATEN_SOURCE = ${JSON.stringify(phrase('EATEN'))}\n`)
+
 const core = await import(join(web, 'js/core.js'))
 
 // 2. Données copiées

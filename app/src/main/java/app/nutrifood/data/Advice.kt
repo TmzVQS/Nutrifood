@@ -9,10 +9,14 @@ data class Tip(val level: Level, val text: String) {
 
 /** Index des aliments Ciqual par mot : retrouver l'aliment d'un ingrédient en quelques microsecondes. */
 class CiqualIndex(val foods: List<CiqualFood>) {
-    private val byWord: Map<String, List<CiqualFood>> = HashMap<String, MutableList<CiqualFood>>().also { m ->
+    private val byWord: Map<String, List<CiqualFood>> = LinkedHashMap<String, MutableList<CiqualFood>>().also { m ->
         foods.forEach { f -> f.words.toSet().forEach { w -> m.getOrPut(w) { ArrayList() } += f } }
     }
     private val keys = byWord.keys.toList()
+    /** Mots connus des aliments, dans l'ordre de la table. */
+    val words: List<String> get() = keys
+    fun knows(w: String) = w in byWord
+    fun named(name: String): CiqualFood? = byName[name]
 
     private val memo = java.util.concurrent.ConcurrentHashMap<String, Set<CiqualFood>>()
 

@@ -213,6 +213,9 @@ object RecipeSearch {
         // Calculés seulement pour la recherche par ingrédients (pas pour afficher la liste)
         val lineWords: List<List<String>> by lazy { recipe.ingredients.map { l -> Text.words(l.text + " " + l.keys.joinToString(" ")) } }
         val titleWords: List<String> by lazy { Text.words(recipe.title) }
+        val altWords: List<String> by lazy { Text.words(recipe.altTitle.orEmpty()) }
+        /** Ce que disent les étapes (durée, four, chaud ou froid), pour la recherche par phrase. */
+        val traits: RecipeTraits by lazy { RecipeTraits.of(this) }
         /** Placard : l'aliment principal de chaque ligne (« 200 g de chocolat noir ou au lait » → chocolat…, pas lait). */
         val heads: List<List<String>> by lazy {
             recipe.ingredients.map { l -> Text.ingredientWords(RecipeNutrition.parseLine(l.text).second).dropWhile { it in LEAD || it.any(Char::isDigit) } }

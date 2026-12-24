@@ -195,6 +195,7 @@ export class Indexed {
     this.altNorm = recipe.altTitle ? Text.norm(recipe.altTitle) : ''
   }
   get lineWords() { return (this._lw ||= ingredientsOf(this.recipe).map(l => Text.words(l.text + ' ' + l.keys.join(' ')))) }
+  get altWords() { return (this._aw ||= Text.words(this.recipe.altTitle || '')) }
   get titleWords() { return (this._tw ||= Text.words(this.recipe.title)) }
   get heads() {
     return (this._h ||= ingredientsOf(this.recipe).map(l => {
@@ -884,7 +885,7 @@ export function dietLine(l) {
 }
 /** Le titre trahit parfois ce que la liste d'ingrédients oublie. Pas le gluten (« pain de viande »), ni les plats qui imitent la viande. */
 const MEATLESS = /sans viande|seitan|tofu|soja|falafel|agar|v[ée]g[ée]t|vegan|cioccolato|chocolat/i
-const dietTitle = t => { const f = dietFind(t); f.delete('GLUTEN'); if (MEATLESS.test(t)) for (const k of [...ANIMALS, 'MILK', 'EGGS', 'HONEY']) f.delete(k); return f }
+export const dietTitle = t => { const f = dietFind(t); f.delete('GLUTEN'); if (MEATLESS.test(t)) for (const k of [...ANIMALS, 'MILK', 'EGGS', 'HONEY']) f.delete(k); return f }
 const bannedBy = diet => (diet === 'VEGETARIAN' ? ['MEAT'] : ['MEAT', 'HONEY', 'MILK', 'EGGS'])
 /** « bouillon de poulet ou de légumes », « jambon (facultatif) » : on peut s'en passer. */
 /** « bouillon de poulet ou de légumes », « jambon (facultatif) » : on peut s'en passer. Pas « viande hachée (bœuf, agneau ou porc) ». */
