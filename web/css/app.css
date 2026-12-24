@@ -624,3 +624,4 @@ h1, h2, h3 { margin: 0; }
 .welcome .s { font-size: 14px; color: var(--on-variant); }
 /* Dans une fenêtre, le bouton qui valide (le dernier) est plein : on le distingue d'« Annuler » */
 .dialog .actions .btn.text:last-child:not(:first-child):not([style]) { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.phrase-warn { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--error-c); color: var(--on-bg); }

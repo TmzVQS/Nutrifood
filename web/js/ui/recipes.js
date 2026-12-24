@@ -8,12 +8,13 @@ import { data } from '../data.js'
 import { community } from '../community.js'
 import {
   RecipeSearch, RecipeNutrition, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, imagePage, sourceUrl, ingredientsOf, capitalize, allergenLabel,
-  profileComplete, GOAL, DIET, MEALS, mealNow, D, N, encodeRecipe, parseRecipeFile,
+  profileComplete, recipeFacts, GOAL, DIET, MEALS, mealNow, D, N, encodeRecipe, parseRecipeFile,
 } from '../core.js'
+import { searchPhrase, phraseWarnings } from '../phrase.js'
 
 // ---------------------------------------------------------------------------------------------- liste
 
-const saved = { byIngredients: false, onlyMine: false, oneMissing: false, query: '', wanted: [], kind: null, veg: false, favOnly: false, cuisine: null, showAll: false }
+const saved = { byIngredients: false, onlyMine: false, oneMissing: false, query: '', wanted: [], kind: null, veg: false, favOnly: false, cuisine: null, showAll: false, removed: [] }
 
 export function RecipesScreen() {
   const [s, setS] = useState(saved)
@@ -29,13 +30,20 @@ export function RecipesScreen() {
 
   const filtering = s.kind != null || s.veg || s.favOnly || s.cuisine != null
   const home = !s.byIngredients && !s.query.trim() && !filtering && !s.showAll
-  const clearAll = () => set({ kind: null, veg: false, favOnly: false, cuisine: null, showAll: false, query: '' })
+  const clearAll = () => set({ kind: null, veg: false, favOnly: false, cuisine: null, showAll: false, query: '', removed: [] })
   const addWanted = v => {
     const t = v.trim().replace(/,$/, '')
     if (t && !s.wanted.some(w => Text.norm(w) === Text.norm(t))) set({ wanted: [...s.wanted, t], query: '' })
     else set({ query: '' })
   }
 
+  // Une phrase se lit entière : pas de calcul à chaque lettre
+  const [query, setQuery] = useState(s.query)
+  useEffect(() => {
+    if (s.byIngredients || !s.query.trim().includes(' ')) { setQuery(s.query); return }
+    const t = setTimeout(() => setQuery(s.query), 200)
+    return () => clearTimeout(t)
+  }, [s.query, s.byIngredients])
   const hiding = profile.hide && (profile.all.length > 0 || profile.diet !== 'ALL')
   const results = useMemo(() => {
     if (home) return null
@@ -45,10 +53,10 @@ export function RecipesScreen() {
         return !f.allergens.some(a => profile.all.includes(a)) && (profile.diet === 'ALL' || (profile.diet === 'VEGETARIAN' ? f.veg : f.vegan))
       })())
     const ix = data.index.filter(x => keep(x.recipe))
-    if (s.byIngredients && s.onlyMine) return { hits: RecipeSearch.onlyWith(ix, s.wanted, s.oneMissing ? 1 : 0), list: [] }
-    if (s.byIngredients) return { hits: RecipeSearch.byIngredients(ix, s.wanted), list: [] }
-    return { hits: [], list: RecipeSearch.byName(ix, s.query) }
-  }, [home, s, favorites, data.all, hiding && profile])
+    if (s.byIngredients && s.onlyMine) return { hits: RecipeSearch.onlyWith(ix, s.wanted, s.oneMissing ? 1 : 0), list: null }
+    if (s.byIngredients) return { hits: RecipeSearch.byIngredients(ix, s.wanted), list: null }
+    return { hits: [], found: searchPhrase(ix, s.query.trim() ? query : '', data.lexicon, r => data.facts.get(r.id) || recipeFacts(r, data.ciqual), s.removed) }
+  }, [home, s.byIngredients, s.onlyMine, s.oneMissing, s.byIngredients ? s.wanted : query, !s.query.trim(), s.kind, s.veg, s.favOnly, s.cuisine, s.removed, favorites, data.all, hiding && profile])
 
   const suggestions = useMemo(() => {
     if (!s.byIngredients || s.query.length < 2) return []
@@ -57,7 +65,7 @@ export function RecipesScreen() {
   }, [s.query, s.byIngredients])
 
   const pantry = store.pantry()
-  const resetKey = JSON.stringify([s.byIngredients, s.onlyMine, s.oneMissing, s.query, s.wanted, s.kind, s.veg, s.favOnly, s.cuisine])
+  const resetKey = JSON.stringify([s.byIngredients, s.onlyMine, s.oneMissing, s.byIngredients ? s.query : query, s.wanted, s.kind, s.veg, s.favOnly, s.cuisine, s.removed])
   useEffect(() => { if (!home) window.scrollTo(0, 0) }, [resetKey])
 
   return html`<div class="page wide">
@@ -68,11 +76,12 @@ export function RecipesScreen() {
     <div class="pad" style="max-width:720px">
       <div class="search">
         <${Icon} n="search" />
-        <input value=${s.query} enterkeyhint=${s.byIngredients ? 'done' : 'search'} aria-label=${s.byIngredients ? 'Un ingrédient' : "Nom d'une recette"}
-          placeholder=${s.byIngredients ? 'Un ingrédient (banane, poulet…)' : "Nom d'une recette"}
-          onInput=${e => { const v = e.target.value; if (s.byIngredients && v.endsWith(',')) addWanted(v); else set({ query: v }) }}
+        <input value=${s.query} enterkeyhint=${s.byIngredients ? 'done' : 'search'} aria-label=${s.byIngredients ? 'Un ingrédient' : "Nom d'une recette, ou phrase"}
+          placeholder=${s.byIngredients ? 'Un ingrédient (banane, poulet…)' : 'Un nom, ou « rapide et sans four »'}
+          onFocus=${() => !s.byIngredients && data.warm()}
+          onInput=${e => { const v = e.target.value; if (s.byIngredients && v.endsWith(',')) addWanted(v); else set(v.trim() ? { query: v } : { query: v, removed: [] }) }}
           onKeyDown=${e => { if (e.key === 'Enter') { if (s.byIngredients) addWanted(s.query); else e.target.blur() } }} />
-        ${s.query ? html`<${IconBtn} n="close" label="Effacer" onClick=${() => set({ query: '' })} />`
+        ${s.query ? html`<${IconBtn} n="close" label="Effacer" onClick=${() => set({ query: '', removed: [] })} />`
           : s.byIngredients && pantry.length > 0 && html`<${IconBtn} n="pantry" label="Ajouter mon placard"
             onClick=${() => set({ wanted: [...s.wanted, ...pantry].filter((w, i, a) => a.findIndex(x => Text.norm(x) === Text.norm(w)) === i), onlyMine: true })} />`}
       </div>
@@ -97,7 +106,7 @@ export function RecipesScreen() {
     ${pickCuisine && html`<${CuisineDialog} onClose=${() => setPickCuisine(false)} onPick=${c => { set({ cuisine: c }); setPickCuisine(false) }} />`}
     ${home ? html`<${RecipesHome} onKind=${k => set({ kind: k })} onVeg=${() => set({ veg: true })} onFav=${() => set({ favOnly: true })}
         onCuisine=${c => set({ cuisine: c })} onPickCuisine=${() => setPickCuisine(true)} onAll=${() => set({ showAll: true })} />`
-      : html`<${Results} s=${s} r=${results} resetKey=${resetKey} />`}
+      : html`<${Results} s=${s} r=${results} resetKey=${resetKey} set=${set} />`}
   </div>`
 }
 
@@ -109,7 +118,7 @@ function CookingShortcuts() {
     <${Badge} n=${icon} color=${color} /><span>${label}</span></button>`)}</div>`
 }
 
-function Results({ s, r, resetKey }) {
+function Results({ s, r, resetKey, set }) {
   if (s.byIngredients && !s.wanted.length) return html`<${Hint}>Ajoute un ou plusieurs ingrédients : les recettes qui les ont tous s'affichent en premier, puis celles qui en ont une partie.</${Hint}>`
   if (s.byIngredients && s.onlyMine) {
     if (!r.hits.length) return html`<${Hint}>Aucune recette faisable seulement avec ça (sel, poivre, eau et huile comptent comme toujours disponibles).${s.oneMissing ? '' : ' Essaie « Il peut manquer 1 ingrédient », ou ajoute d\'autres aliments à ton placard.'}</${Hint}>`
@@ -131,10 +140,12 @@ function Results({ s, r, resetKey }) {
         <${Lazy} cls="rlist grid" items=${partial} resetKey=${resetKey} render=${h => html`<${RecipeRow} key=${'p' + h.recipe.id} r=${h.recipe} note=${'Avec ' + h.matched.join(', ') + ' · sans ' + h.missing.join(', ')} />`} />`}
     </div>`
   }
-  if (!r.list.length) return html`<${Hint}>Aucune recette ne correspond.</${Hint}>`
+  const p = r.found
+  if (p.phrase) return html`<${PhraseResults} s=${s} p=${p} resetKey=${resetKey} set=${set} />`
+  if (!p.named.length) return html`<${Hint}>Aucune recette ne correspond.</${Hint}>`
   return html`<div>
-    <div class="small muted" style="padding:6px 20px">${r.list.length} recette${r.list.length > 1 ? 's' : ''}</div>
-    <${Lazy} cls="rlist grid" items=${r.list} resetKey=${resetKey} render=${x => html`<${RecipeRow} key=${x.id} r=${x} />`} />
+    <div class="small muted" style="padding:6px 20px">${p.named.length} recette${p.named.length > 1 ? 's' : ''}</div>
+    <${Lazy} cls="rlist grid" items=${p.named} resetKey=${resetKey} render=${x => html`<${RecipeRow} key=${x.id} r=${x} />`} />
   </div>`
 }
 
@@ -150,6 +161,28 @@ export function RecipeRow({ r, note }) {
     </div>
     <${IconBtn} n="cartplus" cls="muted" label="Ajouter les ingrédients aux courses" onClick=${stop(() => ui.addToShopping(r, ingredientsOf(r).map(l => l.text), 1))} />
     <${IconBtn} n="heart" cls=${fav ? 'fav' : 'muted'} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick=${stop(() => store.toggleFavorite(r.id))} />
+  </div>`
+}
+
+/** Recherche par phrase : ce qui a été compris (chaque demande se retire d'une croix), puis noms, recettes qui conviennent, à vérifier. */
+function PhraseResults({ s, p, resetKey, set }) {
+  const applied = c => c.type !== 'IGNORED' && c.type !== 'UNKNOWN'
+  const used = p.criteria.filter(applied), lost = p.criteria.filter(c => !applied(c))
+  const rows = (list, k) => html`<${Lazy} cls="rlist grid" items=${list} resetKey=${resetKey} render=${x => html`<${RecipeRow} key=${k + x.id} r=${x} note=${p.notes[x.id]} />`} />`
+  return html`<div>
+    <div style="padding-top:8px">
+      ${used.length > 0 && html`<div class="small muted" style="padding:0 20px">Compris (touche pour retirer) :</div>`}
+      <div class="chips wrap" style="padding-top:6px">
+        ${used.map(c => html`<button class="chip input" key=${c.id} onClick=${() => set({ removed: [...s.removed, c.id] })} aria-label=${'Retirer ' + c.label}>${c.label}<${Icon} n="close" size=${16} /></button>`)}
+        ${p.reduced && html`<button class="btn text" onClick=${() => set({ removed: [] })}>Tout remettre</button>`}</div>
+      ${lost.length > 0 && html`<div class="small muted" style="padding:6px 20px 0">Pas pris en compte : ${lost.map(c => c.label).join(', ')}</div>`}
+      ${phraseWarnings(p.criteria).map(w => html`<div class="pad" style="padding-top:8px"><div class="small phrase-warn"><span>⚠️</span><span>${w}</span></div></div>`)}
+    </div>
+    ${p.named.length > 0 && html`<div class="section">Avec ces mots dans le nom (${p.named.length})</div>${rows(p.named, 'n')}`}
+    ${p.sure.length > 0 && html`<div class="section">Ce qui correspond (${p.sure.length})</div>${rows(p.sure, 's')}`}
+    ${p.unsure.length > 0 && html`<div class="section">À vérifier (${p.unsure.length})</div>
+      <div class="small muted" style="padding:0 20px 6px">Le reste correspond, mais la recette ne précise pas tout.</div>${rows(p.unsure, 'u')}`}
+    ${!p.named.length && !p.sure.length && !p.unsure.length && html`<${Hint}>${used.length ? 'Aucune recette ne réunit tout ça. Retire une des demandes ci-dessus.' : 'Plus rien à chercher : remets ce que tu as retiré, ou écris autre chose.'}</${Hint}>`}
   </div>`
 }
 

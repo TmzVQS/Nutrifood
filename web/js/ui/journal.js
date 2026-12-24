@@ -4,6 +4,7 @@ import { Icon, IconBtn, C, tint, Badge, EmojiBadge, Ring, Bar, Hint, Dialog, Nut
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
+import { looksLikeMeal, parseMeal, mealSearchText, writtenGrams } from '../phrase.js'
 import { Ciqual, MEALS, D, N, EntryEdit, Advice, Quantities, RecipeSearch, Text } from '../core.js'
 
 export function dayLabel(d) {
@@ -130,6 +131,7 @@ export function AddFoodScreen({ day, meal }) {
     return {
       products: products.filter(([p]) => { const w = Text.norm(`${p.name} ${p.brand || ''}`).split(' '); return words.every(x => w.some(y => y.startsWith(x))) }).slice(0, 8),
       foods: Ciqual.search(data.foods, q),
+      meal: looksLikeMeal(q) ? parseMeal(q, data.ciqual).filter(l => l.state !== 'not').length : 0,
       recipes: RecipeSearch.byName(data.index, q).filter(r => r.own || data.facts.get(r.id)?.kcal != null)
         .sort((a, b) => (b.own || store.isFavorite(b.id)) - (a.own || store.isFavorite(a.id))).slice(0, 5),
     }
@@ -147,12 +149,14 @@ export function AddFoodScreen({ day, meal }) {
     <${TopBar} title=${`${MEALS[meal]} · ${dayLabel(day)}`} onBack=${() => ui.back()} />
     <div class="col pad" style="padding-top:8px;gap:10px">
       <div class="search"><${Icon} n="search" />
-        <input value=${q} onInput=${e => { setQ(e.target.value); setAll(false) }} placeholder="Pomme, yaourt, lasagnes…" aria-label="Chercher un aliment, un produit ou une recette" enterkeyhint="search" />
+        <input value=${q} onInput=${e => { setQ(e.target.value); setAll(false) }} placeholder="Pomme, ou « 2 œufs et un café »" aria-label="Chercher un aliment, un produit ou une recette" enterkeyhint="search" />
         ${q && html`<${IconBtn} n="close" label="Effacer" onClick=${() => setQ('')} />`}</div>
       <div><button class="btn text" onClick=${() => ui.push({ name: 'scan', day, meal })}><${Icon} n="scan" size=${18} />Scanner un produit</button></div>
     </div>
     ${found ? html`
-      ${!found.products.length && !found.foods.length && !found.recipes.length && html`<${Hint}>Rien ne correspond. Essaie un mot plus simple, ou scanne le code-barres.</${Hint}>`}
+      ${found.meal > 0 && html`<div class="pad" style="padding-top:12px"><button class="link-row" style="width:100%;text-align:left" onClick=${() => ui.push({ name: 'mealCheck', day, meal, text: q })}>
+        <${Badge} n="edit" color=${C.primary} size=${38} /><span class="grow"><b>${found.meal === 1 ? 'Noter cette quantité' : `Noter ces ${found.meal} aliments d'un coup`}</b><br /><span class="small muted">Tu vérifies tout avant l'ajout</span></span><${Icon} n="right" /></button></div>`}
+      ${!found.meal && !found.products.length && !found.foods.length && !found.recipes.length && html`<${Hint}>Rien ne correspond. Essaie un mot plus simple, ou scanne le code-barres.</${Hint}>`}
       ${found.products.length > 0 && html`<div class="section">Mes produits</div>${found.products.map(productRow)}`}
       ${short.length > 0 && html`<div class="section">Aliments</div>${short.map(foodRow)}`}
       ${short.length < found.foods.length && html`<div class="pad" style="padding-top:12px"><button class="btn text" onClick=${() => setAll(true)}><${Icon} n="plus" size=${18} />Voir ${found.foods.length - short.length} autres aliments</button></div>`}
@@ -163,11 +167,75 @@ export function AddFoodScreen({ day, meal }) {
       ${recent.length > 0 && html`<div class="section">Ajoutés récemment</div>${recent.map(e => html`<${FoodRow} key=${'r' + e.id} name=${e.name}
         sub=${[e.grams > 0 && `${Math.round(e.grams)} g`, e.values.kcal != null && `${Math.round(e.values.kcal)} kcal`]} onClick=${() => again(e)}><${Icon} n="plus" /></${FoodRow}>`)}`}
       ${products.length > 0 && html`<div class="section">Produits déjà scannés</div>${products.map(productRow)}`}
-      ${!habits.length && !recent.length && !products.length && html`<${Hint}>Tape ce que tu as mangé : plus de 2 000 aliments, et toutes les recettes de Nutrifood. Ce que tu ajoutes sera proposé ici la prochaine fois.</${Hint}>`}`}
+      ${!habits.length && !recent.length && !products.length && html`<${Hint}>Tape ce que tu as mangé, même tout un repas : « 2 œufs, une tranche de pain et un café ». Plus de 2 000 aliments, et toutes les recettes de Nutrifood. Ce que tu ajoutes sera proposé ici la prochaine fois.</${Hint}>`}`}
     ${picked && html`<${QuantityDialog} name=${picked.name} per100=${picked.per100} proposed=${picked.grams} onClose=${() => setPicked(null)}
       onDone=${g => { ui.addFood(day, meal, picked.name, g, picked.per100, picked.source); setPicked(null); ui.back() }} />`}
     ${recipe && html`<${PortionDialog} r=${recipe} onClose=${() => setRecipe(null)} onDone=${n => { ui.ateRecipe(recipe, day, meal, n); setRecipe(null); ui.back() }} />`}
   </div>`
+}
+
+const mealDrafts = new Map() // phrase → lignes déjà corrigées (gardées si l'écran se redessine)
+
+/** Repas écrit en une phrase : chaque ligne se corrige, se remplace ou se retire. Rien n'est noté avant « Ajouter ». */
+export function MealCheckScreen({ day, meal, text }) {
+  const draft = day + '|' + meal + '|' + text
+  const [lines, setLines] = useState(() => mealDrafts.get(draft) || parseMeal(text, data.ciqual))
+  const [weigh, setWeigh] = useState(null)
+  const [choose, setChoose] = useState(null)
+  const update = l => { mealDrafts.clear(); mealDrafts.set(draft, l); setLines(l) }
+  const change = (i, patch) => update(lines.map((l, k) => (k === i ? { ...l, ...patch } : l)))
+  const ready = lines.filter(l => l.state === 'ok')
+  const todo = lines.filter(l => l.state === 'quantity' || l.state === 'unknown').length
+  const total = N.sum(ready.map(l => N.times(l.food.per100, l.grams)))
+  const add = () => {
+    ready.forEach(l => store.addEntry(day, meal, l.food.name, l.grams, N.times(l.food.per100, l.grams), 'ciqual:' + l.food.code))
+    mealDrafts.clear()
+    ui.say(ready.length === 1 ? 'Ajouté au journal' : `${ready.length} aliments ajoutés au journal`)
+    history.go(-2)
+  }
+  return html`<div class="page">
+    <${TopBar} title="Vérifier le repas" onBack=${() => ui.back()} />
+    <div class="col pad" style="padding-top:8px;gap:10px">
+      <div class="small muted">${MEALS[meal]} · ${dayLabel(day)}. Les poids viennent de portions courantes : ajuste-les si besoin.</div>
+      ${!lines.length && html`<${Hint}>Plus aucun aliment. Reviens en arrière pour écrire autre chose.</${Hint}>`}
+      ${lines.map((l, i) => html`<div class="card" style="padding:12px" key=${i + l.text}>
+        <div class="row"><div class="grow" style="min-width:0">
+          <div class="small muted">« ${l.text} »</div>
+          <div class=${'bold' + (l.state === 'unknown' ? ' err' : '')}>${l.food ? l.food.name : l.state === 'not' ? 'Pas mangé : pas compté' : 'Aliment pas reconnu'}</div>
+          ${l.food && html`<div class=${l.grams == null ? 'err' : ''}>${l.grams == null ? 'Quantité à donner' : [l.portion, (l.grams < 10 ? Quantities.format(l.grams) : Math.round(l.grams)) + ' g', l.food.per100.kcal != null && Math.round(l.food.per100.kcal * l.grams / 100) + ' kcal'].filter(Boolean).join(' · ')}</div>`}
+          ${l.food && l.note && html`<div class="small muted">${l.note}</div>`}</div>
+          <${IconBtn} n="close" label=${'Retirer ' + l.text} onClick=${() => update(lines.filter((_, k) => k !== i))} /></div>
+        ${l.state !== 'not' && html`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+          ${l.food && html`<button class="btn text" onClick=${() => setWeigh(i)}>${l.grams == null ? 'Donner la quantité' : 'Quantité'}</button>`}
+          <button class="btn text" onClick=${() => setChoose(i)}>${l.food ? "Changer d'aliment" : "Choisir l'aliment"}</button></div>`}
+      </div>`)}
+      ${lines.length > 0 && html`<div class="card primary-c">
+        <div class="bold" style="font-size:18px">Total : ${Math.round(total.kcal || 0)} kcal</div><div class="small">protéines ${Math.round(total.p || 0)} g · glucides ${Math.round(total.g || 0)} g · lipides ${Math.round(total.l || 0)} g</div>
+        ${todo > 0 && html`<div class="small bold" style="margin-top:4px">${todo === 1 ? "1 ligne à compléter : elle n'est pas comptée." : `${todo} lignes à compléter : elles ne sont pas comptées.`}</div>`}
+        <button class="btn block" style="margin-top:10px" disabled=${!ready.length} onClick=${add}>${todo ? `Ajouter ${ready.length} sur ${ready.length + todo}` : ready.length > 1 ? `Ajouter les ${ready.length} aliments` : 'Ajouter au journal'}</button>
+      </div>`}
+    </div>
+    ${weigh != null && lines[weigh]?.food && html`<${QuantityDialog} name=${lines[weigh].food.name} per100=${lines[weigh].food.per100} proposed=${lines[weigh].grams} confirm="Valider" onClose=${() => setWeigh(null)}
+      onDone=${g => { change(weigh, { grams: g, portion: null, state: 'ok' }); setWeigh(null) }} />`}
+    ${choose != null && lines[choose] && html`<${FoodDialog} initial=${lines[choose].food ? '' : mealSearchText(lines[choose].text)} onClose=${() => setChoose(null)} onPick=${f => {
+      // Un poids écrit (« 200 g ») vaut pour le nouvel aliment ; une portion (« 1 tranche »), non
+      const l = lines[choose], g = (l.food && !l.portion && l.grams) || writtenGrams(l.text, f)
+      change(choose, { food: f, grams: g, portion: null, note: null, state: g ? 'ok' : 'quantity' })
+      if (!g) setWeigh(choose)
+      setChoose(null)
+    }} />`}
+  </div>`
+}
+
+/** Choisir un aliment de la table Ciqual. */
+function FoodDialog({ initial, onClose, onPick }) {
+  const [q, setQ] = useState(initial)
+  const list = useMemo(() => (q.trim().length < 2 ? null : Ciqual.search(data.foods, q)), [q])
+  return html`<${Dialog} title="Quel aliment ?" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button>`}>
+    <div class="search"><${Icon} n="search" /><input value=${q} onInput=${e => setQ(e.target.value)} placeholder="Chercher un aliment" aria-label="Chercher un aliment" /></div>
+    ${list && !list.length && html`<${Hint}>Rien trouvé. Essaie un mot plus simple.</${Hint}>`}
+    <div style="max-height:320px;overflow:auto;margin-top:8px">${(list || []).map(f => html`<${FoodRow} key=${f.code} name=${f.name} sub=${[`${f.per100.kcal != null ? Math.round(f.per100.kcal) : '?'} kcal pour 100 g`]} onClick=${() => onPick(f)} />`)}</div>
+  </${Dialog}>`
 }
 
 function FoodRow({ name, sub, onClick, children }) {
@@ -201,13 +269,13 @@ export function QuickGrams({ value, serving, onPick }) {
     ${[30, 50, 100, 150, 200, 300].filter(x => x !== s).map(x => html`<${Chip} key=${x} on=${value === x} onClick=${() => onPick(x)}>${x} g</${Chip}>`)}</div>`
 }
 
-export function QuantityDialog({ name, per100, proposed, onClose, onDone, meals = false }) {
+export function QuantityDialog({ name, per100, proposed, onClose, onDone, meals = false, confirm = 'Ajouter' }) {
   const [grams, setGrams] = useState(String(Math.round(proposed ?? 100)))
   const [meal, setMeal] = useState(null)
   const g = Number(grams.replace(',', '.'))
   // Une faute de frappe (« 10000 » pour « 100 ») fausserait le journal et les bilans : 5 kg au plus
   const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
-  return html`<${Dialog} title=${name} onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(g, meal)}>Ajouter</button>`}>
+  return html`<${Dialog} title=${name} onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(g, meal)}>${confirm}</button>`}>
     <label class="field"><span class="lab">Quantité (g)</span><input inputmode="decimal" value=${grams} onInput=${e => { const v = decimal(e.target.value); setGrams(v); e.target.value = v }} /></label>
     <${QuickGrams} value=${g} serving=${proposed} onPick=${x => setGrams(String(x))} />
     ${ok ? html`<p class="small" style="margin:8px 0 0">${nutriText(N.times(per100, g))}</p>` : grams && html`<p class="small err" style="margin:8px 0 0">Entre 1 g et 5 kg.</p>`}

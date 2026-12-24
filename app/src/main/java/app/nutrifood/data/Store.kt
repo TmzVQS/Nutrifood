@@ -41,6 +41,14 @@ class RecipeStore(private val context: Context) {
 
     val vocabulary: List<String> by lazy { RecipeSearch.vocabulary(builtIn) }
 
+    @Volatile private var lexiconCache: Pair<List<Recipe>, Lexicon>? = null
+    /** Mots connus des recettes, pour la recherche par phrase (calculés à la première phrase). */
+    fun lexicon(list: List<Recipe>): Lexicon {
+        lexiconCache?.let { (l, x) -> if (l === list) return x }
+        runCatching { RecipeTraits.load(context.assets.open("etapes.dat").use { GZIPInputStream(it).bufferedReader().readText() }) }
+        return Lexicon(list, vocabulary).also { lexiconCache = list to it }
+    }
+
     /** Anciens identifiants de recettes retirées comme doublons → recette gardée. */
     private val aliases: Map<String, String> by lazy {
         runCatching { JSONObject(context.assets.open("recipes-alias.json").use { it.bufferedReader().readText() }) }

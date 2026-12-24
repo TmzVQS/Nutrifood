@@ -68,6 +68,14 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - Poids des unités et pièces : `data/Weights.kt` seulement (copié dans `web/js/weights.gen.js`).
 - Objectifs : « perdre » ne dépasse jamais la dépense, pas de régime avant 18 ans, protéines au poids de référence (IMC 25) en cas de surpoids.
 
+## Phrases et ticket de caisse (branche ia-locale, sans modèle ajouté)
+- **Une seule table de mots** : `data/PhraseWords.kt` (copiée vers `web/js/phrase.gen.js` par `build-data.mjs`). Logique jumelle : `data/RecipePhrase.kt` + `data/MealPhrase.kt` ↔ `web/js/phrase.js`, à garder identiques.
+- Parité : phrases dans `web/tools/phrases-recettes.txt` et `phrases-repas.txt`, référence `phrases-ref.json` écrite par `MAJ_PHRASES=1 … --tests "*PhraseParityTest"`, puis relue par `build-data.mjs`. Après tout changement de table, de logique ou de `recipes.dat` : relire les différences de la référence, puis la refaire.
+- **Recherche par phrase** (Recettes › Par nom) : les résultats par nom restent en premier, inchangés. Trois réponses par demande (oui, non, pas précisé) : « pas précisé » va dans « À vérifier », jamais affirmé. Allergènes : `Dietary` + nom traduit + étapes, dans le doute exclus ; un « sans … » pas compris est signalé en rouge.
+- **`assets/etapes.dat`** : ce que disent les étapes (four, chaud, durée, allergènes), lu d'avance sur le Mac ; refait par la même commande `MAJ_PHRASES=1` (`stepsUpToDate`), à relancer après tout changement de `recipes.dat` ou `DietWords`. Une recette modifiée est relue sur place. `Text.norm` est écrit à la main : les expressions régulières répétées sont très lentes sur Android (la 1re phrase prenait plus de 10 s). `PhraseSpeedTest` le surveille sur l'émulateur.
+- **Repas en une phrase** (Ajouter un aliment) : écran `MealCheck`, rien d'enregistré avant validation ; aliment inconnu ou sans quantité = montré, pas compté.
+- **Ticket de caisse** (appli, Mon placard) : `LabelReader.text(receipt = true)` (bloc unique : sinon Tesseract sépare la colonne des prix) puis `data/Receipt.kt`. Coché seulement si sûr ; photo effacée après lecture. Tests : `ReceiptTest`, et `ReceiptReaderTest` sur l'émulateur (tickets inventés).
+
 ## Organisation des écrans (refonte 2.0.3, appli et site identiques)
 - **Une chose = un seul endroit.** Recettes : raccourcis Ma semaine, Mes recettes, Mon placard, Communauté. Plus : compte, santé, aide et réglages seulement (ne rien y remettre de la cuisine).
 - **Mon compte** est une page à part (`ui/Account.kt`, `Screen.Account(thenBack)`), jamais une fenêtre au-dessus de Communauté. `thenBack` : retour d'où l'on vient après connexion (publier, noter, commenter, corriger).

@@ -147,6 +147,23 @@ object MealPhrase {
         return Line(shown, h.food, if (g < 10) Math.round(g * 10) / 10.0 else Math.round(g).toDouble(), portion, h.note, State.OK)
     }
 
+    private fun plainLine(text: String): String { val t = Weights.plain(Weights.soft(quotes.replace(text, " "))).trim(); return lead.find(t)?.let { t.substring(it.value.length) } ?: t }
+    /** Le nom seul, sans quantité, pour chercher un aliment à la main (« une part de tarte au citron » → « tarte au citron »). */
+    fun searchText(text: String): String {
+        val t = plainLine(text)
+        if (measured.containsMatchIn(t)) return Weights.read(t).name.trim()
+        val rest = quantity(times.replace(t, "")).rest
+        val u = units.find(rest) ?: return rest
+        return ofUnit.replaceFirst(rest.substring(u.value.length), "").trim().ifEmpty { rest }
+    }
+    /** Le poids écrit dans la phrase (« 200 g »), pour l'aliment choisi à la main ; null si aucun. */
+    fun writtenGrams(text: String, food: CiqualFood): Double? {
+        val t = plainLine(text)
+        if (!measured.containsMatchIn(t)) return null
+        val r = Weights.read(t)
+        return r.grams?.let { if (r.volume) it * RecipeNutrition.density(food) else it }?.takeIf { it > 0 && it <= 3000 }
+    }
+
     private val qtyWords = mapOf("un demi" to 0.5, "une demi" to 0.5, "une demie" to 0.5, "demi" to 0.5, "demie" to 0.5, "la moitie" to 0.5, "une moitie" to 0.5, "moitie" to 0.5, "un quart" to 0.25,
         "trois quarts" to 0.75, "une dizaine" to 10.0, "une douzaine" to 12.0, "une vingtaine" to 20.0, "une" to 1.0, "un" to 1.0, "deux" to 2.0, "trois" to 3.0, "quatre" to 4.0, "cinq" to 5.0,
         "six" to 6.0, "sept" to 7.0, "huit" to 8.0, "neuf" to 9.0, "dix" to 10.0, "douze" to 12.0, "quinze" to 15.0, "vingt" to 20.0)

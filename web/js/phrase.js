@@ -428,6 +428,14 @@ export function hasAllergen(a, ix, f) {
  * demande plus qu'un nom, celles qui conviennent et celles où il manque une information (jamais données pour sûres).
  * [removed] : puces retirées. Rend { criteria, named, sure, unsure, notes }.
  */
+/** Ce qu'il faut dire avant la liste : allergènes sans garantie, exclusions qu'on n'a pas comprises. */
+export function phraseWarnings(criteria) {
+  const out = [], lost = criteria.filter(c => c.type === 'UNKNOWN' && c.key.startsWith('sans '))
+  if (lost.length) out.push(lost.map(c => c.label).join(', ') + ' : pas compris. Les recettes peuvent en contenir.')
+  if (criteria.some(c => c.type === 'ALLERGY')) out.push("Allergènes repérés dans le texte des recettes : ce n'est pas une garantie. Vérifie la recette et les étiquettes.")
+  return out
+}
+
 export function searchPhrase(index, text, lex, facts, removed = []) {
   const named = RecipeSearch.byName(index, text)
   const none = { phrase: false, criteria: [], named, sure: [], unsure: [], notes: {} }
@@ -475,7 +483,7 @@ export function searchPhrase(index, text, lex, facts, removed = []) {
   const hits = ix => -wants.filter(c => c.words.some(p => (p.prefix ? ix.titleWords.some(w => w.startsWith(p.prefix)) : p.group ? groupInTitle(ix, p.group) : inTitle(ix, p._q ||= new Query(p.word))))).length
   const rank = l => l.map(ix => ({ r: ix.recipe, n: ingredientsOf(ix.recipe).length, k: [hits(ix), meal(ix), ix.recipe.image && !ix.recipe.similar ? 0 : 1] }))
     .sort(by(x => x.k[0], x => x.k[1], x => x.k[2], x => (x.n < 4 ? 100 : x.n), x => x.r.id)).map(x => x.r)
-  return { phrase: true, criteria, named, sure: rank(sure), unsure: rank(unsure), notes }
+  return { phrase: true, reduced: criteria.length < all.length, criteria, named, sure: rank(sure), unsure: rank(unsure), notes }
 }
 
 // ---------------------------------------------------------------------------------------------- un repas en une phrase
@@ -494,6 +502,7 @@ for (const l of EATEN_SOURCE.split('\n')) {
   for (const n of list(names)) EATEN.set(mealWords(n).join(' '), { food, piece, units })
 }
 const MEAL_UNITS = /^(tasses?|mugs?|bols?|verres?|assiettes?|parts?|portions?|pots?|morceaux?|bouts?|tranches?|canettes?|bouteilles?|pintes?|coupes?|barquettes?|carres?|tablettes?|barres?|pailles?|sachets?|poignees?|grappes?|quarts?|boules?|cornets?|gourdes?|filets?|noix|noisettes?|plaquettes?|rondelles?|paves?|boites?|paquets?)\b/
+const OF_UNIT = /^ ?(?:a (?:cafe|the|vin)(?= d))?(?: ?(?:de la |de l'|de |d'|des |du ))?/
 /** Précisions qui ne changent pas l'aliment. */
 const HARMLESS = new Set(['chaud', 'chaude', 'froid', 'froide', 'nature', 'maison', 'frai', 'frais', 'fraiche', 'petit', 'petite', 'grand', 'grande', 'gro', 'gros', 'grosse', 'bon', 'bonne', 'bio', 'cuit', 'cuite', 'tiede', 'mur', 'mure', 'moyen', 'moyenne', 'beau', 'belle', 'autre', 'eau', 'vapeur', 'roti', 'rotie', 'grille', 'grillee', 'entier', 'entiere'])
 const MEAL_LEAD = /^(?:(?:alors|donc|bon|bonjour|ce|cet|cette|au|a|pour|le|la(?! moitie)|mon|matin|midi|soir|aujourd'hui|gouter|petit[ -]dejeuner|petit[ -]dej|dejeuner|diner|souper|repas|j'ai|j ai|je|on|a|ai|viens de|me suis|suis|mange|manger|pris|prendre|bu|boire|avale|grignote|aussi|encore|juste|seulement|puis|ensuite|enfin|environ|fait|c'etait|il y avait|avec|et)(?![a-z0-9'])[ :]*)+/
@@ -569,7 +578,7 @@ function mealLine(raw, shown, foods) {
   let rest = count.rest, unit = null
   const u = MEAL_UNITS.exec(rest)
   if (u) {
-    const name = rest.slice(u[0].length).replace(/^ ?(?:a (?:cafe|the|vin)(?= d))?(?: ?(?:de la |de l'|de |d'|des |du ))?/, '').trim()
+    const name = rest.slice(u[0].length).replace(OF_UNIT, '').trim()
     if (name && EATEN.get(mealWords(rest).join(' ')) == null) { unit = Text.singular(u[1]); rest = name }
   }
   const measured = r.counted && r.grams != null && !unit
@@ -597,6 +606,23 @@ function mealLine(raw, shown, foods) {
 /** « 200 g de », « 20 cl de », « 2 cuillères à soupe de » : une vraie mesure. */
 const MEASURED = /^(?:[~≈]? ?(?:environ )?)?(?:(?:\d+(?:[.,]\d+)?(?: ?\/ ?\d+)?|[½¼¾⅓⅔]|une?|deux|trois|quatre|cinq|demi) ?)(?:petite?s? |grande?s? |grosse?s? |bonnes? )?(?:kg|kilos?|g|gr|grs|grammes?|mg|l|litres?|dl|cl|ml|centilitres?|millilitres?|cuill\w*|c\.? ?a ?[sc]|cas|cac|livres?|pincees?)\b/
 const weighed = t => MEASURED.test(t)
+const plainLine = text => { const t = Weights.plain(Weights.soft(text.replace(/["«»“”]/g, ' '))).trim(); const l = MEAL_LEAD.exec(t); return l ? t.slice(l[0].length) : t }
+/** Le nom seul, sans quantité, pour chercher un aliment à la main (« une part de tarte au citron » → « tarte au citron »). */
+export function mealSearchText(text) {
+  const t = plainLine(text)
+  if (weighed(t)) return Weights.read(t).name.trim()
+  const rest = quantityOf(t.replace(/ ?x ?\d+$/, '')).rest
+  const u = MEAL_UNITS.exec(rest)
+  return u ? rest.slice(u[0].length).replace(OF_UNIT, '').trim() || rest : rest
+}
+/** Le poids écrit dans la phrase (« 200 g »), pour l'aliment choisi à la main ; null si aucun. */
+export function writtenGrams(text, food) {
+  const t = plainLine(text)
+  if (!weighed(t)) return null
+  const r = Weights.read(t)
+  const g = r.grams == null ? null : r.volume ? r.grams * RecipeNutrition.density(food) : r.grams
+  return g > 0 && g <= 3000 ? g : null
+}
 const QTY_WORDS = { 'un demi': 0.5, 'une demi': 0.5, 'une demie': 0.5, demi: 0.5, demie: 0.5, 'la moitie': 0.5, 'une moitie': 0.5, moitie: 0.5, 'un quart': 0.25, 'trois quarts': 0.75, 'une dizaine': 10, 'une douzaine': 12, 'une vingtaine': 20, une: 1, un: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12, quinze: 15, vingt: 20 }
 const QTY_START = new RegExp('^(?:(\\d+ ?[½¼¾⅓⅔]|\\d+ \\d/\\d(?!\\d)|\\d+(?:[.,]\\d+)?(?: ?/ ?\\d+)?|[½¼¾⅓⅔])|(' + Object.keys(QTY_WORDS).sort((a, b) => b.length - a.length).join('|') + ')(?![a-z]))[ -]?')
 /** Nombre de pièces : { n, given (un nombre est écrit), size (petit, grand), rest }. */

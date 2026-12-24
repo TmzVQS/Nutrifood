@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.nutrifood.ocr.LabelReader
+import app.nutrifood.data.Text
+import app.nutrifood.data.Receipt
+import app.nutrifood.data.MealPhrase
 import app.nutrifood.NutrifoodApp
 import app.nutrifood.ai.MealVision
 import app.nutrifood.data.BackupFormat
@@ -57,6 +61,10 @@ sealed interface Screen {
     data class Cook(val id: String, val servings: Int, val base: Int) : Screen
     data class ProductView(val barcode: String) : Screen
     data class AddFood(val day: LocalDate, val meal: Int) : Screen
+    /** Vérifier un repas écrit en une phrase (lignes dans [AppViewModel.mealLines]) avant de l'ajouter au journal. */
+    data class MealCheck(val day: LocalDate, val meal: Int) : Screen
+    /** Vérifier ce qui a été lu sur un ticket de caisse ([AppViewModel.receipt]) avant de l'ajouter au placard. */
+    data object ReceiptCheck : Screen
     data class EditRecipe(val id: String?) : Screen
     /** Proposer une correction (texte ou photo) d'une recette de base ou de la communauté. */
     data class Suggest(val id: String) : Screen
@@ -336,6 +344,57 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun water(day: LocalDate): Int = db.water(day)
     fun setWater(day: LocalDate, glasses: Int) { db.setWater(day, glasses.coerceIn(0, 40)); changed() }
+
+    /** Repas écrit en une phrase, en cours de vérification : rien n'est enregistré avant [saveMeal]. */
+    val mealLines = mutableStateListOf<MealPhrase.Line>()
+    fun checkMeal(day: LocalDate, meal: Int, text: String) = viewModelScope.launch {
+        val lines = withContext(Dispatchers.Default) { MealPhrase.parse(text, app.foods.index) }
+        mealLines.clear(); mealLines += lines
+        push(Screen.MealCheck(day, meal))
+    }
+    /** Ajoute au journal les lignes complètes, en une fois, puis revient au journal. */
+    fun saveMeal(day: LocalDate, meal: Int) {
+        val items = mealLines.mapNotNull { l -> val f = l.food; val g = l.grams; if (f == null || g == null) null else JournalEntry(0, day, meal, f.name, g, f.per100.times(g), "ciqual:${f.code}") }
+        if (items.isEmpty()) return
+        mealLines.clear()
+        while (current is Screen.MealCheck || current is Screen.AddFood) back()
+        viewModelScope.launch(Dispatchers.IO) {
+            db.addEntries(day, meal, items)
+            withContext(Dispatchers.Main) { changed(); say(if (items.size == 1) "Ajouté au journal" else "${items.size} aliments ajoutés au journal") }
+        }
+    }
+
+    // ------------------------------------------------------------------ ticket de caisse
+
+    /** Lignes lues sur le ticket, en cours de vérification : rien n'entre au placard avant [saveReceipt]. */
+    val receipt = mutableStateListOf<Receipt.Item>()
+    var receiptAside by mutableStateOf<List<String>>(emptyList())
+    var readingReceipt by mutableStateOf(false)
+        private set
+    /** Lit le ticket sur le téléphone ; la photo est effacée aussitôt, quoi qu'il arrive. */
+    fun readReceipt(photo: java.io.File) {
+        if (readingReceipt) return
+        readingReceipt = true
+        viewModelScope.launch {
+            val r = try {
+                runCatching { LabelReader.text(app, photo, receipt = true)?.let { Receipt.parse(it) } }.getOrNull()
+            } finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) { photo.delete() }; readingReceipt = false }
+            if (r == null || r.items.isEmpty()) { say("Aucun article lu. Reprends la photo bien à plat, de près et nette."); return@launch }
+            val have = db.pantry().map { t -> Text.norm(t) }.toSet()
+            receipt.clear(); receipt += r.items.map { x -> if (Text.norm(x.name) in have) x.copy(checked = false, note = "déjà au placard") else x }
+            receiptAside = r.aside
+            if (current is Screen.Pantry) push(Screen.ReceiptCheck)
+        }
+    }
+    fun saveReceipt() {
+        val names = receipt.filter { it.checked && it.name.isNotBlank() }.map { it.name.trim() }
+        receipt.clear(); receiptAside = emptyList()
+        if (current is Screen.ReceiptCheck) back()
+        viewModelScope.launch(Dispatchers.IO) {
+            names.forEach { db.addPantry(it) }
+            withContext(Dispatchers.Main) { changed(); say(if (names.size == 1) "1 aliment ajouté au placard" else "${names.size} aliments ajoutés au placard") }
+        }
+    }
 
     fun searchFoods(q: String): List<CiqualFood> = Ciqual.search(app.foods.all, q)
 

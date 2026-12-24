@@ -120,14 +120,24 @@ object Text {
 
     fun norm(s: String): String {
         val t = s.lowercase(Locale.FRENCH).replace("œ", "oe").replace("æ", "ae").replace('’', '\'')
-        val d = Normalizer.normalize(t, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-        return d.replace(Regex("[^a-z0-9]+"), " ").trim()
+        // Lu des milliers de fois : à la main, sans expression régulière (très lentes sur Android)
+        val d = if (t.all { it.code < 128 }) t else Normalizer.normalize(t, Normalizer.Form.NFD)
+        val out = StringBuilder(d.length)
+        var gap = false
+        for (ch in d) {
+            if (ch in 'a'..'z' || ch in '0'..'9') { if (gap && out.isNotEmpty()) out.append(' '); gap = false; out.append(ch) }
+            else if (ch.code < 128 || !isMark(ch)) gap = true
+        }
+        return out.toString()
     }
+
+    private fun isMark(ch: Char) = when (ch.category) { CharCategory.NON_SPACING_MARK, CharCategory.ENCLOSING_MARK, CharCategory.COMBINING_SPACING_MARK -> true; else -> false }
+    private val invariable = setOf("riz", "noix", "jus", "pois", "anis", "ananas", "cassis", "radis", "mais", "frais", "gras", "petits", "brebis", "tamaris", "paris", "chips")
 
     /** Singulier simple : « bananes » → « banane », « gâteaux » → « gateau » (« riz », « noix », « jus » restent). */
     fun singular(w: String): String = when {
         w.length <= 3 -> w
-        w in setOf("riz", "noix", "jus", "pois", "anis", "ananas", "cassis", "radis", "mais", "frais", "gras", "petits", "brebis", "tamaris", "paris", "chips") -> if (w == "petits") "petit" else w
+        w in invariable -> if (w == "petits") "petit" else w
         w.endsWith("eaux") || w.endsWith("eux") -> w.dropLast(1)
         w.endsWith("aux") -> w.dropLast(3) + "al"
         w.endsWith("s") || w.endsWith("x") -> w.dropLast(1)

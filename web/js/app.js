@@ -8,7 +8,7 @@ import { community } from './community.js'
 import { sync } from './sync.js'
 import { applyTheme } from './theme.js'
 import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen, EditRecipeScreen } from './ui/recipes.js'
-import { JournalScreen, AddFoodScreen } from './ui/journal.js'
+import { JournalScreen, AddFoodScreen, MealCheckScreen } from './ui/journal.js'
 import { ScanScreen, ScanForMealScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
 import { MoreScreen, ProfileScreen, AdviceScreen, PantryScreen, WeekScreen, BackupScreen, AboutScreen, HelpScreen } from './ui/more.js'
@@ -45,7 +45,7 @@ function watchKeyboard() {
 
 const SCREENS = {
   recipe: RecipeScreen, cook: CookScreen, myRecipes: MyRecipesScreen, editRecipe: EditRecipeScreen,
-  addFood: AddFoodScreen, scan: ScanForMealScreen, product: ProductScreen, stores: StoresScreen,
+  addFood: AddFoodScreen, mealCheck: MealCheckScreen, scan: ScanForMealScreen, product: ProductScreen, stores: StoresScreen,
   profile: ProfileScreen, advice: AdviceScreen, pantry: PantryScreen, week: WeekScreen, backup: BackupScreen, about: AboutScreen, help: HelpScreen,
   stats: StatsScreen, report: ReportScreen, community: CommunityScreen, account: AccountScreen, moderation: AdminScreen, suggest: SuggestScreen,
 }

@@ -85,14 +85,33 @@ class Lexicon(recipes: List<Recipe>, vocabulary: List<String> = RecipeSearch.voc
 }
 
 /** Ce que les étapes d'une recette disent (ou pas) : 1 = oui, 0 = pas précisé, -1 = non. */
-class RecipeTraits(val text: String, val title: String, val heat: Boolean, val oven: Int, val hot: Int, val cold: Int,
+class RecipeTraits(private val recipe: Recipe, val title: String, val heat: Boolean, val oven: Int, val hot: Int, val cold: Int,
                    /** Durée donnée par la recette ; sinon [cited] : durées citées dans les étapes, si [any]. */
-                   val known: Int?, val cited: Int, val any: Boolean, val estimate: Int) {
+                   val known: Int?, val cited: Int, val any: Boolean, val estimate: Int, found: Set<String>? = null) {
+    val text: String by lazy { textOf(recipe) }
     val words: List<String> by lazy { Text.words(text) }
     /** Allergènes cités dans les étapes, sans les mots trompeurs : la pâte, le moule à gâteau, la coque et la coquille. */
-    val allergens: Set<String> by lazy { DietWords.find(words.filter { it !in NOISE }.joinToString(" ")) }
+    val allergens: Set<String> by lazy { found ?: DietWords.find(words.filter { it !in NOISE }.joinToString(" ")) }
+
+    /** Ligne de assets/etapes.dat. */
+    fun encode(): String = listOf(mark(recipe), if (heat) 1 else 0, oven, hot, cold, cited, if (any) 1 else 0, estimate, allergens.sorted().joinToString("+")).joinToString(",")
 
     companion object {
+        /**
+         * Étapes des recettes incluses déjà lues sur le Mac (assets/etapes.dat, une ligne « id,… ») : les relire toutes prend plusieurs secondes sur un téléphone.
+         * Une recette modifiée (correction, recette à soi) n'a plus la même marque : elle est relue sur place.
+         */
+        @Volatile private var ready: Map<String, String> = emptyMap()
+        fun load(text: String) { ready = text.lines().filter { it.isNotEmpty() }.associate { it.substringBefore(',') to it.substringAfter(',') } }
+        private fun mark(r: Recipe) = (r.title + "|" + r.altTitle + "|" + r.kinds + "|" + r.minutes + "|" + r.steps.joinToString("|") { it.text + it.header }).hashCode()
+        private fun textOf(r: Recipe) = r.steps.filter { !it.header }.joinToString(" ") { Text.norm(it.text) }
+        fun of(ix: RecipeSearch.Indexed): RecipeTraits {
+            val c = ready[ix.recipe.id]?.split(',') ?: return read(ix)
+            if (c.size != 9 || c[0] != mark(ix.recipe).toString()) return read(ix)
+            return RecipeTraits(ix.recipe, ix.titleNorm + " " + ix.altNorm, c[1] == "1", c[2].toInt(), c[3].toInt(), c[4].toInt(), ix.recipe.minutes, c[5].toInt(), c[6] == "1", c[7].toInt(),
+                if (c[8].isEmpty()) emptySet() else c[8].split('+').toSet())
+        }
+
         private val NOISE = setOf("pate", "moule", "coque", "coquille")
         private val HEAT = Regex("""\b(cui(?:re|t|te|ts|tes|sez|sson|sent)|bouill\w*|ebullition|mijot\w*|fri(?:re|t|te|ts|tes)|four|enfourn\w*|poel\w*|chauff\w*|rechauff\w*|prechauff\w*|grill\w*|roti\w*|dorer|revenir|sauter|saisir|braise\w*|vapeur|fondre|fondu\w*|feu|brul\w*|toast\w*|torrefi\w*|fremir|fremiss\w*|micro ondes?|casserole)\b""")
         private val BAKE = Regex("""\b(four|fours|enfourn\w*|prechauff\w*|thermostat|th ?\d)\b""")
@@ -111,7 +130,8 @@ class RecipeTraits(val text: String, val title: String, val heat: Boolean, val o
         private val OVEN_TITLE = Regex("""\bau four\b""")
         private val GRILL = Regex("""\bcuire au (?:gril|grill)\b""")
 
-        fun of(ix: RecipeSearch.Indexed): RecipeTraits {
+        /** Lit les étapes d'une recette. */
+        fun read(ix: RecipeSearch.Indexed): RecipeTraits {
             val r = ix.recipe; val title = ix.titleNorm + " " + ix.altNorm
             val steps = r.steps.filter { !it.header }
             val norms = steps.map { Text.norm(it.text) }
@@ -136,7 +156,7 @@ class RecipeTraits(val text: String, val title: String, val heat: Boolean, val o
                 if (sec > 0) { any = true; cited += sec }
             }
             cited /= 60
-            return RecipeTraits(text, title, heat, oven, hot, cold, r.minutes, cited, any, cited + 3 * steps.size + 5)
+            return RecipeTraits(r, title, heat, oven, hot, cold, r.minutes, cited, any, cited + 3 * steps.size + 5)
         }
     }
 }
@@ -397,6 +417,8 @@ object RecipePhrase {
         /** Une phrase a été comprise (sinon : simple recherche par nom). */
         val phrase: Boolean get() = understood
         internal var understood = false
+        /** Des demandes de cette phrase ont été retirées. */
+        var reduced = false; internal set
     }
 
     private fun inTitle(ix: RecipeSearch.Indexed, q: RecipeSearch.Query) = q.foundIn(ix.titleWords) || (ix.altNorm.isNotEmpty() && q.foundIn(ix.altWords))
@@ -511,7 +533,14 @@ object RecipePhrase {
             val n = ix.recipe.ingredients.size
             ix.recipe to intArrayOf(-hits, meal, photo, if (n < 4) 100 else n)
         }.sortedWith(compareBy({ it.second[0] }, { it.second[1] }, { it.second[2] }, { it.second[3] }, { it.first.id })).map { it.first }
-        return Result(criteria, named, rank(sure), rank(unsure), notes).also { it.understood = true }
+        return Result(criteria, named, rank(sure), rank(unsure), notes).also { it.understood = true; it.reduced = criteria.size < all.size }
+    }
+
+    /** Ce qu'il faut dire avant la liste : allergènes sans garantie, exclusions qu'on n'a pas comprises. */
+    fun warnings(criteria: List<Criterion>): List<String> = buildList {
+        val lost = criteria.filter { it.type == "UNKNOWN" && it.key.startsWith("sans ") }
+        if (lost.isNotEmpty()) add(lost.joinToString(", ") { it.label } + " : pas compris. Les recettes peuvent en contenir.")
+        if (criteria.any { it.type == "ALLERGY" }) add("Allergènes repérés dans le texte des recettes : ce n'est pas une garantie. Vérifie la recette et les étiquettes.")
     }
 
     /** Valeurs d'une recette quand elles ne sont pas encore calculées : allergènes et régime seulement. */

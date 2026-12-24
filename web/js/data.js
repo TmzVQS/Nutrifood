@@ -1,6 +1,7 @@
 /* Recettes, table Ciqual et valeurs des recettes : chargées une fois (puis gardées hors connexion par sw.js). */
 import { decodeRecipe, encodeRecipe, parseCiqual, CiqualIndex, Indexed, RecipeSearch, recipeFacts, Text } from './core.js'
 import { store } from './store.js'
+import { Lexicon, traits } from './phrase.js'
 import { CONFIG } from './config.js'
 
 const OVERRIDES = 'nutrifood.overrides'
@@ -28,6 +29,7 @@ export const data = {
   facts: new Map(),
   index: [],
   _vocab: null,
+  _lex: null,
   extra: new Map(),  // recettes de la communauté ouvertes (non gardées)
   _allVersion: -1,
 
@@ -98,5 +100,19 @@ export const data = {
 
   get(id) { return this.byId.get(this.aliases[id] || id) || this.extra.get(id) || null },
 
+  /** Mots connus des recettes, pour la recherche par phrase (calculés à la première phrase). */
+  get lexicon() {
+    if (this._lex?.list !== this.all) this._lex = { list: this.all, lexicon: new Lexicon(this.all, this.vocabulary) }
+    return this._lex.lexicon
+  },
+  /** Lit les étapes des recettes par petits paquets, dès qu'on touche le champ de recherche : la première phrase ne bloque pas l'écran. */
+  warm() {
+    if (this._warming) return
+    this._warming = true
+    let i = 0
+    const list = this.index
+    const step = () => { const t = performance.now(); while (i < list.length && performance.now() - t < 12) traits(list[i++]); if (i < list.length) setTimeout(step, 4) }
+    setTimeout(step, 50)
+  },
   get vocabulary() { return (this._vocab ||= RecipeSearch.vocabulary(this.builtIn)) },
 }

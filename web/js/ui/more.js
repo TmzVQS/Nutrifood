@@ -45,8 +45,20 @@ export function MoreScreen() {
 
 const FAQ = [
  [
-  "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets ?",
-  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Recettes › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau dans le Journal, création des repas habituels, widgets sur l'écran d'accueil). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau quand il se synchronise, et tes repas habituels sont proposés quand tu ajoutes un aliment. Sur le site, tu peux prévoir tes repas toi-même dans Recettes › Ma semaine."
+  "Comment chercher une recette avec une phrase ?",
+  "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans œufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant."
+ ],
+ [
+  "« Sans gluten », « sans lait »… : est-ce sûr ?",
+  "Non, ce n'est pas une garantie. Nutrifood cherche les allergènes dans le titre, les ingrédients et les étapes, et écarte la recette dans le doute. Mais une recette peut oublier de citer un ingrédient, et un produit tout prêt peut en contenir : en cas d'allergie, vérifie toujours la recette et les étiquettes."
+ ],
+ [
+  "Puis-je noter tout un repas en une phrase ?",
+  "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 œufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation."
+ ],
+ [
+  "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets, le ticket de caisse ?",
+  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Recettes › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau dans le Journal, création des repas habituels, widgets sur l'écran d'accueil, ticket de caisse en photo pour remplir le placard). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau quand il se synchronise, et tes repas habituels sont proposés quand tu ajoutes un aliment. Sur le site, tu peux prévoir tes repas toi-même dans Recettes › Ma semaine."
  ],
  [
   "Faut-il créer un compte ?",

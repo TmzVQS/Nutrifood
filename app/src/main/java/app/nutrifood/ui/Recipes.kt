@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.nutrifood.data.Recipe
+import app.nutrifood.data.RecipePhrase
 import app.nutrifood.data.RecipeSearch
 import app.nutrifood.data.Text as T
 import coil3.compose.AsyncImage
@@ -119,6 +120,8 @@ fun RecipesScreen(vm: AppViewModel) {
     var cuisine by rememberSaveable { mutableStateOf<String?>(null) }
     var pickCuisine by remember { mutableStateOf(false) }
     var showAll by rememberSaveable { mutableStateOf(false) }
+    // Recherche par phrase : ce qu'on a compris mais retiré (croix de la puce)
+    var removed by rememberSaveable { mutableStateOf(listOf<String>()) }
     val focus = LocalFocusManager.current
     val c = MaterialTheme.colorScheme
 
@@ -129,7 +132,7 @@ fun RecipesScreen(vm: AppViewModel) {
     // Accueil (conseils, idées, catégories) tant qu'on ne cherche rien et qu'aucun filtre n'est choisi
     val filtering = kind != null || veg || favOnly || cuisine != null
     val home = !byIngredients && query.isBlank() && !filtering && !showAll
-    fun clearAll() { kind = null; veg = false; favOnly = false; cuisine = null; showAll = false; query = "" }
+    fun clearAll() { kind = null; veg = false; favOnly = false; cuisine = null; showAll = false; query = ""; removed = emptyList() }
     androidx.activity.compose.BackHandler(enabled = !byIngredients && (filtering || showAll || query.isNotBlank())) { clearAll(); focus.clearFocus() }
 
     fun addWanted(s: String) {
@@ -138,13 +141,16 @@ fun RecipesScreen(vm: AppViewModel) {
         query = ""
     }
 
+    val none = remember { RecipePhrase.Result(emptyList(), emptyList(), emptyList(), emptyList(), emptyMap()) }
     // Résultats calculés hors de l'écran (1 000 recettes et plus)
     // Résultat avec la recherche qui l'a produit : pendant un nouveau calcul, pas d'ancien résultat affiché
     val hiding = profile.hideAllergenRecipes && (profile.allergies.isNotEmpty() || profile.diet != app.nutrifood.data.Diet.ALL)
-    val searchKey = listOf(all?.size, byIngredients, onlyMine, oneMissing, query, wanted, kind, veg, favOnly, favorites, cuisine, if (hiding) profile else null, facts != null)
-    val computed by produceState<Pair<Any, Pair<List<RecipeSearch.Hit>, List<Recipe>>>?>(null, all, searchKey) {
+    val searchKey = listOf(all?.size, byIngredients, onlyMine, oneMissing, query, wanted, kind, veg, favOnly, favorites, cuisine, removed, if (hiding) profile else null, facts != null)
+    val computed by produceState<Pair<Any, Pair<List<RecipeSearch.Hit>, RecipePhrase.Result>>?>(null, all, searchKey) {
         val list = all ?: return@produceState
         val key = searchKey
+        // Une phrase se lit entière : pas de calcul à chaque lettre
+        if (!byIngredients && query.trim().contains(' ')) kotlinx.coroutines.delay(200)
         value = key to withContext(Dispatchers.Default) {
             val filtered = list.filter { r ->
                 (kind == null || kind in r.kinds) && (!veg || (facts?.get(r.id)?.vegetarian ?: app.nutrifood.data.Dietary.fits(r, app.nutrifood.data.Diet.VEGETARIAN))) && (!favOnly || r.id in favorites) &&
@@ -156,9 +162,9 @@ fun RecipesScreen(vm: AppViewModel) {
                     } != false)
             }
             val ix = vm.recipes.index(list).let { all -> val keep = filtered.map { it.id }.toHashSet(); all.filter { it.recipe.id in keep } }
-            if (byIngredients && onlyMine) RecipeSearch.onlyWith(ix, wanted, if (oneMissing) 1 else 0) to emptyList()
-            else if (byIngredients) RecipeSearch.byIngredients(ix, wanted) to emptyList()
-            else emptyList<RecipeSearch.Hit>() to RecipeSearch.byName(ix, query)
+            if (byIngredients && onlyMine) RecipeSearch.onlyWith(ix, wanted, if (oneMissing) 1 else 0) to none
+            else if (byIngredients) RecipeSearch.byIngredients(ix, wanted) to none
+            else emptyList<RecipeSearch.Hit>() to RecipePhrase.search(ix, query, vm.recipes.lexicon(list), { r -> facts?.get(r.id) ?: RecipePhrase.bareFacts(r) }, removed)
         }
     }
     val results = computed?.takeIf { it.first == searchKey }?.second
@@ -182,12 +188,12 @@ fun RecipesScreen(vm: AppViewModel) {
         Segmented(listOf(false to "Par nom", true to "Avec mes ingrédients"), byIngredients,
             Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { byIngredients = it; query = "" }
         OutlinedTextField(
-            query, { v -> if (byIngredients && v.endsWith(",")) addWanted(v) else query = v },
+            query, { v -> if (byIngredients && v.endsWith(",")) addWanted(v) else { query = v; if (v.isBlank()) removed = emptyList() } },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            placeholder = { Text(if (byIngredients) "Un ingrédient (banane, poulet…)" else "Nom d'une recette") },
+            placeholder = { Text(if (byIngredients) "Un ingrédient (banane, poulet…)" else "Un nom, ou « rapide et sans four »") },
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
             trailingIcon = {
-                if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, "Effacer") }
+                if (query.isNotEmpty()) IconButton(onClick = { query = ""; removed = emptyList() }) { Icon(Icons.Rounded.Close, "Effacer") }
                 else if (byIngredients) {
                     val pantry = remember(vm.revision) { vm.pantry() }
                     if (pantry.isNotEmpty()) IconButton(onClick = { wanted = (wanted + pantry).distinctBy { T.norm(it) }; onlyMine = true }) {
@@ -251,7 +257,7 @@ fun RecipesScreen(vm: AppViewModel) {
                 }
             }
             byIngredients && r.first.isEmpty() -> Hint("Aucune recette avec ces ingrédients. Essaie un nom plus simple (« poulet » plutôt que « blanc de poulet »).")
-            !byIngredients && r.second.isEmpty() -> Hint("Aucune recette ne correspond.")
+            !byIngredients && !r.second.phrase && r.second.named.isEmpty() -> Hint("Aucune recette ne correspond.")
             byIngredients -> {
                 val complete = r.first.filter { it.complete }; val partial = r.first.filter { !it.complete }
                 val state = rememberLazyListState()
@@ -273,10 +279,45 @@ fun RecipesScreen(vm: AppViewModel) {
                 // Retour d'une recette : on garde la position ; nouvelle recherche : en haut
                 androidx.compose.runtime.LaunchedEffect(searchKey) { if (seenKey != searchKey.toString()) { state.scrollToItem(0); seenKey = searchKey.toString() } }
                 LazyColumn(state = state, contentPadding = PaddingValues(bottom = 24.dp)) {
-                    item { Text("${r.second.size} recette${if (r.second.size > 1) "s" else ""}", fontSize = 13.sp, color = c.onSurfaceVariant,
+                    val p = r.second
+                    if (!p.phrase) item { Text("${p.named.size} recette${if (p.named.size > 1) "s" else ""}", fontSize = 13.sp, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) }
-                    items(r.second, key = { it.id }) { RecipeRow(vm, it, favorites, null) }
+                    else item { Understood(p, p.reduced, onRemove = { removed = removed + it }, onReset = { removed = emptyList() }) }
+                    if (p.phrase && p.named.isNotEmpty()) item { Section("Avec ces mots dans le nom (${p.named.size})") }
+                    items(p.named, key = { it.id }) { RecipeRow(vm, it, favorites, p.notes[it.id]) }
+                    if (p.sure.isNotEmpty()) item { Section("Ce qui correspond (${p.sure.size})") }
+                    items(p.sure, key = { it.id }) { RecipeRow(vm, it, favorites, p.notes[it.id]) }
+                    if (p.unsure.isNotEmpty()) item {
+                        Section("À vérifier (${p.unsure.size})")
+                        Text("Le reste correspond, mais la recette ne précise pas tout.", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp))
+                    }
+                    items(p.unsure, key = { it.id }) { RecipeRow(vm, it, favorites, p.notes[it.id]) }
+                    if (p.phrase && p.named.isEmpty() && p.sure.isEmpty() && p.unsure.isEmpty()) item {
+                        Hint(if (p.criteria.none { it.applied }) "Plus rien à chercher : remets ce que tu as retiré, ou écris autre chose." else "Aucune recette ne réunit tout ça. Retire une des demandes ci-dessus.")
+                    }
                 }
+            }
+        }
+    }
+}
+
+/** Ce que la recherche a compris de la phrase : chaque demande se retire d'une croix ; ce qui n'est pas pris en compte est dit. */
+@Composable
+private fun Understood(p: RecipePhrase.Result, changed: Boolean, onRemove: (String) -> Unit, onReset: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val (used, lost) = p.criteria.partition { it.applied }
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        if (used.isNotEmpty()) Text("Compris (touche pour retirer) :", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+        FlowRow(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            used.forEach { k ->
+                InputChip(selected = true, onClick = { onRemove(k.id) }, label = { Text(k.label) }, trailingIcon = { Icon(Icons.Rounded.Close, "Retirer ${k.label}", Modifier.size(16.dp)) })
+            }
+            if (changed) TextButton(onClick = onReset) { Text("Tout remettre") }
+        }
+        if (lost.isNotEmpty()) Text("Pas pris en compte : " + lost.joinToString(", ") { it.label }, fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
+        RecipePhrase.warnings(p.criteria).forEach { w ->
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(14.dp)).background(c.errorContainer).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("⚠️", modifier = Modifier.padding(end = 10.dp)); Text(w, fontSize = 13.sp, color = c.onErrorContainer)
             }
         }
     }
