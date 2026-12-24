@@ -90,3 +90,7 @@ Pas de phrase cliquable nue : appli `TextButton`/`LinkButton`/`LinkCard` de `ui/
 ## Défauts connus restants
 - Quelques recettes d'origine confuses restent mal traduites (ex. olives « sans casser l'os » = noyau).
 - Certains noms traduits (`at`) sont approximatifs (ex. Ají de gallina « ≈ Pasteur de poulet »).
+
+## Photo et allergies : deux pièges à ne pas refaire
+- **Prendre une photo** : toujours `rememberCamera` (`ui/Camera.kt`), jamais `TakePicture` seul. L'appli déclare l'autorisation caméra : sans l'avoir demandée, Android la fait planter (défaut présent jusqu'en 2.0.3).
+- **Phrase d'allergie** (`ALARM`/`alarmWords` dans `phrase.js` et `RecipePhrase.kt`) : un allergène cité est toujours exclu, jamais demandé. Tournures testées en masse par `PhraseAllergyTest` ; ajouter toute nouvelle tournure là et dans `web/tools/phrases-recettes.txt`, puis `MAJ_PHRASES=1`.

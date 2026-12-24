@@ -94,13 +94,13 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
     val fields = listOf("front_fr" to "Le devant", "ingredients_fr" to "Les ingrédients", "nutrition_fr" to "Le tableau nutritionnel")
     val files = remember { fields.associate { (f, _) -> f to File(context.cacheDir, "off-$barcode-$f.jpg") } }
     var shooting by remember { mutableStateOf<String?>(null) }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+    val camera = rememberCamera { ok ->
         if (!ok) shooting?.let { files.getValue(it).delete() }
         shooting = null; photosVersion++
     }
     fun shoot(field: String) {
         shooting = field
-        camera.launch(FileProvider.getUriForFile(context, context.packageName + ".files", files.getValue(field)))
+        camera(FileProvider.getUriForFile(context, context.packageName + ".files", files.getValue(field)))
     }
 
     val labels = listOf("Énergie (kcal)", "Matières grasses (g)", "dont saturés (g)", "Glucides (g)", "dont sucres (g)", "Fibres (g)", "Protéines (g)", "Sel (g)")

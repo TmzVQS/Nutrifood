@@ -154,7 +154,7 @@ fun ReceiptButtons(vm: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val file = remember { File(context.cacheDir, "ticket.jpg") }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) vm.readReceipt(file) else file.delete() }
+    val camera = rememberCamera { ok -> if (ok) vm.readReceipt(file) else file.delete() }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openInputStream(uri)!!.use { i -> file.outputStream().use { i.copyTo(it) } } }.isSuccess }
@@ -167,7 +167,7 @@ fun ReceiptButtons(vm: AppViewModel) {
         if (vm.readingReceipt) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp)); Text("Lecture du ticket…")
         } else Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TextButton(onClick = { camera.launch(FileProvider.getUriForFile(context, context.packageName + ".files", file)) }, modifier = Modifier.weight(1f)) {
+            TextButton(onClick = { camera(FileProvider.getUriForFile(context, context.packageName + ".files", file)) }, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); OneLine("Photo")
             }
             TextButton(onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f)) {

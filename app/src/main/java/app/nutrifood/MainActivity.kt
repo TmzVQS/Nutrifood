@@ -125,7 +125,7 @@ private fun App(vm: AppViewModel) {
                 val icons = mapOf(Tab.RECIPES to Icons.AutoMirrored.Rounded.MenuBook, Tab.SCAN to Icons.Rounded.QrCodeScanner, Tab.JOURNAL to Icons.Rounded.Today,
                     Tab.SHOPPING to Icons.Rounded.ShoppingCart, Tab.MORE to Icons.Rounded.MoreHoriz)
                 Tab.entries.forEach { t ->
-                    NavigationBarItem(vm.tab == t, { vm.tab = t }, icon = { Icon(icons.getValue(t), null) }, label = { Text(t.label) },
+                    NavigationBarItem(vm.tab == t, { vm.tab = t }, icon = { Icon(icons.getValue(t), null) }, label = { app.nutrifood.ui.OneLine(t.label, androidx.compose.material3.LocalTextStyle.current) },
                         colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedTextColor = MaterialTheme.colorScheme.primary))
                 }

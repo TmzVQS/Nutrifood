@@ -58,8 +58,8 @@ fun rememberLabelCapture(vm: AppViewModel, barcode: String, onRead: (NutritionLa
             onRead(r?.takeIf { it.found > 0 })
         }
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) read() }
-    return Pair({ camera.launch(FileProvider.getUriForFile(context, context.packageName + ".files", file)) }, busy)
+    val camera = rememberCamera { ok -> if (ok) read() }
+    return Pair({ camera(FileProvider.getUriForFile(context, context.packageName + ".files", file)) }, busy)
 }
 
 /** Valeurs lues, à vérifier avant d'enregistrer le produit sur le téléphone (pour le noter dans le journal). */

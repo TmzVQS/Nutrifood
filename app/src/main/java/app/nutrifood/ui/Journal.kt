@@ -556,7 +556,7 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
         }
         if (b != null) analyze(b) else vm.say("Photo illisible")
     }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) load(photoUri) }
+    val camera = rememberCamera { ok -> if (ok) load(photoUri) }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { load(it) } }
     var portion by remember { mutableIntStateOf(1) }
     val grams = listOf(150.0, 250.0, 400.0)
@@ -564,7 +564,7 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = { camera.launch(photoUri) }, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.CameraAlt, null); Spacer(Modifier.width(6.dp)); Text("Prendre") }
+                OutlinedButton(onClick = { camera(photoUri) }, modifier = Modifier.weight(1f)) { Icon(Icons.Rounded.CameraAlt, null); Spacer(Modifier.width(6.dp)); Text("Prendre") }
                 OutlinedButton(onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Rounded.PhotoLibrary, null); Spacer(Modifier.width(6.dp)); Text("Galerie")
                 }

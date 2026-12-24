@@ -475,7 +475,7 @@ private fun androidx.compose.foundation.layout.RowScope.Shortcut(icon: androidx.
         Spacer(Modifier.height(6.dp))
         androidx.compose.foundation.text.BasicText(label, maxLines = 1, softWrap = false,
             style = androidx.compose.ui.text.TextStyle(color = c.onSurface, fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 6.sp, maxFontSize = 12.sp, stepSize = 0.5.sp))
     }
 }
 

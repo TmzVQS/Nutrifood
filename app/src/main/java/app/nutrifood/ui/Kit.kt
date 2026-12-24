@@ -261,9 +261,9 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifie
 
 /** Texte de bouton sur une seule ligne : rapetisse au lieu de passer à la ligne (gros texte, écran étroit). */
 @Composable
-fun OneLine(text: String) = androidx.compose.foundation.text.BasicText(text, maxLines = 1, softWrap = false,
-    style = MaterialTheme.typography.labelLarge.copy(color = androidx.compose.material3.LocalContentColor.current),
-    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = MaterialTheme.typography.labelLarge.fontSize, stepSize = 0.5.sp))
+fun OneLine(text: String, base: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.labelLarge) = androidx.compose.foundation.text.BasicText(text, maxLines = 1, softWrap = false,
+    style = base.copy(color = androidx.compose.material3.LocalContentColor.current),
+    autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = base.fontSize, stepSize = 0.5.sp))
 
 /** Espace vertical régulier entre cartes. */
 val CardGap = Arrangement.spacedBy(12.dp)
