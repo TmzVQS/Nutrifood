@@ -1,0 +1,1 @@
+- Vérification des mises à jour : un message clair remplace le code « HTTP 403 » quand GitHub demande de patienter.
