@@ -1,0 +1,4 @@
+- Nouvelle allure, la même que le site : grands titres, cartes blanches, barre d'onglets flottante, fenêtres qui montent du bas
+- Recettes : accueil avec favoris, mes recettes, ma semaine et mon placard, grandes photos des idées du jour, catégories en couleur
+- L'onglet « Plus » devient « Profil », avec le choix clair, sombre ou comme le téléphone
+- Grand écran et tablette : les onglets passent sur le côté

@@ -1,0 +1,4 @@
+- New look, matching the website: large titles, white cards, floating tab bar, sheets sliding up from the bottom
+- Recipes: home page with favourites, my recipes, meal plan and pantry, large photos and coloured categories
+- The "Plus" tab is now "Profil", with light, dark or system appearance
+- Large screens and tablets: tabs move to the side

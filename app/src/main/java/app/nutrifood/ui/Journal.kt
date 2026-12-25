@@ -22,6 +22,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -43,25 +53,16 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -116,7 +117,6 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
     androidx.compose.runtime.LaunchedEffect(day) { if (day == LocalDate.now()) vm.refreshActivity() }
     val bonus = remember(day, vm.revision) { vm.app.health.bonusKcal(day) }
     val budget = goals.kcal + bonus
-    val week = remember(day, vm.revision) { vm.db.kcalByDay(day.minusDays(6), day) }
     val yesterday = remember(day, vm.revision) { vm.db.entries(day.minusDays(1)) }
     val habits = remember(vm.revision) { vm.habits() }
     val water = remember(day, vm.revision) { vm.water(day) }
@@ -145,60 +145,52 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
         })
     }
 
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            ScreenTitle("Journal") {
-                IconButton(onClick = { vm.push(Screen.Stats) }) { Icon(Icons.Rounded.BarChart, "Statistiques", tint = c.primary) }
+    val today = LocalDate.now()
+    TitledList(if (day == today || day == today.minusDays(1)) dayLabel(day) else "Journal", again = vm.tabAgain, spacing = 12.dp) {
+        item(key = "titre") {
+            ScreenTitle(if (day == today || day == today.minusDays(1)) dayLabel(day) else "Journal", eyebrow = dayFmt.format(day)) {
+                if (day != today) TextButton(onClick = { vm.day = today }) { Text("Aujourd'hui") }
+                IconButton(onClick = { pickDate = true }) { Icon(Icons.Outlined.CalendarMonth, "Choisir une date") }
             }
-            // Choix du jour : une pastille au milieu, flèches de part et d'autre
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { vm.day = day.minusDays(1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Jour précédent") }
-                Row(Modifier.weight(1f).clip(RoundedCornerShape(50)).background(c.surfaceContainer).clickable(onClickLabel = "Choisir une date") { pickDate = true }
-                    .padding(vertical = 10.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(18.dp), tint = c.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text(dayLabel(day), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                }
-                IconButton(onClick = { vm.day = day.plusDays(1) }, enabled = day < LocalDate.now()) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Jour suivant") }
-            }
+            WeekStrip(vm, day, goals.kcal)
         }
-        // Calories du jour : anneau, reste, protéines / glucides / lipides, puis la semaine
+        // Calories du jour : anneau avec ce qui reste, puis protéines, glucides, lipides
         item(key = "jour") {
-            NutriCard(Modifier.padding(horizontal = 16.dp)) {
+            NutriCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) {
                 val kcal = total.kcal ?: 0.0
                 val over = kcal > budget * 1.1
-                val ring = if (over) c.error else c.primary
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Ring((kcal / budget).toFloat(), ring, size = 132.dp) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("${kcal.roundToInt()}", fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                            Text("sur $budget kcal", fontSize = 12.sp, color = c.onSurfaceVariant)
+                val left = budget - kcal.roundToInt()
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(16.dp)) {
+                    // Écran étroit ou gros texte : l'anneau au-dessus, les barres dessous
+                    val stacked = maxWidth < 270.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val ring = @Composable {
+                        Ring((kcal / budget).toFloat(), if (over) c.error else c.primary, size = 144.dp, stroke = 17.dp) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 20.dp)) {
+                                OneLine("${kotlin.math.abs(left)}", androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.Bold), 31.sp)
+                                OneLine(if (left >= 0) "kcal restantes" else "kcal de plus", androidx.compose.ui.text.TextStyle(color = c.onSurfaceVariant), 13.sp)
+                            }
                         }
                     }
-                    Spacer(Modifier.width(18.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val left = budget - kcal.roundToInt()
-                        Text(if (left >= 0) "Encore $left kcal" else "${-left} kcal de plus", fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
-                            color = if (left >= 0) c.onSurface else c.error)
-                        if (bonus > 0) Text("dont +$bonus kcal d'activité", fontSize = 12.sp, color = c.primary)
-                        Macro("Protéines", total.proteins, goals.proteins, Nutri.proteins())
-                        Macro("Glucides", total.carbs, goals.carbs, Nutri.carbs())
-                        Macro("Lipides", total.fat, goals.fat, Nutri.fat())
+                    val macros = @Composable { m: Modifier ->
+                        Column(m, verticalArrangement = Arrangement.spacedBy(13.dp)) {
+                            Macro("Protéines", total.proteins, goals.proteins, Nutri.proteins())
+                            Macro("Glucides", total.carbs, goals.carbs, Nutri.carbs())
+                            Macro("Lipides", total.fat, goals.fat, Nutri.fat())
+                        }
                     }
+                    if (stacked) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { ring(); Spacer(Modifier.height(16.dp)); macros(Modifier.fillMaxWidth()) }
+                    else Row(verticalAlignment = Alignment.CenterVertically) { ring(); Spacer(Modifier.width(18.dp)); macros(Modifier.weight(1f)) }
                 }
-                // Les 7 derniers jours (touche un jour pour l'ouvrir)
-                if (week.values.any { it > 0 }) Row(Modifier.fillMaxWidth().padding(top = 16.dp).height(64.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-                    (6 downTo 0).map { day.minusDays(it.toLong()) }.forEach { d ->
-                        val v = week[d] ?: 0.0
-                        val col = when { v > goals.kcal * 1.1 -> c.error; v >= goals.kcal * 0.9 -> c.primary; else -> Nutri.carbs() }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).clickable { vm.day = d }) {
-                            Box(Modifier.width(18.dp).height((42 * (v / goals.kcal).coerceIn(0.0, 1.3) / 1.3).dp.coerceAtLeast(4.dp))
-                                .clip(RoundedCornerShape(6.dp)).background(if (v <= 0) c.surfaceContainerHighest else if (d == day) col else col.copy(alpha = 0.45f)))
-                            Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.FRENCH), fontSize = 11.sp,
-                                fontWeight = if (d == day) FontWeight.Bold else FontWeight.Normal, color = if (d == day) c.onSurface else c.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp))
-                        }
+                HorizontalDivider(Modifier.padding(start = 16.dp))
+                Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { vm.push(Screen.Stats) }.heightIn(min = 48.dp).padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(androidx.compose.ui.text.buildAnnotatedString {
+                            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.SemiBold, color = c.onSurface)); append("${kcal.roundToInt()}"); pop(); append(" sur $budget kcal")
+                        }, fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant)
+                        if (bonus > 0) Text("dont +$bonus kcal d'activité", fontSize = 13.sp, lineHeight = 17.sp, color = c.primary)
                     }
+                    Text("Statistiques", fontSize = 15.sp, lineHeight = 21.sp, color = c.primary)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(20.dp), tint = c.primary)
                 }
             }
         }
@@ -207,66 +199,63 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
             val list = entries.filter { it.meal == meal }
             item(key = "m$meal") {
                 val (emoji, tint) = when (meal) { 0 -> "🥐" to Nutri.carbs(); 1 -> "🍽️" to c.primary; 2 -> "🌙" to Nutri.violet(); else -> "🍎" to Nutri.berry() }
-                NutriCard(Modifier.padding(horizontal = 16.dp), padding = 12.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        EmojiBadge(emoji, tint)
+                NutriCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) {
+                    Row(Modifier.padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        EmojiBadge(emoji, tint, 38.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                             Text(if (list.isEmpty()) "Rien pour l'instant" else "${list.sumOf { it.values.kcal ?: 0.0 }.roundToInt()} kcal · ${list.size} aliment${if (list.size > 1) "s" else ""}",
-                                fontSize = 13.sp, color = c.onSurfaceVariant)
+                                fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                         }
-                        androidx.compose.material3.FilledTonalIconButton(onClick = { vm.push(Screen.AddFood(day, meal)) },
-                            colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = tint.copy(alpha = 0.16f), contentColor = tint)) {
-                            Icon(Icons.Rounded.Add, if (name.endsWith("s")) "Ajouter aux ${name.lowercase()}" else "Ajouter au ${name.lowercase()}")
-                        }
+                        PlusButton(if (name.endsWith("s")) "Ajouter aux ${name.lowercase()}" else "Ajouter au ${name.lowercase()}") { vm.push(Screen.AddFood(day, meal)) }
                     }
                     // Ajouter en un geste : le même repas qu'hier, ou un repas habituel
                     val before = yesterday.filter { it.meal == meal }
                     val mine = habits.filter { it.meal == meal }.take(3)
                     val plan = planned.filter { it.first == meal }.map { it.second }
                     if (list.isEmpty() && (before.isNotEmpty() || mine.isNotEmpty() || plan.isNotEmpty())) {
-                        androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 54.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        androidx.compose.foundation.layout.FlowRow(Modifier.padding(start = 64.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             plan.forEach { r ->
                                 TextButton(onClick = { vm.ateRecipe(r, day, meal, 1.0) }) {
                                     Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                                    Text("Prévu : ${r.title}", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Prévu : ${r.title}", fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             if (before.isNotEmpty()) TextButton(onClick = { vm.copyMeal(day.minusDays(1), day, meal) }) {
                                 Icon(Icons.Rounded.Replay, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                                Text("Comme hier · ${before.sumOf { it.values.kcal ?: 0.0 }.roundToInt()} kcal", fontSize = 13.sp)
+                                Text("Comme hier · ${before.sumOf { it.values.kcal ?: 0.0 }.roundToInt()} kcal", fontSize = 13.sp, lineHeight = 17.sp)
                             }
                             mine.forEach { h ->
                                 TextButton(onClick = { vm.useHabit(h, day, meal) }) {
                                     Icon(Icons.Rounded.Star, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                                    Text("${h.name} · ${h.kcal.roundToInt()} kcal", fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("${h.name} · ${h.kcal.roundToInt()} kcal", fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
                     }
                     list.forEach { e ->
-                        HorizontalDivider(color = c.outlineVariant, modifier = Modifier.padding(start = 54.dp, top = 6.dp))
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Modifier") { editing = e }.padding(start = 54.dp),
+                        HorizontalDivider(Modifier.padding(start = 64.dp))
+                        Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Modifier") { editing = e }.padding(start = 64.dp, end = 8.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                                 Text(e.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(listOfNotNull(if (e.grams > 0) "${e.grams.roundToInt()} g" else null, e.values.kcal?.let { "${it.roundToInt()} kcal" }).joinToString(" · "),
-                                    fontSize = 13.sp, color = c.onSurfaceVariant)
+                                    fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                             }
-                            IconButton(onClick = {
+                            SoftClose("Retirer") {
                                 vm.deleteEntry(e)
                                 scope.launch {
                                     if (snack.showSnackbar("« ${e.name} » retiré", "Annuler", duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) vm.restoreEntry(e)
                                 }
-                            }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
+                            }
                         }
                     }
                     if (list.isNotEmpty() && habits.none { h -> h.meal == meal && h.items.map { it.name } == list.map { it.name } }) {
-                        TextButton(onClick = { savingHabit = meal }, modifier = Modifier.padding(start = 54.dp, top = 6.dp)) {
+                        TextButton(onClick = { savingHabit = meal }, modifier = Modifier.padding(start = 64.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
                             Icon(Icons.Rounded.StarOutline, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
-                            Text("Garder comme repas habituel", fontSize = 13.sp)
+                            Text("Garder comme repas habituel", fontSize = 13.sp, lineHeight = 17.sp)
                         }
                     }
                 }
@@ -276,39 +265,81 @@ fun JournalScreen(vm: AppViewModel, snack: androidx.compose.material3.SnackbarHo
         item(key = "conseils") {
             val totals = remember(day, vm.revision) { vm.db.totalsByDay(day.minusDays(7), day.minusDays(1)) }
             val gap = app.nutrifood.data.Advice.week(totals.values, goals)
-            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.secondaryContainer, onClick = { vm.push(if (profile.complete) Screen.Advice else Screen.Profile) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.Lightbulb, c.secondary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(if (profile.complete) "Conseils pour mon objectif" else "Règle ton objectif", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
-                        val protLeft = goals.proteins - (total.proteins ?: 0.0)
-                        Text(when {
-                            !profile.complete -> "Pour l'instant : ${goals.kcal} kcal par jour, une moyenne. Donne ton poids et ta taille pour ton vrai chiffre."
-                            gap != null && gap.days >= 3 && gap.proteins < -0.15 -> "Cette semaine : il te manque ${(-gap.proteins * 100).roundToInt()} % de protéines en moyenne"
-                            protLeft > 15 && day == LocalDate.now() -> "Encore ${protLeft.roundToInt()} g de protéines aujourd'hui : voir des idées de repas"
-                            else -> "Idées de repas, aliments à privilégier, bilan de la semaine"
-                        }, fontSize = 13.sp, color = c.onSecondaryContainer)
+            val protLeft = goals.proteins - (total.proteins ?: 0.0)
+            MenuCard(Modifier.padding(horizontal = 16.dp)) {
+                MenuRow(Icons.Rounded.Lightbulb, c.secondary, if (profile.complete) "Conseils" else "Règle ton objectif", when {
+                    !profile.complete -> "Pour l'instant : ${goals.kcal} kcal par jour, une moyenne. Donne ton poids et ta taille pour ton vrai chiffre."
+                    gap != null && gap.days >= 3 && gap.proteins < -0.15 -> "Cette semaine : il te manque ${(-gap.proteins * 100).roundToInt()} % de protéines en moyenne"
+                    protLeft > 15 && day == LocalDate.now() -> "Encore ${protLeft.roundToInt()} g de protéines aujourd'hui : voir des idées de repas"
+                    else -> "Idées de repas, aliments à privilégier, bilan de la semaine"
+                }) { vm.push(if (profile.complete) Screen.Advice else Screen.Profile) }
+            }
+        }
+    }
+}
+
+/** Rond vert pâle avec un + : ajouter à ce repas. */
+@Composable
+private fun PlusButton(label: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.primaryContainer).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(Icons.Rounded.Add, label, Modifier.size(24.dp), tint = if (isDark()) c.onPrimaryContainer else c.primary)
+    }
+}
+
+/** La semaine en un coup d'œil : un petit anneau de calories par jour. On glisse pour changer de semaine. */
+@Composable
+private fun WeekStrip(vm: AppViewModel, day: LocalDate, goal: Int) {
+    val c = MaterialTheme.colorScheme
+    val today = LocalDate.now()
+    val start = day.minusDays((day.dayOfWeek.value - 1).toLong())
+    val week = remember(start, vm.revision) { vm.db.kcalByDay(start, start.plusDays(6)) }
+    fun go(n: Long) { vm.day = minOf(day.plusDays(n), today) }
+    val more = start.plusDays(7) <= today
+    val swipe = Modifier.pointerInput(start) {
+        var dx = 0f
+        detectHorizontalDragGestures(onDragStart = { dx = 0f }, onDragEnd = { if (dx > 60.dp.toPx()) go(-7) else if (dx < -60.dp.toPx() && more) go(7) }) { change, d -> change.consume(); dx += d }
+    }
+    Row(Modifier.fillMaxWidth().then(swipe).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Semaine précédente", true) { go(-7) }
+        (0L..6L).forEach { i ->
+            val d = start.plusDays(i); val v = week[d] ?: 0.0; val on = d == day; val future = d > today
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).selectable(on, enabled = !future) { vm.day = d }
+                .semantics(mergeDescendants = true) { contentDescription = dayFmt.format(d) + ", ${v.roundToInt()} kcal" }.alpha(if (future) .35f else 1f).padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.FRENCH), fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (on) c.onSurface else c.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+                Spacer(Modifier.height(4.dp))
+                Ring((v / goal).toFloat(), if (v > goal * 1.1) c.error else c.primary, size = 36.dp, stroke = 4.dp) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) c.onSurface else androidx.compose.ui.graphics.Color.Transparent), contentAlignment = Alignment.Center) {
+                        OneLine("${d.dayOfMonth}", androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold, color = if (on) c.background else c.onSurface), 13.sp)
                     }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
                 }
             }
         }
-        item { Spacer(Modifier.height(24.dp)) }
+        Arrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Semaine suivante", more) { go(7) }
     }
 }
+
+@Composable
+private fun Arrow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) =
+    androidx.compose.foundation.layout.Box(Modifier.width(26.dp).height(56.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).alpha(if (enabled) 1f else .25f), contentAlignment = Alignment.Center) {
+        Icon(icon, label, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 
 /** Un nutriment du jour : nom, grammes sur l'objectif, barre de sa couleur. */
 @Composable
 private fun Macro(label: String, v: Double?, goal: Int, color: androidx.compose.ui.graphics.Color) {
     val c = MaterialTheme.colorScheme
-    Column {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(6.dp))
-            Text("${(v ?: 0.0).roundToInt()} / $goal g", fontSize = 12.5.sp, color = c.onSurfaceVariant, maxLines = 1)
+            Text(label, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(4.dp))
+            Text(androidx.compose.ui.text.buildAnnotatedString {
+                pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.SemiBold, color = c.onSurface)); append("${(v ?: 0.0).roundToInt()}"); pop(); append(" / $goal g")
+            }, fontSize = 14.sp, lineHeight = 18.sp, color = c.onSurfaceVariant, maxLines = 1)
         }
-        ColorBar(((v ?: 0.0) / goal).toFloat(), color, Modifier.padding(top = 3.dp), height = 7.dp)
+        ColorBar(((v ?: 0.0) / goal).toFloat(), color, Modifier.padding(top = 4.dp), height = 7.dp)
     }
 }
 
@@ -355,7 +386,7 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
         if (photo) PhotoGuess(vm) { food, grams -> picked = Picked(food.name, food.per100, grams, "ciqual:${food.code}") }
         else {
             OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Pomme, ou « 2 oeufs et un café »") },
-                leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = RoundedCornerShape(28.dp),
+                leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = SearchShape,
                 trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Effacer") } })
             LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                 val f = found
@@ -373,41 +404,41 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
                     if (recent.isEmpty() && habits.isEmpty() && products.isEmpty())
                         item { Hint("Cherche un aliment, un produit ou une recette, ou écris tout ton repas : « 2 oeufs, une tranche de pain et un café ». Ce que tu ajoutes apparaîtra ici, pour le remettre en un geste.") }
                     if (habits.isNotEmpty()) item { SectionLabel("Mes repas habituels") }
-                    items(habits, key = { "h" + it.id }) { h -> HabitRow(h, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
+                    itemsIndexed(habits, key = { _, h -> "h" + h.id }) { i, h -> HabitRow(h, i == 0, i == habits.lastIndex, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
                     if (recent.isNotEmpty()) item { SectionLabel("Ajoutés récemment") }
-                    items(recent.take(15), key = { "j" + it.id }) { e -> RecentRow(e) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } }
+                    itemsIndexed(recent.take(15), key = { _, e -> "j" + e.id }) { i, e -> RecentRow(e, i == 0, i == minOf(15, recent.size) - 1) { vm.addFood(day, meal, e.name, if (e.grams > 0) e.grams else 100.0, perHundred(e), e.source); vm.back() } }
                     if (products.isNotEmpty()) item { SectionLabel("Produits déjà scannés") }
-                    items(products, key = { "p" + it.barcode }) { p -> ProductLine(p) { pickProduct(p) } }
+                    itemsIndexed(products, key = { _, p -> "p" + p.barcode }) { i, p -> ProductLine(p, i == 0, i == products.lastIndex) { pickProduct(p) } }
                 } else if (f != null) {
                     if (f.meal > 0) item {
                         LinkCard({ vm.checkMeal(day, meal, q) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
                             IconBadge(Icons.Rounded.EditNote, c.primary, 38.dp); Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(if (f.meal == 1) "Noter cette quantité" else "Noter ces ${f.meal} aliments d'un coup", fontWeight = FontWeight.SemiBold)
-                                Text("Tu vérifies tout avant l'ajout", fontSize = 13.sp, color = c.onSurfaceVariant)
+                                Text("Tu vérifies tout avant l'ajout", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                             }
                         }
                     }
                     if (f.meal == 0 && f.products.isEmpty() && f.foods.isEmpty() && f.recipes.isEmpty()) item { Hint("Rien trouvé. Essaie un mot plus simple, ou scanne le produit.") }
                     if (f.products.isNotEmpty()) item { SectionLabel("Mes produits") }
-                    items(f.products, key = { "p" + it.barcode }) { p -> ProductLine(p) { pickProduct(p) } }
+                    itemsIndexed(f.products, key = { _, p -> "p" + p.barcode }) { i, p -> ProductLine(p, i == 0, i == f.products.lastIndex) { pickProduct(p) } }
                     // Recettes avant une longue liste d'aliments : sinon personne ne les verrait
                     if (f.foods.isNotEmpty()) item { SectionLabel("Aliments") }
                     val few = if (f.recipes.isEmpty()) f.foods.size else 6
-                    items(f.foods.take(few), key = { it.code }) { FoodLine(it) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
+                    itemsIndexed(f.foods.take(few), key = { _, x -> x.code }) { i, it -> FoodLine(it, i == 0, i == minOf(few, f.foods.size) - 1) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
                     if (f.recipes.isNotEmpty()) item { SectionLabel("Recettes") }
-                    items(f.recipes, key = { "r" + it.first.id }) { (r, kcal) ->
-                        Row(Modifier.fillMaxWidth().clickable { dish = r to kcal }.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    itemsIndexed(f.recipes, key = { _, x -> "r" + x.first.id }) { i, (r, kcal) ->
+                        GroupRow(i == 0, i == f.recipes.lastIndex, inset = 72.dp, onClick = { dish = r to kcal }) {
                             RecipeThumb(r, 44); Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(r.altTitle ?: r.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text("≈ ${kcal?.roundToInt()} kcal par part", fontSize = 13.sp, color = c.onSurfaceVariant)
+                                Text("≈ ${kcal?.roundToInt()} kcal par part", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                             }
                             Icon(Icons.Rounded.Add, null, tint = c.primary)
                         }
                     }
                     if (f.foods.size > few) item { SectionLabel("Autres aliments") }
-                    items(f.foods.drop(few), key = { it.code }) { FoodLine(it) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
+                    itemsIndexed(f.foods.drop(few), key = { _, x -> x.code }) { i, it -> FoodLine(it, i == 0, i == f.foods.size - few - 1) { picked = Picked(it.name, it.per100, app.nutrifood.data.Portions.piece(it.name), "ciqual:${it.code}", app.nutrifood.data.Portions.piece(it.name)?.let { "1 pièce" }) } }
                 }
             }
         }
@@ -419,22 +450,22 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
 }
 
 @Composable
-internal fun FoodLine(f: CiqualFood, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun FoodLine(f: CiqualFood, first: Boolean = true, last: Boolean = true, onClick: () -> Unit) {
+    GroupRow(first, last, onClick = onClick) {
         Column(Modifier.weight(1f)) {
             Text(f.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("${f.per100.kcal?.roundToInt() ?: "?"} kcal pour 100 g", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${f.per100.kcal?.roundToInt() ?: "?"} kcal pour 100 g", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
 @Composable
-private fun ProductLine(p: app.nutrifood.data.Product, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ProductLine(p: app.nutrifood.data.Product, first: Boolean, last: Boolean, onClick: () -> Unit) {
+    GroupRow(first, last, onClick = onClick) {
         Column(Modifier.weight(1f)) {
             Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(p.brand, p.per100.kcal?.let { "${it.roundToInt()} kcal/100 g" }).joinToString(" · "), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(listOfNotNull(p.brand, p.per100.kcal?.let { "${it.roundToInt()} kcal/100 g" }).joinToString(" · "), fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         NutriScoreBadge(p.nutriScore, 26)
     }
@@ -447,34 +478,28 @@ private fun PartsDialog(title: String, kcal: Double?, onDismiss: () -> Unit, onD
     AlertDialog(onDismissRequest = onDismiss, title = { Text(title, maxLines = 3) },
         text = {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Parts", modifier = Modifier.weight(1f))
-                    IconButton(onClick = { if (n > 0.5) n -= 0.5 }) { Icon(Icons.Rounded.Remove, "Moins") }
-                    Text(app.nutrifood.data.Quantities.format(n), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = { if (n < 20) n += 0.5 }) { Icon(Icons.Rounded.Add, "Plus") }
-                }
-                kcal?.let { Text("≈ ${(it * n).roundToInt()} kcal", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Cell("Parts") { Stepper(app.nutrifood.data.Quantities.format(n), "Moins", "Plus", n > 0.5, { if (n > 0.5) n -= 0.5 }, { if (n < 20) n += 0.5 }) }
+                kcal?.let { Footnote("≈ ${(it * n).roundToInt()} kcal") }
             }
         },
-        confirmButton = { Button(onClick = { onDone(n) }) { Text("Ajouter") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { Button(onClick = { onDone(n) }) { Text("Ajouter") } })
 }
 
 /** Valeurs pour 100 g d'une ligne du journal (pour la rajouter avec une autre quantité). */
 private fun perHundred(e: JournalEntry): Nutrients = if (e.grams > 0) e.values.times(100.0 / e.grams) else e.values.times(100.0)
 
 @Composable
-private fun HabitRow(h: app.nutrifood.data.Habit, onDelete: () -> Unit, onClick: () -> Unit) {
+private fun HabitRow(h: app.nutrifood.data.Habit, first: Boolean, last: Boolean, onDelete: () -> Unit, onClick: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Oublier « ${h.name} » ?") },
+    if (confirm) Alert(danger = true, onDismissRequest = { confirm = false }, title = { Text("Oublier « ${h.name} » ?") },
         text = { Text("Le repas habituel est retiré de la liste. Le journal ne change pas.") },
         confirmButton = { TextButton(onClick = { confirm = false; onDelete() }) { Text("Oublier") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Annuler") } })
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    GroupRow(first, last, inset = 48.dp, onClick = onClick, padding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
         Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(h.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("${Meals.names[h.meal]} · ${h.kcal.roundToInt()} kcal · " + h.items.joinToString(", ") { it.name }, fontSize = 13.sp,
+            Text("${Meals.names[h.meal]} · ${h.kcal.roundToInt()} kcal · " + h.items.joinToString(", ") { it.name }, fontSize = 13.sp, lineHeight = 17.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = { confirm = true }) { Icon(Icons.Rounded.Delete, "Oublier ce repas habituel", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -488,12 +513,11 @@ private fun HabitNameDialog(meal: String, onDismiss: () -> Unit, onSave: (String
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Repas habituel") },
         text = {
             Column {
-                Text("Ces aliments pourront être rajoutés d'un geste, depuis le journal ou « Ajouter ».", fontSize = 14.sp)
+                Text("Ces aliments pourront être rajoutés d'un geste, depuis le journal ou « Ajouter ».", fontSize = 14.sp, lineHeight = 19.sp)
                 OutlinedTextField(name, { name = it.take(60) }, label = { Text("Nom") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             }
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) }) { Text("Enregistrer") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onSave(name) }) { Text("Enregistrer") } })
 }
 
 /** Verres d'eau du jour (25 cl chacun) : une goutte par verre, + et −. */
@@ -501,34 +525,30 @@ private fun HabitNameDialog(meal: String, onDismiss: () -> Unit, onSave: (String
 private fun WaterCard(glasses: Int, onSet: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val tint = Nutri.teal()
-    NutriCard(Modifier.padding(horizontal = 16.dp), padding = 12.dp) {
+    NutriCard(Modifier.padding(horizontal = 16.dp), padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            EmojiBadge("💧", tint)
+            EmojiBadge("💧", tint, 38.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("Eau", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(if (glasses == 0) "Aucun verre noté" else "$glasses verre${if (glasses > 1) "s" else ""} · ${app.nutrifood.data.Water.liters(glasses)} L sur ${app.nutrifood.data.Water.liters(app.nutrifood.data.Water.GOAL)} L",
-                    fontSize = 13.sp, color = c.onSurfaceVariant)
+                    fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
             }
-            IconButton(onClick = { onSet(glasses - 1) }, enabled = glasses > 0) { Icon(Icons.Rounded.Remove, "Un verre de moins") }
-            androidx.compose.material3.FilledTonalIconButton(onClick = { onSet(glasses + 1) },
-                colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(containerColor = tint.copy(alpha = 0.16f), contentColor = tint)) {
-                Icon(Icons.Rounded.Add, "Un verre d'eau de plus")
-            }
+            Stepper("", "Un verre de moins", "Un verre d'eau de plus", glasses > 0, { onSet(glasses - 1) }, { onSet(glasses + 1) })
         }
-        ColorBar(glasses.toFloat() / app.nutrifood.data.Water.GOAL, tint, Modifier.padding(start = 54.dp, top = 8.dp, end = 8.dp), height = 7.dp)
+        ColorBar(glasses.toFloat() / app.nutrifood.data.Water.GOAL, tint, Modifier.padding(start = 50.dp, top = 10.dp), height = 7.dp)
     }
 }
 
 @Composable
-private fun RecentRow(e: JournalEntry, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun RecentRow(e: JournalEntry, first: Boolean, last: Boolean, onClick: () -> Unit) {
+    GroupRow(first, last, onClick = onClick) {
         Column(Modifier.weight(1f)) {
             Text(e.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(if (e.grams > 0) "${e.grams.roundToInt()} g" else null, e.values.kcal?.let { "${it.roundToInt()} kcal" }).joinToString(" · "),
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Icon(Icons.Rounded.Add, "Ajouter")
+        Icon(Icons.Rounded.Add, "Ajouter", tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -576,11 +596,9 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
             if (!guesses.isNullOrEmpty()) {
                 // Score mesuré : un plat dépasse presque toujours 0,19, une photo sans nourriture rarement
                 if (guesses!!.first().score < 0.19f) Text("Cette photo ne ressemble pas beaucoup à un plat : vérifie-la, ou reviens chercher l'aliment par son nom.",
-                    color = MaterialTheme.colorScheme.error, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+                    color = MaterialTheme.colorScheme.error, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 10.dp))
                 Text("Portion : ${grams[portion].roundToInt()} g", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Petite", "Moyenne", "Grande").forEachIndexed { i, l -> FilterChip(portion == i, { portion = i }, label = { Text(l) }) }
-                }
+                Segmented(listOf(0 to "Petite", 1 to "Moyenne", 2 to "Grande"), portion, Modifier.padding(top = 8.dp)) { portion = it }
                 Text("C'est plutôt…", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
             }
         }
@@ -589,13 +607,13 @@ private fun PhotoGuess(vm: AppViewModel, onPick: (CiqualFood, Double) -> Unit) {
             if (food != null) Row(Modifier.fillMaxWidth().clickable { onPick(food, grams[portion]) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(food.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("≈ ${((food.per100.kcal ?: 0.0) * grams[portion] / 100).roundToInt()} kcal pour ${grams[portion].roundToInt()} g", fontSize = 13.sp,
+                    Text("≈ ${((food.per100.kcal ?: 0.0) * grams[portion] / 100).roundToInt()} kcal pour ${grams[portion].roundToInt()} g", fontSize = 13.sp, lineHeight = 17.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         if (!guesses.isNullOrEmpty()) item {
-            Text("Pas dans la liste ? Reviens en arrière et cherche l'aliment par son nom.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Text("Pas dans la liste ? Reviens en arrière et cherche l'aliment par son nom.", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 16.dp))
         }
     }
@@ -628,12 +646,11 @@ fun QuantityDialog(name: String, per100: Nutrients, proposed: Double?, unit: Str
                     val v = per100.times(g)
                     Text(listOfNotNull(v.kcal?.let { "${it.roundToInt()} kcal" }, v.proteins?.let { "protéines ${it.roundToInt()} g" },
                         v.carbs?.let { "glucides ${it.roundToInt()} g" }, v.fat?.let { "lipides ${it.roundToInt()} g" }).joinToString(" · "),
-                        fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                        fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         },
-        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(g!!) }) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(g!!) }) { Text(confirm) } })
 }
 
 /** Modifier une ligne du journal : nom, repas, quantité (grammes, ou portions pour une recette). */
@@ -661,22 +678,14 @@ private fun EditEntryDialog(e: JournalEntry, onDismiss: () -> Unit, onSave: (Jou
                     val v = EntryEdit.apply(e, name, meal, a).values
                     Text(listOfNotNull(v.kcal?.let { "${it.roundToInt()} kcal" }, v.proteins?.let { "protéines ${it.roundToInt()} g" },
                         v.carbs?.let { "glucides ${it.roundToInt()} g" }, v.fat?.let { "lipides ${it.roundToInt()} g" }).joinToString(" · "),
-                        fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                        fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
                 }
-                Text("Repas", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp))
-                Meals.names.forEachIndexed { i, n ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { meal = i }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(meal == i, { meal = i }); Text(n)
-                    }
-                }
-                TextButton(onClick = onDelete, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(Icons.Rounded.Delete, null, tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp))
-                    Text("Retirer du journal", color = MaterialTheme.colorScheme.error)
-                }
+                GroupLabel("Repas")
+                Choices(Meals.names.mapIndexed { i, n -> i to n }, meal) { meal = it }
+                DangerButton("Retirer du journal", Icons.Rounded.Delete, Modifier.fillMaxWidth().padding(top = 16.dp)) { onDelete() }
             }
         },
-        confirmButton = { TextButton(enabled = a != null, onClick = { onSave(EntryEdit.apply(e, name, meal, a!!)) }) { Text("Enregistrer") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { TextButton(enabled = a != null, onClick = { onSave(EntryEdit.apply(e, name, meal, a!!)) }) { Text("Enregistrer") } })
 }
 
 /** Aller à une date (jamais dans le futur). */

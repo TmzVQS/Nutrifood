@@ -1,5 +1,10 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Edit
 import android.Manifest
@@ -44,19 +49,11 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -136,43 +133,45 @@ fun ScanScreen(vm: AppViewModel, target: Screen.ScanFor? = null) {
     val history = remember(vm.revision) { vm.db.products(favFirst = true) }
     val c = MaterialTheme.colorScheme
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().then(if (target != null) Modifier.statusBarsPadding().padding(start = 4.dp, end = 8.dp, top = 8.dp) else Modifier.padding(start = 20.dp, top = 16.dp, end = 8.dp)),
-            verticalAlignment = Alignment.CenterVertically) {
-            if (target != null) IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") }
-            Text(if (target != null) Meals.names[target.meal] else "Scanner", fontSize = if (target != null) 22.sp else 30.sp, fontWeight = if (target != null) FontWeight.Medium else FontWeight.Bold, modifier = Modifier.weight(1f))
-            if (allowed && !paused) IconButton(onClick = { torch = !torch }) {
-                Icon(if (torch) Icons.Rounded.FlashlightOff else Icons.Rounded.FlashlightOn, if (torch) "Éteindre la lampe" else "Allumer la lampe")
-            }
-            TextButton(onClick = { manual = true }) { Text("Taper le code") }
-        }
-        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).padding(16.dp).clip(RoundedCornerShape(20.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
-            if (allowed && paused) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                Text("Caméra en pause pour économiser la batterie", color = Color.White)
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { paused = false }) { Text("Reprendre") }
-            }
-            else if (allowed && here) CameraPreview(torch) {
-                runCatching { context.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createOneShot(60, 120)) }
-                vm.onBarcode(it)
-            }
-            else if (!allowed) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                Text("Nutrifood a besoin de la caméra pour lire les codes-barres. Les images restent sur le téléphone.", color = Color.White)
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { ask.launch(Manifest.permission.CAMERA) }) { Text("Autoriser la caméra") }
-            }
-            // Cadre de visée
-            if (allowed && !paused) Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(12.dp)))
-        }
-        Text(if (slow) "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
-            else "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule.", fontSize = 13.sp,
-            color = if (slow) c.primary else c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 20.dp))
-        if (history.isNotEmpty() && target == null) {
-            Section("Déjà scannés")
-            LazyColumn {
-                items(history, key = { it.first.barcode }) { (p, fav) ->
-                    ProductRow(p, fav) { vm.push(Screen.ProductView(p.barcode)) }
+    val green = androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF2C9A4B), Color(0xFF14602B)))
+    TitledList("Scanner", again = vm.tabAgain) {
+        item(key = "camera") {
+            if (target != null) TopAppBar(title = { Text(Meals.names[target.meal]) }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
+            else ScreenTitle("Scanner")
+            Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(26.dp)).background(if (allowed && !paused) androidx.compose.ui.graphics.SolidColor(Color.Black) else green), contentAlignment = Alignment.Center) {
+                if (allowed && paused) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                    Text("Caméra en pause pour économiser la batterie", color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    Spacer(Modifier.height(16.dp))
+                    WhitePill("Reprendre") { paused = false }
                 }
+                else if (allowed && here) CameraPreview(torch) {
+                    runCatching { context.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createOneShot(60, 120)) }
+                    vm.onBarcode(it)
+                }
+                else if (!allowed) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+                    Icon(Icons.Rounded.QrCodeScanner, null, Modifier.size(54.dp), tint = Color.White)
+                    Text("Nutrifood a besoin de la caméra pour lire les codes-barres. Les images restent sur le téléphone.", color = Color.White, fontSize = 15.sp, lineHeight = 20.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(vertical = 14.dp))
+                    WhitePill("Autoriser la caméra") { ask.launch(Manifest.permission.CAMERA) }
+                }
+                // Cadre de visée, et lampe
+                if (allowed && !paused) {
+                    Box(Modifier.fillMaxWidth(0.75f).height(110.dp).border(3.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(20.dp)))
+                    Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (torch) Color.White else Color.Black.copy(.45f))
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { torch = !torch }, contentAlignment = Alignment.Center) {
+                        Icon(if (torch) Icons.Rounded.FlashlightOff else Icons.Rounded.FlashlightOn, if (torch) "Éteindre la lampe" else "Allumer la lampe", tint = if (torch) Color.Black else Color.White)
+                    }
+                }
+            }
+            Text(if (slow) "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
+                else "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule.", fontSize = 15.sp, lineHeight = 20.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = if (slow) c.primary else c.onSurfaceVariant, modifier = Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp))
+            TextButton(onClick = { manual = true }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 48.dp)) { OneLine("Taper les chiffres du code-barres") }
+        }
+        if (history.isNotEmpty() && target == null) {
+            item(key = "deja") { Section("Déjà scannés") }
+            itemsIndexed(history, key = { _, x -> x.first.barcode }) { i, (p, fav) ->
+                ProductRow(p, fav, i == 0, i == history.lastIndex) { vm.push(Screen.ProductView(p.barcode)) }
             }
         }
     }
@@ -185,10 +184,15 @@ fun ScanScreen(vm: AppViewModel, target: Screen.ScanFor? = null) {
                     isError = code.length >= 8 && !Levels.validBarcode(code),
                     supportingText = { if (code.length >= 8 && !Levels.validBarcode(code)) Text("Ce code n'est pas valable : vérifie les chiffres") })
             },
-            confirmButton = { TextButton(enabled = Levels.validBarcode(code), onClick = { manual = false; vm.onBarcode(code) }) { Text("Voir le produit") } },
-            dismissButton = { TextButton(onClick = { manual = false }) { Text("Annuler") } })
+            confirmButton = { TextButton(enabled = Levels.validBarcode(code), onClick = { manual = false; vm.onBarcode(code) }) { Text("Voir le produit") } })
     }
 }
+
+@Composable
+private fun WhitePill(label: String, onClick: () -> Unit) =
+    Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 24.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Text(label, color = Color(0xFF19713A), fontWeight = FontWeight.SemiBold)
+    }
 
 @Composable
 private fun CameraPreview(torch: Boolean, onCode: (String) -> Unit) {
@@ -231,18 +235,18 @@ fun NutriScoreBadge(grade: String?, size: Int = 34) {
 }
 
 @Composable
-private fun ProductRow(p: Product, fav: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun ProductRow(p: Product, fav: Boolean, first: Boolean, last: Boolean, onClick: () -> Unit) {
+    GroupRow(first, last, inset = 80.dp, onClick = onClick) {
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
             p.image?.let { AsyncImage(it, null, Modifier.size(52.dp), contentScale = ContentScale.Crop) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(p.name, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name, fontSize = 16.sp, lineHeight = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(p.brand, p.quantity, p.per100.kcal?.let { "${it.roundToInt()} kcal/100 g" }).joinToString(" · "),
-                fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (fav) Icon(Icons.Rounded.Favorite, "Favori", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        if (fav) Icon(Icons.Rounded.Favorite, "Favori", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
         NutriScoreBadge(p.nutriScore, 30)
     }
@@ -265,10 +269,13 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
             actions = {
                 if (p != null) {
                     IconButton(onClick = { vm.db.setProductFavorite(barcode, barcode !in favs); vm.changed() }) {
-                        if (barcode in favs) Icon(Icons.Rounded.Favorite, "Retirer des favoris", tint = c.primary) else Icon(Icons.Rounded.FavoriteBorder, "Favori")
+                        if (barcode in favs) Icon(Icons.Rounded.Favorite, "Retirer des favoris", tint = c.tertiary) else Icon(Icons.Rounded.FavoriteBorder, "Favori")
                     }
-                    IconButton(onClick = { refresh++ }) { Icon(Icons.Rounded.Refresh, "Mettre à jour la fiche") }
-                    IconButton(onClick = { deleting = true }) { Icon(Icons.Rounded.Delete, "Retirer de l'historique") }
+                    MoreMenu(listOf(
+                        MenuItem("Mettre à jour la fiche", Icons.Rounded.Refresh) { refresh++ },
+                        MenuItem("Corriger les valeurs", Icons.Outlined.Edit) { vm.push(Screen.OffAdd(barcode, edit = true)) },
+                        MenuItem("Retirer de l'historique", Icons.Outlined.Delete, danger = true) { deleting = true },
+                    ))
                 }
             })
         when {
@@ -287,7 +294,7 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
                 // Le noter tout de suite, sans compte : le tableau nutritionnel lu en photo, sur le téléphone
                 var read by remember { mutableStateOf<app.nutrifood.data.NutritionLabel.Result?>(null) }
                 val (shoot, busy) = rememberLabelCapture(vm, barcode) { r -> if (r == null) vm.say("Tableau illisible : essaie de plus près, bien à plat et éclairé") else read = r }
-                Text("Pour le noter tout de suite dans ton journal :", modifier = Modifier.padding(top = 20.dp), fontSize = 14.sp)
+                Text("Pour le noter tout de suite dans ton journal :", modifier = Modifier.padding(top = 20.dp), fontSize = 14.sp, lineHeight = 19.sp)
                 TextButton(onClick = shoot, enabled = !busy, modifier = Modifier.padding(top = 6.dp)) {
                     Icon(Icons.Rounded.CameraAlt, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Lire le tableau nutritionnel en photo")
                 }
@@ -307,7 +314,7 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
         vm.addFood(target?.day ?: LocalDate.now(), target?.meal ?: meal, p.name + (p.brand?.let { " ($it)" } ?: ""), grams, p.per100, "produit:${p.barcode}"); adding = false
         if (target != null) vm.closeScan()
     }
-    if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("Retirer de l'historique ?") },
+    if (deleting) Alert(danger = true, onDismissRequest = { deleting = false }, title = { Text("Retirer de l'historique ?") },
         confirmButton = { TextButton(onClick = { vm.db.deleteProduct(barcode); vm.changed(); deleting = false; vm.back() }) { Text("Retirer") } },
         dismissButton = { TextButton(onClick = { deleting = false }) { Text("Annuler") } })
 }
@@ -315,49 +322,41 @@ fun ProductScreen(vm: AppViewModel, barcode: String) {
 @Composable
 private fun ProductDetails(vm: AppViewModel, p: Product, addLabel: String, onAdd: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)).background(c.surfaceContainerHigh)) {
-                p.image?.let { AsyncImage(it, null, Modifier.size(96.dp), contentScale = ContentScale.Crop) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(168.dp).clip(RoundedCornerShape(26.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+                if (p.image != null) AsyncImage(p.image, null, Modifier.size(168.dp).padding(8.dp), contentScale = ContentScale.Fit) else Text("🛒", fontSize = 60.sp)
             }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(p.name, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                Text(listOfNotNull(p.brand, p.quantity).joinToString(" · "), color = c.onSurfaceVariant)
-                Text(p.barcode, fontSize = 12.sp, color = c.onSurfaceVariant)
-            }
+            val mid = androidx.compose.ui.text.style.TextAlign.Center
+            Text(p.name, fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, textAlign = mid, modifier = Modifier.padding(top = 14.dp))
+            Text(listOfNotNull(p.brand, p.quantity).joinToString(" · "), color = c.onSurfaceVariant, textAlign = mid)
+            Text(p.barcode, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
         }
-        Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (p.nutriScore != null) {
-                NutriScoreBadge(p.nutriScore, 44); Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Nutri-Score ${p.nutriScore.uppercase()}", fontWeight = FontWeight.SemiBold)
-                    Text(when (p.nutriScore) { "a" -> "Très bonne qualité nutritionnelle"; "b" -> "Bonne qualité nutritionnelle"; "c" -> "Qualité moyenne"
-                        "d" -> "Qualité médiocre : à limiter"; else -> "Mauvaise qualité nutritionnelle : à limiter" }, fontSize = 13.sp, color = c.onSurfaceVariant)
-                }
-            } else Text("Nutri-Score non calculé pour ce produit", color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) { Text(addLabel) }
+        MenuCard(inset = 68.dp) {
+            InfoRow({ if (p.nutriScore != null) NutriScoreBadge(p.nutriScore, 38) else Mark("?", Color(0xFF8A8A90)) }, if (p.nutriScore != null) "Nutri-Score ${p.nutriScore.uppercase()}" else "Nutri-Score non calculé",
+                when (p.nutriScore) { "a" -> "Très bonne qualité nutritionnelle"; "b" -> "Bonne qualité nutritionnelle"; "c" -> "Qualité moyenne"
+                    "d" -> "Qualité médiocre : à limiter"; null -> "Pas assez d'informations sur la fiche"; else -> "Mauvaise qualité nutritionnelle : à limiter" })
+            p.nova?.let { n -> InfoRow({ Mark("$n", when (n) { 1 -> Color(0xFF038141); 2 -> Color(0xFFB38600); 3 -> Color(0xFFD26A00); else -> Color(0xFFD9442B) }) }, "NOVA $n",
+                when (n) { 1 -> "Aliment brut ou peu transformé"; 2 -> "Ingrédient culinaire"; 3 -> "Aliment transformé"; else -> "Ultra-transformé" }) }
+            // Autres indicateurs d'Open Food Facts
+            p.ecoScore?.let { InfoRow({ Mark("🌍", c.surfaceContainerHigh) }, "Green-Score ${it.replace("-plus", "+").uppercase()}", "Impact environnemental") }
+            val extra = listOfNotNull(
+                p.palmOil?.let { if (it) "Contient de l'huile de palme" else "Sans huile de palme" },
+                when { p.vegan == true -> "Végétalien"; p.vegetarian == true -> "Végétarien"; p.vegetarian == false -> "Non végétarien"; else -> null },
+            )
+            if (extra.isNotEmpty()) InfoRow({ Mark("🌿", c.surfaceContainerHigh) }, extra.first(), extra.getOrNull(1))
         }
-        p.nova?.let { n ->
-            Text("NOVA $n · " + when (n) { 1 -> "aliment brut ou peu transformé"; 2 -> "ingrédient culinaire"; 3 -> "aliment transformé"; else -> "ultra-transformé" },
-                fontSize = 14.sp, color = if (n == 4) c.error else c.onSurface, modifier = Modifier.padding(top = 8.dp))
-        }
-        // Autres indicateurs d'Open Food Facts
-        val extra = listOfNotNull(
-            p.ecoScore?.let { "Green-Score ${it.replace("-plus", "+").uppercase()} (impact environnemental)" },
-            p.palmOil?.let { if (it) "Contient de l'huile de palme" else "Sans huile de palme" },
-            when { p.vegan == true -> "Végétalien"; p.vegetarian == true -> "Végétarien"; p.vegetarian == false -> "Non végétarien"; else -> null },
-        )
-        if (extra.isNotEmpty()) Text(extra.joinToString(" · "), fontSize = 14.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         // Conseils selon mon profil (allergies, régime, objectif)
         val profile by vm.app.profile.profile.collectAsStateWithLifecycle()
         val tips = remember(p, profile) { app.nutrifood.data.Advice.product(p, profile) }
-        if (tips.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).background(c.surfaceContainerHigh).padding(12.dp)) {
-            Text("Pour toi (${profile.goal.label.lowercase()})", fontSize = 13.sp, color = c.onSurfaceVariant)
+        if (tips.isNotEmpty()) NutriCard(Modifier.padding(top = 14.dp)) {
+            Text("Pour toi (${profile.goal.label.lowercase()})", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
             tips.forEach { TipRow(it) }
         }
-        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) { Text(addLabel) }
 
         Section0("Pour 100 g")
+        MenuCard(inset = 16.dp) {
         NutriLine("Énergie", p.per100.kcal, "kcal", null)
         NutriLine("Matières grasses", p.per100.fat, "g", p.per100.fat?.let { Levels.fat(it) })
         NutriLine("  dont saturées", p.per100.saturated, "g", p.per100.saturated?.let { Levels.saturated(it) })
@@ -366,17 +365,18 @@ private fun ProductDetails(vm: AppViewModel, p: Product, addLabel: String, onAdd
         NutriLine("Fibres", p.per100.fiber, "g", null)
         NutriLine("Protéines", p.per100.proteins, "g", null)
         NutriLine("Sel", p.per100.salt, "g", p.per100.salt?.let { Levels.salt(it) })
+        }
         // Valeurs fausses ou manquantes : corrigées sur Open Food Facts, pour soi et pour tout le monde
         TextButton(onClick = { vm.push(Screen.OffAdd(p.barcode, edit = true)) }, modifier = Modifier.padding(top = 10.dp)) {
             Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Valeurs fausses ? Corriger sur Open Food Facts")
         }
-        Text("Open Food Facts est l'encyclopédie libre des aliments d'où viennent ces valeurs : ta correction sert à tout le monde.", fontSize = 12.sp, color = c.onSurfaceVariant,
+        Text("Open Food Facts est l'encyclopédie libre des aliments d'où viennent ces valeurs : ta correction sert à tout le monde.", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp))
-        if (p.allergens.isNotEmpty()) { Section0("Allergènes"); Text(p.allergens.joinToString(", ").replaceFirstChar { it.uppercase() }, color = c.error) }
-        if (p.additives.isNotEmpty()) { Section0("Additifs (${p.additives.size})"); Text(p.additives.joinToString(", ")) }
-        p.ingredients?.let { Section0("Ingrédients"); Text(it, fontSize = 14.sp) }
+        if (p.allergens.isNotEmpty()) { Section0("Allergènes"); NutriCard { Text(p.allergens.joinToString(", ").replaceFirstChar { it.uppercase() }, color = c.error) } }
+        if (p.additives.isNotEmpty()) { Section0("Additifs (${p.additives.size})"); NutriCard { Text(p.additives.joinToString(", ")) } }
+        p.ingredients?.let { Section0("Ingrédients"); NutriCard { Text(it, fontSize = 15.sp, lineHeight = 21.sp) } }
         Better(vm, p)
-        Text("Données : Open Food Facts (licence ODbL), complétées par ses contributeurs.", fontSize = 12.sp, color = c.onSurfaceVariant,
+        Text("Données : Open Food Facts (licence ODbL), complétées par ses contributeurs.", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 20.dp))
     }
 }
@@ -405,21 +405,33 @@ private fun Better(vm: AppViewModel, p: Product) {
 }
 
 @Composable
-private fun Section0(t: String) = Text(t, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp, bottom = 4.dp))
+private fun Section0(t: String) = Text(t, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 10.dp))
 
 @Composable
 private fun NutriLine(label: String, v: Double?, unit: String, level: Levels.Level?) {
     val color = when (level) { Levels.Level.LOW -> Color(0xFF2E9E5B); Levels.Level.MEDIUM -> Color(0xFFE0A100); Levels.Level.HIGH -> Color(0xFFD9442B); null -> Color.Transparent }
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(color))
-        Spacer(Modifier.width(8.dp))
-        Text(label, modifier = Modifier.weight(1f))
-        Text(v?.let { (if (it < 10) "%.1f".format(java.util.Locale.FRENCH, it) else it.roundToInt().toString()) + " $unit" } ?: "—", fontWeight = FontWeight.Medium)
-        if (level != null) Text(when (level) { Levels.Level.LOW -> "  faible"; Levels.Level.MEDIUM -> "  modéré"; Levels.Level.HIGH -> "  élevé" },
-            fontSize = 12.sp, color = color, modifier = Modifier.width(56.dp))
-        else Spacer(Modifier.width(56.dp))
+    val c = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(start = if (label.startsWith(" ")) 32.dp else 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label.trim(), color = if (label.startsWith(" ")) c.onSurfaceVariant else c.onSurface, modifier = Modifier.weight(1f))
+        if (level != null) {
+            Box(Modifier.size(9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(color)); Spacer(Modifier.width(6.dp))
+            Text(when (level) { Levels.Level.LOW -> "faible"; Levels.Level.MEDIUM -> "modéré"; Levels.Level.HIGH -> "élevé" }, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(v?.let { (if (it < 10) "%.1f".format(java.util.Locale.FRENCH, it) else it.roundToInt().toString()) + " $unit" } ?: "—", fontWeight = FontWeight.SemiBold)
     }
-    HorizontalDivider()
+}
+
+/** Carré de couleur avec un chiffre ou un signe, au début d'une ligne. */
+@Composable
+private fun Mark(t: String, color: Color) = Box(Modifier.size(38.dp).clip(RoundedCornerShape(9.dp)).background(color), contentAlignment = Alignment.Center) { OneLine(t, androidx.compose.ui.text.TextStyle(color = Color.White, fontWeight = FontWeight.Bold), 19.sp) }
+
+@Composable
+private fun InfoRow(mark: @Composable () -> Unit, title: String, detail: String?) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        mark(); Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) { Text(title); if (detail != null) Text(detail, fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
 }
 
 /** Quantité mangée d'un produit (portion indiquée sur l'emballage proposée). */
@@ -436,11 +448,8 @@ private fun AddProductDialog(p: Product, askMeal: Boolean, onDismiss: () -> Unit
                     supportingText = { Text(listOfNotNull(p.servingGrams?.let { "Portion : ${it.roundToInt()} g" },
                         g?.let { x -> p.per100.kcal?.let { "≈ ${(it * x / 100).roundToInt()} kcal" } }).joinToString(" · ")) })
                 GramChips(g, p.servingGrams, "1 portion") { grams = it.roundToInt().toString() }
-                if (askMeal) Meals.names.forEachIndexed { i, n ->
-                    Row(Modifier.fillMaxWidth().clickable { meal = i }, verticalAlignment = Alignment.CenterVertically) { RadioButton(meal == i, { meal = i }); Text(n) }
-                }
+                if (askMeal) { GroupLabel("Repas"); Choices(Meals.names.mapIndexed { i, n -> i to n }, meal) { meal = it } }
             }
         },
-        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(meal, g!!) }) { Text("Ajouter") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { Button(enabled = g != null && g > 0, onClick = { onDone(meal, g!!) }) { Text("Ajouter") } })
 }

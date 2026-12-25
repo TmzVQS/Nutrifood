@@ -91,7 +91,7 @@ sealed interface Screen {
     data class OffAdd(val barcode: String, val edit: Boolean = false) : Screen
 }
 
-enum class Tab(val label: String) { RECIPES("Recettes"), SCAN("Scanner"), JOURNAL("Journal"), SHOPPING("Courses"), MORE("Plus") }
+enum class Tab(val label: String) { JOURNAL("Journal"), RECIPES("Recettes"), SHOPPING("Courses"), MORE("Profil"), SCAN("Scanner") }
 
 /** Recettes de la communauté déjà chargées, avec la recherche et le tri choisis. */
 class SharedList {
@@ -114,7 +114,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val recipes get() = app.recipes
     val updater: Updater get() = app.updater
 
-    var tab by mutableStateOf(Tab.RECIPES)
+    var tab by mutableStateOf(Tab.JOURNAL)
+    /** Onglet touché alors qu'on y est déjà : l'écran revient à son début. */
+    var tabAgain by mutableStateOf(0)
+        private set
+    fun selectTab(t: Tab) { if (t == tab) tabAgain++ else tab = t }
+    /** Apparence choisie : « auto » (suit le téléphone), « light » ou « dark ». */
+    var theme by mutableStateOf((application as NutrifoodApp).prefs.getString("theme", "auto") ?: "auto")
+        private set
+    fun chooseTheme(t: String) { theme = t; app.prefs.edit().putString("theme", t).apply() }
     /** Liste des recettes partagées : gardée ici pour la retrouver telle quelle en revenant d'une recette. */
     val shared = SharedList()
     fun openCommunity(mine: Boolean = false) { shared.reset(mine); push(Screen.Community(mine)) }

@@ -1,5 +1,6 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,22 +35,11 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -108,8 +98,8 @@ fun CommunityScreen(vm: AppViewModel) {
     Column(Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("Communauté") },
             navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
-            actions = { IconButton(onClick = { vm.push(Screen.Account()) }) { Icon(Icons.Rounded.Person, "Mon compte", tint = if (account != null) col.primary else col.onSurfaceVariant) } })
-        OutlinedTextField(list.query, { list.query = it }, placeholder = { Text("Titre, ingrédient, cuisine…") }, singleLine = true, shape = RoundedCornerShape(28.dp),
+            actions = { IconButton(onClick = { vm.push(Screen.Account()) }) { Icon(Icons.Outlined.AccountCircle, "Mon compte", tint = if (account != null) col.primary else col.onSurface) } })
+        OutlinedTextField(list.query, { list.query = it }, placeholder = { Text("Titre, ingrédient, cuisine…") }, singleLine = true, shape = SearchShape,
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
             trailingIcon = { if (list.query.isNotEmpty()) IconButton(onClick = { list.query = "" }) { Icon(Icons.Rounded.Close, "Effacer") } },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -122,7 +112,7 @@ fun CommunityScreen(vm: AppViewModel) {
         LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             error?.let { e ->
                 item {
-                    NutriCard(color = col.surfaceContainer) {
+                    NutriCard {
                         Text(e, color = col.onSurfaceVariant)
                         TextButton(onClick = { scope.launch { load(true) } }, modifier = Modifier.padding(top = 8.dp)) { Text("Réessayer") }
                     }
@@ -141,10 +131,10 @@ fun CommunityScreen(vm: AppViewModel) {
             }
             // Partager la sienne : toujours visible, même sans compte (il est demandé au moment de publier)
             if (!busy && list.query.isBlank()) item(key = "partager") {
-                NutriCard(color = col.primaryContainer) {
-                    Text("Tu as une bonne recette ?", fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = col.onPrimaryContainer)
-                    Text("Écris-la dans « Mes recettes », puis touche « Publier ».", fontSize = 13.sp, color = col.onPrimaryContainer)
-                    Button(onClick = { vm.push(Screen.MyRecipes) }, modifier = Modifier.padding(top = 8.dp)) { Text("Partager une recette") }
+                NutriCard {
+                    Text("Tu as une bonne recette ?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Text("Écris-la dans « Mes recettes », ouvre-la, puis touche ••• et « Publier ».", fontSize = 15.sp, lineHeight = 21.sp, color = col.onSurfaceVariant)
+                    Button(onClick = { vm.push(Screen.MyRecipes) }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Partager une recette") }
                 }
             }
         }
@@ -160,17 +150,17 @@ private fun SharedRow(s: Community.Shared, onClick: () -> Unit) {
             if (s.photo != null) AsyncImage(s.photo, null, Modifier.size(76.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop) else RecipeThumb(s.recipe, 76)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(s.recipe.title, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2)
+                Text(s.recipe.title, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium, maxLines = 2)
                 Text("par ${s.pseudo}" + (if (s.mine) " (moi)" else "") + (if (s.status != "published") " · " + mapOf("draft" to "brouillon", "hidden" to "masquée", "removed" to "retirée")[s.status] else ""),
-                    fontSize = 13.sp, color = col.onSurfaceVariant)
+                    fontSize = 13.sp, lineHeight = 17.sp, color = col.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
                     Icon(if (s.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null, Modifier.size(15.dp), tint = col.tertiary)
-                    Text("${s.likes}", fontSize = 13.sp)
-                    if (s.rating != null) { Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.Star, null, Modifier.size(15.dp), tint = STAR); Text(fr1(s.rating), fontSize = 13.sp) }
-                    if (s.comments > 0) { Spacer(Modifier.width(6.dp)); Text("💬 ${s.comments}", fontSize = 13.sp) }
+                    Text("${s.likes}", fontSize = 13.sp, lineHeight = 17.sp)
+                    if (s.rating != null) { Spacer(Modifier.width(6.dp)); Icon(Icons.Rounded.Star, null, Modifier.size(15.dp), tint = STAR); Text(fr1(s.rating), fontSize = 13.sp, lineHeight = 17.sp) }
+                    if (s.comments > 0) { Spacer(Modifier.width(6.dp)); Text("💬 ${s.comments}", fontSize = 13.sp, lineHeight = 17.sp) }
                 }
             }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = col.onSurfaceVariant)
+            Chevron()
         }
     }
 }
@@ -192,7 +182,7 @@ private fun Stars(value: Double?, size: Int = 18, onPick: ((Int?) -> Unit)? = nu
 @Composable
 fun SharedRecipeScreen(vm: AppViewModel, id: String) {
     val c = vm.app.community
-    val start = remember(id) { vm.shared.items.firstOrNull { it.id == id } } ?: run { LaunchedEffect(Unit) { vm.back() }; return }
+    val start = remember(id) { vm.shared.items.firstOrNull { it.id == id } } ?: run { LaunchedEffect(Unit) { if (vm.current == Screen.SharedRecipe(id)) vm.back() }; return }
     val me = c.account
     val canPost = me != null && !me.needsTerms && !me.banned
     val scope = rememberCoroutineScope()
@@ -213,8 +203,8 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
                 if (s.photos.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     s.photos.forEach { AsyncImage(it, null, Modifier.height(220.dp).aspectRatio(4f / 3f).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop) }
                 }
-                Text(r.title, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
-                Text("par ${s.pseudo}" + (r.servings?.let { " · pour $it" } ?: "") + " · " + date(s.at), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
+                Text(r.title, fontSize = 30.sp, lineHeight = 35.sp, letterSpacing = (-0.7).sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                Text("par ${s.pseudo}" + (r.servings?.let { " · pour $it" } ?: "") + " · " + date(s.at), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 6.dp))
                 // J'aime et notes
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = {
@@ -227,10 +217,10 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
                         Spacer(Modifier.width(6.dp)); Text(if (s.likes > 0) "${s.likes}" else "J'aime")
                     }
                     Spacer(Modifier.width(12.dp))
-                    if (s.rating != null) { Stars(s.rating, 16); Text(" ${fr1(s.rating!!)} (${s.ratings})", fontSize = 13.sp) } else Text("Pas encore notée", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (s.rating != null) { Stars(s.rating, 16); Text(" ${fr1(s.rating!!)} (${s.ratings})", fontSize = 13.sp, lineHeight = 17.sp) } else Text("Pas encore notée", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (!s.mine) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    Text("Ma note  ", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Ma note  ", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Stars(s.myStars?.toDouble(), 28) { stars ->
                         if (me == null) return@Stars needAccount()
                         val old = s
@@ -241,13 +231,15 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
                     }
                 }
                 r.description?.let { Text(it, modifier = Modifier.padding(top = 8.dp)) }
-                Text("Ingrédients", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp, bottom = 4.dp))
-                r.lines.forEach { Text(if (it.header) it.text else "• ${it.text}", fontSize = 16.sp, fontWeight = if (it.header) FontWeight.SemiBold else null, modifier = Modifier.padding(vertical = 2.dp)) }
-                Text("Préparation", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp, bottom = 4.dp))
-                var n = 0
-                r.steps.forEach { Text(if (it.header) it.text else "${++n}. ${it.text}", fontSize = 16.sp, lineHeight = 23.sp, fontWeight = if (it.header) FontWeight.SemiBold else null, modifier = Modifier.padding(vertical = 5.dp)) }
+                Text("Ingrédients", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 26.dp, bottom = 10.dp))
+                MenuCard(inset = 16.dp) { r.lines.forEach { Text(it.text, fontWeight = if (it.header) FontWeight.SemiBold else null, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) } }
+                Text("Préparation", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 26.dp, bottom = 10.dp))
+                MenuCard(inset = 16.dp) {
+                    var n = 0
+                    r.steps.forEach { Text(if (it.header) it.text else "${++n}. ${it.text}", lineHeight = 25.sp, fontWeight = if (it.header) FontWeight.SemiBold else null, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp)) }
+                }
                 // Actions
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp)) {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (s.mine) TextButton(onClick = { removing = true }) { Icon(Icons.Rounded.Delete, null); Text(" Retirer ma recette", color = MaterialTheme.colorScheme.error) }
                     else if (me != null) TextButton(onClick = { reporting = s.id to false }) { Icon(Icons.Rounded.Flag, null); Text(" Signaler") }
                     if (me?.staff == true) TextButton(onClick = {
@@ -256,20 +248,20 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
                     }) { Text(if (s.status == "published") "Masquer (modération)" else "Rétablir (modération)") }
                 }
                 // Commentaires
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                Text("Commentaires" + if (comments.isNotEmpty()) " (${comments.size})" else "", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-                if (comments.isEmpty()) Text("Aucun commentaire pour l'instant.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(24.dp))
+                Text("Commentaires" + if (comments.isNotEmpty()) " (${comments.size})" else "", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                if (comments.isEmpty()) Text("Aucun commentaire pour l'instant.", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 comments.forEach { cm ->
                     Column(Modifier.padding(vertical = 6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(cm.pseudo, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Text("  " + date(cm.at) + (if (cm.edited) " · modifié" else "") + (if (cm.status != "visible") " · masqué" else ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            Text(cm.pseudo, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 17.sp)
+                            Text("  " + date(cm.at) + (if (cm.edited) " · modifié" else "") + (if (cm.status != "visible") " · masqué" else ""), fontSize = 11.sp, lineHeight = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                             if (me != null && cm.author == me.id) IconButton(onClick = {
                                 scope.launch { runCatching { c.deleteComment(cm.id) }.onSuccess { comments.remove(cm); s = s.copy(comments = (s.comments - 1).coerceAtLeast(0)) }.onFailure { vm.say(friendly(it)) } }
                             }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Delete, "Supprimer mon commentaire", Modifier.size(18.dp)) }
                             else if (me != null) IconButton(onClick = { reporting = cm.id to true }, Modifier.size(32.dp)) { Icon(Icons.Rounded.Flag, "Signaler ce commentaire", Modifier.size(18.dp)) }
                         }
-                        Text(cm.body, fontSize = 14.sp)
+                        Text(cm.body, fontSize = 14.sp, lineHeight = 19.sp)
                     }
                 }
                 if (canPost) {
@@ -283,11 +275,10 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
                     }, modifier = Modifier.padding(top = 4.dp)) { Text("Commenter") }
                 } else if (me == null) TextButton(onClick = { needAccount() }, modifier = Modifier.padding(top = 8.dp)) { Text("Se connecter pour commenter") }
                 else Text(when { me.banned -> "Ton compte est suspendu : tu ne peux pas commenter pour le moment."; else -> "Accepte les conditions (Mon compte) pour commenter." },
-                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
             // La garder : elle s'ouvre alors comme les autres (calories, courses, mode cuisine, journal)
             if (!s.mine) {
-                HorizontalDivider()
                 Button(onClick = {
                     scope.launch { vm.saveRecipeNow(r.copy(id = "ma-" + s.id, own = true, source = null)); vm.back(); vm.push(Screen.RecipeView("ma-" + s.id)) }
                 }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) { Text("Ajouter à mes recettes") }
@@ -295,7 +286,7 @@ fun SharedRecipeScreen(vm: AppViewModel, id: String) {
     }
 
     reporting?.let { (id, isComment) -> ReportDialog(vm, id, isComment) { reporting = null } }
-    if (removing) AlertDialog(onDismissRequest = { removing = false }, title = { Text("Retirer ma recette ?") },
+    if (removing) Alert(danger = true, onDismissRequest = { removing = false }, title = { Text("Retirer ma recette ?") },
         text = { Text("Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes ».") },
         confirmButton = {
             TextButton(onClick = {
@@ -315,9 +306,9 @@ private fun ReportDialog(vm: AppViewModel, id: String, comment: Boolean, onDone:
     AlertDialog(onDismissRequest = onDone, title = { Text(if (comment) "Signaler ce commentaire" else "Signaler cette recette") },
         text = {
             Column {
-                reasons.forEach { x -> Row(Modifier.fillMaxWidth().clickable { reason = x }, verticalAlignment = Alignment.CenterVertically) { RadioButton(reason == x, { reason = x }); Text(x) } }
-                OutlinedTextField(more, { more = it.take(200) }, label = { Text("Précisions (facultatif)") })
-                Text("Au bout de 3 signalements, c'est masqué en attendant qu'un modérateur regarde.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                Choices(reasons.map { it to it }, reason) { reason = it }
+                OutlinedTextField(more, { more = it.take(200) }, label = { Text("Précisions (facultatif)") }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                Text("Au bout de 3 signalements, c'est masqué en attendant qu'un modérateur regarde.", fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             }
         },
         confirmButton = {
@@ -326,9 +317,8 @@ private fun ReportDialog(vm: AppViewModel, id: String, comment: Boolean, onDone:
                     runCatching { vm.app.community.report(id, reason + if (more.isNotBlank()) " : ${more.trim()}" else "", comment) }
                         .onSuccess { vm.say("Merci, c'est signalé à la modération"); onDone() }.onFailure { vm.say(friendly(it)) }
                 }
-            }) { Text("Signaler", color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = { TextButton(onClick = onDone) { Text("Annuler") } })
+            }) { Text("Signaler") }
+        })
 }
 
 /** Publier (ou mettre à jour) une de ses recettes, avec jusqu'à 6 photos. */
@@ -337,7 +327,7 @@ fun PublishDialog(vm: AppViewModel, recipe: Recipe, onDone: () -> Unit) {
     val c = vm.app.community
     val me = c.account
     if (me == null || me.needsTerms || me.banned) {
-        AlertDialog(onDismissRequest = onDone, title = { Text("Partager cette recette") },
+        Alert(onDismissRequest = onDone, title = { Text("Partager cette recette") },
             text = { Text(when { me == null -> "Pour la publier, il faut un compte gratuit : un e-mail et un pseudo."; me.banned -> "Ton compte est suspendu : tu ne peux pas publier pour le moment."
                 else -> "Les conditions d'utilisation ont changé : accepte-les dans Mon compte pour publier." }) },
             confirmButton = { Button(onClick = { onDone(); vm.push(Screen.Account(thenBack = true)) }) { Text(if (me == null) "Se connecter" else "Mon compte") } },
@@ -362,16 +352,13 @@ fun PublishDialog(vm: AppViewModel, recipe: Recipe, onDone: () -> Unit) {
                         AsyncImage(uri, null, Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)).clickable { photos.remove(uri) }, contentScale = ContentScale.Crop)
                     }
                 }
-                if (photos.isNotEmpty()) Text("Touche une photo pour l'enlever. La première sert de vignette.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (photos.isNotEmpty()) Text("Touche une photo pour l'enlever. La première sert de vignette.", fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (photos.size < 6) OutlinedButton(onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.padding(top = 8.dp)) {
                     Text(if (photos.isEmpty()) "Ajouter des photos (jusqu'à 6)" else "Ajouter d'autres photos")
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                    Column(Modifier.weight(1f)) { Text("Brouillon"); Text("Visible par toi seul, à publier plus tard", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    Switch(draft, { draft = it })
-                }
+                MenuCard(Modifier.padding(vertical = 12.dp)) { SwitchRow("Brouillon", "Visible par toi seul, à publier plus tard", draft) { draft = it } }
                 if (remoteId != null) TextButton(enabled = !busy, onClick = { unpublish = true }) { Text("Retirer de la communauté", color = MaterialTheme.colorScheme.error) }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, lineHeight = 17.sp) }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         },
@@ -385,9 +372,8 @@ fun PublishDialog(vm: AppViewModel, recipe: Recipe, onDone: () -> Unit) {
                     busy = false
                 }
             }) { Text(if (draft) "Enregistrer" else if (remoteId != null) "Mettre à jour" else "Publier") }
-        },
-        dismissButton = { TextButton(enabled = !busy, onClick = onDone) { Text("Annuler") } })
-    if (unpublish) AlertDialog(onDismissRequest = { unpublish = false }, title = { Text("Retirer de la communauté ?") },
+        })
+    if (unpublish) Alert(danger = true, onDismissRequest = { unpublish = false }, title = { Text("Retirer de la communauté ?") },
         text = { Text("Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes ».") },
         confirmButton = {
             TextButton(onClick = {
@@ -409,7 +395,7 @@ private fun nonBlankLines(s: String) = s.lines().map { it.trim() }.filter { it.i
 @Composable
 fun SuggestScreen(vm: AppViewModel, id: String) {
     val c = vm.app.community
-    val r = remember(id) { vm.recipe(id) } ?: run { LaunchedEffect(Unit) { vm.back() }; return }
+    val r = remember(id) { vm.recipe(id) } ?: run { LaunchedEffect(Unit) { if (vm.current is Screen.Suggest) vm.back() }; return }
     val scope = rememberCoroutineScope()
     var photoMode by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf(r.title) }
@@ -446,10 +432,7 @@ fun SuggestScreen(vm: AppViewModel, id: String) {
                 Button(onClick = { vm.push(Screen.Account(thenBack = true)) }) { Text("Se connecter ou créer un compte") }
                 return@Column
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!photoMode, { photoMode = false }, label = { Text("Corriger le texte") })
-                FilterChip(photoMode, { photoMode = true }, label = { Text("Proposer une photo") })
-            }
+            Segmented(listOf(false to "Corriger le texte", true to "Proposer une photo"), photoMode) { photoMode = it }
             if (!photoMode) {
                 OutlinedTextField(title, { title = it.take(120) }, label = { Text("Titre") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(desc, { desc = it.take(2000) }, label = { Text("Présentation") }, minLines = 2, modifier = Modifier.fillMaxWidth())
@@ -466,8 +449,7 @@ fun SuggestScreen(vm: AppViewModel, id: String) {
             OutlinedTextField(note, { note = it.take(500) }, label = { Text("Un mot pour la modération (facultatif)") }, modifier = Modifier.fillMaxWidth())
             error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Row(Modifier.fillMaxWidth().padding(bottom = 24.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { vm.back() }) { Text("Annuler") }
-                Button(enabled = !busy, onClick = {
+                Button(enabled = !busy, modifier = Modifier.fillMaxWidth(), onClick = {
                     error = null
                     val data = if (photoMode) null else changes()
                     when {

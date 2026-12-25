@@ -10,7 +10,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (25/12/2026) — dernière version publiée : 2.1.1
+## État (25/12/2026) — dernière version publiée : 2.2.0
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 572 recettes (18 retirées en 1.1.49 : placenta, cannabis, tortue, aileron de requin, chien…), toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 466 recettes, médiane 325 kcal/part (un ingrédient principal sans quantité = pas de chiffres plutôt que des chiffres faux).
@@ -77,21 +77,28 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - **Ticket de caisse** (appli, Mon placard) : `LabelReader.text(receipt = true)` (bloc unique : sinon Tesseract sépare la colonne des prix) puis `data/Receipt.kt`. Coché seulement si sûr ; photo effacée après lecture. Tests : `ReceiptTest`, et `ReceiptReaderTest` sur l'émulateur (tickets inventés).
 
 ## Organisation des écrans (refonte 2.0.3, appli et site identiques)
-- **Une chose = un seul endroit.** Recettes : raccourcis Ma semaine, Mes recettes, Mon placard, Communauté. Plus : compte, santé, aide et réglages seulement (ne rien y remettre de la cuisine).
+- **Une chose = un seul endroit.** Recettes : raccourcis Ma semaine, Mes recettes, Mon placard, Communauté. Profil : compte, santé, aide et réglages seulement (ne rien y remettre de la cuisine).
 - **Mon compte** est une page à part (`ui/Account.kt`, `Screen.Account(thenBack)`), jamais une fenêtre au-dessus de Communauté. `thenBack` : retour d'où l'on vient après connexion (publier, noter, commenter, corriger).
 - **Communauté** : liste gardée dans `vm.shared` (retour sans recharger), fiche en pleine page `Screen.SharedRecipe`. Vide sur le vrai serveur au 24/12/2026.
 - **Journal** : résumé, repas, eau, conseils. « Prévu : … » note le repas de Ma semaine en un geste.
 - **Ajouter un aliment** : un seul champ (produits scannés, aliments, recettes fiables) ; `Screen.ScanFor(jour, repas)` scanne pour ce repas puis `vm.closeScan()` revient au journal. Pièces proposées : `data/Portions.kt`.
 - Écrans avec compte testables sans Supabase : petit faux serveur HTTP local + `-PnutrifoodSupabaseUrl=http://127.0.0.1:<port>`.
 
-## Allure du site : app Apple (25/12/2026, site seulement ; l'appli Android garde la sienne)
+## Allure de l'appli Android : la même que le site (2.2.0)
+- Briques dans `ui/Apple.kt` (boutons, `AlertDialog` = feuille du bas, `Alert` = petite confirmation centrée, `Stepper`, `Choices`, `GroupRow`, `MoreMenu`, `TitledList`, champs), `ui/Kit.kt` (couleurs, `NutriCard`, `MenuCard`, `MenuRow`, `SwitchRow`, `Segmented`) et `ui/Shell.kt` (barre flottante en verre, colonne à partir de 840 dp, messages).
+- Elles portent les noms de Material exprès : ne jamais importer `Button`, `AlertDialog`, `TopAppBar`, `Switch`, `TextButton`… depuis `androidx.compose.material3`.
+- Onglets : listes dans `TitledList` (place laissée en bas par `LocalBottomPad`). Actions secondaires d'une recette (corriger, publier, modifier, supprimer) dans le menu •••.
+- Thème : `vm.theme` (« auto », « light », « dark », préférence `theme`), aussi suivi par `CarnetTheme`. Widgets : `values*/widget_colors.xml` reprend les couleurs de `Kit.kt`.
+- Pas d'icônes ni de police d'Apple. L'aperçu caméra met environ 3 s à apparaître sur l'émulateur (noir avant) : normal.
+
+## Allure du site : app Apple (25/12/2026)
 - Onglets : Journal, Recettes, Courses, Profil, et Scanner à part (barre flottante sur téléphone, colonne à partir de 900 px). « Profil » remplace « Plus » : compte, santé, réglages ; la cuisine reste dans Recettes (`Library`). Retoucher Recettes en haut de page ramène à son accueil (`ui.onRoot`).
 - Briques dans `web/js/ui/kit.js` : `ScreenTitle` (grand titre qui se replie), `TopBar`, `Menu` (•••), `Stepper`, `MenuRow`, `Segmented`, `Dialog` (feuille ; `alert` = petite confirmation centrée). Icônes dessinées par nous : ne pas mettre celles d'Apple (SF Symbols interdits sur le web).
 - `css/app.css` : jamais de `backdrop-filter` ni de `transform` sur `.topbar`, `.navbar`, `.page` ou un parent de menu ou de fenêtre (`position: fixed` serait cassé) : le flou est sur `::before`.
 - Safari n'envoie pas `focusout` quand un champ disparaît avec sa fenêtre : `app.js` remet lui-même la barre d'onglets (`html.typing`).
 
 ## Ce qui se touche doit se voir
-Pas de phrase cliquable nue : appli `TextButton`/`LinkButton`/`LinkCard` de `ui/Kit.kt` (jamais le `TextButton` de Material), site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Plus.
+Pas de phrase cliquable nue : appli `TextButton` (`ui/Apple.kt`), `LinkButton`/`LinkCard` (`ui/Kit.kt`), jamais ceux de Material, site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Profil › Aide.
 
 ## Défauts connus restants
 - Quelques recettes d'origine confuses restent mal traduites (ex. olives « sans casser l'os » = noyau).

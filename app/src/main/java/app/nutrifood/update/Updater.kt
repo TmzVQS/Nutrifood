@@ -54,7 +54,7 @@ class Updater(private val context: Context) {
 
     /**
      * Installée par un magasin d'applis libre (F-Droid, IzzyOnDroid par Droid-ify, Neo Store…) : c'est lui qui
-     * propose les mises à jour, Nutrifood ne vérifie plus GitHub de lui-même (réglable dans Plus › Réglages).
+     * propose les mises à jour, Nutrifood ne vérifie plus GitHub de lui-même (réglable dans Profil › Mises à jour et à propos).
      */
     val fromStore: Boolean by lazy {
         runCatching {

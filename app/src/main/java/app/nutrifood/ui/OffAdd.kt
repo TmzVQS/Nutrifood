@@ -30,15 +30,11 @@ import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -113,16 +109,16 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (edit) "Code-barres $barcode. Corrige ce qui est faux en recopiant l'emballage : la fiche sera corrigée pour toi et pour tous les utilisateurs d'Open Food Facts."
                 else "Code-barres $barcode. Une fois ajouté, le produit sera disponible pour toi et pour tous les utilisateurs d'Open Food Facts.",
-                fontSize = 14.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+                fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
 
             // 1. Compte
             NutriCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.Person, Nutri.teal(), 36.dp); Spacer(Modifier.width(10.dp))
-                    Text("1. Ton compte Open Food Facts", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                    Text("1. Ton compte Open Food Facts", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
                 Text("Gratuit. Tes ajouts sont publics et signés de ton nom d'utilisateur (licence libre ODbL). Le mot de passe reste chiffré sur ce téléphone.",
-                    fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 OutlinedTextField(user, { user = it }, label = { Text("Nom d'utilisateur") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 OutlinedTextField(pw, { pw = it }, label = { Text("Mot de passe") }, singleLine = true, visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth())
@@ -133,9 +129,9 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
 
             // 2. Photos
             NutriCard {
-                Text("2. Les photos", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text("2. Les photos", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Text(if (edit) "Facultatif : une photo du tableau nutritionnel aide Open Food Facts à vérifier ta correction."
-                    else "Le devant est obligatoire ; les ingrédients et le tableau aident beaucoup Open Food Facts.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                    else "Le devant est obligatoire ; les ingrédients et le tableau aident beaucoup Open Food Facts.", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     fields.forEach { (f, label) ->
                         val file = files.getValue(f)
@@ -151,7 +147,7 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
                                 else Icon(Icons.Rounded.CameraAlt, null, tint = c.primary)
                                 if (bmp != null) Icon(Icons.Rounded.CheckCircle, null, tint = c.primary, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp))
                             }
-                            Text(label, fontSize = 12.sp, maxLines = 2, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                            Text(label, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -159,7 +155,7 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
 
             // 3. Fiche
             NutriCard {
-                Text("3. Le produit", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                Text("3. Le produit", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 OutlinedTextField(name, { name = it }, label = { Text("Nom (ex. Yaourt nature)") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
                 OutlinedTextField(brand, { brand = it }, label = { Text("Marque") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(quantity, { quantity = it }, label = { Text("Quantité (ex. 4 × 125 g)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -167,8 +163,8 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
 
             // 4. Valeurs nutritionnelles
             NutriCard {
-                Text("4. Valeurs pour 100 g", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                Text("Recopie le tableau de l'emballage (colonne « pour 100 g »), ou lis-le en photo. Laisse vide ce qui n'y est pas.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                Text("4. Valeurs pour 100 g", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("Recopie le tableau de l'emballage (colonne « pour 100 g »), ou lis-le en photo. Laisse vide ce qui n'y est pas.", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                 val (shootLabel, reading) = rememberLabelCapture(vm, barcode) { r ->
                     photosVersion++
                     if (r == null) vm.say("Tableau illisible : essaie de plus près, bien à plat et éclairé")
@@ -228,7 +224,7 @@ fun OffAddScreen(vm: AppViewModel, barcode: String, edit: Boolean = false) {
                 else { Icon(Icons.Rounded.CloudUpload, null); Spacer(Modifier.width(8.dp)); Text(if (edit) "Envoyer la correction" else "Envoyer à Open Food Facts") }
             }
             if (!ready && sending == null) Text(if (edit) "Il faut au moins : ton compte, le nom et l'énergie (kcal)." else "Il faut au moins : ton compte, la photo du devant, le nom et l'énergie (kcal).",
-                fontSize = 12.5.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
+                fontSize = 12.5.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             Spacer(Modifier.height(24.dp))
         }
     }

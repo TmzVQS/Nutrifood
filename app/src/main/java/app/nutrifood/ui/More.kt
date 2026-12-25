@@ -1,9 +1,35 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.animateContentSize
 import kotlin.math.roundToInt
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -53,23 +79,12 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Storefront
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -114,85 +129,64 @@ fun ShoppingScreen(vm: AppViewModel) {
     val todo = items.filter { !it.checked }
     val done = items.filter { it.checked }
     fun add() { if (text.isNotBlank()) { vm.addShopping(text); text = "" } }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
+    val share = {
+        val t = todo.joinToString("\n") { "• " + it.text }
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Liste de courses :\n$t"), "Partager la liste"))
+    }
+    TitledList("Courses", again = vm.tabAgain) {
+        item(key = "tete") {
             ScreenTitle("Courses") {
-                if (items.isNotEmpty()) IconButton(onClick = {
-                    val t = todo.joinToString("\n") { "• " + it.text }
-                    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Liste de courses :\n$t"), "Partager la liste"))
-                }) { Icon(Icons.Rounded.Share, "Partager la liste", tint = c.primary) }
+                if (items.isNotEmpty()) {
+                    IconButton(onClick = { share() }) { Icon(Icons.Outlined.IosShare, "Partager la liste") }
+                    MoreMenu(listOfNotNull(
+                        if (done.isNotEmpty()) MenuItem("Retirer les cochés", Icons.Rounded.Check) { vm.clearChecked() } else null,
+                        MenuItem("Tout vider", Icons.Outlined.Delete, danger = true) { clearing = true },
+                    ))
+                }
             }
-            // Ajouter un article
-            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.TextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Ajouter un article") }, singleLine = true,
-                    shape = RoundedCornerShape(50), leadingIcon = { Icon(Icons.Rounded.AddShoppingCart, null, tint = c.primary) },
-                    colors = androidx.compose.material3.TextFieldDefaults.colors(focusedContainerColor = c.surfaceContainerLowest, unfocusedContainerColor = c.surfaceContainerLowest,
-                        focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent, unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }))
-                Spacer(Modifier.width(8.dp))
-                androidx.compose.material3.FilledIconButton(onClick = { add() }, modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Add, "Ajouter") }
-            }
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Nouvel article") }, singleLine = true, shape = SearchShape,
+                leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                trailingIcon = if (text.isNotBlank()) ({ IconButton(onClick = { add() }) { Icon(Icons.Rounded.CheckCircle, "Ajouter", tint = c.primary) } }) else null,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add() }))
+            Spacer(Modifier.height(14.dp))
         }
-        if (items.isEmpty()) item {
-            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.surfaceContainer) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    EmojiBadge("🛒", c.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Text("Ta liste est vide. Ajoute des articles ici, ou depuis une recette (« Ajouter aux courses »).", fontSize = 14.sp, color = c.onSurfaceVariant)
-                }
-                TextButton(onClick = { vm.push(Screen.Week) }, modifier = Modifier.padding(top = 10.dp)) {
-                    Icon(Icons.Rounded.CalendarMonth, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Prévoir ma semaine et ses courses")
-                }
+        if (items.isEmpty()) item(key = "vide") {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                IconBadge(Icons.AutoMirrored.Rounded.FormatListBulleted, c.primary, 64.dp)
+                Text("Rien à acheter", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
+                Text("Ajoute un article ci-dessus, les ingrédients d'une recette, ou ceux de toute ta semaine.", color = c.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+                TextButton(onClick = { vm.push(Screen.Week) }) { Text("Prévoir ma semaine") }
             }
-        } else item {
+        } else item(key = "resume") {
             // Où en est la liste, et où acheter
-            NutriCard(Modifier.padding(horizontal = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (todo.isEmpty()) "Tout est dans le panier !" else "${todo.size} article${if (todo.size > 1) "s" else ""} à acheter",
-                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (done.isNotEmpty()) Text("${done.size} dans le panier", fontSize = 13.sp, color = c.primary)
-                }
-                ColorBar(done.size / items.size.toFloat(), c.primary, Modifier.padding(top = 8.dp))
-                if (todo.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(c.secondaryContainer)
-                    .clickable { vm.push(Screen.Stores) }.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.Storefront, c.secondary, 36.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Où faire mes courses ?", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
-                        Text("Les magasins près de chez toi qui ont tout, d'habitude", fontSize = 12.5.sp, color = c.onSecondaryContainer)
+            MenuCard(Modifier.padding(horizontal = 16.dp), inset = 16.dp) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (todo.isEmpty()) "Tout est dans le panier !" else "${todo.size} article${if (todo.size > 1) "s" else ""} à acheter", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        if (done.isNotEmpty()) Text("${done.size} sur ${items.size}", color = c.onSurfaceVariant)
                     }
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
+                    ColorBar(done.size / items.size.toFloat(), c.primary, Modifier.padding(top = 10.dp), height = 6.dp)
                 }
+                if (todo.isNotEmpty()) MenuRow(Icons.Outlined.Storefront, c.secondary, "Où faire mes courses ?", "Les magasins proches qui ont tout, d'habitude") { vm.push(Screen.Stores) }
             }
         }
         // À acheter, regroupé par recette
         todo.groupBy { it.recipe }.toList().sortedBy { it.first == null }.forEach { (recipe, list) ->
             item(key = "g$recipe") {
-                NutriCard(Modifier.padding(horizontal = 16.dp), padding = 6.dp) {
-                    Row(Modifier.padding(start = 10.dp, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (recipe != null) "🍲" else "📝", fontSize = 16.sp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(recipe ?: "Mes articles", fontWeight = FontWeight.SemiBold, color = if (recipe != null) c.tertiary else c.primary, fontSize = 14.sp)
-                    }
-                    list.forEach { ShopRow(it, vm) }
-                }
+                SectionLabel(recipe ?: "Mes articles")
+                MenuCard(Modifier.padding(horizontal = 16.dp), inset = 54.dp) { list.forEach { ShopRow(it, vm) } }
             }
         }
         if (done.isNotEmpty()) item(key = "panier") {
-            NutriCard(Modifier.padding(horizontal = 16.dp), color = c.surfaceContainer, padding = 6.dp) {
-                Text("Dans le panier", fontWeight = FontWeight.SemiBold, color = c.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(start = 10.dp, top = 8.dp))
-                done.forEach { ShopRow(it, vm) }
+            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Dans le panier", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+                TextButton(onClick = { vm.clearChecked() }) { Text("Effacer") }
             }
-        }
-        if (items.isNotEmpty()) item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilledTonalButton(onClick = { vm.clearChecked() }, enabled = done.isNotEmpty(), modifier = Modifier.weight(1f)) { Text("Retirer les cochés") }
-                DangerButton("Tout vider", Icons.Rounded.DeleteSweep, Modifier.weight(1f)) { clearing = true }
-            }
-            Spacer(Modifier.height(16.dp))
+            MenuCard(Modifier.padding(horizontal = 16.dp), inset = 54.dp) { done.forEach { ShopRow(it, vm) } }
         }
     }
-    if (clearing) AlertDialog(onDismissRequest = { clearing = false }, title = { Text("Vider la liste ?") }, text = { Text("Tous les articles seront retirés.") },
+    if (clearing) Alert(danger = true, onDismissRequest = { clearing = false }, title = { Text("Vider la liste ?") }, text = { Text("Tous les articles seront retirés.") },
         confirmButton = { TextButton(onClick = { vm.clearShopping(); clearing = false }) { Text("Vider", color = c.error) } },
         dismissButton = { TextButton(onClick = { clearing = false }) { Text("Annuler") } })
 }
@@ -201,50 +195,71 @@ fun ShoppingScreen(vm: AppViewModel) {
 @Composable
 private fun ShopRow(it2: app.nutrifood.data.ShoppingItem, vm: AppViewModel) {
     val c = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { vm.toggle(it2) }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.Checkbox(it2.checked, { _ -> vm.toggle(it2) })
+    Row(Modifier.fillMaxWidth().toggleable(it2.checked, role = androidx.compose.ui.semantics.Role.Checkbox) { vm.toggle(it2) }.heightIn(min = 52.dp).padding(start = 16.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(it2.checked, null)
+        Spacer(Modifier.width(13.dp))
         Text(it2.text, color = if (it2.checked) c.onSurfaceVariant else c.onSurface, modifier = Modifier.weight(1f).padding(vertical = 8.dp),
             textDecoration = if (it2.checked) TextDecoration.LineThrough else null)
-        IconButton(onClick = { vm.deleteShopping(it2) }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
+        SoftClose("Retirer") { vm.deleteShopping(it2) }
     }
 }
 
-// ---------------------------------------------------------------------- Plus
+// ---------------------------------------------------------------------- Profil
+
+private val looks = listOf("auto" to "Système", "light" to "Clair", "dark" to "Sombre")
 
 @Composable
 fun MoreScreen(vm: AppViewModel) {
     val update by vm.updater.state.collectAsStateWithLifecycle()
+    val goals by vm.app.goals.values.collectAsStateWithLifecycle()
     val c = MaterialTheme.colorScheme
     var report by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-        ScreenTitle("Plus")
-        if (vm.app.community.available) {
-            SectionLabel("Mon compte")
-            NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
+    var look by remember { mutableStateOf(false) }
+    val side = Modifier.padding(horizontal = 16.dp)
+    TitledList("Profil", again = vm.tabAgain, spacing = 22.dp) {
+        item {
+            ScreenTitle("Profil")
+            if (vm.app.community.available) {
                 val acc = vm.app.community.account
-                MenuRow(Icons.Rounded.Person, c.primary, if (acc != null) "Mon compte · ${acc.pseudo}" else "Se connecter ou créer un compte",
-                    if (acc != null) "Mes données, mes recettes publiées" else "Facultatif : retrouver mes données ailleurs") {
-                    vm.push(Screen.Account())
+                Row(side.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surfaceContainerLowest).clickable(role = androidx.compose.ui.semantics.Role.Button) { vm.push(Screen.Account()) }
+                    .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(60.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(androidx.compose.ui.graphics.Color(0xFFA9B0BD), androidx.compose.ui.graphics.Color(0xFF858C99)))), contentAlignment = Alignment.Center) {
+                        if (acc != null) OneLine(acc.pseudo.take(1).uppercase(), androidx.compose.ui.text.TextStyle(color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.SemiBold), 28.sp)
+                        else Icon(Icons.Rounded.Person, null, Modifier.size(34.dp), tint = androidx.compose.ui.graphics.Color.White)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(acc?.pseudo ?: "Se connecter", fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (acc != null) "Compte, mes données, mes recettes publiées" else "Facultatif : partager des recettes, retrouver mes données ailleurs", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
+                    }
+                    Chevron()
                 }
             }
         }
-        SectionLabel("Ma santé")
-        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
-            MenuRow(Icons.Rounded.Flag, Nutri.teal(), "Mes objectifs", "Poids, taille, objectif, allergies, régime") { vm.push(Screen.Profile) }
-            MenuRow(Icons.Rounded.Lightbulb, c.secondary, "Conseils pour mon objectif", "Ce qui me manque, idées de repas") { vm.push(Screen.Advice) }
-            MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques", "Par jour, semaine, mois et année") { vm.push(Screen.Stats) }
-            MenuRow(Icons.Rounded.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste", "Ce que j'ai mangé, en PDF") { report = true }
+        item {
+            MenuCard(side) {
+                MenuRow(Icons.Outlined.Flag, c.primary, "Mes objectifs", value = "${goals.kcal} kcal") { vm.push(Screen.Profile) }
+                MenuRow(Icons.Rounded.BarChart, Nutri.proteins(), "Statistiques") { vm.push(Screen.Stats) }
+                MenuRow(Icons.Outlined.Lightbulb, c.secondary, "Conseils") { vm.push(Screen.Advice) }
+                MenuRow(Icons.Outlined.Spa, Nutri.teal(), "Vitamines et minéraux") { vm.push(Screen.Micros) }
+                MenuRow(Icons.Outlined.PictureAsPdf, Nutri.berry(), "Relevé pour un nutritionniste") { report = true }
+            }
         }
-        if (report) ReportDialog(vm, null, null) { report = false }
-        SectionLabel("Aide et réglages")
-        NutriCard(Modifier.padding(horizontal = 16.dp), padding = 4.dp) {
-            MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, c.secondary, "Aide et questions", "Comment ça marche, mes données") { vm.push(Screen.Help) }
-            MenuRow(Icons.Rounded.Backup, Nutri.teal(), "Sauvegarde", "Garder ou retrouver mes données") { vm.push(Screen.Backup) }
+        item {
             val u = update
-            MenuRow(Icons.Rounded.Info, if (u is Updater.State.Available) c.secondary else c.onSurfaceVariant, "Mises à jour et à propos",
-                if (u is Updater.State.Available) "Version ${u.release.version} disponible" else "Version ${BuildConfig.VERSION_NAME}, sources, licences") { vm.push(Screen.Settings) }
+            MenuCard(side) {
+                MenuRow(Icons.Outlined.LightMode, Nutri.proteins(), "Apparence", value = looks.first { it.first == vm.theme }.second) { look = true }
+                MenuRow(Icons.Outlined.Backup, c.primary, "Sauvegarde") { vm.push(Screen.Backup) }
+                MenuRow(Icons.AutoMirrored.Rounded.HelpOutline, c.secondary, "Aide et questions") { vm.push(Screen.Help) }
+                MenuRow(Icons.Outlined.Info, androidx.compose.ui.graphics.Color(0xFF7C7C82), "Mises à jour et à propos", if (u is Updater.State.Available) "Version ${u.release.version} disponible" else null,
+                    value = if (u is Updater.State.Available) null else BuildConfig.VERSION_NAME) { vm.push(Screen.Settings) }
+            }
         }
     }
+    if (report) ReportDialog(vm, null, null) { report = false }
+    if (look) AlertDialog(onDismissRequest = { look = false }, title = { Text("Apparence") },
+        text = { Choices(looks, vm.theme, detail = { if (it == "auto") "Suit le réglage du téléphone" else null }) { vm.chooseTheme(it) } })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -269,13 +284,13 @@ fun PantryScreen(vm: AppViewModel) = Page(vm, "Mon placard") {
     fun add(s: String) { if (s.isNotBlank()) { vm.addPantry(s.trim()); text = "" } }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Text("Note ce que tu as chez toi. Dans Recettes › « Avec mes ingrédients », le bouton placard les ajoute d'un coup.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            fontSize = 15.sp, lineHeight = 21.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Riz, oeufs, tomates…") }, singleLine = true,
+            OutlinedTextField(text, { text = it }, Modifier.weight(1f), placeholder = { Text("Riz, oeufs, tomates…") }, singleLine = true, shape = SearchShape, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                trailingIcon = if (text.isNotBlank()) ({ IconButton(onClick = { add(text) }) { Icon(Icons.Rounded.CheckCircle, "Ajouter", tint = MaterialTheme.colorScheme.primary) } }) else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { add(text) }))
-            IconButton(onClick = { add(text) }) { Icon(Icons.Rounded.Add, "Ajouter") }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { suggestions.forEach { s -> TextButton(onClick = { add(s) }) { Text("+ $s") } } }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { suggestions.forEach { s -> AssistChip(onClick = { add(s) }, label = { Text(s) }, leadingIcon = { Icon(Icons.Rounded.Add, null, Modifier.size(16.dp)) }) } }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
             items.forEach { s -> InputChip(true, { vm.removePantry(s) }, label = { Text(s) }, trailingIcon = { Icon(Icons.Rounded.Close, "Retirer $s", Modifier.size(16.dp)) }) }
         }
@@ -308,28 +323,24 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
                 IconButton(onClick = { vm.weekStart = vm.weekStart.plusWeeks(1) }) { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Semaine suivante") }
             }
             val ended = vm.weekStart.plusDays(6) < java.time.LocalDate.now()
-            if (!ended) NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = c.primaryContainer) {
-                Text("Composer ma semaine", fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer)
+            if (!ended) NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = c.surfaceContainerLowest) {
+                Text("Composer ma semaine", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text("Déjeuners et dîners choisis pour ton objectif, tes allergies et ton régime, avec ce qu'il y a dans ton placard et ce qui t'a manqué ces derniers jours. " +
-                    "Ce qui est déjà prévu est gardé.", fontSize = 13.sp, color = c.onPrimaryContainer)
-                Button(onClick = { compose = true }, enabled = !busy, modifier = Modifier.padding(top = 8.dp)) {
-                    if (busy) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
+                    "Ce qui est déjà prévu est gardé.", fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                Button(onClick = { compose = true }, enabled = !busy, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                    if (busy) { androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), color = c.onPrimary, strokeWidth = 2.dp); Spacer(Modifier.width(8.dp)) }
                     Text(if (plan.isEmpty()) "Composer le menu" else "Compléter le menu")
                 }
             }
-            if (plan.isEmpty()) Hint("Rien de prévu. Compose le menu, ou ouvre une recette et touche « Prévoir un jour ».")
+            if (plan.isEmpty()) Hint("Rien de prévu. Compose le menu, ou ouvre une recette et touche « Prévoir ».")
             else {
-                Row(Modifier.fillMaxWidth().clickable { vm.weekShoppingAuto = !vm.weekShoppingAuto; vm.reread() }.padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Courses qui suivent le menu", fontWeight = FontWeight.Medium)
-                        Text("Les ingrédients des repas à venir sont dans la liste de courses (sauf ce qui est au placard) et changent avec le menu.",
-                            fontSize = 12.sp, color = c.onSurfaceVariant)
+                val on = remember(vm.revision) { vm.weekShoppingAuto }
+                MenuCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    SwitchRow("Courses qui suivent le menu", "Les ingrédients des repas à venir sont dans la liste de courses (sauf ce qui est au placard) et changent avec le menu.", on) {
+                        vm.weekShoppingAuto = it; if (it) vm.refreshWeekShopping() else vm.reread()
                     }
-                    val on = remember(vm.revision) { vm.weekShoppingAuto }
-                    androidx.compose.material3.Switch(on, { vm.weekShoppingAuto = it; if (it) vm.refreshWeekShopping() else vm.reread() })
                 }
-                if (!remember(vm.revision) { vm.weekShoppingAuto }) FilledTonalButton(onClick = { vm.weekToShopping() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                if (!remember(vm.revision) { vm.weekShoppingAuto }) FilledTonalButton(onClick = { vm.weekToShopping() }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
                     Text("Ajouter tous les ingrédients aux courses")
                 }
             }
@@ -340,25 +351,27 @@ fun WeekScreen(vm: AppViewModel) = Page(vm, "Ma semaine") {
             val list = plan.filter { it.day == d }
             item(key = d.toString()) {
                 val kcal = list.sumOf { p -> facts?.get(vm.recipe(p.recipeId)?.id ?: p.recipeId)?.kcal ?: 0.0 }
-                Row(Modifier.padding(start = 20.dp, top = 14.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (d == today) "Aujourd'hui" else fmt.format(d).replaceFirstChar { it.uppercase() }, fontWeight = FontWeight.SemiBold, color = c.primary, modifier = Modifier.weight(1f))
-                    if (kcal > 0) Text("Repas prévus ≈ ${kcal.roundToInt()} kcal / pers.", fontSize = 12.sp, color = c.onSurfaceVariant)
+                Row(Modifier.padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 8.dp), verticalAlignment = Alignment.Bottom) {
+                    Text(if (d == today) "Aujourd'hui" else fmt.format(d).replaceFirstChar { it.uppercase() }, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (kcal > 0) Text("≈ ${kcal.roundToInt()} kcal / pers.", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                 }
-                if (list.isEmpty()) Text("—", color = c.onSurfaceVariant, modifier = Modifier.padding(start = 20.dp))
-                list.forEach { p ->
-                    val r = vm.recipe(p.recipeId)
-                    val f = r?.let { facts?.get(it.id) }
-                    Row(Modifier.fillMaxWidth().clickable(enabled = r != null) { vm.push(Screen.RecipeView(p.recipeId)) }.padding(start = 20.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        if (r != null) { RecipeThumb(r, 44); Spacer(Modifier.width(10.dp)) }
-                        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-                            Text(r?.title ?: "Recette supprimée", maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                            Text(listOfNotNull("${Meals.names[p.meal]} · ${p.servings} pers.", f?.kcal?.let { "${it.roundToInt()} kcal/pers." },
-                                f?.proteins?.let { "${it.roundToInt()} g prot." }, r?.let { "${app.nutrifood.data.MenuPlanner.minutes(it)} min" }).joinToString(" · "),
-                                fontSize = 13.sp, color = c.onSurfaceVariant)
+                MenuCard(Modifier.padding(horizontal = 16.dp), inset = 74.dp) {
+                    if (list.isEmpty()) Text("Rien de prévu", color = c.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                    list.forEach { p ->
+                        val r = vm.recipe(p.recipeId)
+                        val f = r?.let { facts?.get(it.id) }
+                        Row(Modifier.fillMaxWidth().clickable(enabled = r != null) { vm.push(Screen.RecipeView(p.recipeId)) }.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            if (r != null) { RecipeThumb(r, 48); Spacer(Modifier.width(12.dp)) }
+                            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                                Text(r?.title ?: "Recette supprimée", lineHeight = 21.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                                Text(listOfNotNull("${Meals.names[p.meal]} · ${p.servings} pers.", f?.kcal?.let { "${it.roundToInt()} kcal/pers." },
+                                    f?.proteins?.let { "${it.roundToInt()} g prot." }, r?.let { "${app.nutrifood.data.MenuPlanner.minutes(it)} min" }).joinToString(" · "),
+                                    fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
+                            }
+                            if (d >= java.time.LocalDate.now()) IconButton(onClick = { vm.replacePlanned(p) }) { Icon(Icons.Rounded.Refresh, "Une autre recette", tint = c.primary) }
+                            SoftClose("Retirer") { vm.deletePlan(p) }
                         }
-                        if (d >= java.time.LocalDate.now()) IconButton(onClick = { vm.replacePlanned(p) }) { Icon(Icons.Rounded.Refresh, "Une autre recette", tint = c.primary) }
-                        IconButton(onClick = { vm.deletePlan(p) }) { Icon(Icons.Rounded.Close, "Retirer", tint = c.onSurfaceVariant) }
                     }
                 }
             }
@@ -377,31 +390,22 @@ private fun ComposeWeekDialog(initial: app.nutrifood.data.MenuPlanner.Options, o
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Composer ma semaine") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Repas", fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(1 to "Déjeuners", 2 to "Dîners").forEach { (m, l) ->
                         FilterChip(m in meals, { meals = if (m in meals && meals.size > 1) meals - m else meals + m }, label = { Text(l) })
                     }
                 }
-                Text("Pour combien de personnes", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { servings = (servings - 1).coerceAtLeast(1) }) { Icon(Icons.Rounded.Remove, "Une personne de moins") }
-                    Text("$servings", fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = { servings = (servings + 1).coerceAtMost(12) }) { Icon(Icons.Rounded.Add, "Une personne de plus") }
-                }
-                Text("Temps de préparation", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(null to "Peu importe", 30 to "30 min", 45 to "45 min", 60 to "1 h").forEach { (v, l) -> FilterChip(minutes == v, { minutes = v }, label = { Text(l) }) }
-                }
-                Row(Modifier.fillMaxWidth().clickable { pantry = !pantry }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Checkbox(pantry, { pantry = it }); Text("Utiliser d'abord ce qu'il y a dans mon placard")
-                }
+                Spacer(Modifier.height(16.dp))
+                Cell("Personnes") { Stepper("$servings", "Une personne de moins", "Une personne de plus", servings > 1, { servings = (servings - 1).coerceAtLeast(1) }, { servings = (servings + 1).coerceAtMost(12) }) }
+                GroupLabel("Temps de préparation")
+                Segmented(listOf(null to "Peu importe", 30 to "30 min", 45 to "45 min", 60 to "1 h"), minutes) { minutes = it }
+                Spacer(Modifier.height(16.dp))
+                MenuCard { SwitchRow("Utiliser mon placard", "D'abord ce que j'ai déjà chez moi", pantry) { pantry = it } }
                 Text("Les calories visées : 35 % de ton objectif au déjeuner, 30 % au dîner (le reste pour le petit-déjeuner et les collations).",
-                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                    fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
             }
         },
-        confirmButton = { Button(onClick = { onGo(initial.copy(meals = meals, servings = servings, maxMinutes = minutes, usePantry = pantry, seed = initial.seed + 1)) }) { Text("Composer") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = { Button(onClick = { onGo(initial.copy(meals = meals, servings = servings, maxMinutes = minutes, usePantry = pantry, seed = initial.seed + 1)) }) { Text("Composer") } })
 }
 
 // ---------------------------------------------------------------------- Mes recettes
@@ -425,24 +429,25 @@ fun MyRecipesScreen(vm: AppViewModel) {
     Page(vm, "Mes recettes") {
         LazyColumn(Modifier.fillMaxSize()) {
             item {
+                val c = MaterialTheme.colorScheme
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Button(onClick = { vm.push(Screen.EditRecipe(null)) }, modifier = Modifier.fillMaxWidth()) { Text("Écrire une recette") }
-                    OutlinedButton(onClick = { link = true }, modifier = Modifier.fillMaxWidth()) { Text("Importer depuis un lien (Marmiton, 750g, blog…)") }
-                    OutlinedButton(onClick = { openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Importer un fichier de recettes (.json)")
+                    MenuCard {
+                        MenuRow(Icons.Outlined.Edit, c.primary, "Écrire une recette") { vm.push(Screen.EditRecipe(null)) }
+                        MenuRow(Icons.Rounded.Link, Nutri.proteins(), "Importer depuis un lien", "Marmiton, 750g, blog…") { link = true }
+                        MenuRow(Icons.Outlined.FileOpen, c.secondary, "Importer un fichier de recettes", ".json") { openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }
+                        if (own.isNotEmpty()) MenuRow(Icons.Outlined.IosShare, Nutri.teal(), if (own.size == 1) "Exporter ma recette" else "Exporter mes ${own.size} recettes") { saveFile.launch("mes-recettes.json") }
                     }
-                    if (own.isNotEmpty()) OutlinedButton(onClick = { saveFile.launch("mes-recettes.json") }, modifier = Modifier.fillMaxWidth()) { Text(if (own.size == 1) "Exporter ma recette" else "Exporter mes ${own.size} recettes") }
-                    Text("Astuce : depuis le navigateur, « Partager » une page de recette vers Nutrifood l'importe directement.",
-                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    Footnote("Astuce : depuis le navigateur, « Partager » une page de recette vers Nutrifood l'importe directement.")
                 }
                 if (own.isEmpty()) Hint("Aucune recette à toi pour l'instant.") else Section("${own.size} recette${if (own.size > 1) "s" else ""}")
             }
-            items(own, key = { it.id }) { r ->
-                Row(Modifier.fillMaxWidth().clickable { vm.push(Screen.RecipeView(r.id)) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RecipeThumb(r, 48); Spacer(Modifier.width(12.dp))
-                    Text(r.title, modifier = Modifier.weight(1f))
+            itemsIndexed(own, key = { _, r -> r.id }) { i, r ->
+                GroupRow(i == 0, i == own.lastIndex, inset = 78.dp, onClick = { vm.push(Screen.RecipeView(r.id)) }) {
+                    RecipeThumb(r, 48); Spacer(Modifier.width(14.dp))
+                    Text(r.title, modifier = Modifier.weight(1f)); Chevron()
                 }
             }
+            item { Spacer(Modifier.height(24.dp)) }
         }
     }
     if (link) ImportLinkDialog(vm) { link = false }
@@ -471,8 +476,7 @@ fun ImportLinkDialog(vm: AppViewModel, initial: String = "", onDone: () -> Unit)
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         },
-        confirmButton = { TextButton(enabled = url.startsWith("http") && !busy, onClick = { go() }) { Text("Importer") } },
-        dismissButton = { TextButton(onClick = onDone) { Text("Annuler") } })
+        confirmButton = { TextButton(enabled = url.startsWith("http") && !busy, onClick = { go() }) { Text("Importer") } })
 }
 
 /** Écrire ou modifier une recette à soi. */
@@ -506,12 +510,12 @@ fun EditRecipeScreen(vm: AppViewModel, id: String?) {
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
                 listOf("Plat", "Dessert", "Entrée", "Soupe", "Accompagnement", "Sauce", "Pain", "Boisson").forEach { k ->
-                    androidx.compose.material3.FilterChip(kind == k, { kind = if (kind == k) null else k }, label = { Text(k) })
+                    FilterChip(kind == k, { kind = if (kind == k) null else k }, label = { Text(k) })
                 }
             }
-            OutlinedTextField(ingredients, { ingredients = it }, Modifier.fillMaxWidth().padding(top = 8.dp).height(200.dp), label = { Text("Ingrédients (un par ligne)") },
+            OutlinedTextField(ingredients, { ingredients = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 7, label = { Text("Ingrédients (un par ligne)") },
                 supportingText = { Text("« 200 g de farine » : la quantité au début s'ajuste au nombre de personnes. « # Pâte » pour un sous-titre.") })
-            OutlinedTextField(steps, { steps = it }, Modifier.fillMaxWidth().padding(top = 8.dp).height(260.dp), label = { Text("Étapes (une par ligne)") })
+            OutlinedTextField(steps, { steps = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 9, label = { Text("Étapes (une par ligne)") })
             Spacer(Modifier.height(32.dp))
         }
     }
@@ -525,9 +529,10 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
     var auto by remember { mutableStateOf(vm.app.prefs.getBoolean("autoUpdate", !vm.updater.fromStore)) }
     val c = MaterialTheme.colorScheme
     val context = LocalContext.current
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Section0("Mises à jour de Nutrifood")
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        MenuCard(inset = 16.dp) {
+        Row(Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Version ${BuildConfig.VERSION_NAME}")
                 Text(when (val u = update) {
@@ -535,7 +540,7 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
                     is Updater.State.Error -> "Vérification impossible : ${u.message}"
                     is Updater.State.Available -> u.note ?: "Version ${u.release.version} disponible"
                     else -> "Depuis les versions publiées sur GitHub"
-                }, fontSize = 13.sp, color = c.onSurfaceVariant)
+                }, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
             }
             when (val u = update) {
                 Updater.State.Checking, Updater.State.Installing -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
@@ -544,28 +549,24 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
                 else -> TextButton(onClick = { vm.checkUpdate() }) { Text("Rechercher") }
             }
         }
+        SwitchRow("Vérifier à l'ouverture", null, auto) { auto = it; vm.app.prefs.edit().putBoolean("autoUpdate", it).apply() }
+        }
         when (val u = update) {
-            is Updater.State.Downloading -> Column {
-                Text("Téléchargement de la version ${u.release.version} : ${(u.progress * 100).toInt()} %", fontSize = 13.sp, color = c.primary)
+            is Updater.State.Downloading -> Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text("Téléchargement de la version ${u.release.version} : ${(u.progress * 100).toInt()} %", fontSize = 13.sp, lineHeight = 17.sp, color = c.primary)
                 LinearProgressIndicator({ u.progress }, Modifier.fillMaxWidth().padding(top = 6.dp))
             }
-            Updater.State.Installing -> Text("Installation… confirme dans la fenêtre d'Android si elle s'affiche.", fontSize = 13.sp, color = c.primary)
-            is Updater.State.Available -> if (u.release.notes.isNotBlank()) Column(Modifier.padding(top = 6.dp)) {
-                Text("Ce qu'apporte la mise à jour", fontSize = 13.sp, color = c.primary)
-                Text(u.release.notes.replace(Regex("(?m)^- "), "• "), fontSize = 14.sp)
+            Updater.State.Installing -> Text("Installation… confirme dans la fenêtre d'Android si elle s'affiche.", fontSize = 13.sp, lineHeight = 17.sp, color = c.primary)
+            is Updater.State.Available -> if (u.release.notes.isNotBlank()) NutriCard(Modifier.padding(top = 12.dp)) {
+                Text("Ce qu'apporte la mise à jour", fontSize = 13.sp, lineHeight = 17.sp, color = c.primary)
+                Text(u.release.notes.replace(Regex("(?m)^- "), "• "), fontSize = 14.sp, lineHeight = 19.sp)
             }
             else -> {}
         }
-        Row(Modifier.fillMaxWidth().clickable { auto = !auto; vm.app.prefs.edit().putBoolean("autoUpdate", auto).apply() }.padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text("Vérifier à l'ouverture", modifier = Modifier.weight(1f))
-            Switch(auto, { auto = it; vm.app.prefs.edit().putBoolean("autoUpdate", it).apply() })
-        }
-
         Section0("À propos et sources")
         Text("Nutrifood ne contient ni publicité ni pistage, et ne demande aucun compte. Ton journal, tes recettes et tes listes restent sur le téléphone. " +
             "Internet sert seulement à lire les fiches produits (Open Food Facts), afficher les photos des recettes, importer une recette depuis un lien et vérifier les mises à jour.",
-            fontSize = 14.sp)
+            fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp).padding(bottom = 10.dp))
         val sources = listOf(
             "Recettes : Wikilivres « Livre de cuisine » et les livres de cuisine Wikibooks anglais, espagnol, italien et allemand (traduits automatiquement), licence CC BY-SA 4.0" to "https://fr.wikibooks.org/wiki/Livre_de_cuisine",
             "Valeurs nutritionnelles : table Ciqual 2020 de l'ANSES (licence ouverte Etalab)" to "https://ciqual.anses.fr",
@@ -574,30 +575,25 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
             "Lecture des codes-barres : ZXing (Apache 2.0)" to "https://github.com/zxing/zxing",
             "Code source de Nutrifood (GPL 3.0)" to "https://github.com/TmzVQS/Nutrifood",
         )
-        sources.forEach { (t, u) ->
-            LinkCard({ context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))) }) { Text(t, fontSize = 14.sp, modifier = Modifier.weight(1f)) }
+        MenuCard(inset = 16.dp) {
+            sources.forEach { (t, u) ->
+                Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u))) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(t, fontSize = 15.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f)); Spacer(Modifier.width(12.dp)); Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Ouvre le navigateur", Modifier.size(18.dp), tint = c.primary)
+                }
+            }
         }
         Spacer(Modifier.height(32.dp))
     }
 }
 
 @Composable
-private fun Section0(t: String) = Text(t, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
-
-@Composable
-private fun GoalField(label: String, value: Int, onChange: (Int) -> Unit) {
-    var t by remember(value) { mutableStateOf(value.toString()) }
-    OutlinedTextField(t, { v -> t = v.filter { it.isDigit() }.take(5); t.toIntOrNull()?.takeIf { it in 1..20000 }?.let(onChange) },
-        label = { Text(label) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
-}
+private fun Section0(t: String) = SectionLabel(t, Modifier.padding(start = 0.dp).offset(x = (-16).dp))
 
 // ---------------------------------------------------------------------- Aide
 
 private val FAQ = listOf(
     "Comment l'appli me propose-t-elle des repas ?" to "Recettes › Ma semaine › « Composer le menu ». Choisis les repas (déjeuners, dîners), le nombre de personnes, le temps de préparation et si ton placard doit servir d'abord. Nutrifood remplit les repas libres de la semaine affichée, à partir d'aujourd'hui, avec des plats qui conviennent à ton objectif (environ 35 % de tes calories au déjeuner, 30 % au dîner, assez de protéines), à tes allergies et à ton régime, en favorisant ce que tu as au placard et ce qui t'a manqué ces derniers jours (fer, calcium…). Pas deux fois la même viande, le même poisson ou les mêmes légumineuses deux jours de suite. Le petit-déjeuner et les collations restent libres. Pour la semaine suivante, avance avec la flèche puis compose.",
-    "Un repas proposé ne me plaît pas." to "Dans Ma semaine, touche ↻ « Une autre recette » sur ce repas : lui seul change. ✕ le retire. « Compléter le menu » remplit ensuite les repas libres sans toucher aux autres. Tu peux aussi prévoir une recette toi-même : ouvre-la, puis « Prévoir un jour ».",
+    "Un repas proposé ne me plaît pas." to "Dans Ma semaine, touche ↻ « Une autre recette » sur ce repas : lui seul change. ✕ le retire. « Compléter le menu » remplit ensuite les repas libres sans toucher aux autres. Tu peux aussi prévoir une recette toi-même : ouvre-la, puis touche « Prévoir ».",
     "Les courses de la semaine se font-elles toutes seules ?" to "Oui, si « Courses qui suivent le menu » est activé dans Ma semaine (c'est le cas au départ) : les ingrédients des repas à venir sont ajoutés à la liste de courses, sans ce qui est déjà dans ton placard ni les basiques (sel, huile…). Quand tu changes ou retires un repas, la liste suit.",
     "Comment noter mes repas plus vite ?" to "Dans le Journal, un repas vide propose « Comme hier » (le même repas que la veille) et tes repas habituels. Pour créer un repas habituel : note-le une fois, puis touche « Garder comme repas habituel » sous ce repas. Ils sont aussi en haut de l'écran d'ajout, avec tes derniers aliments. Si un repas est prévu dans Ma semaine, « Prévu : … » le note en un geste. L'eau se note au verre près (carte Eau du Journal, ou widget).",
     "Comment chercher une recette avec une phrase ?" to "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans oeufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant.",
@@ -605,12 +601,12 @@ private val FAQ = listOf(
     "Puis-je noter tout un repas en une phrase ?" to "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 oeufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation.",
     "Puis-je remplir mon placard avec un ticket de caisse ?" to "Oui. Dans Recettes › Mon placard, touche « Photo » (ou « Galerie »), ticket bien à plat et de près. Il est lu sur le téléphone, sans Internet, et Nutrifood ne garde pas la photo (celle de ta galerie y reste). Nutrifood coche les aliments dont il est sûr ; le reste est proposé sans être coché, et les produits ménagers, totaux et paiements sont mis de côté. Tu peux renommer une ligne. Rien n'est ajouté avant ta validation.",
     "Comment ajouter un widget sur l'écran d'accueil ?" to "Appui long sur un endroit vide de l'écran d'accueil › Widgets › Nutrifood. Il y en a cinq : Eau (1×1, une touche = un verre), Calories (l'anneau, 1×1 à 2×2), Raccourcis (4×1 : ce qui reste, Repas, Scanner, Eau), Mon jour (4×2) et Ma journée (4×4 : chaque repas du jour et le repas prévu dans Ma semaine). Ils se mettent à jour quand tu notes ou retires un plat, sans user la batterie.",
-    "Vitamines et minéraux : comment ça marche ?" to "Plus › Conseils (ou Statistiques) › Vitamines et minéraux. Nutrifood fait la moyenne de ce que tu as noté sur 7, 14 ou 30 jours (seulement les jours assez remplis) et la compare aux repères de l'ANSES pour un adulte : fer, calcium, magnésium, zinc, potassium, iode, vitamines D, B12, B9, C et A. Touche une ligne pour voir les aliments et les recettes qui en apportent. Ce sont des estimations (table Ciqual) : pour un vrai manque, parles-en à un médecin.",
+    "Vitamines et minéraux : comment ça marche ?" to "Profil › Vitamines et minéraux (aussi dans Conseils et Statistiques). Nutrifood fait la moyenne de ce que tu as noté sur 7, 14 ou 30 jours (seulement les jours assez remplis) et la compare aux repères de l'ANSES pour un adulte : fer, calcium, magnésium, zinc, potassium, iode, vitamines D, B12, B9, C et A. Touche une ligne pour voir les aliments et les recettes qui en apportent. Ce sont des estimations (table Ciqual) : pour un vrai manque, parles-en à un médecin.",
     "Le scanner ne connaît pas un produit." to "Touche « Lire le tableau nutritionnel en photo » : le tableau est lu sur le téléphone, sans Internet. Vérifie les valeurs, donne un nom, et le produit est gardé pour le noter. Tu peux aussi l'ajouter à Open Food Facts pour tout le monde (« Ajouter ce produit », avec ton compte Open Food Facts).",
     "À quoi sert Santé Connect ?" to "C'est l'endroit d'Android où les applis de santé partagent leurs données. Dans Mes objectifs, tu peux : importer ton poids et ta taille, envoyer tes repas (pour les retrouver dans d'autres applis), et ajuster ton budget du jour à ton activité (calories dépensées ou pas lus dans Santé Connect ; seule la moitié de l'activité en plus de ton niveau habituel compte). Tout est facultatif et reste sur le téléphone.",
-    "Où sont les recettes des autres utilisateurs ?" to "Recettes › Communauté. Tu peux les lire sans compte. Pour partager la tienne : Recettes › Mes recettes, ouvre-la, puis touche le nuage « Publier » en haut.",
+    "Où sont les recettes des autres utilisateurs ?" to "Recettes › Communauté. Tu peux les lire sans compte. Pour partager la tienne : Recettes › Mes recettes, ouvre-la, touche ••• en haut à droite, puis « Publier pour la communauté ».",
     "Faut-il créer un compte ?" to "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil.",
-    "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Plus › Sauvegarde), pour les retrouver si tu changes de téléphone.",
+    "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Profil › Sauvegarde), pour les retrouver si tu changes de téléphone.",
     "Sans compte, est-ce que quelque chose part sur Internet ?" to "Rien de personnel. Pour fonctionner, Nutrifood demande seulement : la fiche d'un produit à Open Food Facts (le code-barres scanné), les photos des recettes à Wikimedia, la liste des corrections de recettes à notre serveur, et les magasins proches à OpenStreetMap (la ville ou la position que tu indiques). L'appli regarde aussi sur GitHub s'il existe une nouvelle version.",
     "Avec un compte, que garde le serveur ?" to "Ton adresse e-mail (jamais affichée), ton pseudo, l'historique de tes connexions (date, appareil, adresse IP, gardé 12 mois pour la sécurité), et ce que tu publies : recettes, commentaires, notes, propositions. Ton journal, ton placard, ton poids, tes courses… ne sont envoyés que si tu actives l'envoi de tes données dans Mon compte.",
     "Qui voit quoi ?" to "Tout le monde voit ton pseudo et ce que tu publies. Personne ne voit ton e-mail, ni tes données personnelles. L'administrateur du site peut lire les contenus signalés et masquer ce qui ne respecte pas les règles.",
@@ -618,33 +614,24 @@ private val FAQ = listOf(
     "Comment tout effacer ?" to "Dans Mon compte, tu peux effacer du serveur les données que tu y as envoyées (elles restent sur ton appareil), ou supprimer ton compte : il part avec tes recettes, commentaires et notes. Une photo déjà acceptée pour une recette y reste. Pour effacer ce qui est sur le téléphone : désinstalle l'appli (et supprime le dossier de sauvegarde si tu en as choisi un).",
     "J'ai oublié mon mot de passe." to "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte.",
     "Les calories sont-elles exactes ?" to "Ce sont des estimations, calculées avec la table Ciqual (ANSES) et les fiches Open Food Facts. Elles aident à se repérer, mais ne remplacent pas l'avis d'un médecin ou d'un diététicien.",
-    "Une recette contient une erreur." to "Ouvre la recette et touche le bouton « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde.",
+    "Une recette contient une erreur." to "Ouvre la recette, touche ••• en haut à droite, puis « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde.",
 )
 
 /** Premier lancement : à quoi sert Nutrifood, et par où commencer. */
 @Composable
 fun WelcomeDialog(vm: AppViewModel, onClose: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    @Composable
-    fun Choice(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color, title: String, text: String, tab: Tab) =
-        LinkCard({ onClose(); vm.tab = tab }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
-            IconBadge(icon, tint, 38.dp); Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) { Text(title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp); Text(text, fontSize = 13.sp, color = c.onSurfaceVariant) }
-        }
+    fun go(tab: Tab, then: Screen? = null) { onClose(); vm.tab = tab; then?.let { vm.push(it) } }
     AlertDialog(onDismissRequest = onClose, title = { Text("Bienvenue dans Nutrifood") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Gratuit, sans publicité et sans compte : ce que tu notes reste sur ce téléphone. Que veux-tu faire ?", modifier = Modifier.padding(bottom = 8.dp))
-                Choice(Icons.AutoMirrored.Rounded.MenuBook, c.primary, "Trouver une recette", "Par son nom, ou avec ce que j'ai dans la cuisine", Tab.RECIPES)
-                Choice(Icons.Rounded.QrCodeScanner, Nutri.teal(), "Scanner un produit", "Savoir s'il est bon pour la santé, grâce à son code-barres", Tab.SCAN)
-                Choice(Icons.Rounded.Today, c.secondary, "Noter ce que je mange", "Les calories et les protéines sont comptées pour moi", Tab.JOURNAL)
-                Choice(Icons.Rounded.ShoppingCart, Nutri.violet(), "Faire ma liste de courses", "À la main, ou en un geste depuis une recette", Tab.SHOPPING)
-                LinkCard({ onClose(); vm.tab = Tab.RECIPES; vm.push(Screen.Week) }, icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
-                    IconBadge(Icons.Rounded.Today, c.primary, 38.dp); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Avoir un menu pour la semaine", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                        Text("Composé pour mon objectif, et la liste de courses qui va avec", fontSize = 13.sp, color = c.onSurfaceVariant)
-                    }
+            Column {
+                Text("Gratuit, sans publicité et sans compte : ce que tu notes reste sur ce téléphone. Que veux-tu faire ?", modifier = Modifier.padding(bottom = 14.dp))
+                MenuCard {
+                    MenuRow(RingsIcon, c.secondary, "Noter ce que je mange", "Les calories et les protéines sont comptées pour moi") { go(Tab.JOURNAL) }
+                    MenuRow(Icons.AutoMirrored.Outlined.MenuBook, c.primary, "Trouver une recette", "Par son nom, ou avec ce que j'ai dans la cuisine") { go(Tab.RECIPES) }
+                    MenuRow(Icons.Rounded.QrCodeScanner, Nutri.teal(), "Scanner un produit", "Savoir s'il est bon pour la santé, grâce à son code-barres") { go(Tab.SCAN) }
+                    MenuRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Nutri.violet(), "Faire ma liste de courses", "À la main, ou en un geste depuis une recette") { go(Tab.SHOPPING) }
+                    MenuRow(Icons.Outlined.CalendarMonth, Nutri.proteins(), "Avoir un menu pour la semaine", "Composé pour mon objectif, et la liste de courses qui va avec") { go(Tab.RECIPES, Screen.Week) }
                 }
             }
         },
@@ -656,32 +643,43 @@ fun WelcomeDialog(vm: AppViewModel, onClose: () -> Unit) {
 @Composable
 fun HelpScreen(vm: AppViewModel) = Page(vm, "Aide et questions") {
     val c = MaterialTheme.colorScheme
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-        Text("Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les 5 boutons du bas de l'écran. Pour revenir en arrière, touche la flèche ← en haut à gauche.",
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+        Text("Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec la barre en bas de l'écran. Pour revenir en arrière, touche la flèche en haut à gauche.",
             fontSize = 16.sp, lineHeight = 24.sp)
         Section0("Les 5 onglets")
         listOf(
-            "Recettes" to "Tape le nom d'un plat (« soupe ») ou une envie (« rapide et sans four »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. En haut : ta semaine de repas (que Nutrifood peut composer pour toi), tes recettes, ton placard et les recettes de la communauté.",
-            "Scanner" to "Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé.",
             "Journal" to "Note ce que tu as mangé : touche le + du repas, cherche un aliment, un produit ou une recette, ou scanne-le, puis indique la quantité. Tu peux aussi écrire tout le repas d'un coup (« 2 oeufs et un café »). Les calories sont comptées pour toi. « Comme hier », tes repas habituels et le compteur d'eau font gagner du temps.",
-            "Courses" to "Ta liste de courses : ajoute un article, coche-le quand il est dans ton panier.",
-            "Plus" to "Tes objectifs, tes conseils, tes statistiques, tes vitamines et minéraux, la sauvegarde, et ton compte si tu en veux un.",
-        ).forEach { (t, d) ->
-            Text(t, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(top = 10.dp))
-            Text(d, fontSize = 15.sp, lineHeight = 22.sp, color = c.onSurfaceVariant)
+            "Recettes" to "Tape le nom d'un plat (« soupe ») ou une envie (« rapide et sans four »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. Sous la recherche : tes favoris, tes recettes, ta semaine de repas (que Nutrifood peut composer pour toi), ton placard et les recettes de la communauté.",
+            "Courses" to "Ta liste de courses : ajoute un article, coche-le quand il est dans ton panier. Le menu ••• retire les articles cochés ou vide la liste.",
+            "Profil" to "Tes objectifs, tes statistiques, tes conseils, tes vitamines et minéraux, le relevé pour un nutritionniste, l'apparence claire ou sombre, la sauvegarde, et ton compte si tu en veux un.",
+            "Scanner" to "Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé.",
+        ).let { tabs ->
+            MenuCard {
+                tabs.forEach { (t, d) ->
+                    val tab = Tab.entries.first { it.label == t }
+                    Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { vm.stack.clear(); vm.tab = tab }.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
+                        IconBadge(tab.icon, when (tab) { Tab.JOURNAL -> c.secondary; Tab.RECIPES -> c.primary; Tab.SHOPPING -> Nutri.violet(); Tab.MORE -> Nutri.proteins(); Tab.SCAN -> Nutri.teal() })
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(t, fontWeight = FontWeight.SemiBold)
+                            Text(d, fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant)
+                        }
+                        Box(Modifier.align(Alignment.CenterVertically)) { Chevron() }
+                    }
+                }
+            }
         }
         Section0("Questions fréquentes")
-        Text("Touche une question pour lire la réponse.", fontSize = 14.sp, color = c.onSurfaceVariant)
-        NutriCard(Modifier.padding(top = 8.dp), padding = 4.dp) {
-            FAQ.forEachIndexed { i, (q, a) ->
+        MenuCard(inset = 16.dp) {
+            FAQ.forEach { (q, a) ->
                 var open by remember { mutableStateOf(false) }
-                if (i > 0) androidx.compose.material3.HorizontalDivider(color = c.outlineVariant)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { open = !open }.padding(horizontal = 12.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(q, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-                    Text(if (open) "−" else "+", fontSize = 22.sp, color = c.primary, modifier = Modifier.padding(start = 8.dp))
+                Column(Modifier.fillMaxWidth().clickable(onClickLabel = if (open) "Replier" else "Lire la réponse") { open = !open }.animateContentSize().padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(q, modifier = Modifier.weight(1f)); Spacer(Modifier.width(8.dp))
+                        Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, Modifier.size(22.dp), tint = c.outline)
+                    }
+                    if (open) Text(a, fontSize = 15.sp, lineHeight = 22.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp, top = 8.dp))
                 }
-                if (open) Text(a, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 14.dp))
             }
         }
     }

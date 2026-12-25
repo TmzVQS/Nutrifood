@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="w_bg">#FF1B2420</color>
-    <color name="w_text">#FFE3EBE6</color>
-    <color name="w_text2">#FFA9B6AF</color>
-    <color name="w_track">#FF3A4842</color>
-    <color name="w_primary">#FF72D196</color>
-    <color name="w_error">#FFFF9F94</color>
-    <color name="w_proteins">#FF86AEF2</color>
-    <color name="w_carbs">#FFFFB27A</color>
-    <color name="w_fat">#FFF0CB5E</color>
-    <color name="w_water">#FF74D3CF</color>
-    <color name="w_button">#2E72D196</color>
+    <color name="w_bg">#FF1C1C1E</color>
+    <color name="w_text">#FFFFFFFF</color>
+    <color name="w_text2">#FFAEAEB6</color>
+    <color name="w_track">#FF3F3F43</color>
+    <color name="w_primary">#FF30D158</color>
+    <color name="w_error">#FFFF7A73</color>
+    <color name="w_proteins">#FF4DA3FF</color>
+    <color name="w_carbs">#FFFF9F45</color>
+    <color name="w_fat">#FFFFD60A</color>
+    <color name="w_water">#FF5AD1CE</color>
+    <color name="w_button">#2E30D158</color>
+    <!-- Fond pendant le lancement (celui de l'appli) -->
+    <color name="app_bg">#FF000000</color>
 </resources>

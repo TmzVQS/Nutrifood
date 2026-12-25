@@ -31,22 +31,11 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -126,8 +115,8 @@ fun AccountScreen(vm: AppViewModel, thenBack: Boolean) {
             me?.let { account -> MyAccount(vm, account) { me = c.account }; return@Column }
             if (mode != "reset") {
                 Segmented(listOf("login" to "J'ai un compte", "create" to "Je n'en ai pas"), mode) { mode = it; error = null; info = null }
-                Text("Facultatif : Nutrifood marche sans compte. Il sert à retrouver tes données sur un autre appareil, et à partager ou noter des recettes.", fontSize = 14.sp, color = muted)
-            } else Text("Écris ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.", fontSize = 14.sp, color = muted)
+                Text("Facultatif : Nutrifood marche sans compte. Il sert à retrouver tes données sur un autre appareil, et à partager ou noter des recettes.", fontSize = 14.sp, lineHeight = 19.sp, color = muted)
+            } else Text("Écris ton e-mail : tu recevras un lien pour choisir un nouveau mot de passe.", fontSize = 14.sp, lineHeight = 19.sp, color = muted)
             OutlinedTextField(email, { email = it.trim(); error = null }, label = { Text("E-mail") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
             if (create) OutlinedTextField(pseudo, { pseudo = it.take(24); error = null }, label = { Text("Pseudo (visible par tous)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -138,10 +127,10 @@ fun AccountScreen(vm: AppViewModel, thenBack: Boolean) {
             if (create) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { terms = !terms }, verticalAlignment = Alignment.Top) {
                 Checkbox(terms, { terms = it })
                 Text("J'accepte les conditions d'utilisation et la politique de confidentialité (v${Community.TERMS_VERSION}) : adresse IP de connexion gardée 12 mois pour la sécurité, " +
-                    "recettes et commentaires publiés visibles par tous sous mon pseudo, contenus signalés modérés, compte et données effaçables à tout moment.", fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+                    "recettes et commentaires publiés visibles par tous sous mon pseudo, contenus signalés modérés, compte et données effaçables à tout moment.", fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 12.dp))
             }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp) }
-            info?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 14.sp, lineHeight = 19.sp) }
+            info?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp, lineHeight = 19.sp) }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             Button(onClick = { go() }, enabled = ok, modifier = Modifier.fillMaxWidth().height(50.dp)) {
                 Text(if (busy) "Un instant…" else when (mode) { "create" -> "Créer mon compte"; "reset" -> "Envoyer le lien"; else -> "Me connecter" })
@@ -163,11 +152,11 @@ private fun MyAccount(vm: AppViewModel, me: Community.Account, onChanged: () -> 
     val c2 = MaterialTheme.colorScheme
     NutriCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(Icons.Rounded.Person, c2.primary)
+            IconBadge(Icons.Rounded.Person, androidx.compose.ui.graphics.Color(0xFF858C99), 46.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(me.pseudo + when (me.role) { "admin" -> " · admin"; "moderator" -> " · modération"; else -> "" }, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(me.email, fontSize = 13.sp, color = c2.onSurfaceVariant)
+                Text(me.email, fontSize = 13.sp, lineHeight = 17.sp, color = c2.onSurfaceVariant)
             }
             if (editPseudo == null) TextButton(onClick = { editPseudo = me.pseudo }) { Text("Changer") }
         }
@@ -181,11 +170,11 @@ private fun MyAccount(vm: AppViewModel, me: Community.Account, onChanged: () -> 
                 }) { Text("Enregistrer") }
             }
         }
-        Text("Ton e-mail n'est jamais affiché : seul ton pseudo apparaît sur tes recettes et commentaires.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
+        Text("Ton e-mail n'est jamais affiché : seul ton pseudo apparaît sur tes recettes et commentaires.", fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
         if (me.banned) Text("Compte suspendu jusqu'au ${date(me.bannedUntil!!)}" + (me.banReason?.let { " : $it" } ?: "") + ". Tu peux lire les recettes, mais pas publier, noter ni commenter.",
-            color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+            color = MaterialTheme.colorScheme.error, fontSize = 13.sp, lineHeight = 17.sp)
         if (me.needsTerms) {
-            Text("Les conditions d'utilisation ont changé : accepte-les pour publier, noter et commenter.", fontSize = 13.sp)
+            Text("Les conditions d'utilisation ont changé : accepte-les pour publier, noter et commenter.", fontSize = 13.sp, lineHeight = 17.sp)
             Button(enabled = !busy, onClick = {
                 busy = true
                 scope.launch { runCatching { c.acceptTerms() }.onSuccess { onChanged(); vm.say("Merci !") }.onFailure { vm.say(friendly(it)) }; busy = false }
@@ -193,14 +182,14 @@ private fun MyAccount(vm: AppViewModel, me: Community.Account, onChanged: () -> 
         }
     }
     NutriCard { SyncSection(vm) }
-    NutriCard(padding = 4.dp) {
+    MenuCard {
         MenuRow(Icons.Rounded.Groups, Nutri.teal(), "Mes recettes publiées", "Celles que je partage avec la communauté") { vm.openCommunity(mine = true) }
     }
     NutriCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Historique des connexions", fontWeight = FontWeight.Medium)
-                Text("Pour vérifier que personne d'autre n'utilise ton compte : date, appareil, adresse IP (gardées 12 mois)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Historique des connexions", fontWeight = FontWeight.SemiBold)
+                Text("Pour vérifier que personne d'autre n'utilise ton compte : date, appareil, adresse IP (gardées 12 mois)", fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = {
                 showConnections = !showConnections
@@ -211,15 +200,15 @@ private fun MyAccount(vm: AppViewModel, me: Community.Account, onChanged: () -> 
             if (connections == null) LinearProgressIndicator(Modifier.fillMaxWidth())
             connections?.forEach { e ->
                 Text("${date(e.at)} · ${mapOf("signup" to "inscription", "login" to "connexion", "open" to "ouverture")[e.kind] ?: e.kind}\n${e.ip ?: "—"} · ${e.client ?: ""}",
-                    fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp))
+                    fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(vertical = 3.dp))
             }
-            if (connections?.isEmpty() == true) Text("Aucune connexion notée.", fontSize = 12.sp)
+            if (connections?.isEmpty() == true) Text("Aucune connexion notée.", fontSize = 12.sp, lineHeight = 16.sp)
         }
     }
     TextButton(onClick = { vm.app.sync.disable(); c.signOut(); vm.say("Déconnecté"); onChanged() }, modifier = Modifier.fillMaxWidth()) { Text("Se déconnecter") }
     DangerButton("Supprimer mon compte", Icons.Rounded.Delete, Modifier.fillMaxWidth()) { deleting = true }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    if (deleting) AlertDialog(onDismissRequest = { if (!busy) deleting = false }, title = { Text("Supprimer mon compte ?") },
+    if (deleting) Alert(danger = true, onDismissRequest = { if (!busy) deleting = false }, title = { Text("Supprimer mon compte ?") },
         text = { Text("Ton compte, tes recettes publiées, leurs photos, tes j'aime, notes, commentaires, connexions notées et la copie de tes données seront effacés du serveur. Tout reste sur cet appareil. Irréversible.") },
         confirmButton = {
             TextButton(enabled = !busy, onClick = {
@@ -254,7 +243,7 @@ private fun SyncSection(vm: AppViewModel) {
         Column(Modifier.weight(1f)) {
             Text("Mes données sur mon compte", fontWeight = FontWeight.Medium)
             Text("Journal, placard, courses, semaine, poids, profil, recettes : les retrouver sur le site ou un autre appareil. Facultatif.",
-                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(on, { v -> if (v) explain = true else { sync.disable(); on = false; vm.say("Envoi arrêté : tes données restent sur cet appareil") } }, enabled = !busy)
     }
@@ -263,19 +252,19 @@ private fun SyncSection(vm: AppViewModel) {
             sync.lastError != null -> "Pas envoyé : ${sync.lastError}"
             sync.last != null -> "À jour · " + date(sync.last!!)
             else -> "Envoi en attente"
-        }, fontSize = 12.sp, color = if (sync.lastError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-        Row(Modifier.horizontalScroll(rememberScrollState())) {
+        }, fontSize = 12.sp, lineHeight = 16.sp, color = if (sync.lastError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(enabled = !busy, onClick = { run("Données envoyées") { sync.push(); sync.lastError?.let { throw java.io.IOException(it) } } }) { Text("Envoyer maintenant") }
             TextButton(enabled = !busy, onClick = { erasing = true }) { Text("Effacer du serveur", color = MaterialTheme.colorScheme.error) }
         }
     }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-    if (explain) AlertDialog(onDismissRequest = { explain = false }, title = { Text("Envoyer mes données ?") },
+    if (explain) Alert(onDismissRequest = { explain = false }, title = { Text("Envoyer mes données ?") },
         text = {
             Column {
                 Text("Une copie de tes données (ce que tu manges, ton poids, ton profil…) sera gardée sur le serveur de Nutrifood (Supabase, en Europe), liée à ton compte.")
-                Text("Seul ton compte peut la lire par l'appli et le site. L'hébergeur du service peut techniquement y accéder : n'active pas si tu ne le souhaites pas.", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-                Text("Tu peux arrêter et effacer cette copie à tout moment, ici même.", fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("Seul ton compte peut la lire par l'appli et le site. L'hébergeur du service peut techniquement y accéder : n'active pas si tu ne le souhaites pas.", fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
+                Text("Tu peux arrêter et effacer cette copie à tout moment, ici même.", fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 8.dp))
             }
         },
         confirmButton = { TextButton(onClick = { explain = false; run("") { sync.enable()?.let { asking = it } ?: vm.say("Tes données sont enregistrées sur ton compte") } }) { Text("Envoyer") } },
@@ -289,7 +278,7 @@ private fun SyncSection(vm: AppViewModel) {
             confirmButton = { TextButton(onClick = { asking = null; run("Données du compte reprises") { sync.choose(server = true); vm.afterRestore() } }) { Text("Reprendre celles du compte") } },
             dismissButton = { TextButton(onClick = { asking = null; run("Données de cet appareil envoyées") { sync.choose(server = false) } }) { Text("Garder celles de l'appareil") } })
     }
-    if (erasing) AlertDialog(onDismissRequest = { erasing = false }, title = { Text("Effacer mes données du serveur ?") },
+    if (erasing) Alert(danger = true, onDismissRequest = { erasing = false }, title = { Text("Effacer mes données du serveur ?") },
         text = { Text("La copie de tes données sur le serveur (et ses versions précédentes) sera effacée et l'envoi arrêté. Tout reste sur cet appareil.") },
         confirmButton = { TextButton(onClick = { erasing = false; run("Tes données ont été effacées du serveur") { sync.erase() } }) { Text("Effacer", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { erasing = false }) { Text("Annuler") } })

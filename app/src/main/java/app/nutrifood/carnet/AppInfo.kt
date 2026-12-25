@@ -11,7 +11,7 @@ import app.nutrifood.ui.NutriLight
 object AppInfo {
     const val NAME = "Nutrifood"
     const val TU = true
-    const val WHERE = "Plus › Relevé pour un nutritionniste"
+    const val WHERE = "Profil › Relevé pour un nutritionniste"
 
     /** Courbes envoyées avec le relevé : un point par jour noté (et par pesée). */
     fun series(r: Report): List<Carnet.Serie> {
@@ -33,5 +33,8 @@ object AppInfo {
 }
 
 @Composable
-fun CarnetTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) NutriDark else NutriLight, content = content)
+fun CarnetTheme(content: @Composable () -> Unit) {
+    val application = androidx.compose.ui.platform.LocalContext.current.applicationContext as app.nutrifood.NutrifoodApp
+    val dark = when (application.prefs.getString("theme", "auto")) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    MaterialTheme(colorScheme = if (dark) NutriDark else NutriLight, typography = app.nutrifood.ui.NutriType, content = content)
+}

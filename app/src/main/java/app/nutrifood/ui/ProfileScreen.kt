@@ -18,20 +18,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,21 +60,15 @@ fun ProfileScreen(vm: AppViewModel) {
     val rev = vm.revision
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Mon profil et objectifs") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Text("Ces informations restent sur le téléphone. Elles servent à calculer tes objectifs et à adapter les conseils.", fontSize = 14.sp, color = c.onSurfaceVariant)
+        TopAppBar(title = { Text("Mes objectifs") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Text("Ces informations restent sur le téléphone. Elles servent à calculer tes objectifs et à adapter les conseils.", fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
 
             Title("Objectif")
-            Goal.entries.forEach { g ->
-                Row(Modifier.fillMaxWidth().clickable { update(profile.copy(goal = g)) }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(profile.goal == g, { update(profile.copy(goal = g)) }); Text(g.label)
-                }
-            }
+            Choices(Goal.entries.map { it to it.label }, profile.goal) { update(profile.copy(goal = it)) }
 
             Title("Moi")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Sex.entries.forEach { s -> FilterChip(profile.sex == s, { update(profile.copy(sex = s)) }, label = { Text(s.label) }) }
-            }
+            Segmented(listOf<Pair<Sex?, String>>() + Sex.entries.map { it to it.label }, profile.sex) { update(profile.copy(sex = it)) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
                 NumberField("Âge", profile.age?.toString(), Modifier.weight(1f)) { update(profile.copy(age = it?.toInt()?.takeIf { a -> a in 10..110 })) }
                 NumberField("Taille (cm)", profile.heightCm?.toString(), Modifier.weight(1f)) { update(profile.copy(heightCm = it?.toInt()?.takeIf { h -> h in 100..250 })) }
@@ -93,75 +77,51 @@ fun ProfileScreen(vm: AppViewModel) {
                 }
             }
             OutlinedButton(onClick = { if (vm.healthAvailable()) health.launch(vm.healthPermissions) else vm.say("Santé Connect n'est pas disponible sur ce téléphone.") },
-                modifier = Modifier.padding(top = 8.dp)) { Text("Importer poids et taille de Santé Connect") }
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp)) { OneLine("Importer depuis Santé Connect") }
             Text("MyFitnessPal et les applis de santé peuvent y enregistrer ton poids (Réglages Android › Santé Connect). Leurs objectifs, eux, ne sont pas partagés : Nutrifood calcule les siens.",
-                fontSize = 12.sp, color = c.onSurfaceVariant)
+                fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant)
 
             Title("Santé Connect")
             val writeOn = remember(rev) { vm.app.health.writeMeals }
             val activityOn = remember(rev) { vm.app.health.useActivity }
             fun ask(launch: () -> Unit) { if (vm.healthAvailable()) launch() else vm.say("Santé Connect n'est pas disponible sur ce téléphone.") }
-            Row(Modifier.fillMaxWidth().clickable { if (writeOn) vm.setHealthWrite(false) else ask { askWrite.launch(vm.healthWritePermissions) } }.padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Envoyer mes repas", fontWeight = FontWeight.Medium)
-                    Text("Calories, protéines, glucides, lipides, vitamines et minéraux de chaque repas du journal, pour les autres applis de santé. Envoyés quelques secondes après un changement, l'appli ouverte.",
-                        fontSize = 12.sp, color = c.onSurfaceVariant)
+            val today = java.time.LocalDate.now()
+            MenuCard(inset = 16.dp) {
+                SwitchRow("Envoyer mes repas", "Calories, protéines, glucides, lipides, vitamines et minéraux de chaque repas du journal, pour les autres applis de santé. Envoyés quelques secondes après un changement, l'appli ouverte.", writeOn) { on ->
+                    if (on) ask { askWrite.launch(vm.healthWritePermissions) } else vm.setHealthWrite(false)
                 }
-                androidx.compose.material3.Switch(writeOn, { on -> if (on) ask { askWrite.launch(vm.healthWritePermissions) } else vm.setHealthWrite(false) })
-            }
-            Row(Modifier.fillMaxWidth().clickable { if (activityOn) vm.setHealthActivity(false) else ask { askActivity.launch(vm.healthActivityPermissions) } }.padding(vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Ajuster mon budget à mon activité", fontWeight = FontWeight.Medium)
-                    Text("Calories dépensées (sinon les pas) lues dans Santé Connect. Seule l'activité en plus de ton niveau habituel compte, à moitié (montres et téléphones la surestiment souvent).",
-                        fontSize = 12.sp, color = c.onSurfaceVariant)
-                    if (activityOn) {
-                        val today = java.time.LocalDate.now()
-                        val a = vm.app.health.activeKcal(today); val st = vm.app.health.steps(today); val b = vm.app.health.bonusKcal(today)
-                        Text(listOfNotNull(a?.let { "$it kcal dépensées" }, st?.let { "$it pas" }).joinToString(" · ").ifEmpty { "Rien de lu pour aujourd'hui" } +
-                            " → budget +$b kcal", fontSize = 12.sp, color = c.primary)
-                    }
+                val a = vm.app.health.activeKcal(today); val st = vm.app.health.steps(today); val b = vm.app.health.bonusKcal(today)
+                SwitchRow("Ajuster mon budget à mon activité", "Calories dépensées (sinon les pas) lues dans Santé Connect. Seule l'activité en plus de ton niveau habituel compte, à moitié (montres et téléphones la surestiment souvent).", activityOn,
+                    extra = if (activityOn) listOfNotNull(a?.let { "$it kcal dépensées" }, st?.let { "$it pas" }).joinToString(" · ").ifEmpty { "Rien de lu pour aujourd'hui" } + " → budget +$b kcal" else null) { on ->
+                    if (on) ask { askActivity.launch(vm.healthActivityPermissions) } else vm.setHealthActivity(false)
                 }
-                androidx.compose.material3.Switch(activityOn, { on -> if (on) ask { askActivity.launch(vm.healthActivityPermissions) } else vm.setHealthActivity(false) })
             }
             Targets.bmi(profile)?.let { b ->
                 Text("IMC : ${"%.1f".format(java.util.Locale.FRENCH, b)} (" + when { b < 18.5 -> "maigreur"; b < 25 -> "corpulence normale"; b < 30 -> "surpoids"; else -> "obésité" } + ")",
-                    fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                    fontSize = 15.sp, lineHeight = 21.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
             }
 
             Title("Activité")
-            Activity.entries.forEach { a ->
-                Row(Modifier.fillMaxWidth().clickable { update(profile.copy(activity = a)) }, verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(profile.activity == a, { update(profile.copy(activity = a)) })
-                    Column { Text(a.label); Text(a.detail, fontSize = 12.sp, color = c.onSurfaceVariant) }
-                }
-            }
+            Choices(Activity.entries.map { it to it.label }, profile.activity, detail = { it.detail }) { update(profile.copy(activity = it)) }
 
             Title("Objectifs du jour")
             val suggested = Targets.compute(profile)
-            Row(Modifier.fillMaxWidth().clickable { update(profile.copy(autoGoals = !profile.autoGoals)) }, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Calcul automatique")
-                    Text(if (profile.complete) "D'après ton profil (formule de Mifflin-St Jeor)" else "Renseigne sexe, âge, taille et poids", fontSize = 12.sp, color = c.onSurfaceVariant)
-                }
-                Switch(profile.autoGoals, { update(profile.copy(autoGoals = it)) })
-            }
-            if (suggested != null) Card(colors = CardDefaults.cardColors(containerColor = c.surfaceContainerHigh), modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("Dépense estimée : ${Targets.tdee(profile)!!.roundToInt()} kcal/jour", fontSize = 14.sp)
+            MenuCard { SwitchRow("Calcul automatique", if (profile.complete) "D'après ton profil (formule de Mifflin-St Jeor)" else "Renseigne sexe, âge, taille et poids", profile.autoGoals) { update(profile.copy(autoGoals = it)) } }
+            if (suggested != null) NutriCard(Modifier.padding(vertical = 12.dp)) {
+                Column {
+                    Text("Dépense estimée : ${Targets.tdee(profile)!!.roundToInt()} kcal/jour", fontSize = 14.sp, lineHeight = 19.sp)
                     Text(when (profile.goal) {
                         Goal.LOSE -> Targets.loseNote(profile)
                         Goal.MAINTAIN -> "Pour garder ton poids : autant que ta dépense."
                         Goal.MUSCLE -> "Pour prendre du muscle : 300 kcal de plus et 2 g de protéines par kg, avec de la musculation."
-                    }, fontSize = 13.sp, color = c.onSurfaceVariant)
+                    }, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                     Text("${suggested.kcal} kcal · ${suggested.proteins} g de protéines · ${suggested.carbs} g de glucides · ${suggested.fat} g de lipides",
                         fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                     if (!profile.autoGoals && suggested != goals) Button(onClick = { vm.app.goals.set(suggested); update(profile.copy(autoGoals = true)) },
                         modifier = Modifier.padding(top = 6.dp)) { Text("Utiliser ces objectifs") }
                 }
             }
-            Text("À la main (désactive le calcul automatique) :", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            Text("À la main (désactive le calcul automatique) :", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 fun manual(v: Goals.Values) { vm.app.goals.set(v); if (profile.autoGoals) update(profile.copy(autoGoals = false)) }
                 NumberField("kcal", goals.kcal.toString(), Modifier.weight(1.2f)) { it?.toInt()?.takeIf { v -> v in 800..6000 }?.let { v -> manual(goals.copy(kcal = v)) } }
@@ -170,12 +130,10 @@ fun ProfileScreen(vm: AppViewModel) {
                 NumberField("Lip. g", goals.fat.toString(), Modifier.weight(1f)) { it?.toInt()?.takeIf { v -> v in 10..300 }?.let { v -> manual(goals.copy(fat = v)) } }
             }
             Text("Sur la semaine : ${goals.kcal * 7} kcal et ${goals.proteins * 7} g de protéines. Le Journal te dit chaque jour ce qui manque.",
-                fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+                fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
             Title("Régime")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Diet.entries.forEach { d -> FilterChip(profile.diet == d, { update(profile.copy(diet = d)) }, label = { Text(d.label) }) }
-            }
+            Segmented(Diet.entries.map { it to it.label }, profile.diet) { update(profile.copy(diet = it)) }
 
             Title("Allergies et intolérances")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -184,24 +142,18 @@ fun ProfileScreen(vm: AppViewModel) {
                         label = { Text(a.label) })
                 }
             }
-            Row(Modifier.fillMaxWidth().clickable { update(profile.copy(hideAllergenRecipes = !profile.hideAllergenRecipes)) }.padding(top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Cacher les recettes qui en contiennent")
-                    Text("Sinon, elles restent visibles avec un avertissement. Les produits scannés sont toujours signalés.", fontSize = 12.sp, color = c.onSurfaceVariant)
-                }
-                Switch(profile.hideAllergenRecipes, { update(profile.copy(hideAllergenRecipes = it)) })
+            MenuCard(Modifier.padding(top = 12.dp)) {
+                SwitchRow("Cacher les recettes qui en contiennent", "Sinon, elles restent visibles avec un avertissement. Les produits scannés sont toujours signalés.", profile.hideAllergenRecipes) { update(profile.copy(hideAllergenRecipes = it)) }
             }
             Text("Les recettes sont analysées d'après leurs ingrédients : vérifie toujours l'étiquette des produits que tu utilises.",
-                fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-            Text("Ces calculs sont des repères, pas un avis médical.", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
+                fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            Text("Ces calculs sont des repères, pas un avis médical.", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
         }
     }
 }
 
 @Composable
-private fun Title(t: String) = Text(t, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(top = 18.dp, bottom = 6.dp))
+private fun Title(t: String) = GroupLabel(t)
 
 /** Champ numérique : enregistré à chaque modification valable. */
 @Composable

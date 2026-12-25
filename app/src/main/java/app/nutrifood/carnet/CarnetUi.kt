@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import app.nutrifood.ui.Alert
+import app.nutrifood.ui.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import app.nutrifood.ui.OutlinedButton
 import androidx.compose.material3.Text
 import app.nutrifood.ui.TextButton
 import androidx.compose.runtime.Composable
@@ -55,7 +56,7 @@ class LinkActivity : ComponentActivity() {
         val context = LocalContext.current
         var done by remember { mutableStateOf(false) }
         if (link == null) {
-            AlertDialog(onDismissRequest = close, title = { Text("Lien Carnet incomplet") },
+            Alert(onDismissRequest = close, title = { Text("Lien Carnet incomplet") },
                 text = { Text(v("Ce QR code ne peut pas être lu. Sur l'ordinateur, ouvrez de nouveau la page « Relier son téléphone » de la personne et scannez le code affiché.", "Ce QR code ne peut pas être lu. Sur l'ordinateur, ouvre de nouveau la page « Relier son téléphone » de la personne et scanne le code affiché.")) },
                 confirmButton = { TextButton(onClick = close) { Text("Fermer") } })
             return
@@ -75,14 +76,14 @@ class LinkActivity : ComponentActivity() {
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!done) {
-                        Text("${AppInfo.NAME} pourra envoyer ses relevés et ses données à « ${link.computer} », dans le dossier de ${link.person}.", fontSize = 15.sp)
+                        Text("${AppInfo.NAME} pourra envoyer ses relevés et ses données à « ${link.computer} », dans le dossier de ${link.person}.", fontSize = 15.sp, lineHeight = 21.sp)
                         Text(v("Tout est chiffré sur ce téléphone : seul cet ordinateur peut les lire. Rien ne part sans que vous le demandiez.", "Tout est chiffré sur ce téléphone : seul cet ordinateur peut les lire. Rien ne part sans que tu le demandes."),
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (already) Text("Ce lien existe déjà : il sera mis à jour.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (already) Text("Ce lien existe déjà : il sera mis à jour.", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
-                        Text("Pour envoyer : ${AppInfo.WHERE}, puis « Envoyer à ${link.person} ».", fontSize = 15.sp)
+                        Text("Pour envoyer : ${AppInfo.WHERE}, puis « Envoyer à ${link.person} ».", fontSize = 15.sp, lineHeight = 21.sp)
                         if (others.isNotEmpty()) {
-                            Text("Relier aussi :", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text("Relier aussi :", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 21.sp)
                             others.forEach { (name, p, base) ->
                                 OutlinedButton(onClick = {
                                     runCatching {
@@ -131,7 +132,7 @@ fun CarnetSend(build: suspend () -> Carnet.Outgoing?, dir: java.io.File, modifie
                 else Text("Envoyer à ${l.person} · ${l.computer}")
             }
         }
-        TextButton(onClick = { managing = true }) { Text("Ordinateurs Carnet reliés…", fontSize = 13.sp) }
+        TextButton(onClick = { managing = true }) { Text("Ordinateurs Carnet reliés…", fontSize = 13.sp, lineHeight = 17.sp) }
     }
     result?.let { (l, r) ->
         AlertDialog(onDismissRequest = { result = null },
@@ -142,7 +143,7 @@ fun CarnetSend(build: suspend () -> Carnet.Outgoing?, dir: java.io.File, modifie
                     is Carnet.Result.Refused -> "${r.message}. " + v("Sur l'ordinateur, page « Relier son téléphone » de ${l.person}, scannez de nouveau le QR code.", "Sur l'ordinateur, page « Relier son téléphone » de ${l.person}, scanne de nouveau le QR code.")
                     is Carnet.Result.File -> "« ${l.computer} » n'est pas joignable sur ce Wi-Fi (ordinateur éteint, Carnet fermé, ou autre réseau). " +
                         v("Envoyez-lui ce fichier chiffré par mail ou messagerie : seul Carnet sur cet ordinateur peut l'ouvrir, il le rangera tout seul.", "Envoie-lui ce fichier chiffré par mail ou messagerie : seul Carnet sur cet ordinateur peut l'ouvrir, il le rangera tout seul.")
-                }, fontSize = 15.sp)
+                }, fontSize = 15.sp, lineHeight = 21.sp)
             },
             confirmButton = {
                 if (r is Carnet.Result.File) TextButton(onClick = {
@@ -163,12 +164,12 @@ fun CarnetSend(build: suspend () -> Carnet.Outgoing?, dir: java.io.File, modifie
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(v("Pour en ajouter un : scannez avec l'appareil photo le QR code affiché par Carnet sur l'ordinateur.", "Pour en ajouter un : scanne avec l'appareil photo le QR code affiché par Carnet sur l'ordinateur."),
-                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     links.forEach { l ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(l.person, fontWeight = FontWeight.SemiBold)
-                                Text(l.computer, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(l.computer, fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(onClick = { Carnet.remove(context, l); links = Carnet.links(context); if (links.isEmpty()) managing = false }) { Text("Délier") }
                         }

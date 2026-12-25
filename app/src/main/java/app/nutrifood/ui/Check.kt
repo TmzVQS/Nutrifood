@@ -24,14 +24,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,16 +68,16 @@ fun MealCheckScreen(vm: AppViewModel, day: LocalDate, meal: Int) = Page(vm, "Vé
     val ready = lines.filter { it.state == State.OK }
     val todo = lines.count { it.state == State.QUANTITY || it.state == State.UNKNOWN }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { Text("${Meals.names[meal]} · ${dayLabel(day)}. Les poids viennent de portions courantes : ajuste-les si besoin.", fontSize = 14.sp, color = c.onSurfaceVariant) }
+        item { Text("${Meals.names[meal]} · ${dayLabel(day)}. Les poids viennent de portions courantes : ajuste-les si besoin.", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant) }
         if (lines.isEmpty()) item { Hint("Plus aucun aliment. Reviens en arrière pour écrire autre chose.") }
         itemsIndexed(lines) { i, l -> MealLineCard(l, onQuantity = { weigh = i }, onChoose = { choose = i }, onRemove = { lines.removeAt(i) }) }
         if (lines.isNotEmpty()) item {
             val t = ready.fold(Nutrients()) { a, l -> a + l.food!!.per100.times(l.grams!!) }
             NutriCard(color = c.primaryContainer) {
                 Text("Total : ${(t.kcal ?: 0.0).roundToInt()} kcal", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer)
-                Text("protéines ${(t.proteins ?: 0.0).roundToInt()} g · glucides ${(t.carbs ?: 0.0).roundToInt()} g · lipides ${(t.fat ?: 0.0).roundToInt()} g", fontSize = 13.sp, color = c.onPrimaryContainer)
+                Text("protéines ${(t.proteins ?: 0.0).roundToInt()} g · glucides ${(t.carbs ?: 0.0).roundToInt()} g · lipides ${(t.fat ?: 0.0).roundToInt()} g", fontSize = 13.sp, lineHeight = 17.sp, color = c.onPrimaryContainer)
                 if (todo > 0) Text(if (todo == 1) "1 ligne à compléter : elle n'est pas comptée." else "$todo lignes à compléter : elles ne sont pas comptées.",
-                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
+                    fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = c.onPrimaryContainer, modifier = Modifier.padding(top = 4.dp))
                 Button(onClick = { vm.saveMeal(day, meal) }, enabled = ready.isNotEmpty(), modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
                     Text(if (todo > 0) "Ajouter ${ready.size} sur ${ready.size + todo}" else if (ready.size > 1) "Ajouter les ${ready.size} aliments" else "Ajouter au journal")
                 }
@@ -111,14 +106,14 @@ private fun MealLineCard(l: MealPhrase.Line, onQuantity: () -> Unit, onChoose: (
     NutriCard(padding = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("« ${l.text} »", fontSize = 13.sp, color = c.onSurfaceVariant)
+                Text("« ${l.text} »", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                 Text(l.food?.name ?: if (l.state == State.NOT) "Pas mangé : pas compté" else "Aliment pas reconnu", fontWeight = FontWeight.SemiBold,
                     color = if (l.state == State.UNKNOWN) c.error else c.onSurface)
                 val g = l.grams
                 if (l.food != null) Text(
                     if (g == null) "Quantité à donner" else listOfNotNull(l.portion, "${if (g < 10) app.nutrifood.data.Quantities.format(g) else g.roundToInt().toString()} g", l.food.per100.times(g).kcal?.let { "${it.roundToInt()} kcal" }).joinToString(" · "),
-                    fontSize = 14.sp, color = if (g == null) c.error else c.onSurface)
-                if (l.food != null) l.note?.let { Text(it, fontSize = 13.sp, color = c.onSurfaceVariant) }
+                    fontSize = 14.sp, lineHeight = 19.sp, color = if (g == null) c.error else c.onSurface)
+                if (l.food != null) l.note?.let { Text(it, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant) }
             }
             IconButton(onClick = onRemove) { Icon(Icons.Rounded.Close, "Retirer ${l.text}", tint = c.onSurfaceVariant) }
         }
@@ -137,13 +132,13 @@ private fun FoodDialog(vm: AppViewModel, initial: String, onDismiss: () -> Unit,
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Quel aliment ?") },
         text = {
             Column {
-                OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("Chercher un aliment") }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = RoundedCornerShape(28.dp))
+                OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text("Chercher un aliment") }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = SearchShape)
                 val f = found
                 if (f != null && f.isEmpty()) Hint("Rien trouvé. Essaie un mot plus simple.")
-                LazyColumn(Modifier.height(320.dp)) { items(f.orEmpty(), key = { it.code }) { x -> FoodLine(x) { onPick(x) } } }
+                LazyColumn(Modifier.padding(top = 12.dp).height(380.dp)) { itemsIndexed(f.orEmpty(), key = { _, x -> x.code }) { i, x -> FoodLine(x, i == 0, i == f.orEmpty().lastIndex) { onPick(x) } } }
             }
         },
-        confirmButton = {}, dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        confirmButton = {})
 }
 
 // ---------------------------------------------------------------------- Ticket de caisse
@@ -163,7 +158,7 @@ fun ReceiptButtons(vm: AppViewModel) {
     }
     NutriCard(Modifier.padding(top = 12.dp)) {
         Text("Remplir avec un ticket de caisse", fontWeight = FontWeight.SemiBold)
-        Text("Pose le ticket à plat et prends-le de près. Il est lu sur le téléphone et Nutrifood ne garde pas la photo. Tu choisis ce qui est ajouté.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Pose le ticket à plat et prends-le de près. Il est lu sur le téléphone et Nutrifood ne garde pas la photo. Tu choisis ce qui est ajouté.", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (vm.readingReceipt) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp); Spacer(Modifier.width(10.dp)); Text("Lecture du ticket…")
         } else Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -186,14 +181,14 @@ fun ReceiptCheckScreen(vm: AppViewModel) = Page(vm, "Vérifier le ticket") {
     var aside by remember { mutableStateOf(false) }
     val n = list.count { it.checked }
     LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-        item { Text("Coche ce que tu veux mettre au placard. Ce qui n'est pas sûr n'est pas coché : la lecture peut se tromper.", fontSize = 14.sp, color = c.onSurfaceVariant) }
+        item { Text("Coche ce que tu veux mettre au placard. Ce qui n'est pas sûr n'est pas coché : la lecture peut se tromper.", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant) }
         itemsIndexed(list) { i, it ->
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).toggleable(it.checked, role = Role.Checkbox) { on -> list[i] = it.copy(checked = on) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(it.checked, null, Modifier.padding(horizontal = 8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(it.name, fontWeight = FontWeight.Medium)
-                        Text(listOfNotNull("lu « ${it.raw} »", it.note).joinToString(" · "), fontSize = 13.sp, color = c.onSurfaceVariant)
+                        Text(listOfNotNull("lu « ${it.raw} »", it.note).joinToString(" · "), fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                     }
                 }
                 IconButton(onClick = { rename = i }) { Icon(Icons.Rounded.Edit, "Changer le nom de ${it.name}", tint = c.primary) }
@@ -203,13 +198,12 @@ fun ReceiptCheckScreen(vm: AppViewModel) = Page(vm, "Vérifier le ticket") {
             Button(onClick = { vm.saveReceipt() }, enabled = n > 0, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)) { Text(if (n <= 1) "Ajouter $n aliment au placard" else "Ajouter $n aliments au placard") }
             if (vm.receiptAside.isNotEmpty()) TextButton(onClick = { aside = !aside }) { Text(if (aside) "Masquer les lignes écartées" else "Voir les ${vm.receiptAside.size} lignes écartées") }
         }
-        if (aside) items(vm.receiptAside) { Text(it, fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)) }
+        if (aside) items(vm.receiptAside) { Text(it, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)) }
     }
     rename?.let { i -> list.getOrNull(i)?.let { item ->
         var t by remember(i) { mutableStateOf(item.name) }
         AlertDialog(onDismissRequest = { rename = null }, title = { Text("Nom dans le placard") },
             text = { OutlinedTextField(t, { t = it.take(60) }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { Button(enabled = t.isNotBlank(), onClick = { list[i] = item.copy(name = t.trim(), checked = true); rename = null }) { Text("Valider") } },
-            dismissButton = { TextButton(onClick = { rename = null }) { Text("Annuler") } })
+            confirmButton = { Button(enabled = t.isNotBlank(), onClick = { list[i] = item.copy(name = t.trim(), checked = true); rename = null }) { Text("Valider") } })
     } }
 }

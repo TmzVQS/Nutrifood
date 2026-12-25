@@ -23,19 +23,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,16 +108,16 @@ fun StoresScreen(vm: AppViewModel) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Text("Pour chaque magasin près de chez toi : combien d'articles de ta liste on y trouve d'habitude. " +
-                    "D'après les produits signalés sur Open Food Facts : ce n'est pas le stock du jour.", fontSize = 14.sp, color = c.onSurfaceVariant)
+                    "D'après les produits signalés sur Open Food Facts : ce n'est pas le stock du jour.", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
             }
             item {
-                Card(Modifier.fillMaxWidth()) {
+                NutriCard(padding = 0.dp) {
                     Column(Modifier.padding(16.dp)) {
                         if (place == null) {
-                            Text("Où es-tu ?", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Où es-tu ?", fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
                             Text("Ta position approximative (à 1 km près) est envoyée à OpenStreetMap pour trouver les magasins, et gardée sur le téléphone.",
-                                fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
-                        } else Text("Autour de : ${place!!.third}", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp))
+                        } else Text("Autour de : ${place!!.third}", fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                             Button(onClick = {
                                 problem = null
@@ -137,7 +130,7 @@ fun StoresScreen(vm: AppViewModel) {
                             OutlinedButton(onClick = { askCity = true }) { Text("Taper une ville") }
                         }
                         problem?.let {
-                            Text(it, color = c.error, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+                            Text(it, color = c.error, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 8.dp))
                             if (place != null) TextButton(onClick = { problem = null; nearby = null; retry++ }) { Text("Réessayer") }
                         }
                     }
@@ -146,7 +139,7 @@ fun StoresScreen(vm: AppViewModel) {
             if (items.isEmpty()) item { Text("Ta liste de courses est vide.", color = c.onSurfaceVariant) }
             progress?.let { (d, t) ->
                 item {
-                    Text("Recherche des articles chez les enseignes : $d / $t (environ ${((t - d) * 7 + 59) / 60} min)", fontSize = 13.sp, color = c.onSurfaceVariant)
+                    Text("Recherche des articles chez les enseignes : $d / $t (environ ${((t - d) * 7 + 59) / 60} min)", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                     LinearProgressIndicator({ d.toFloat() / t.coerceAtLeast(1) }, Modifier.fillMaxWidth().padding(top = 4.dp))
                 }
             }
@@ -162,7 +155,7 @@ fun StoresScreen(vm: AppViewModel) {
                 val noInfo = items.filter { known[it] != null && known[it]!!.chains.isEmpty() }
                 if (noInfo.isNotEmpty()) item {
                     Text("Pas d'information pour : " + noInfo.joinToString(", ") { shops.itemName(it) } + " (produits peu signalés, ou vendus partout en vrac).",
-                        fontSize = 13.sp, color = c.onSurfaceVariant)
+                        fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                 }
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -183,26 +176,26 @@ private fun ChainCard(shop: Shop, n: Int, withInfo: List<String>, items: List<St
     val c = MaterialTheme.colorScheme
     val chain = Chains.byId(shop.chain)
     var expanded by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().clickable { expanded = !expanded }) {
+    NutriCard(onClick = { expanded = !expanded }, padding = 0.dp) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(shop.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                Text("%.1f km".format(shop.km).replace('.', ','), fontSize = 14.sp, color = c.onSurfaceVariant)
+                Text("%.1f km".format(shop.km).replace('.', ','), fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
             }
-            if (withInfo.isEmpty()) Text("Recherche en cours…", fontSize = 14.sp, color = c.onSurfaceVariant)
+            if (withInfo.isEmpty()) Text("Recherche en cours…", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
             else {
-                Text("D'habitude : $n article${if (n > 1) "s" else ""} sur ${withInfo.size}", fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
+                Text("D'habitude : $n article${if (n > 1) "s" else ""} sur ${withInfo.size}", fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
                 LinearProgressIndicator({ n.toFloat() / withInfo.size }, Modifier.fillMaxWidth().padding(top = 6.dp))
             }
             val missing = withInfo.filter { known[it]?.chains?.containsKey(shop.chain) != true }
             if (expanded) {
                 if (missing.isNotEmpty()) {
-                    Text("Pas vus chez ${chain?.label ?: shop.name} : chercher sur leur site", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                    Text("Pas vus chez ${chain?.label ?: shop.name} : chercher sur leur site", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                     missing.forEach { m -> LinkRow(m) { open(Chains.searchUrl(shop.chain, it)) } }
                 }
-                Text("Vérifier un prix sur leur site", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                Text("Vérifier un prix sur leur site", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 items.filter { it !in missing }.take(30).forEach { m -> LinkRow(m) { open(Chains.searchUrl(shop.chain, it)) } }
-            } else if (missing.isNotEmpty()) Text("Pas vus chez eux : ${missing.size}", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+            } else if (missing.isNotEmpty()) Text("Pas vus chez eux : ${missing.size}", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             TextButton(onClick = { expanded = !expanded }, modifier = Modifier.padding(top = 8.dp)) { Text(if (expanded) "Masquer le détail" else "Voir le détail et les prix") }
         }
     }
@@ -213,8 +206,8 @@ private fun LinkRow(line: String, onOpen: (String) -> Unit) {
     val name = remember(line) { app.nutrifood.data.Shops.itemNameOf(line) }
     LinkCard({ onOpen(name) }) {
         Column(Modifier.weight(1f)) {
-            Text(name.replaceFirstChar { it.uppercase() }, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            if (!line.equals(name, ignoreCase = true)) Text(line, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+            Text(name.replaceFirstChar { it.uppercase() }, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
+            if (!line.equals(name, ignoreCase = true)) Text(line, fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
@@ -224,7 +217,6 @@ private fun LinkRow(line: String, onOpen: (String) -> Unit) {
 private fun CityDialog(onDismiss: () -> Unit, onOk: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Ta ville") },
-        text = { OutlinedTextField(text, { text = it }, placeholder = { Text("Ville ou code postal") }, singleLine = true) },
-        confirmButton = { TextButton(onClick = { onOk(text.trim()) }, enabled = text.isNotBlank()) { Text("OK") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        text = { OutlinedTextField(text, { text = it }, placeholder = { Text("Ville ou code postal") }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
+        confirmButton = { TextButton(onClick = { onOk(text.trim()) }, enabled = text.isNotBlank()) { Text("OK") } })
 }

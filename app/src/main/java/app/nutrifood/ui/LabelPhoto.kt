@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,14 +71,14 @@ fun LabelProductDialog(barcode: String, read: Nutrients, onDismiss: () -> Unit, 
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Valeurs lues sur la photo") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Vérifie-les avec l'emballage (colonne « pour 100 g ») : la lecture peut se tromper.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Vérifie-les avec l'emballage (colonne « pour 100 g ») : la lecture peut se tromper.", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(name, { name = it.take(80) }, label = { Text("Nom du produit") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 labels.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEachIndexed { col, label ->
                             val i = row * 2 + col
                             OutlinedTextField(values[i], { v -> values = values.toMutableList().also { it[i] = v.filter { c -> c.isDigit() || c == ',' || c == '.' }.take(7) } },
-                                label = { Text(label, maxLines = 1, fontSize = 12.sp) }, singleLine = true, modifier = Modifier.weight(1f),
+                                label = { Text(label, maxLines = 1, fontSize = 12.sp, lineHeight = 16.sp) }, singleLine = true, modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
                         }
                     }
@@ -92,8 +90,7 @@ fun LabelProductDialog(barcode: String, read: Nutrients, onDismiss: () -> Unit, 
                 onSave(Product(barcode, name.trim(), null, null, null, null, null,
                     Nutrients(num(0), num(6), num(3), num(4), num(1), num(2), num(5), num(7)), null, emptyList(), emptyList(), emptyList(), null))
             }) { Text("Enregistrer") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } })
+        })
 }
 
 /** Petit indicateur « Lecture du tableau… ». */

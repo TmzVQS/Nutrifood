@@ -1,14 +1,12 @@
 package app.nutrifood
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -19,31 +17,38 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import app.nutrifood.ui.AppleCurve
+import app.nutrifood.ui.FloatingTabs
+import app.nutrifood.ui.LocalBottomPad
+import app.nutrifood.ui.Messages
+import app.nutrifood.ui.SideTabs
+import app.nutrifood.ui.glassSource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import app.nutrifood.ui.AddFoodScreen
 import app.nutrifood.ui.AppViewModel
 import app.nutrifood.ui.CookScreen
@@ -74,7 +79,13 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handle(intent)
         setContent {
             // Les couleurs de NutriFood (et non celles du fond d'écran, souvent ternes)
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) app.nutrifood.ui.NutriDark else app.nutrifood.ui.NutriLight) { App(vm) }
+            val dark = when (vm.theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+            LaunchedEffect(dark) {
+                val clear = android.graphics.Color.TRANSPARENT
+                val bars = androidx.activity.SystemBarStyle.auto(clear, clear) { dark }
+                enableEdgeToEdge(bars, bars)
+            }
+            MaterialTheme(colorScheme = if (dark) app.nutrifood.ui.NutriDark else app.nutrifood.ui.NutriLight, typography = app.nutrifood.ui.NutriType) { App(vm) }
         }
     }
 
@@ -108,40 +119,53 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Où l'on est : la profondeur (pour le sens du glissement), l'écran, l'onglet dessous. */
+private class Place(val depth: Int, val screen: Screen?, val tab: Tab) {
+    val key: String = screen?.let { "s$depth:$it" } ?: "tab:$tab"
+    override fun equals(other: Any?) = other is Place && other.key == key
+    override fun hashCode() = key.hashCode()
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @androidx.compose.runtime.Composable
 private fun App(vm: AppViewModel) {
     val snack = remember { SnackbarHostState() }
     LaunchedEffect(Unit) { vm.messages.collect { snack.showSnackbar(it) } }
     // Retour depuis un autre onglet : l'onglet de départ d'abord, puis on quitte
-    BackHandler(enabled = vm.stack.isNotEmpty() || vm.tab != Tab.RECIPES) { if (!vm.back()) vm.tab = Tab.RECIPES }
-    val current = vm.current
+    BackHandler(enabled = vm.stack.isNotEmpty() || vm.tab != Tab.JOURNAL) { if (!vm.back()) vm.tab = Tab.JOURNAL }
     val stateHolder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    // Marges des barres du système appliquées une seule fois : par les barres du haut des écrans, la barre d'onglets, ou ici
-    Scaffold(
-        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
-        snackbarHost = { SnackbarHost(snack) },
-        bottomBar = {
-            if (current == null) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
-                val icons = mapOf(Tab.RECIPES to Icons.AutoMirrored.Rounded.MenuBook, Tab.SCAN to Icons.Rounded.QrCodeScanner, Tab.JOURNAL to Icons.Rounded.Today,
-                    Tab.SHOPPING to Icons.Rounded.ShoppingCart, Tab.MORE to Icons.Rounded.MoreHoriz)
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(vm.tab == t, { vm.tab = t }, icon = { Icon(icons.getValue(t), null) }, label = { app.nutrifood.ui.OneLine(t.label, androidx.compose.material3.LocalTextStyle.current) },
-                        colors = androidx.compose.material3.NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer, selectedTextColor = MaterialTheme.colorScheme.primary))
-                }
-            }
-        },
-    ) { pad ->
+    val c = MaterialTheme.colorScheme
+    val behind = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val typing = WindowInsets.isImeVisible
+    CompositionLocalProvider(LocalContentColor provides c.onBackground) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.background)) {
+    val wide = maxWidth >= 840.dp
+    Row(Modifier.fillMaxSize()) {
+        if (wide) SideTabs(vm)
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+        // Un écran ouvert arrive de la droite et repart par là, comme une feuille posée sur l'autre
+        val here = vm.current?.let { Place(vm.stack.size, it, vm.tab) } ?: Place(0, null, vm.tab)
+        AnimatedContent(here, Modifier.fillMaxSize().then(if (vm.current == null && !wide) Modifier.glassSource(behind) else Modifier), contentKey = { it.key }, label = "écran", transitionSpec = {
+            val t = tween<androidx.compose.ui.unit.IntOffset>(320, easing = AppleCurve)
+            when {
+                targetState.depth > initialState.depth -> (slideInHorizontally(t) { it } togetherWith slideOutHorizontally(t) { -it / 4 }).apply { targetContentZIndex = 1f }
+                targetState.depth < initialState.depth -> (slideInHorizontally(t) { -it / 4 } togetherWith slideOutHorizontally(t) { it }).apply { targetContentZIndex = -1f }
+                else -> EnterTransition.None togetherWith ExitTransition.None
+            }.using(null)
+        }) { place ->
+        val current = place.screen
         // Grand écran (pliant ouvert, tablette) : contenu centré, pas plus large qu'un grand téléphone
-        Box(Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = androidx.compose.ui.unit.Dp(720f)).fillMaxSize().then(
+        CompositionLocalProvider(LocalBottomPad provides if (current == null && !wide) nav + 88.dp else nav + 24.dp) {
+        Box(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = 720.dp).fillMaxSize().then(
             if (current == null) Modifier.statusBarsPadding()
             else if (current is Screen.RecipeView || current is Screen.Cook) Modifier
             else Modifier.navigationBarsPadding()).imePadding()) {   // le clavier ne cache jamais le bas de l'écran
             // Chaque écran garde son état (recherche, ingrédients, défilement) quand on y revient avec « retour »
-            stateHolder.SaveableStateProvider(current?.let { "s${vm.stack.size}:$it" } ?: "tab:${vm.tab}") {
+            stateHolder.SaveableStateProvider(place.key) {
             when (current) {
-                null -> when (vm.tab) {
+                null -> when (place.tab) {
                     Tab.RECIPES -> RecipesScreen(vm)
                     Tab.SCAN -> ScanScreen(vm)
                     Tab.JOURNAL -> JournalScreen(vm, snack)
@@ -176,9 +200,18 @@ private fun App(vm: AppViewModel) {
             }
         }
         }
+        }
+        }
+        if (vm.current == null && !wide && !typing) FloatingTabs(vm, behind, Modifier.align(Alignment.BottomCenter).padding(bottom = maxOf(nav, 10.dp)))
+        // Au-dessus de la barre d'onglets, ou des boutons du bas d'une recette
+        val low = vm.current == null && !typing && !wide || vm.current is Screen.RecipeView || vm.current is Screen.Cook
+        Messages(snack, Modifier.align(Alignment.BottomCenter).imePadding().padding(bottom = if (typing) 8.dp else nav + if (low) 84.dp else 16.dp))
+        }
+    }
+    }
     }
     // Premier lancement seulement (pas après une mise à jour : il y a déjà des données ou des favoris)
     var welcome by remember { androidx.compose.runtime.mutableStateOf(vm.needsWelcome()) }
-    if (welcome && current == null && vm.sharedLink == null) app.nutrifood.ui.WelcomeDialog(vm) { welcome = false; vm.app.prefs.edit().putBoolean("welcomed", true).apply() }
+    if (welcome && vm.current == null && vm.sharedLink == null) app.nutrifood.ui.WelcomeDialog(vm) { welcome = false; vm.app.prefs.edit().putBoolean("welcomed", true).apply() }
     vm.sharedLink?.let { link -> ImportLinkDialog(vm, link) { vm.sharedLink = null } }
 }

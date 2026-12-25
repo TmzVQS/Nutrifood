@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Widget « Mon jour » : mêmes couleurs que l'appli (ui/Kit.kt) -->
-    <color name="w_bg">#FFFBFDF9</color>
-    <color name="w_text">#FF17211C</color>
-    <color name="w_text2">#FF56635C</color>
-    <color name="w_track">#FFDDE6E0</color>
-    <color name="w_primary">#FF2B9A57</color>
-    <color name="w_error">#FFC2382E</color>
-    <color name="w_proteins">#FF3D72D6</color>
-    <color name="w_carbs">#FFE2702A</color>
-    <color name="w_fat">#FFD49B00</color>
-    <color name="w_water">#FF14918D</color>
-    <color name="w_button">#1F2B9A57</color>
+    <color name="w_bg">#FFFFFFFF</color>
+    <color name="w_text">#FF000000</color>
+    <color name="w_text2">#FF64646B</color>
+    <color name="w_track">#FFDDDDE3</color>
+    <color name="w_primary">#FF1F7F3B</color>
+    <color name="w_error">#FFC6001A</color>
+    <color name="w_proteins">#FF0A6CE0</color>
+    <color name="w_carbs">#FFE0690B</color>
+    <color name="w_fat">#FFC99700</color>
+    <color name="w_water">#FF0E8C8A</color>
+    <color name="w_button">#1F1F7F3B</color>
+    <!-- Fond pendant le lancement (celui de l'appli) -->
+    <color name="app_bg">#FFF2F2F7</color>
 </resources>

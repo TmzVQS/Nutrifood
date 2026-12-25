@@ -13,16 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
@@ -91,28 +86,17 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Un PDF avec ce que tu as mangé, les calories, protéines, glucides, lipides, fibres et sel, tes moyennes " +
-                    "face à tes objectifs et aux repères, ton poids et le détail des repas.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    "face à tes objectifs et aux repères, ton poids et le détail des repas.", fontSize = 14.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReportSpan.entries.filter { hasShown || it != ReportSpan.SHOWN }.forEach { s ->
                         FilterChip(selected = span == s, onClick = { span = s; if (s == ReportSpan.CUSTOM) picking = true }, label = { Text(s.label) })
                     }
                 }
                 Text("Du ${fmt.format(from)} au ${fmt.format(to)}" + if (days > 0) " · $days jour${if (days > 1) "s" else ""}" else "",
-                    fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Détail des repas", fontSize = 15.sp)
-                        Text("Chaque aliment, jour par jour, avec sa quantité", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(detail, { detail = it })
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Envoi chiffré", fontSize = 15.sp)
-                        Text("Le fichier part d'un côté, la clé de l'autre (lien ou QR code) : seul le soignant peut le lire, dans son navigateur",
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(encrypt, { encrypt = it })
+                    fontSize = 15.sp, lineHeight = 21.sp, color = MaterialTheme.colorScheme.onSurface)
+                MenuCard(inset = 16.dp) {
+                    SwitchRow("Détail des repas", "Chaque aliment, jour par jour, avec sa quantité", detail) { detail = it }
+                    SwitchRow("Envoi chiffré", "Le fichier part d'un côté, la clé de l'autre (lien ou QR code) : seul le soignant peut le lire, dans son navigateur", encrypt) { encrypt = it }
                 }
                 OutlinedTextField(name, { name = it }, label = { Text("Nom sur le relevé (facultatif)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(notes, { notes = it }, label = { Text("Remarques (facultatif)") },
@@ -138,10 +122,7 @@ fun ReportDialog(vm: AppViewModel, shownFrom: LocalDate?, shownTo: LocalDate?, o
             }) { Text(if (busy) "Préparation…" else "Partager") }
         },
         dismissButton = {
-            Row {
-                if (!encrypt) TextButton(enabled = !busy && days > 0, onClick = { save.launch(Reports.fileName(from, to)) }) { Text("Enregistrer") }
-                TextButton(onClick = onDismiss) { Text("Annuler") }
-            }
+            if (!encrypt) TextButton(enabled = !busy && days > 0, onClick = { save.launch(Reports.fileName(from, to)) }) { Text("Enregistrer le PDF") }
         })
 
     if (picking) {

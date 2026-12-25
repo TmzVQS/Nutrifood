@@ -1,5 +1,6 @@
 package app.nutrifood.ui
 
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,14 +26,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -74,7 +72,7 @@ fun TipRow(t: Tip) {
         Icon(when (t.level) { Tip.Level.GOOD -> Icons.Rounded.CheckCircle; Tip.Level.WARN -> Icons.Rounded.Info; Tip.Level.BAD -> Icons.Rounded.Warning },
             null, tint = col, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
-        Text(t.text, fontSize = 14.5.sp, color = MaterialTheme.colorScheme.onSurface,
+        Text(t.text, fontSize = 14.5.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurface,
             fontWeight = if (t.level == Tip.Level.BAD) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
@@ -101,18 +99,17 @@ fun AdviceScreen(vm: AppViewModel) {
     val foods by produceState<List<CiqualFood>?>(null, profile) { value = withContext(Dispatchers.Default) { Advice.foods(vm.app.foods.all, profile) } }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text("Conseils pour mon objectif") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } },
-            colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = c.surface))
+        TopAppBar(title = { Text("Conseils") }, navigationIcon = { IconButton(onClick = { vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 // Objectif
-                NutriCard(color = c.primaryContainer) {
+                NutriCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconBadge(Icons.Rounded.Flag, c.primary)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Objectif : ${profile.goal.label.lowercase()}", fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = c.onPrimaryContainer)
-                            Text("${goals.kcal} kcal et ${goals.proteins} g de protéines par jour", fontSize = 13.5.sp, color = c.onPrimaryContainer)
+                            Text("Objectif : ${profile.goal.label.lowercase()}", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                            Text("${goals.kcal} kcal et ${goals.proteins} g de protéines par jour", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
                         }
                     }
                     if (!profile.complete) Button(onClick = { vm.push(Screen.Profile) }, modifier = Modifier.padding(top = 10.dp)) { Text("Compléter mon profil pour des objectifs précis") }
@@ -135,7 +132,7 @@ fun AdviceScreen(vm: AppViewModel) {
                     if (gap == null || gap.days < 2) Text("Note tes repas au moins deux jours pour voir ce qui manque en moyenne (la journée en cours n'est pas comptée).",
                         color = c.onSurfaceVariant)
                     else {
-                        Text("Moyenne sur ${gap.days} jour${if (gap.days > 1) "s" else ""} notés, par rapport à l'objectif", fontSize = 13.sp, color = c.onSurfaceVariant)
+                        Text("Moyenne sur ${gap.days} jour${if (gap.days > 1) "s" else ""} notés, par rapport à l'objectif", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
                         Spacer(Modifier.height(8.dp))
                         GapRow("Calories", gap.kcal, c.primary); GapRow("Protéines", gap.proteins, Nutri.proteins())
                         GapRow("Glucides", gap.carbs, Nutri.carbs()); GapRow("Lipides", gap.fat, Nutri.fat())
@@ -144,23 +141,13 @@ fun AdviceScreen(vm: AppViewModel) {
                 }
             }
             item {
-                NutriCard(color = c.secondaryContainer, onClick = { vm.push(Screen.Micros) }) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        EmojiBadge("🥬", c.secondary)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("Vitamines et minéraux", fontWeight = FontWeight.SemiBold, color = c.onSecondaryContainer)
-                            Text("Fer, calcium, B12, vitamine D… ce qui manque en moyenne, et quoi manger pour le combler", fontSize = 13.sp, color = c.onSecondaryContainer)
-                        }
-                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = c.onSecondaryContainer)
-                    }
-                }
+                MenuCard { MenuRow(Icons.Outlined.Spa, Nutri.teal(), "Vitamines et minéraux", "Fer, calcium, B12, vitamine D… ce qui manque en moyenne, et quoi manger pour le combler") { vm.push(Screen.Micros) } }
             }
             item {
                 Head("Idées de repas pour la suite de ta journée")
                 if (ideas == null) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  Calcul des valeurs des recettes…") }
                 else if (ideas!!.isEmpty()) Text("Aucune recette ne correspond pour l'instant.", color = c.onSurfaceVariant)
-                else Text("De nouvelles idées chaque jour, choisies pour toi.", fontSize = 13.sp, color = c.onSurfaceVariant)
+                else Text("De nouvelles idées chaque jour, choisies pour toi.", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
             }
             items(ideas.orEmpty(), key = { "r" + it.first.id }) { (r, f) ->
                 NutriCard(onClick = { vm.push(Screen.RecipeView(r.id)) }, padding = 10.dp) {
@@ -179,7 +166,7 @@ fun AdviceScreen(vm: AppViewModel) {
             item {
                 Head(when (profile.goal) { Goal.MUSCLE -> "Aliments riches en protéines"; Goal.LOSE -> "Aliments rassasiants et peu caloriques"; Goal.MAINTAIN -> "Aliments riches en fibres" })
                 Text("À mettre sur ta liste de courses (sans tes allergènes" + (if (profile.diet != app.nutrifood.data.Diet.ALL) " ni ce que ton régime exclut" else "") + ").",
-                    fontSize = 13.sp, color = c.onSurfaceVariant)
+                    fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
             }
             items(foods.orEmpty(), key = { "f" + it.code }) { f ->
                 NutriCard(padding = 12.dp) {
@@ -191,9 +178,9 @@ fun AdviceScreen(vm: AppViewModel) {
                                 f.per100.proteins?.let { Tag("${it.roundToInt()} g prot.", Nutri.proteins()) }
                                 f.per100.fiber?.takeIf { it >= 1 }?.let { Tag("${it.roundToInt()} g fibres", Nutri.fiber()) }
                             }
-                            Text("pour 100 g", fontSize = 11.5.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                            Text("pour 100 g", fontSize = 11.5.sp, lineHeight = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                         }
-                        androidx.compose.material3.FilledTonalButton(onClick = { vm.addShopping(f.name.substringBefore(',')); vm.say("Ajouté aux courses") }) {
+                        TextButton(onClick = { vm.addShopping(f.name.substringBefore(',')); vm.say("Ajouté aux courses") }) {
                             Icon(Icons.Rounded.AddShoppingCart, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Courses")
                         }
                     }
@@ -206,11 +193,11 @@ fun AdviceScreen(vm: AppViewModel) {
                         Row(Modifier.padding(vertical = 4.dp)) {
                             Icon(Icons.Rounded.CheckCircle, null, tint = c.primary, modifier = Modifier.size(18.dp).padding(top = 2.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(it, fontSize = 14.sp)
+                            Text(it, fontSize = 14.sp, lineHeight = 19.sp)
                         }
                     }
                 }
-                Text("Ces conseils sont des repères généraux, pas un avis médical.", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
+                Text("Ces conseils sont des repères généraux, pas un avis médical.", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
             }
         }
     }
@@ -221,14 +208,14 @@ fun AdviceScreen(vm: AppViewModel) {
 private fun Stat(modifier: Modifier, value: String, label: String, color: Color, progress: Float) {
     NutriCard(modifier) {
         Text(value, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = color)
-        Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, minLines = 2)
+        Text(label, fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, minLines = 2)
         ColorBar(progress, color, Modifier.padding(top = 8.dp))
     }
 }
 
 @Composable
-private fun Head(t: String) = Text(t, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
+private fun Head(t: String) = Text(t, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
+    modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 2.dp))
 
 /** Écart à l'objectif d'un nutriment : nom, barre (100 % = objectif), pourcentage coloré. */
 @Composable

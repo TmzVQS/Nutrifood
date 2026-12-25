@@ -26,18 +26,15 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -148,15 +145,15 @@ fun StatsScreen(vm: AppViewModel) {
             // Récapitulatif
             item {
                 Card {
-                    Text("Récapitulatif", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    Text("Récapitulatif", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     d.recap.forEach { line ->
                         Row(Modifier.padding(top = 6.dp)) {
-                            Text("•  ", color = c.primary); Text(line, fontSize = 15.sp)
+                            Text("•  ", color = c.primary); Text(line, fontSize = 15.sp, lineHeight = 21.sp)
                         }
                     }
-                    if (s.loggedDays == 0 && d.firstDay != null && d.firstDay > to) Text("Ton journal commence le ${dmy.format(d.firstDay)}.", fontSize = 13.sp, color = c.onSurfaceVariant,
+                    if (s.loggedDays == 0 && d.firstDay != null && d.firstDay > to) Text("Ton journal commence le ${dmy.format(d.firstDay)}.", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp))
-                    if (period == Period.DAY || s.loggedDays > 0) TextButton(onClick = { vm.day = if (period == Period.DAY) from else minOf(to, today); vm.tab = Tab.JOURNAL; vm.back() },
+                    if (period == Period.DAY || s.loggedDays > 0) TextButton(onClick = { vm.day = if (period == Period.DAY) from else minOf(to, today); vm.tab = Tab.JOURNAL; vm.stack.clear() },
                         modifier = Modifier.padding(top = 4.dp)) { Text(if (period == Period.DAY) "Voir ce jour dans le journal" else "Ouvrir le journal") }
                 }
             }
@@ -175,7 +172,7 @@ fun StatsScreen(vm: AppViewModel) {
                         Period.DAY -> "Par repas"
                         Period.YEAR -> "Moyenne par jour, mois par mois · trait : objectif ${goals.kcal} kcal"
                         else -> "Jour par jour · trait : objectif ${goals.kcal} kcal"
-                    }, fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
+                    }, fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 8.dp))
                     BarChart(s.bars, if (period == Period.DAY) null else goals.kcal.toDouble(), unit = "kcal",
                         onOpen = { b ->
                             when {
@@ -197,13 +194,13 @@ fun StatsScreen(vm: AppViewModel) {
                     val p = (s.avg.proteins ?: 0.0) * 4; val g = (s.avg.carbs ?: 0.0) * 4; val l = (s.avg.fat ?: 0.0) * 9
                     val tot = p + g + l
                     if (tot > 0) {
-                        Text("Part des calories", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
+                        Text("Part des calories", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp, bottom = 6.dp))
                         SplitBar(listOf(p / tot, g / tot, l / tot), macroColors)
                         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             listOf("Protéines", "Glucides", "Lipides").forEachIndexed { i, name ->
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(Modifier.size(10.dp).clip(CircleShape).background(macroColors[i])); Spacer(Modifier.width(6.dp))
-                                    Text("$name ${(listOf(p, g, l)[i] / tot * 100).roundToInt()} %", fontSize = 13.sp)
+                                    Text("$name ${(listOf(p, g, l)[i] / tot * 100).roundToInt()} %", fontSize = 13.sp, lineHeight = 17.sp)
                                 }
                             }
                         }
@@ -221,7 +218,7 @@ fun StatsScreen(vm: AppViewModel) {
                     RefRow("Graisses saturées", s.avg.saturated, "g", References.SATURATED_MAX, atLeast = false, d.prev.avg.saturated)
                     RefRow("Sel", s.avg.salt, "g", References.SALT_MAX, atLeast = false, d.prev.avg.salt, decimals = true)
                     Text("Repères pour un adulte (ANSES, OMS). Seuls les aliments notés comptent : fruits et légumes reconnus depuis la table Ciqual.",
-                        fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                        fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
                 }
             }
 
@@ -254,15 +251,15 @@ fun StatsScreen(vm: AppViewModel) {
             item {
                 Card {
                     Title("Eau", null)
-                    if (water.isEmpty()) Text("Note tes verres d'eau dans le journal (ou d'un geste depuis le widget).", fontSize = 14.sp, color = c.onSurfaceVariant)
+                    if (water.isEmpty()) Text("Note tes verres d'eau dans le journal (ou d'un geste depuis le widget).", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
                     else {
                         val avg = water.average()
                         ShareRow("Verres de 25 cl", avg / app.nutrifood.data.Water.GOAL, "${n1(avg)} / jour")
                         Text("${water.size} jour${if (water.size > 1) "s" else ""} noté${if (water.size > 1) "s" else ""} · repère : ${app.nutrifood.data.Water.GOAL} verres (2 L)",
-                            fontSize = 12.sp, color = c.onSurfaceVariant)
+                            fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant)
                     }
                     LinkCard(onClick = { vm.push(Screen.Micros) }, Modifier.padding(top = 8.dp), icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight) {
-                        Text("Vitamines et minéraux : ce qui manque en moyenne", Modifier.weight(1f), fontSize = 14.sp)
+                        Text("Vitamines et minéraux : ce qui manque en moyenne", Modifier.weight(1f), fontSize = 14.sp, lineHeight = 19.sp)
                     }
                 }
             }
@@ -278,8 +275,8 @@ fun StatsScreen(vm: AppViewModel) {
                         BigStat("${s.cuisines.size}", "cuisines", Modifier.weight(1f))
                     }
                     if (s.newFoods.isNotEmpty()) {
-                        Text("Nouveaux", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
-                        Text(s.newFoods.take(12).joinToString(" · ") + if (s.newFoods.size > 12) " · …" else "", fontSize = 14.sp)
+                        Text("Nouveaux", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 10.dp))
+                        Text(s.newFoods.take(12).joinToString(" · ") + if (s.newFoods.size > 12) " · …" else "", fontSize = 14.sp, lineHeight = 19.sp)
                     }
                     if (s.cuisines.isNotEmpty()) FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         s.cuisines.forEach { (k, n) -> AssistChip(onClick = {}, label = { Text("${k.replaceFirstChar { it.uppercase() }} · $n") }) }
@@ -312,7 +309,7 @@ fun StatsScreen(vm: AppViewModel) {
             if (s.products > 0) item {
                 Card {
                     Title("Produits scannés mangés", "${s.products} fois")
-                    if (s.nutriScores.isEmpty()) Text("Nutri-Score inconnu pour ces produits.", fontSize = 14.sp, color = c.onSurfaceVariant)
+                    if (s.nutriScores.isEmpty()) Text("Nutri-Score inconnu pour ces produits.", fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
                     else Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("a", "b", "c", "d", "e").forEach { g ->
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
@@ -321,7 +318,7 @@ fun StatsScreen(vm: AppViewModel) {
                             }
                         }
                     }
-                    if (s.ultraProcessed > 0) Text("Dont ${s.ultraProcessed} ultra-transformé${if (s.ultraProcessed > 1) "s" else ""} (NOVA 4).", fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+                    if (s.ultraProcessed > 0) Text("Dont ${s.ultraProcessed} ultra-transformé${if (s.ultraProcessed > 1) "s" else ""} (NOVA 4).", fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 8.dp))
                 }
             }
 
@@ -338,8 +335,8 @@ fun StatsScreen(vm: AppViewModel) {
                             fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         LineChart(points, from, to)
                     } else Text(if (points.size == 1) "Une seule pesée (${n1(points[0].second)} kg le ${dm.format(points[0].first)}) : il en faut deux pour voir l'évolution."
-                        else "Note ton poids dans Plus › Mes objectifs (ou importe-le depuis Santé Connect) : chaque changement est gardé ici.",
-                        fontSize = 14.sp, color = c.onSurfaceVariant)
+                        else "Note ton poids dans Profil › Mes objectifs (ou importe-le depuis Santé Connect) : chaque changement est gardé ici.",
+                        fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant)
                 }
             }
 
@@ -364,17 +361,17 @@ fun StatsScreen(vm: AppViewModel) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text("", Modifier.weight(1.6f))
                         Text(when (period) { Period.DAY -> "Ce jour"; Period.WEEK -> "Semaine"; Period.MONTH -> "Mois"; Period.YEAR -> "Année" },
-                            fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                        Text("Avant", fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                        Text("Avant", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                     rows.forEach { (name, now, before) ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                            Text(name, fontSize = 14.sp, modifier = Modifier.weight(1.6f))
-                            Text(now, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-                            Text(before, fontSize = 14.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(name, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.weight(1.6f))
+                            Text(now, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                            Text(before, fontSize = 14.sp, lineHeight = 19.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                         }
                     }
-                    if (period != Period.DAY) Text("Valeurs par jour noté.", fontSize = 12.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+                    if (period != Period.DAY) Text("Valeurs par jour noté.", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -382,16 +379,13 @@ fun StatsScreen(vm: AppViewModel) {
 }
 
 @Composable
-private fun Card(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(16.dp))
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp), content = content)
-}
+private fun Card(content: @Composable ColumnScope.() -> Unit) = NutriCard(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), content = content)
 
 @Composable
 private fun Title(t: String, sub: String?, top: Int = 0) {
     Row(Modifier.fillMaxWidth().padding(top = top.dp, bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Text(t, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f, fill = false))
-        sub?.let { Text("  $it", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(t, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f, fill = false))
+        sub?.let { Text("  $it", fontSize = 13.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -402,7 +396,7 @@ private fun Delta(ch: Double?, vs: String) {
     val pc = (ch * 100).roundToInt()
     Column(horizontalAlignment = Alignment.End) {
         Text(if (pc > 0) "+$pc %" else if (pc < 0) "−${-pc} %" else "=", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-        Text("vs $vs", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("vs $vs", fontSize = 12.sp, lineHeight = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -414,7 +408,7 @@ private fun MacroRow(name: String, v: Double?, goal: Int, prev: Double?, color: 
             Box(Modifier.size(10.dp).clip(CircleShape).background(color)); Spacer(Modifier.width(8.dp))
             Text(name, modifier = Modifier.weight(1f))
             Text("${n0(v)} / $goal g", fontWeight = FontWeight.Medium)
-            Stats.change(v, prev)?.let { val pc = (it * 100).roundToInt(); Text("  ${if (pc > 0) "+" else if (pc < 0) "−" else "±"}${abs(pc)} %", fontSize = 13.sp, color = c.onSurfaceVariant) }
+            Stats.change(v, prev)?.let { val pc = (it * 100).roundToInt(); Text("  ${if (pc > 0) "+" else if (pc < 0) "−" else "±"}${abs(pc)} %", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant) }
         }
         LinearProgressIndicator({ ((v ?: 0.0) / goal).toFloat().coerceIn(0f, 1f) }, Modifier.fillMaxWidth().padding(top = 4.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
             color = color, trackColor = color.copy(alpha = 0.18f), drawStopIndicator = {}, gapSize = 0.dp)
@@ -445,11 +439,11 @@ private fun RefRow(name: String, v: Double?, unit: String, ref: Double, atLeast:
         Box(Modifier.size(10.dp).clip(CircleShape).background(color)); Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(name)
-            Text((if (atLeast) "au moins " else "au plus ") + (if (decimals) n1(ref) else n0(ref)) + " $unit · $status", fontSize = 12.sp, color = c.onSurfaceVariant)
+            Text((if (atLeast) "au moins " else "au plus ") + (if (decimals) n1(ref) else n0(ref)) + " $unit · $status", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text((if (decimals) n1(v) else n0(v)) + " $unit", fontWeight = FontWeight.SemiBold)
-            Stats.change(v, prev)?.let { val pc = (it * 100).roundToInt(); Text("${if (pc > 0) "+" else if (pc < 0) "−" else "±"}${abs(pc)} %", fontSize = 12.sp, color = c.onSurfaceVariant) }
+            Stats.change(v, prev)?.let { val pc = (it * 100).roundToInt(); Text("${if (pc > 0) "+" else if (pc < 0) "−" else "±"}${abs(pc)} %", fontSize = 12.sp, lineHeight = 16.sp, color = c.onSurfaceVariant) }
         }
     }
 }
@@ -468,8 +462,8 @@ private fun ShareRow(name: String, share: Double, value: String) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.padding(vertical = 4.dp)) {
         Row {
-            Text(name, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(value, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(name, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(value, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
         }
         Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.primary.copy(alpha = 0.12f))) {
             Box(Modifier.fillMaxWidth(share.toFloat().coerceIn(0f, 1f)).height(6.dp).clip(RoundedCornerShape(3.dp)).background(c.primary))
@@ -489,7 +483,7 @@ private fun BarChart(bars: List<PeriodStats.Bar>, goal: Double?, unit: String, o
             Text("${sel.date?.let { if (bars.size == 12) my.format(it).replaceFirstChar { ch -> ch.uppercase() } else dayLabel(it) } ?: sel.label} : " +
                 if (sel.logged) "${n0(sel.value)} $unit" else "rien de noté", fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             if (openLabel != null && sel.date != null) TextButton(onClick = { onOpen(sel) }) { Text(openLabel) }
-        } else Text("Touche une barre pour voir sa valeur", fontSize = 13.sp, color = c.onSurfaceVariant)
+        } else Text("Touche une barre pour voir sa valeur", fontSize = 13.sp, lineHeight = 17.sp, color = c.onSurfaceVariant)
     }
     val today = LocalDate.now()
     val barColor = c.primary; val faded = c.primary.copy(alpha = 0.3f); val goalColor = c.onSurfaceVariant; val empty = c.outlineVariant
@@ -516,7 +510,7 @@ private fun BarChart(bars: List<PeriodStats.Bar>, goal: Double?, unit: String, o
     }
     // Étiquettes centrées sous leur barre : toutes jusqu'à 12 barres, puis le 1er et un jour sur cinq
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val labelStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = c.onSurfaceVariant)
+    val labelStyle = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 15.sp, color = c.onSurfaceVariant)
     Canvas(Modifier.fillMaxWidth().height(18.dp).padding(top = 4.dp)) {
         val slot = size.width / bars.size
         bars.forEachIndexed { i, b ->
@@ -546,8 +540,8 @@ private fun LineChart(points: List<Pair<LocalDate, Double>>, from: LocalDate, to
         pts.forEach { drawCircle(ring, 6.dp.toPx(), it); drawCircle(line, 4.dp.toPx(), it) }
     }
     Row(Modifier.fillMaxWidth()) {
-        Text(dm.format(start), fontSize = 11.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text("${n1(min)} – ${n1(max)} kg", fontSize = 11.sp, color = c.onSurfaceVariant)
-        Text(dm.format(to), fontSize = 11.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Text(dm.format(start), fontSize = 11.sp, lineHeight = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text("${n1(min)} – ${n1(max)} kg", fontSize = 11.sp, lineHeight = 15.sp, color = c.onSurfaceVariant)
+        Text(dm.format(to), fontSize = 11.sp, lineHeight = 15.sp, color = c.onSurfaceVariant, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
