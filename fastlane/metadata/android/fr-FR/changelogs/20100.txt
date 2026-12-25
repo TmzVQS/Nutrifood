@@ -1,0 +1,4 @@
+- Recherche en une phrase : « dessert rapide sans four, sans œufs »
+- Repas noté en une phrase : « 2 œufs, une tranche de pain et un café »
+- Ticket de caisse en photo pour remplir le placard
+- Corrigé : l'appli se fermait en prenant une photo si la caméra n'était pas autorisée

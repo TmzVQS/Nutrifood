@@ -1,0 +1,4 @@
+- Search recipes with a sentence
+- Log a meal in one sentence
+- Fill the pantry from a photo of a till receipt
+- Fixed: the app closed when taking a photo without camera permission
