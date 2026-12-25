@@ -304,6 +304,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         app.prefs.getString("idees", null) ?: java.util.UUID.randomUUID().toString().take(8).also { app.prefs.edit().putString("idees", it).apply() }
     }
 
+    /** Pays montrés dans « Cuisines du monde » : tirés à chaque ouverture de l'appli, puis inchangés tant qu'on s'y promène. */
+    val cuisineSeed = kotlin.random.Random.nextLong()
+
     /** Appli laissée ouverte la nuit : si le journal montrait « aujourd'hui » (ou cette semaine), il suit la date. */
     fun followToday() {
         val now = LocalDate.now()

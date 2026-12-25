@@ -1,0 +1,2 @@
+- Cuisines du monde : six pays au hasard avec leur drapeau, comme les tuiles « Parcourir ».
+- « Toutes les cuisines » : la liste complète avec drapeaux, nombre de recettes et recherche par pays.

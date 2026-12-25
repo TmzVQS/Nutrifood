@@ -573,6 +573,7 @@ fun SettingsScreen(vm: AppViewModel) = Page(vm, "Mises à jour et à propos") {
             "Produits : Open Food Facts (licence ODbL)" to "https://world.openfoodfacts.org",
             "Reconnaissance des plats : MobileCLIP d'Apple (licence Apple, voir le dépôt)" to "https://github.com/apple/ml-mobileclip",
             "Lecture des codes-barres : ZXing (Apache 2.0)" to "https://github.com/zxing/zxing",
+            "Drapeaux : Twemoji (CC BY 4.0)" to "https://github.com/jdecked/twemoji",
             "Code source de Nutrifood (GPL 3.0)" to "https://github.com/TmzVQS/Nutrifood",
         )
         MenuCard(inset = 16.dp) {

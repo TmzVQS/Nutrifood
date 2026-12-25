@@ -10,7 +10,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (25/12/2026) — dernière version publiée : 2.2.0
+## État (26/12/2026) — dernière version publiée : 2.3.0
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 572 recettes (18 retirées en 1.1.49 : placenta, cannabis, tortue, aileron de requin, chien…), toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 466 recettes, médiane 325 kcal/part (un ingrédient principal sans quantité = pas de chiffres plutôt que des chiffres faux).
@@ -90,6 +90,11 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - Onglets : listes dans `TitledList` (place laissée en bas par `LocalBottomPad`). Actions secondaires d'une recette (corriger, publier, modifier, supprimer) dans le menu •••.
 - Thème : `vm.theme` (« auto », « light », « dark », préférence `theme`), aussi suivi par `CarnetTheme`. Widgets : `values*/widget_colors.xml` reprend les couleurs de `Kit.kt`.
 - Icônes et polices libres seulement. Dans les textes publics, décrire l'allure (grands titres, cartes, barre flottante), jamais par comparaison à une marque. L'aperçu caméra met environ 3 s à apparaître sur l'émulateur (noir avant) : normal.
+
+## Cuisines du monde (2.3.0, appli et site identiques)
+- **Une seule table** : `data/Cuisines.kt` (nom dans les recettes | code du pays | nom affiché | couleur de tuile), copiée vers `web/js/cuisines.gen.js`. Région ou tradition = code vide, globe, jamais dans les 6 tuiles. Toute nouvelle cuisine dans `recipes.dat` doit y être (`CuisinesTest`).
+- **Drapeaux dessinés** (`assets/drapeaux.txt`, Twemoji CC BY 4.0, crédit dans À propos) faits par `tools/drapeaux/convertir.py`, copiés vers `web/icons/drapeaux.svg`. Pas d'émojis : Windows ne les affiche pas.
+- 6 pays (5 recettes au moins) tirés à chaque ouverture, puis fixes. 2 ou 4 colonnes, jamais 3 : 6 + une tuile double = 8 cases.
 
 ## Allure du site (25/12/2026)
 - Onglets : Journal, Recettes, Courses, Profil, et Scanner à part (barre flottante sur téléphone, colonne à partir de 900 px). « Profil » remplace « Plus » : compte, santé, réglages ; la cuisine reste dans Recettes (`Library`). Retoucher Recettes en haut de page ramène à son accueil (`ui.onRoot`).

@@ -10,6 +10,7 @@ import {
   RecipeSearch, RecipeNutrition, Text, Quantities, Advice, Dietary, KINDS, kindLook, imageUrl, imagePage, sourceUrl, ingredientsOf, capitalize, allergenLabel,
   profileComplete, recipeFacts, GOAL, DIET, MEALS, mealNow, D, N, encodeRecipe, parseRecipeFile,
 } from '../core.js'
+import { CUISINE_SOURCE } from '../cuisines.gen.js'
 import { searchPhrase, phraseWarnings } from '../phrase.js'
 
 // ---------------------------------------------------------------------------------------------- liste
@@ -194,16 +195,29 @@ function PhraseResults({ s, p, resetKey, set }) {
   </div>`
 }
 
+/** Cuisines du monde : même table et mêmes règles que l'appli (Cuisines.kt). */
+const CUISINES = new Map(CUISINE_SOURCE.split('\n').map(l => l.split('|')).map(([name, iso, place, tone]) => [name, { name, iso, place, tone: '#' + (tone || '56606E') }]))
+const cuisineOf = name => CUISINES.get(name) || { name, iso: '', place: capitalize(name), tone: '#56606E' }
+const cuisineCounts = () => { const m = new Map(); for (const r of data.all) { const o = r.origins[0]; if (o) m.set(o, (m.get(o) || 0) + 1) } return m }
+/** Pays montrés au hasard : tirés à chaque ouverture du site, puis inchangés tant qu'on s'y promène. */
+const cuisineRank = new Map([...CUISINES.keys()].map(k => [k, Math.random()]))
+const pickCuisines = (counts, n) => [...counts].filter(([k, c]) => c >= 5 && cuisineOf(k).iso).map(([k]) => cuisineOf(k)).sort((a, b) => cuisineRank.get(a.name) - cuisineRank.get(b.name)).slice(0, n)
+/** Drapeau dessiné : les émojis de drapeaux ne s'affichent pas sous Windows. Décoratif, le nom du pays est écrit à côté. */
+const Flag = ({ iso }) => html`<svg class=${'flag' + (iso === 'NP' ? ' free' : '')} viewBox="0 0 36 26" aria-hidden="true"><use href=${'icons/drapeaux.svg#' + iso} width="36" height="26" /></svg>`
+
 function CuisineDialog({ onClose, onPick }) {
   const [filter, setFilter] = useState('')
-  const counts = useMemo(() => {
-    const m = new Map(); for (const r of data.all) { const o = r.origins[0]; if (o) m.set(o, (m.get(o) || 0) + 1) }
-    return [...m].sort((a, b) => (Text.norm(a[0]) < Text.norm(b[0]) ? -1 : 1))
-  }, [])
-  const list = counts.filter(([k]) => !filter.trim() || Text.norm(k).includes(Text.norm(filter)))
-  return html`<${Dialog} title="Cuisine du monde" onClose=${onClose}>
-    <label class="field"><input placeholder="Chercher (indienne, japonaise…)" value=${filter} onInput=${e => setFilter(e.target.value)} /></label>
-    <div style="margin-top:8px">${list.map(([k, n]) => html`<div class="list-row" role="button" tabindex="0" onKeyDown=${e => e.key === 'Enter' && onPick(k)} onClick=${() => onPick(k)}><span class="grow">${capitalize(k)}</span><span class="muted">${n}</span></div>`)}</div>
+  const counts = useMemo(() => [...cuisineCounts()].map(([k, n]) => [cuisineOf(k), n]).sort((a, b) => (Text.norm(a[0].place) < Text.norm(b[0].place) ? -1 : 1)), [])
+  const f = Text.norm(filter)
+  const list = counts.filter(([k]) => !filter.trim() || Text.norm(k.place).includes(f) || Text.norm(k.name).includes(f))
+  const rows = l => l.map(([k, n]) => html`<div class="list-row cuisine" key=${k.name} role="button" tabindex="0" onKeyDown=${e => e.key === 'Enter' && onPick(k.name)} onClick=${() => onPick(k.name)}>
+    ${k.iso ? html`<${Flag} iso=${k.iso} />` : html`<span class="globe" aria-hidden="true">🌍</span>`}<span class="grow">${k.place}</span><span class="muted">${n > 1 ? n + ' recettes' : '1 recette'}</span></div>`)
+  const countries = list.filter(x => x[0].iso), others = list.filter(x => !x[0].iso)
+  return html`<${Dialog} title="Toutes les cuisines" onClose=${onClose}>
+    <label class="field"><input placeholder="Chercher un pays (Inde, Japon…)" value=${filter} onInput=${e => setFilter(e.target.value)} /></label>
+    <div class="cuisine-list">${countries.length > 0 && html`<div class="group">${rows(countries)}</div>`}
+      ${others.length > 0 && html`<div class="section" style="padding-left:4px">Régions et traditions</div><div class="group">${rows(others)}</div>`}
+      ${!list.length && html`<${Hint}>Aucune cuisine à ce nom.</${Hint}>`}</div>
   </${Dialog}>`
 }
 
@@ -214,10 +228,8 @@ function RecipesHome({ onKind, onVeg, onCuisine, onPickCuisine, onAll }) {
   const kcalLeft = goals.kcal - (today.kcal ?? 0); const protLeft = goals.proteins - (today.p ?? 0)
   const ideas = useMemo(() => Advice.recipes(data.all, data.facts, profile, kcalLeft, protLeft, D.today(), ideasSeed(), 12).map(x => x[0]),
     [data.all, profile, D.today(), Math.trunc(kcalLeft / 50), Math.trunc(protLeft / 10)])
-  const cuisines = useMemo(() => {
-    const m = new Map(); for (const r of data.all) { const o = r.origins[0]; if (o) m.set(o, (m.get(o) || 0) + 1) }
-    return [...m].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0])
-  }, [data.all])
+  // 6 tuiles, et 3 autres drapeaux pour « Toutes les cuisines »
+  const [cuisines, cuisineCount] = useMemo(() => { const m = cuisineCounts(); return [pickCuisines(m, 9), m.size] }, [data.all])
   const complete = profileComplete(profile)
   const [first, ...others] = ideas
   return html`<div>
@@ -234,9 +246,9 @@ function RecipesHome({ onKind, onVeg, onCuisine, onPickCuisine, onAll }) {
       ${KINDS.map(k => html`<button key=${k} style=${`--tone:${KIND_TONE[k]}`} onClick=${() => onKind(k)}><span>${k}</span><i>${kindLook(k)[1]}</i></button>`)}
     </div>
     <div class="section big">Cuisines du monde</div>
-    <div class="chips wrap">
-      ${cuisines.map(k => html`<button class="chip" onClick=${() => onCuisine(k)}>${capitalize(k)}</button>`)}
-      <button class="chip on" onClick=${onPickCuisine}>Toutes les cuisines</button>
+    <div class="browse world pad">
+      ${cuisines.slice(0, 6).map(k => html`<button key=${k.name} style=${`--tone:${k.tone}`} onClick=${() => onCuisine(k.name)}><span>${k.place}</span><${Flag} iso=${k.iso} /></button>`)}
+      <button class="all" style="--tone:#3B4757" onClick=${onPickCuisine}><span>Toutes les cuisines<small>${cuisineCount} cuisines du monde</small></span>${cuisines.slice(6).map(k => html`<${Flag} key=${k.name} iso=${k.iso} />`)}</button>
     </div>
     <div class="pad" style="padding-top:24px;max-width:720px"><div class="card"><${MenuRow} n="book" color=${C.variant} title="Toutes les recettes" subtitle=${`${data.all.length.toLocaleString('fr-FR')} recettes`} onClick=${onAll} /></div></div>
   </div>`

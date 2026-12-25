@@ -1,0 +1,2 @@
+- World cuisines: six random countries with their flags, as large tiles.
+- "All cuisines": the full list with flags, recipe counts and search by country.

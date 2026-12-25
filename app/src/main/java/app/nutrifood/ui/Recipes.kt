@@ -77,6 +77,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.nutrifood.data.Cuisine
+import app.nutrifood.data.Cuisines
 import app.nutrifood.data.Recipe
 import app.nutrifood.data.RecipePhrase
 import app.nutrifood.data.RecipeSearch
@@ -323,21 +325,31 @@ private fun Understood(p: RecipePhrase.Result, changed: Boolean, onRemove: (Stri
 /** Choix d'une cuisine du monde (avec le nombre de recettes de chacune). */
 @Composable
 private fun CuisineDialog(all: List<Recipe>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    val counts = remember(all) { all.mapNotNull { it.origins.firstOrNull() }.groupingBy { it }.eachCount().entries.sortedBy { T.norm(it.key) } }
+    val counts = remember(all) { Cuisines.counts(all).map { (k, n) -> Cuisines.of(k) to n }.sortedWith(compareBy({ it.first.iso == null }, { T.norm(it.first.place) })) }
     var filter by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Cuisine du monde") },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Toutes les cuisines") },
         text = {
             Column {
-                OutlinedTextField(filter, { filter = it }, placeholder = { Text("Chercher (indienne, japonaise…)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = SearchShape,
+                OutlinedTextField(filter, { filter = it }, placeholder = { Text("Chercher un pays (Inde, Japon…)") }, singleLine = true, modifier = Modifier.fillMaxWidth(), shape = SearchShape,
                     leadingIcon = { Icon(Icons.Rounded.Search, null) })
                 Spacer(Modifier.height(12.dp))
-                val shown = counts.filter { filter.isBlank() || T.norm(it.key).contains(T.norm(filter)) }
+                val shown = counts.filter { filter.isBlank() || T.norm(it.first.place).contains(T.norm(filter)) || T.norm(it.first.name).contains(T.norm(filter)) }
+                val countries = shown.count { it.first.iso != null }
                 // Hauteur fixe : la fenêtre ne saute pas pendant qu'on tape
                 LazyColumn(Modifier.height(420.dp).clip(RoundedCornerShape(22.dp))) {
-                    itemsIndexed(shown, key = { _, x -> x.key }) { i, (k, n) ->
-                        GroupRow(i == 0, i == shown.lastIndex, side = 0.dp, onClick = { onPick(k) }) {
-                            Text(k.replaceFirstChar { it.uppercase() }, modifier = Modifier.weight(1f))
-                            Text("$n", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (shown.isEmpty()) item { Hint("Aucune cuisine à ce nom.") }
+                    itemsIndexed(shown, key = { _, x -> x.first.name }) { i, (k, n) ->
+                        Column {
+                            if (i == countries) SectionLabel("Régions et traditions")
+                            GroupRow(i == 0 || i == countries, i == shown.lastIndex || i == countries - 1, inset = 68.dp, side = 0.dp, onClick = { onPick(k.name) }) {
+                                Box(Modifier.width(38.dp), contentAlignment = Alignment.Center) {
+                                    if (k.iso != null) Flag(k.iso, 38.dp, edge = MaterialTheme.colorScheme.onSurface.copy(alpha = .14f))
+                                    else Text("🌍", fontSize = 24.sp, lineHeight = 28.sp, modifier = Modifier.clearAndSetSemantics {})
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Text(k.place, modifier = Modifier.weight(1f))
+                                Text(if (n > 1) "$n recettes" else "1 recette", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }
@@ -374,8 +386,8 @@ private fun RecipeRow(vm: AppViewModel, r: Recipe, favorites: Set<String>, note:
     }
 }
 
-/** Ce que l'accueil des recettes calcule : ce qui reste à manger aujourd'hui, les idées, les cuisines les plus fournies. */
-private class HomeData(val kcalLeft: Double, val ideas: List<Recipe>?, val cuisines: List<String>)
+/** Ce que l'accueil des recettes calcule : ce qui reste à manger aujourd'hui, les idées, quelques pays au hasard. */
+private class HomeData(val kcalLeft: Double, val ideas: List<Recipe>?, val cuisines: List<Cuisine>, val cuisineCount: Int)
 
 @Composable
 private fun homeData(vm: AppViewModel, all: List<Recipe>, facts: Map<String, app.nutrifood.data.RecipeFacts>?, profile: app.nutrifood.data.Profile): HomeData {
@@ -389,10 +401,10 @@ private fun homeData(vm: AppViewModel, all: List<Recipe>, facts: Map<String, app
         val f = facts ?: return@produceState
         value = withContext(Dispatchers.Default) { app.nutrifood.data.Advice.recipes(all, f, profile, kcalLeft, protLeft, vm.openedOn, vm.ideasSeed, limit = 12).map { it.first } }
     }
-    val cuisines = remember(all) {
-        all.mapNotNull { it.origins.firstOrNull() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(12).map { it.key }
-    }
-    return HomeData(kcalLeft, ideas, cuisines)
+    val counts = remember(all) { Cuisines.counts(all) }
+    // 6 tuiles, et 3 autres drapeaux pour « Toutes les cuisines »
+    val cuisines = remember(counts, vm.openedOn) { Cuisines.pick(counts, vm.cuisineSeed + vm.openedOn.toEpochDay(), 9) }
+    return HomeData(kcalLeft, ideas, cuisines, counts.size)
 }
 
 /** Accueil des recettes : ma cuisine, les idées du jour, puis des catégories à parcourir. */
@@ -441,9 +453,20 @@ private fun LazyListScope.recipesHome(
     }
     item(key = "cuisines") {
         SectionLabel("Cuisines du monde")
-        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            data.cuisines.forEach { k -> AssistChip(onClick = { onCuisine(k) }, label = { Text(k.replaceFirstChar { it.uppercase() }) }) }
-            InputChip(selected = true, onClick = onPickCuisine, label = { Text("Toutes les cuisines") })
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
+            // 6 pays + une tuile double = 8 cases : 2 ou 4 colonnes, jamais 3 (il resterait un trou)
+            val n = if (maxWidth / 158.dp >= 4f) 4 else 2
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val lines = data.cuisines.take(6).chunked(n)
+                lines.forEachIndexed { i, line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        line.forEach { k -> CountryTile(k, Modifier.weight(1f)) { onCuisine(k.name) } }
+                        if (i == lines.lastIndex && line.size == n - 2) AllCuisinesTile(data, Modifier.weight(2f), onPickCuisine)
+                        else repeat(n - line.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                if (lines.isEmpty() || lines.last().size != n - 2) AllCuisinesTile(data, Modifier.fillMaxWidth(), onPickCuisine)
+            }
         }
     }
     item(key = "toutes") {
@@ -496,13 +519,41 @@ private val Gray = Color(0xFF7C7C82)
 
 @Composable
 private fun BrowseTile(emoji: String, label: String, tone: Color, modifier: Modifier, onClick: () -> Unit) {
-    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    Box(modifier.press(src).height(96.dp).clip(RoundedCornerShape(20.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.lerp(tone, Color.White, .12f), tone)))
-        .clickable(src, androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClick = onClick)) {
+    ToneTile(tone, modifier, onClick) {
         // Taille fixe : l'émoji décore, il ne doit pas grossir avec le texte
         Text(emoji, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toSp() }, lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 66.dp.toSp() },
             modifier = Modifier.align(Alignment.BottomEnd).offset(6.dp, 12.dp).rotate(-12f).clearAndSetSemantics {})
         Box(Modifier.padding(14.dp)) { OneLine(label, androidx.compose.ui.text.TextStyle(color = Color.White, fontWeight = FontWeight.Bold)) }
+    }
+}
+
+/** Fond commun des tuiles colorées. */
+@Composable
+private fun ToneTile(tone: Color, modifier: Modifier, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Box(modifier.press(src).height(96.dp).clip(RoundedCornerShape(20.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.lerp(tone, Color.White, .12f), tone)))
+        .clickable(src, androidx.compose.foundation.LocalIndication.current, role = Role.Button, onClick = onClick), content = content)
+}
+
+private val FlagEdge = Color.White.copy(alpha = .85f)
+
+/** Un pays : la même tuile que « Parcourir », avec son drapeau. */
+@Composable
+private fun CountryTile(k: Cuisine, modifier: Modifier, onClick: () -> Unit) = ToneTile(Color(k.tone), modifier, onClick) {
+    k.iso?.let { Flag(it, 74.dp, Modifier.align(Alignment.BottomEnd).offset(10.dp, 8.dp).rotate(-12f), FlagEdge) }
+    Box(Modifier.padding(14.dp)) { OneLine(k.place, androidx.compose.ui.text.TextStyle(color = Color.White, fontWeight = FontWeight.Bold)) }
+}
+
+/** La liste complète : deux cases, avec trois autres drapeaux en éventail. */
+@Composable
+private fun AllCuisinesTile(data: HomeData, modifier: Modifier, onClick: () -> Unit) = ToneTile(Color(0xFF3B4757), modifier, onClick) {
+    data.cuisines.drop(6).forEachIndexed { i, k ->
+        k.iso?.let { Flag(it, 74.dp, Modifier.align(Alignment.BottomEnd).offset((-8 - 40 * (2 - i)).dp, (if (i == 1) 2 else 8).dp).rotate(-14f + 14f * i), FlagEdge) }
+    }
+    Column(Modifier.padding(14.dp).fillMaxWidth(.56f)) {
+        OneLine("Toutes les cuisines", androidx.compose.ui.text.TextStyle(color = Color.White, fontWeight = FontWeight.Bold))
+        Spacer(Modifier.height(2.dp))
+        OneLine("${data.cuisineCount} cuisines du monde", androidx.compose.ui.text.TextStyle(color = Color.White.copy(.88f)), max = 13.sp)
     }
 }
 

@@ -3,6 +3,8 @@
  * Prépare les données du site à partir de celles de l'appli (une seule source) :
  *   - js/aliases.gen.js      : la table des correspondances ingrédient → aliment Ciqual (lue dans Aliases.kt)
  *   - js/weights.gen.js      : unités, poids à la pièce, tailles de portion (lus dans Weights.kt)
+ *   - js/cuisines.gen.js     : cuisines du monde, pays et couleurs (lus dans Cuisines.kt)
+ *   - icons/drapeaux.svg     : les drapeaux de l'appli (assets/drapeaux.txt), un symbole par pays
  *   - js/dietwords.gen.js    : les mots des allergènes et régimes (lus dans DietWords.kt)
  *   - data/recipes.json.gz   : les recettes (copie de recipes.dat)
  *   - data/recipes-alias.json, data/ciqual.tsv.gz
@@ -43,6 +45,16 @@ const pw = readFileSync(join(app, 'java/app/nutrifood/data/PhraseWords.kt'), 'ut
 const phrase = n => { const t = new RegExp(`const val ${n} = """([\\s\\S]*?)"""`).exec(pw); if (!t) throw new Error(n + ' introuvable dans PhraseWords.kt'); return t[1].trim() }
 writeFileSync(join(web, 'js/phrase.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/PhraseWords.kt : ne pas modifier à la main.\n' +
   `export const PHRASE_SOURCE = ${JSON.stringify(phrase('SOURCE'))}\nexport const EATEN_SOURCE = ${JSON.stringify(phrase('EATEN'))}\n`)
+
+// Cuisines du monde et leurs drapeaux
+const cu = /const val SOURCE = """([\s\S]*?)"""/.exec(readFileSync(join(app, 'java/app/nutrifood/data/Cuisines.kt'), 'utf8'))
+if (!cu) throw new Error('SOURCE introuvable dans Cuisines.kt')
+writeFileSync(join(web, 'js/cuisines.gen.js'), '// Généré par tools/build-data.mjs depuis app/…/data/Cuisines.kt : ne pas modifier à la main.\nexport const CUISINE_SOURCE = ' + JSON.stringify(cu[1].trim()) + '\n')
+const flags = readFileSync(join(app, 'assets/drapeaux.txt'), 'utf8').trim().split('\n').map(l => l.split('\t'))
+const noFlag = cu[1].trim().split('\n').map(l => l.split('|')[1]).filter(iso => iso && !flags.some(f => f[0] === iso))
+if (noFlag.length) throw new Error('Drapeaux absents (tools/drapeaux/convertir.py) : ' + noFlag)
+writeFileSync(join(web, 'icons/drapeaux.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><!-- Twemoji, CC BY 4.0. Généré par tools/build-data.mjs -->\n' + flags.map(([iso, ...shapes]) =>
+  `<symbol id="${iso}" viewBox="0 5 36 26">${shapes.map(s => { const i = s.indexOf(' '); const odd = s[0] === '*'; return `<path fill="#${s.slice(odd ? 1 : 0, i)}"${odd ? ' fill-rule="evenodd"' : ''} d="${s.slice(i + 1)}"/>` }).join('')}</symbol>`).join('\n') + '\n</svg>\n')
 
 const core = await import(join(web, 'js/core.js'))
 

@@ -55,6 +55,7 @@ Les recettes de tes propres livres (PDF) peuvent être converties en un fichier 
 - Valeurs nutritionnelles : [table Ciqual 2020](https://ciqual.anses.fr) de l'ANSES (licence ouverte Etalab).
 - Produits : [Open Food Facts](https://world.openfoodfacts.org) (ODbL).
 - Reconnaissance des plats : [MobileCLIP](https://github.com/apple/ml-mobileclip) d'Apple (voir `licenses/`).
+- Drapeaux : [Twemoji](https://github.com/jdecked/twemoji) (CC BY 4.0).
 - Codes-barres : [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 Les objectifs et estimations sont des repères, pas un avis médical.

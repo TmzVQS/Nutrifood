@@ -394,6 +394,7 @@ export function AboutScreen() {
     ['Magasins : OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'],
     ['Lecture des codes-barres : ZXing (Apache 2.0)', 'https://github.com/zxing-js/library'],
     ['Interface : Preact et htm (MIT)', 'https://preactjs.com'],
+    ['Drapeaux : Twemoji (CC BY 4.0)', 'https://github.com/jdecked/twemoji'],
     ['Code source de Nutrifood (GPL 3.0)', 'https://github.com/TmzVQS/Nutrifood'],
   ]
   return html`<div class="page">
