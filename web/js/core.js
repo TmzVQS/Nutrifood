@@ -25,11 +25,15 @@ const KEEP = new Set(['riz', 'noix', 'jus', 'pois', 'anis', 'ananas', 'cassis', 
 const DESCRIPTORS = new Set(['petit', 'petite', 'grand', 'grande', 'gro', 'gros', 'grosse', 'moyen', 'moyenne', 'beau', 'belle', 'bon', 'bonne',
   'joli', 'jolie', 'cuisson', 'facultatif', 'facultative', 'environ', 'quelque', 'bel'])
 
+const EGG_TYPO = /\b(?:(b)(?:euf|ouef|eouf|oef|oeuff|oeeuf|ooeuf)|(?:euf|ouef|eouf|oef|oeuff|oeeuf|ooeuf|ouf(?=s\b)))(s?)\b/g
+
 export const Text = {
   norm(s) {
     const t = String(s).toLocaleLowerCase('fr').replaceAll('œ', 'oe').replaceAll('æ', 'ae').replaceAll('’', "'")
-    return t.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[^a-z0-9]+/g, ' ').trim()
+    return Text.egg(t.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[^a-z0-9]+/g, ' ').trim())
   },
+  /** « ouef », « eufs », « beuf » : les fautes courantes sur œuf et bœuf, corrigées pour toutes les recherches (et pour les allergies). Comme Recipes.kt */
+  egg(s) { return s.replace(EGG_TYPO, (_, b, x) => (b || '') + 'oeuf' + x) },
   singular(w) {
     if (w.length <= 3) return w
     if (KEEP.has(w)) return w === 'petits' ? 'petit' : w
@@ -523,7 +527,7 @@ export const Weights = {
 
   /** Minuscules sans accents ; même longueur que [soft]. */
   plain(s) { return Weights.soft(s).normalize('NFD').replace(/\p{M}+/gu, '') },
-  soft(s) { return s.normalize('NFC').toLocaleLowerCase('fr').replaceAll('œ', 'oe').replaceAll('æ', 'ae').replaceAll('’', "'").replaceAll('[', '(').replaceAll(']', ')').replace(/[\s\u00a0\u202f]+/g, ' ').trim() },
+  soft(s) { return Text.egg(s.normalize('NFC').toLocaleLowerCase('fr').replaceAll('œ', 'oe').replaceAll('æ', 'ae').replaceAll('’', "'").replaceAll('[', '(').replaceAll(']', ')').replace(/[\s\u00a0\u202f]+/g, ' ').trim()) },
 
   /** { grams (ou ml si volume), null si la ligne ne le dit pas ; name : l'aliment ; counted : une quantité est donnée }. */
   /** « 1 bavette de bœuf de 1 kg », « 1 petit caneton de 1,4 kg » : une seule pièce, dont le poids est donné après. Comme Weights.kt */

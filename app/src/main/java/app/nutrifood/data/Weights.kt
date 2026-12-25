@@ -145,8 +145,8 @@ pain | 80 | 24 | pain, bread, focaccia, baguette, bagel, bretzel, naan, chapati,
 
     /** Minuscules, sans accents ; même longueur que [soft]. */
     fun plain(s: String): String = Regex("""\p{M}+""").replace(java.text.Normalizer.normalize(soft(s), java.text.Normalizer.Form.NFD), "")
-    fun soft(s: String): String = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase(Locale.FRENCH).replace("œ", "oe").replace("æ", "ae")
-        .replace('’', '\'').replace('[', '(').replace(']', ')').replace(Regex("""[\s\u00a0\u202f]+"""), " ").trim()
+    fun soft(s: String): String = Text.egg(java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFC).lowercase(Locale.FRENCH).replace("œ", "oe").replace("æ", "ae")
+        .replace('’', '\'').replace('[', '(').replace(']', ')').replace(Regex("""[\s\u00a0\u202f]+"""), " ").trim())
 
     private fun unitGrams(u: String) = when { u == "kg" || u == "l" || u.startsWith("litre") -> 1000.0; u == "cl" -> 10.0; u == "dl" -> 100.0; else -> 1.0 }
     private fun isVolume(u: String) = u.endsWith("l") || u.startsWith("litre")

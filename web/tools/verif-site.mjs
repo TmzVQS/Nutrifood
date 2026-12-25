@@ -76,6 +76,19 @@ check(Dietary.allergensIn(['Fruits à coques et cacahuète']).has('NUTS'), 'mot 
     check(JSON.stringify(got) === JSON.stringify(wanted), `repas « ${q} » : ${JSON.stringify(got)} au lieu de ${JSON.stringify(wanted)}`)
   }
   console.log(`Phrases : ${n} comparées à l'appli`)
+
+  // « œuf » s'écrit presque toujours « oeuf », et souvent avec une faute : même résultat partout, comme OeTest.kt
+  for (const [good, others] of [['oeuf', ['œuf', 'ŒUF', 'OEUF', 'euf', 'ouef', 'eouf', 'oef', 'œeuf']], ['oeufs', ['œufs', 'eufs', 'ouefs', 'oufs']], ['boeuf', ['bœuf', 'BOEUF', 'beuf', 'bouef', 'beouf']]]) for (const w of others) {
+    const same = (what, f) => check(JSON.stringify(f(w)) === JSON.stringify(f(good)), `« ${w} » : ${what}`)
+    same('recettes', x => core.RecipeSearch.byName(index, x).map(r => r.id))
+    same('ingrédients', x => core.RecipeSearch.byIngredients(index, [x]).map(h => h.recipe.id))
+    same('placard', x => core.RecipeSearch.onlyWith(index, [x, 'farine', 'sucre'], 1).map(h => h.recipe.id))
+    same('aliments', x => core.Ciqual.search(foods, x).map(f => f.code))
+    same('allergènes', x => [...Dietary.allergensIn([`3 ${x}`])])
+    same('repas', x => phrase.parseMeal(`2 ${x} et un café`, ciqual).map(l => [l.food?.code, l.grams]))
+    same('phrase', x => phrase.searchPhrase(index, `dessert sans ${x} rapide`, lex, facts).sure.map(r => r.id))
+  }
+  for (const w of ['neuf', 'neufs', 'ouf', 'pouf', 'veuf', 'chef']) check(!core.Text.norm(w).includes('oeuf'), `« ${w} » n'est pas un œuf`)
 }
 
 console.log(failed ? `Vérifications du site : ${failed} échec(s)` : 'Vérifications du site : tout est juste')

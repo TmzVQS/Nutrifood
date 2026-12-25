@@ -46,7 +46,7 @@ export function MoreScreen() {
 const FAQ = [
  [
   "Comment chercher une recette avec une phrase ?",
-  "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans œufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant."
+  "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans oeufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant."
  ],
  [
   "« Sans gluten », « sans lait »… : est-ce sûr ?",
@@ -54,7 +54,7 @@ const FAQ = [
  ],
  [
   "Puis-je noter tout un repas en une phrase ?",
-  "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 œufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation."
+  "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 oeufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation."
  ],
  [
   "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets, le ticket de caisse ?",
@@ -285,7 +285,7 @@ export function PantryScreen() {
     <${TopBar} title="Mon placard" onBack=${() => ui.back()} />
     <div class="pad" style="max-width:720px">
       <p class="muted" style="margin:0">Note ce que tu as chez toi. Dans Recettes › « Avec mes ingrédients », le bouton placard les ajoute d'un coup.</p>
-      <div class="row" style="margin-top:12px"><label class="field grow"><input placeholder="Riz, œufs, tomates…" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add(text)} /></label>
+      <div class="row" style="margin-top:12px"><label class="field grow"><input placeholder="Riz, oeufs, tomates…" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add(text)} /></label>
         <${IconBtn} n="plus" label="Ajouter" onClick=${() => add(text)} /></div>
       <div class="row wrap" style="gap:6px">${suggestions.map(s => html`<button class="btn text" onClick=${() => add(s)}>+ ${s}</button>`)}</div>
       <div class="chips wrap" style="padding:8px 0 0">${items.map(s => html`<button class="chip input" onClick=${() => store.removePantry(s)} aria-label=${'Retirer ' + s}>${s}<${Icon} n="close" size=${16} /></button>`)}</div>

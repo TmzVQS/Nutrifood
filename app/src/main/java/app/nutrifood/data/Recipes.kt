@@ -128,8 +128,12 @@ object Text {
             if (ch in 'a'..'z' || ch in '0'..'9') { if (gap && out.isNotEmpty()) out.append(' '); gap = false; out.append(ch) }
             else if (ch.code < 128 || !isMark(ch)) gap = true
         }
-        return out.toString()
+        return egg(out.toString())
     }
+
+    private val eggTypo = Regex("""\b(?:(b)(?:euf|ouef|eouf|oef|oeuff|oeeuf|ooeuf)|(?:euf|ouef|eouf|oef|oeuff|oeeuf|ooeuf|ouf(?=s\b)))(s?)\b""")
+    /** « ouef », « eufs », « beuf » : les fautes courantes sur œuf et bœuf, corrigées pour toutes les recherches (et pour les allergies). */
+    fun egg(s: String): String = if ("uf" !in s && "ef" !in s) s else eggTypo.replace(s) { it.groupValues[1] + "oeuf" + it.groupValues[2] }
 
     private fun isMark(ch: Char) = when (ch.category) { CharCategory.NON_SPACING_MARK, CharCategory.ENCLOSING_MARK, CharCategory.COMBINING_SPACING_MARK -> true; else -> false }
     private val invariable = setOf("riz", "noix", "jus", "pois", "anis", "ananas", "cassis", "radis", "mais", "frais", "gras", "petits", "brebis", "tamaris", "paris", "chips")

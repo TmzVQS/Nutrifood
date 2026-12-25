@@ -149,7 +149,7 @@ export function AddFoodScreen({ day, meal }) {
     <${TopBar} title=${`${MEALS[meal]} · ${dayLabel(day)}`} onBack=${() => ui.back()} />
     <div class="col pad" style="padding-top:8px;gap:10px">
       <div class="search"><${Icon} n="search" />
-        <input value=${q} onInput=${e => { setQ(e.target.value); setAll(false) }} placeholder="Pomme, ou « 2 œufs et un café »" aria-label="Chercher un aliment, un produit ou une recette" enterkeyhint="search" />
+        <input value=${q} onInput=${e => { setQ(e.target.value); setAll(false) }} placeholder="Pomme, ou « 2 oeufs et un café »" aria-label="Chercher un aliment, un produit ou une recette" enterkeyhint="search" />
         ${q && html`<${IconBtn} n="close" label="Effacer" onClick=${() => setQ('')} />`}</div>
       <div><button class="btn text" onClick=${() => ui.push({ name: 'scan', day, meal })}><${Icon} n="scan" size=${18} />Scanner un produit</button></div>
     </div>
@@ -167,7 +167,7 @@ export function AddFoodScreen({ day, meal }) {
       ${recent.length > 0 && html`<div class="section">Ajoutés récemment</div>${recent.map(e => html`<${FoodRow} key=${'r' + e.id} name=${e.name}
         sub=${[e.grams > 0 && `${Math.round(e.grams)} g`, e.values.kcal != null && `${Math.round(e.values.kcal)} kcal`]} onClick=${() => again(e)}><${Icon} n="plus" /></${FoodRow}>`)}`}
       ${products.length > 0 && html`<div class="section">Produits déjà scannés</div>${products.map(productRow)}`}
-      ${!habits.length && !recent.length && !products.length && html`<${Hint}>Tape ce que tu as mangé, même tout un repas : « 2 œufs, une tranche de pain et un café ». Plus de 2 000 aliments, et toutes les recettes de Nutrifood. Ce que tu ajoutes sera proposé ici la prochaine fois.</${Hint}>`}`}
+      ${!habits.length && !recent.length && !products.length && html`<${Hint}>Tape ce que tu as mangé, même tout un repas : « 2 oeufs, une tranche de pain et un café ». Plus de 2 000 aliments, et toutes les recettes de Nutrifood. Ce que tu ajoutes sera proposé ici la prochaine fois.</${Hint}>`}`}
     ${picked && html`<${QuantityDialog} name=${picked.name} per100=${picked.per100} proposed=${picked.grams} onClose=${() => setPicked(null)}
       onDone=${g => { ui.addFood(day, meal, picked.name, g, picked.per100, picked.source); setPicked(null); ui.back() }} />`}
     ${recipe && html`<${PortionDialog} r=${recipe} onClose=${() => setRecipe(null)} onDone=${n => { ui.ateRecipe(recipe, day, meal, n); setRecipe(null); ui.back() }} />`}

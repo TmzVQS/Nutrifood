@@ -10,7 +10,7 @@ Appli Android (Compose), dépôt public TmzVQS/Nutrifood. Répondre en français
 - Tests de bout en bout sans toucher au vrai serveur : copie locale de Supabase (`brew install supabase/tap/supabase`, Docker OrbStack). Dans un dossier temporaire : `supabase init`, puis dans `supabase/config.jsonc` : port API 55321 (54321 est pris par CleanMyMac), `enable_confirmations` true, crochet `before_user_created` → `pg-functions://postgres/public/hook_before_user_created` ; `supabase start -x edge-runtime,vector,logflare` ; charger `tools/supabase/schema.sql` (psql port 54322). Appli : `assembleDebug -PnutrifoodSupabaseUrl=http://127.0.0.1:55321 -PnutrifoodSupabaseKey=<clé publishable locale>`, `adb reverse tcp:55321 tcp:55321` (le http local n'est permis qu'en debug : `app/src/debug`). E-mails lus dans Mailpit (http://127.0.0.1:54324). Comptes de test créés là seulement. À la fin : `supabase stop --no-backup`.
 - Émulateur : AVD `monivie` (`~/Library/Android/sdk/emulator/emulator -avd monivie -no-window`), paquet debug `app.nutrifood.debug`. Arrêter Ollama avant (mémoire).
 
-## État (25/12/2026) — dernière version publiée : 2.1.0
+## État (25/12/2026) — dernière version publiée : 2.1.1
 - Recettes (`app/src/main/assets/recipes.dat`, JSON gzip) : 6 572 recettes (18 retirées en 1.1.49 : placenta, cannabis, tortue, aileron de requin, chien…), toutes les étrangères (es/it/de/en) retraduites par IA locale, 350 doublons retirés (`recipes-alias.json` : ancien id → id gardé, utilisé par `RecipeStore.get` et les favoris).
   - Titres es/it/de : nom d'origine gardé en titre, traduction dans `at` (affichée « ≈ … », cherchable). Titres en : traduits.
   - Kcal fiables pour 4 466 recettes, médiane 325 kcal/part (un ingrédient principal sans quantité = pas de chiffres plutôt que des chiffres faux).
@@ -92,5 +92,6 @@ Pas de phrase cliquable nue : appli `TextButton`/`LinkButton`/`LinkCard` de `ui/
 - Certains noms traduits (`at`) sont approximatifs (ex. Ají de gallina « ≈ Pasteur de poulet »).
 
 ## Photo et allergies : deux pièges à ne pas refaire
+- **« oeuf » / « œuf » et fautes** (« ouef », « eufs », « beuf ») : corrigés à la source par `Text.egg` (`Text.norm` et `Weights.soft`, appli et `core.js`). Toute nouvelle recherche passe par `Text.norm`, jamais `lowercase()` seul. Testé par `OeTest` et `verif-site.mjs`.
 - **Prendre une photo** : toujours `rememberCamera` (`ui/Camera.kt`), jamais `TakePicture` seul. L'appli déclare l'autorisation caméra : sans l'avoir demandée, Android la fait planter (défaut présent jusqu'en 2.0.3).
 - **Phrase d'allergie** (`ALARM`/`alarmWords` dans `phrase.js` et `RecipePhrase.kt`) : un allergène cité est toujours exclu, jamais demandé. Tournures testées en masse par `PhraseAllergyTest` ; ajouter toute nouvelle tournure là et dans `web/tools/phrases-recettes.txt`, puis `MAJ_PHRASES=1`.

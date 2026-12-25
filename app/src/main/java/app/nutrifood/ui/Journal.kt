@@ -317,7 +317,7 @@ private class Picked(val name: String, val per100: Nutrients, val grams: Double?
 
 /** Résultats d'une recherche, réunis : mes produits scannés, les aliments, les recettes. */
 private class Found(val products: List<app.nutrifood.data.Product>, val foods: List<CiqualFood>, val recipes: List<Pair<app.nutrifood.data.Recipe, Double?>>,
-    /** Nombre d'aliments si le texte décrit un repas (« 2 œufs et un café »), sinon 0. */ val meal: Int)
+    /** Nombre d'aliments si le texte décrit un repas (« 2 oeufs et un café »), sinon 0. */ val meal: Int)
 
 /**
  * Ajouter un aliment : un seul champ cherche partout. Sans rien taper : repas habituels, derniers ajouts et produits
@@ -354,7 +354,7 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
             navigationIcon = { IconButton(onClick = { if (photo) photo = false else vm.back() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Retour") } })
         if (photo) PhotoGuess(vm) { food, grams -> picked = Picked(food.name, food.per100, grams, "ciqual:${food.code}") }
         else {
-            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Pomme, ou « 2 œufs et un café »") },
+            OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Pomme, ou « 2 oeufs et un café »") },
                 leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true, shape = RoundedCornerShape(28.dp),
                 trailingIcon = { if (q.isNotEmpty()) IconButton(onClick = { q = "" }) { Icon(Icons.Rounded.Close, "Effacer") } })
             LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
@@ -371,7 +371,7 @@ fun AddFoodScreen(vm: AppViewModel, day: LocalDate, meal: Int) {
                         }
                     }
                     if (recent.isEmpty() && habits.isEmpty() && products.isEmpty())
-                        item { Hint("Cherche un aliment, un produit ou une recette, ou écris tout ton repas : « 2 œufs, une tranche de pain et un café ». Ce que tu ajoutes apparaîtra ici, pour le remettre en un geste.") }
+                        item { Hint("Cherche un aliment, un produit ou une recette, ou écris tout ton repas : « 2 oeufs, une tranche de pain et un café ». Ce que tu ajoutes apparaîtra ici, pour le remettre en un geste.") }
                     if (habits.isNotEmpty()) item { SectionLabel("Mes repas habituels") }
                     items(habits, key = { "h" + it.id }) { h -> HabitRow(h, onDelete = { vm.deleteHabit(h) }) { vm.useHabit(h, day, meal); vm.back() } }
                     if (recent.isNotEmpty()) item { SectionLabel("Ajoutés récemment") }
