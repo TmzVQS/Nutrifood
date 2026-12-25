@@ -1,6 +1,6 @@
-/* Courses : la liste, et « Où faire mes courses ? » (magasins proches et disponibilité habituelle des articles). */
+/* Courses : la liste, et « Où faire mes courses ? » (magasins proches et disponibilité habituelle des articles). */
 import { html, useState, useEffect, useMemo } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, Badge, EmojiBadge, Bar, Dialog, ScreenTitle, TopBar, Spinner, HeadBtn } from './kit.js'
+import { Icon, IconBtn, C, Badge, Bar, Dialog, ScreenTitle, TopBar, Spinner, HeadBtn, Menu, MenuRow } from './kit.js'
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { Chains, itemNameOf, distanceKm, fr1 } from '../core.js'
@@ -19,35 +19,27 @@ export function ShoppingScreen() {
   for (const i of todo) { const k = i.recipe ?? null; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i) }
   const ordered = [...groups].sort((a, b) => (a[0] == null) - (b[0] == null))
   return html`<div class="page">
-    <${ScreenTitle} title="Courses">${items.length > 0 && html`<${HeadBtn} n="share" label="Partager" onClick=${share} />`}</${ScreenTitle}>
+    <${ScreenTitle} title="Courses">${items.length > 0 && html`<${HeadBtn} n="share" label="Partager" onClick=${share} />
+      <${Menu} items=${[done.length > 0 && { n: 'ok', label: 'Retirer les cochés', onClick: () => store.clearChecked() }, { n: 'trash', label: 'Tout vider', danger: true, onClick: () => setClearing(true) }]} />`}</${ScreenTitle}>
     <div class="col pad">
-      <div class="row">
-        <div class="search grow"><span class="primary" style="display:flex"><${Icon} n="cartplus" /></span>
-          <input value=${text} placeholder="Ajouter un article" aria-label="Ajouter un article" enterkeyhint="done" onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add()} /></div>
-        <button class="icon-btn filled" style="width:52px;height:52px" aria-label="Ajouter" onClick=${add}><${Icon} n="plus" /></button>
-      </div>
-      ${!items.length ? html`<div class="card low"><div class="row"><${EmojiBadge} emoji="🛒" color=${C.primary} />
-          <span class="small muted">Ta liste est vide. Ajoute un article ci-dessus, ou les ingrédients d'une recette (« Ajouter aux courses »), ou ceux de toute ta semaine.</span></div>
-          <button class="btn tonal block" style="margin-top:12px" onClick=${() => ui.push({ name: 'week' })}><${Icon} n="calendar" size=${18} />Prévoir ma semaine</button></div>`
+      <div class="search"><${Icon} n="plus" size=${20} />
+        <input value=${text} placeholder="Nouvel article" aria-label="Ajouter un article" enterkeyhint="done" onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add()} />
+        ${text.trim() && html`<button class="btn small-btn" onClick=${add}>Ajouter</button>`}</div>
+      ${!items.length ? html`<div class="empty"><${Badge} n="list" color=${C.primary} size=${64} /><h2>Rien à acheter</h2>
+          <p class="muted">Ajoute un article ci-dessus, les ingrédients d'une recette, ou ceux de toute ta semaine.</p>
+          <button class="btn tonal" onClick=${() => ui.push({ name: 'week' })}>Prévoir ma semaine</button></div>`
         : html`<div class="card">
-          <div class="row"><span class="grow" style="font-size:16px;font-weight:600">${todo.length ? `${todo.length} article${todo.length > 1 ? 's' : ''} à acheter` : 'Tout est dans le panier !'}</span>
-            ${done.length > 0 && html`<span class="small primary">${done.length} dans le panier</span>`}</div>
-          <${Bar} progress=${done.length / items.length} color=${C.primary} style="margin-top:8px" />
-          ${todo.length > 0 && html`<div class="row secondary-c click" style="margin-top:12px;border-radius:14px;padding:10px" onClick=${() => ui.push({ name: 'stores' })}>
-            <${Badge} n="store" color=${C.secondary} size=${36} />
-            <div class="grow"><div class="bold">Où faire mes courses ?</div><div class="xsmall">Les magasins près de chez toi qui ont tout, d'habitude</div></div><${Icon} n="right" /></div>`}
+          <div class="shop-sum"><div class="row"><span class="grow bold">${todo.length ? `${todo.length} article${todo.length > 1 ? 's' : ''} à acheter` : 'Tout est dans le panier !'}</span>
+            ${done.length > 0 && html`<span class="muted">${done.length} sur ${items.length}</span>`}</div>
+          <${Bar} progress=${done.length / items.length} color=${C.primary} height=${6} style="margin-top:10px" /></div>
+          ${todo.length > 0 && html`<${MenuRow} n="store" color=${C.secondary} title="Où faire mes courses ?" subtitle="Les magasins proches qui ont tout, d'habitude" onClick=${() => ui.push({ name: 'stores' })} />`}
         </div>`}
-      ${ordered.map(([recipe, list]) => html`<div class="card" style="padding:6px">
-        <div class="row" style="padding:8px 10px 2px"><span>${recipe ? '🍲' : '📝'}</span>
-          <span class="bold small" style=${`color:${recipe ? C.tertiary : C.primary}`}>${recipe || 'Mes articles'}</span></div>
-        ${list.map(i => html`<${ShopRow} key=${i.id} i=${i} />`)}</div>`)}
-      ${done.length > 0 && html`<div class="card low" style="padding:6px"><div class="bold small muted" style="padding:8px 10px 0">Dans le panier</div>
-        ${done.map(i => html`<${ShopRow} key=${i.id} i=${i} />`)}</div>`}
-      ${items.length > 0 && html`<div class="row" style="gap:8px">
-        <button class="btn tonal grow" disabled=${!done.length} onClick=${() => store.clearChecked()}>Retirer les cochés</button>
-        <button class="btn danger grow" onClick=${() => setClearing(true)}><${Icon} n="trash" size=${18} />Tout vider</button></div>`}
+      ${ordered.map(([recipe, list]) => html`<section key=${recipe ?? ''}><h2 class="list-title">${recipe || 'Mes articles'}</h2>
+        <div class="card shop">${list.map(i => html`<${ShopRow} key=${i.id} i=${i} />`)}</div></section>`)}
+      ${done.length > 0 && html`<section><h2 class="list-title muted"><span class="grow">Dans le panier</span><button class="btn text" onClick=${() => store.clearChecked()}>Effacer</button></h2>
+        <div class="card shop">${done.map(i => html`<${ShopRow} key=${i.id} i=${i} />`)}</div></section>`}
     </div>
-    ${clearing && html`<${Dialog} title="Vider la liste ?" onClose=${() => setClearing(false)} actions=${html`<button class="btn text" onClick=${() => setClearing(false)}>Annuler</button>
+    ${clearing && html`<${Dialog} alert title="Vider la liste ?" onClose=${() => setClearing(false)} actions=${html`<button class="btn text" onClick=${() => setClearing(false)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" onClick=${() => { store.clearShopping(); setClearing(false) }}>Vider</button>`}><p>Tous les articles seront retirés.</p></${Dialog}>`}
   </div>`
 }
@@ -55,7 +47,7 @@ export function ShoppingScreen() {
 function ShopRow({ i }) {
   return html`<div class=${'shop-row' + (i.checked ? ' done' : '')}>
     <label class="grow row"><input type="checkbox" class="check round" checked=${!!i.checked} onChange=${() => store.toggleShopping(i.id)} /><span class="txt">${i.text}</span></label>
-    <${IconBtn} n="close" cls="muted" label="Retirer" onClick=${() => store.deleteShopping(i.id)} /></div>`
+    <${IconBtn} n="close" cls="soft" size=${15} label="Retirer" onClick=${() => store.deleteShopping(i.id)} /></div>`
 }
 
 // ---------------------------------------------------------------------------------------------- magasins
@@ -153,7 +145,7 @@ export function StoresScreen() {
       const a = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=fr&q=' + encodeURIComponent(q))).json()
       if (!a[0]) throw new Error()
       setPlace(Number(a[0].lat), Number(a[0].lon), a[0].display_name.split(',').slice(0, 2).join(',').trim())
-    } catch { setProblem(`« ${q} » introuvable. Essaie un code postal.`) }
+    } catch { setProblem(`« ${q} » introuvable. Essaie un code postal.`) }
   }
 
   const known = Object.fromEntries(items.map(i => [i, seen()[itemNameOf(i).toLowerCase()] || null]))
@@ -212,6 +204,6 @@ function ChainCard({ shop, n, withInfo, items, known }) {
 
 function CityDialog({ onClose, onOk }) {
   const [t, setT] = useState('')
-  return html`<${Dialog} title="Ta ville" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!t.trim()} onClick=${() => onOk(t.trim())}>OK</button>`}>
+  return html`<${Dialog} title="Ta ville" onClose=${onClose} actions=${html`<button class="btn text" disabled=${!t.trim()} onClick=${() => onOk(t.trim())}>OK</button>`}>
     <label class="field"><input placeholder="Ville ou code postal" value=${t} onInput=${e => setT(e.target.value)} onKeyDown=${e => e.key === 'Enter' && t.trim() && onOk(t.trim())} /></label></${Dialog}>`
 }

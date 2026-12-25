@@ -6,7 +6,11 @@ import { store } from './store.js'
 import { data } from './data.js'
 import { Quantities, RecipeNutrition, D, N, Levels } from './core.js'
 
-export const TABS = [['RECIPES', 'Recettes', 'book'], ['SCAN', 'Scanner', 'scan'], ['JOURNAL', 'Journal', 'today'], ['SHOPPING', 'Courses', 'cart'], ['MORE', 'Plus', 'more']]
+export const TABS = [['JOURNAL', 'Journal', 'rings'], ['RECIPES', 'Recettes', 'book'], ['SHOPPING', 'Courses', 'list'], ['MORE', 'Profil', 'usercircle'], ['SCAN', 'Scanner', 'scan']]
+
+/** Sens du mouvement entre deux écrans (« push », « pop » ou « tab »), lu par la feuille de style. */
+let navTimer = null
+const motion = kind => { const d = document.documentElement.dataset; d.nav = kind; clearTimeout(navTimer); navTimer = setTimeout(() => { delete d.nav }, 420) }
 
 /** Tiré une fois par navigateur : deux personnes n'ont pas les mêmes idées de recettes. */
 let seed = null
@@ -17,13 +21,13 @@ export function ideasSeed() {
   return seed
 }
 
-/** Onglet auquel appartient un écran : ce qui touche à la cuisine est dans Recettes, le reste dans Plus. */
+/** Onglet auquel appartient un écran : ce qui touche à la cuisine est dans Recettes, le reste dans Profil. */
 const COOKING = new Set(['week', 'myRecipes', 'pantry', 'community'])
 export const tabOf = name => (COOKING.has(name) ? 'RECIPES' : 'MORE')
 
 const listeners = new Set()
 export const ui = {
-  tab: 'RECIPES',
+  tab: 'JOURNAL',
   stack: [],            // écrans au-dessus des onglets : { name, ...paramètres, scroll }
   tabScroll: {},
   message: null,        // { text, action, onAction }
@@ -49,6 +53,7 @@ export const ui = {
   push(screen) {
     if (this.current) this.current.scroll = window.scrollY
     else this.tabScroll[this.tab] = window.scrollY
+    motion('push')
     this.stack.push(screen)
     history.pushState({ depth: this.stack.length }, '', hashOf(screen))
     this.redraw()
@@ -58,6 +63,7 @@ export const ui = {
   back() { if (this.stack.length) history.back() },
   popTo(depth) {
     if (depth >= this.stack.length) return
+    motion('pop')
     this.stack.length = depth
     this.redraw()
     const y = this.current ? this.current.scroll : this.tabScroll[this.tab]
@@ -67,8 +73,9 @@ export const ui = {
   setTab(t, then = null) {
     const depth = this.stack.length
     if (then && depth) this._then = then
-    if (!depth && this.tab === t && !then) { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    if (!depth && this.tab === t && !then) { if (window.scrollY < 8) this.onRoot?.(); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
     if (!depth) this.tabScroll[this.tab] = window.scrollY
+    motion('tab')
     this.tab = t
     this.stack = []
     if (depth) { this._hash = '#' + t.toLowerCase(); history.go(-depth) } else history.replaceState({ depth: 0 }, '', '#' + t.toLowerCase())
@@ -140,6 +147,7 @@ export function openFromHash() {
   history.replaceState({ depth: 0 }, '', location.pathname + location.search)
   const tab = TABS.find(t => t[0].toLowerCase() === h)
   if (tab) { ui.tab = tab[0]; history.replaceState({ depth: 0 }, '', '#' + h); return }
+  if (h.startsWith('recette/')) ui.tab = 'RECIPES'
   // Recette du livre, ou partagée par la communauté (c-…, chargée depuis le serveur par l'écran)
   if (h.startsWith('recette/') && (data.get(h.slice(8)) || h.startsWith('recette/c-'))) ui.push({ name: 'recipe', id: h.slice(8) })
   else if (h === 'community' || h === 'account') { ui.tab = tabOf(h); ui.push({ name: h }) }

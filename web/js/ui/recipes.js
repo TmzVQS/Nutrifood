@@ -1,6 +1,6 @@
 /* Recettes : accueil, recherche par nom ou par ingrédients, une recette, mode cuisine, mes recettes. */
 import { html, useState, useMemo, useEffect, useRef } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, tint, Badge, Chip, Segmented, Hint, Tag, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle, LinkBtn } from './kit.js'
+import { Icon, IconBtn, C, Badge, MenuRow, Chip, Segmented, Hint, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle, LinkBtn, TopBar, Menu, Stepper } from './kit.js'
 import { SharedPanel, useSharedRecipe } from './community.js'
 import { ui, ideasSeed } from '../app-state.js'
 import { store } from '../store.js'
@@ -23,7 +23,7 @@ export function RecipesScreen() {
   const profile = store.profile
   const favorites = store.prefs.favorites
 
-  // « Que cuisiner avec mon placard ? »
+  // « Que cuisiner avec mon placard ? »
   useEffect(() => {
     if (ui.pantrySearch) { set({ byIngredients: true, onlyMine: true, wanted: ui.pantrySearch, query: '' }); ui.pantrySearch = null }
   }, [ui.pantrySearch])
@@ -31,6 +31,8 @@ export function RecipesScreen() {
   const filtering = s.kind != null || s.veg || s.favOnly || s.cuisine != null
   const home = !s.byIngredients && !s.query.trim() && !filtering && !s.showAll
   const clearAll = () => set({ kind: null, veg: false, favOnly: false, cuisine: null, showAll: false, query: '', removed: [] })
+  // Toucher l'onglet déjà ouvert, en haut de page : retour à l'accueil des recettes
+  useEffect(() => { ui.onRoot = () => set({ kind: null, veg: false, favOnly: false, cuisine: null, showAll: false, query: '', removed: [], byIngredients: false }); return () => { ui.onRoot = null } }, [])
   const addWanted = v => {
     const t = v.trim().replace(/,$/, '')
     if (t && !s.wanted.some(w => Text.norm(w) === Text.norm(t))) set({ wanted: [...s.wanted, t], query: '' })
@@ -70,14 +72,11 @@ export function RecipesScreen() {
 
   return html`<div class="page wide">
     <${ScreenTitle} title="Recettes" />
-    <div class="pad" style="padding-top:10px;padding-bottom:10px;max-width:720px">
-      <${Segmented} options=${[[false, 'Par nom'], [true, 'Avec mes ingrédients']]} value=${s.byIngredients} onChange=${v => set({ byIngredients: v, query: '' })} />
-    </div>
     <div class="pad" style="max-width:720px">
       <div class="search">
         <${Icon} n="search" />
         <input value=${s.query} enterkeyhint=${s.byIngredients ? 'done' : 'search'} aria-label=${s.byIngredients ? 'Un ingrédient' : "Nom d'une recette, ou phrase"}
-          placeholder=${s.byIngredients ? 'Un ingrédient (banane, poulet…)' : 'Un nom, ou « rapide et sans four »'}
+          placeholder=${s.byIngredients ? 'Un ingrédient (banane, poulet…)' : 'Un nom, ou « rapide et sans four »'}
           onFocus=${() => !s.byIngredients && data.warm()}
           onInput=${e => { const v = e.target.value; if (s.byIngredients && v.endsWith(',')) addWanted(v); else set(v.trim() ? { query: v } : { query: v, removed: [] }) }}
           onKeyDown=${e => { if (e.key === 'Enter') { if (s.byIngredients) addWanted(s.query); else e.target.blur() } }} />
@@ -85,8 +84,9 @@ export function RecipesScreen() {
           : s.byIngredients && pantry.length > 0 && html`<${IconBtn} n="pantry" label="Ajouter mon placard"
             onClick=${() => set({ wanted: [...s.wanted, ...pantry].filter((w, i, a) => a.findIndex(x => Text.norm(x) === Text.norm(w)) === i), onlyMine: true })} />`}
       </div>
+      <${Segmented} style="margin-top:12px" options=${[[false, 'Par nom'], [true, 'Avec mes ingrédients']]} value=${s.byIngredients} onChange=${v => set({ byIngredients: v, query: '' })} />
     </div>
-    ${home && html`<${CookingShortcuts} />`}
+    ${home && html`<${Library} onFav=${() => set({ favOnly: true })} />`}
     ${s.byIngredients && html`
       ${suggestions.length > 0 && html`<div class="chips" style="padding-top:8px">${suggestions.map(v => html`<button class="chip" onClick=${() => addWanted(v)}>${v}</button>`)}</div>`}
       ${s.wanted.length > 0 && html`<div class="chips wrap" style="padding-top:8px">
@@ -97,31 +97,37 @@ export function RecipesScreen() {
         ${s.onlyMine && html`<${Chip} on=${s.oneMissing} onClick=${() => set({ oneMissing: !s.oneMissing })}>Il peut manquer 1 ingrédient</${Chip}>`}
       </div>`}
     ${!home && html`<div class="chips" style="padding-top:8px">
-      ${!s.byIngredients && (filtering || s.showAll) && html`<button class="chip" onClick=${clearAll}><${Icon} n="back" size=${16} />Accueil</button>`}
+      ${!s.byIngredients && (filtering || s.showAll) && html`<button class="chip" onClick=${clearAll}><${Icon} n="back" size=${16} weight=${2.4} />Recettes</button>`}
       <${Chip} on=${s.favOnly} icon="heart" onClick=${() => set({ favOnly: !s.favOnly })}>Favoris</${Chip}>
       <${Chip} on=${s.cuisine != null} onClick=${() => (s.cuisine != null ? set({ cuisine: null }) : setPickCuisine(true))}>${s.cuisine ? 'Cuisine ' + s.cuisine : 'Cuisine du monde'}${s.cuisine && html`<${Icon} n="close" size=${16} />`}</${Chip}>
       <${Chip} on=${s.veg} onClick=${() => set({ veg: !s.veg })}>Végétarien</${Chip}>
       ${KINDS.map(k => html`<${Chip} on=${s.kind === k} onClick=${() => set({ kind: s.kind === k ? null : k })}>${k}</${Chip}>`)}
     </div>`}
     ${pickCuisine && html`<${CuisineDialog} onClose=${() => setPickCuisine(false)} onPick=${c => { set({ cuisine: c }); setPickCuisine(false) }} />`}
-    ${home ? html`<${RecipesHome} onKind=${k => set({ kind: k })} onVeg=${() => set({ veg: true })} onFav=${() => set({ favOnly: true })}
+    ${home ? html`<${RecipesHome} onKind=${k => set({ kind: k })} onVeg=${() => set({ veg: true })}
         onCuisine=${c => set({ cuisine: c })} onPickCuisine=${() => setPickCuisine(true)} onAll=${() => set({ showAll: true })} />`
       : html`<${Results} s=${s} r=${results} resetKey=${resetKey} set=${set} />`}
   </div>`
 }
 
-/** Ce qu'on cherche le plus souvent en cuisine, à portée de pouce : semaine, mes recettes, placard, communauté. */
-function CookingShortcuts() {
-  const items = [['week', 'calendar', C.violet, 'Ma semaine'], ['myRecipes', 'book', C.berry, 'Mes recettes'], ['pantry', 'pantry', C.primary, 'Mon placard'],
-    ...(community.available ? [['community', 'users', C.teal, 'Communauté']] : [])]
-  return html`<div class="quick pad">${items.map(([name, icon, color, label]) => html`<button key=${name} onClick=${() => ui.push({ name })}>
-    <${Badge} n=${icon} color=${color} /><span>${label}</span></button>`)}</div>`
+/** Ma cuisine, à portée de pouce : favoris, mes recettes, semaine, placard, communauté, avec leur nombre. */
+function Library({ onFav }) {
+  const week = store.plan(D.today(), D.add(D.today(), 6)).length
+  const items = [
+    ['Favoris', 'heart', C.berry, store.prefs.favorites.length, onFav],
+    ['Mes recettes', 'book', C.secondary, data.all.filter(r => r.own).length, () => ui.push({ name: 'myRecipes' })],
+    ['Ma semaine', 'calendar', C.proteins, week, () => ui.push({ name: 'week' })],
+    ['Mon placard', 'pantry', C.teal, store.pantry().length, () => ui.push({ name: 'pantry' })],
+    ...(community.available ? [['Communauté', 'users', C.violet, null, () => ui.push({ name: 'community' })]] : []),
+  ]
+  return html`<div class="library pad">${items.map(([label, icon, color, n, go]) => html`<button key=${label} onClick=${go}>
+    <span class="top"><${Badge} n=${icon} color=${color} />${n != null && html`<span class="n">${n}</span>`}</span><span class="t">${label}</span></button>`)}</div>`
 }
 
 function Results({ s, r, resetKey, set }) {
   if (s.byIngredients && !s.wanted.length) return html`<${Hint}>Ajoute un ou plusieurs ingrédients : les recettes qui les ont tous s'affichent en premier, puis celles qui en ont une partie.</${Hint}>`
   if (s.byIngredients && s.onlyMine) {
-    if (!r.hits.length) return html`<${Hint}>Aucune recette faisable seulement avec ça (sel, poivre, eau et huile comptent comme toujours disponibles).${s.oneMissing ? '' : ' Essaie « Il peut manquer 1 ingrédient », ou ajoute d\'autres aliments à ton placard.'}</${Hint}>`
+    if (!r.hits.length) return html`<${Hint}>Aucune recette faisable seulement avec ça (sel, poivre, eau et huile comptent comme toujours disponibles).${s.oneMissing ? '' : ' Essaie « Il peut manquer 1 ingrédient », ou ajoute d\'autres aliments à ton placard.'}</${Hint}>`
     const ready = r.hits.filter(h => !h.missing.length); const almost = r.hits.filter(h => h.missing.length)
     return html`<div>
       ${ready.length > 0 && html`<div class="section">Faisables avec ce que tu as (${ready.length})</div>`}
@@ -131,7 +137,7 @@ function Results({ s, r, resetKey, set }) {
     </div>`
   }
   if (s.byIngredients) {
-    if (!r.hits.length) return html`<${Hint}>Aucune recette avec ces ingrédients. Essaie un nom plus simple (« poulet » plutôt que « blanc de poulet »).</${Hint}>`
+    if (!r.hits.length) return html`<${Hint}>Aucune recette avec ces ingrédients. Essaie un nom plus simple (« poulet » plutôt que « blanc de poulet »).</${Hint}>`
     const complete = r.hits.filter(h => !h.missing.length); const partial = r.hits.filter(h => h.missing.length)
     return html`<div>
       ${s.wanted.length > 1 && html`<div class="section">${complete.length ? `Avec tous tes ingrédients (${complete.length})` : 'Aucune recette avec tout'}</div>`}
@@ -151,7 +157,6 @@ function Results({ s, r, resetKey, set }) {
 
 export function RecipeRow({ r, note }) {
   const fav = store.isFavorite(r.id)
-  const stop = f => e => { e.stopPropagation(); f() }
   return html`<div class="rrow" onClick=${() => ui.push({ name: 'recipe', id: r.id })} role="link" tabindex="0" onKeyDown=${e => e.key === 'Enter' && ui.push({ name: 'recipe', id: r.id })}>
     <${RecipeThumb} r=${r} size=${56} />
     <div class="grow">
@@ -159,8 +164,11 @@ export function RecipeRow({ r, note }) {
       ${r.altTitle && html`<div class="alt clip">≈ ${r.altTitle}</div>`}
       <div class=${'s clamp2' + (note ? ' note' : '')}>${note || [r.kinds[0], r.origins[0] && capitalize(r.origins[0]), `${ingredientsOf(r).length} ingrédients`, r.own && 'ma recette'].filter(Boolean).join(' · ')}</div>
     </div>
-    <${IconBtn} n="cartplus" cls="muted" label="Ajouter les ingrédients aux courses" onClick=${stop(() => ui.addToShopping(r, ingredientsOf(r).map(l => l.text), 1))} />
-    <${IconBtn} n="heart" cls=${fav ? 'fav' : 'muted'} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick=${stop(() => store.toggleFavorite(r.id))} />
+    ${fav && html`<span class="faved"><${Icon} n="heart" size=${15} fill=${true} /></span>`}
+    <${Menu} cls="muted" label=${'Actions pour ' + r.title} items=${[
+      { n: 'heart', label: fav ? 'Retirer des favoris' : 'Ajouter aux favoris', fill: fav, onClick: () => store.toggleFavorite(r.id) },
+      { n: 'cart', label: 'Ajouter aux courses', onClick: () => ui.addToShopping(r, ingredientsOf(r).map(l => l.text), 1) },
+    ]} />
   </div>`
 }
 
@@ -193,14 +201,14 @@ function CuisineDialog({ onClose, onPick }) {
     return [...m].sort((a, b) => (Text.norm(a[0]) < Text.norm(b[0]) ? -1 : 1))
   }, [])
   const list = counts.filter(([k]) => !filter.trim() || Text.norm(k).includes(Text.norm(filter)))
-  return html`<${Dialog} title="Cuisine du monde" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button>`}>
+  return html`<${Dialog} title="Cuisine du monde" onClose=${onClose}>
     <label class="field"><input placeholder="Chercher (indienne, japonaise…)" value=${filter} onInput=${e => setFilter(e.target.value)} /></label>
-    <div style="margin-top:8px">${list.map(([k, n]) => html`<div class="list-row" style="padding:12px 4px" onClick=${() => onPick(k)}><span class="grow">${capitalize(k)}</span><span class="muted">${n}</span></div>`)}</div>
+    <div style="margin-top:8px">${list.map(([k, n]) => html`<div class="list-row" role="button" tabindex="0" onKeyDown=${e => e.key === 'Enter' && onPick(k)} onClick=${() => onPick(k)}><span class="grow">${capitalize(k)}</span><span class="muted">${n}</span></div>`)}</div>
   </${Dialog}>`
 }
 
 /** Accueil : mon objectif, idées pour aujourd'hui, catégories à parcourir. */
-function RecipesHome({ onKind, onVeg, onFav, onCuisine, onPickCuisine, onAll }) {
+function RecipesHome({ onKind, onVeg, onCuisine, onPickCuisine, onAll }) {
   const profile = store.profile; const goals = store.goals
   const today = N.sum(store.entries(D.today()).map(e => e.values))
   const kcalLeft = goals.kcal - (today.kcal ?? 0); const protLeft = goals.proteins - (today.p ?? 0)
@@ -210,40 +218,40 @@ function RecipesHome({ onKind, onVeg, onFav, onCuisine, onPickCuisine, onAll }) 
     const m = new Map(); for (const r of data.all) { const o = r.origins[0]; if (o) m.set(o, (m.get(o) || 0) + 1) }
     return [...m].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0])
   }, [data.all])
-  const favs = store.prefs.favorites.length
   const complete = profileComplete(profile)
-  return html`<div style="padding-top:6px">
-    <div class="pad" style="max-width:720px"><div class="card primary-c click" onClick=${() => ui.push({ name: complete ? 'advice' : 'profile' })}>
-      <div class="row"><${Badge} n="flag" color=${C.primary} />
-        <div class="grow"><div class="bold">${complete ? 'Objectif : ' + GOAL[profile.goal].toLowerCase() : 'Règle ton objectif'}</div>
-          <div class="small">${!complete ? 'Poids, taille, objectif, allergies : pour des idées et des conseils adaptés'
-            : "Aujourd'hui : " + (kcalLeft >= 0 ? `encore ${Math.trunc(kcalLeft)} kcal` : `${Math.trunc(-kcalLeft)} kcal de plus`) + (protLeft > 0 ? ` et ${Math.trunc(protLeft)} g de protéines` : ', protéines atteintes')}</div></div>
-        <${Icon} n="right" /></div></div></div>
-    <div class="section">${profile.goal === 'MAINTAIN' ? "Idées pour aujourd'hui" : 'Idées pour ' + GOAL[profile.goal].charAt(0).toLowerCase() + GOAL[profile.goal].slice(1)}</div>
-    ${ideas.length > 0 && html`<div class="small muted pad20" style="margin-bottom:8px">De nouvelles idées chaque jour, choisies pour toi.</div>`}
-    ${ideas.length ? html`<div class="hscroll">${ideas.map(r => html`<${RecipeCard} key=${r.id} r=${r} kcal=${data.facts.get(r.id)?.kcal} />`)}</div>`
-      : html`<div class="small muted pad20">Pas d'idée qui tienne dans ce qu'il reste aujourd'hui.</div>`}
-    <div class="section">Parcourir</div>
-    <div class="chips wrap">
-      ${favs > 0 && html`<button class="tile" onClick=${onFav}>❤️ Favoris (${favs})</button>`}
-      <button class="tile" onClick=${onVeg}>🥕 Végétarien</button>
-      ${KINDS.map(k => html`<button class="tile" onClick=${() => onKind(k)}>${kindLook(k)[1]} ${k}</button>`)}
+  const [first, ...others] = ideas
+  return html`<div>
+    <div class="section big">${profile.goal === 'MAINTAIN' ? "Idées du jour" : 'Idées pour ' + GOAL[profile.goal].charAt(0).toLowerCase() + GOAL[profile.goal].slice(1)}</div>
+    <div class="section-sub">${!ideas.length ? "Pas d'idée qui tienne dans ce qu'il reste aujourd'hui."
+      : complete ? (kcalLeft >= 0 ? `Choisies pour les ${Math.trunc(kcalLeft)} kcal qu'il te reste` : 'Choisies pour toi, renouvelées chaque jour') : 'Renouvelées chaque jour'}</div>
+    ${first && html`<div class="ideas"><${RecipeCard} key=${first.id} r=${first} kcal=${data.facts.get(first.id)?.kcal} big />
+      ${others.map(r => html`<${RecipeCard} key=${r.id} r=${r} kcal=${data.facts.get(r.id)?.kcal} />`)}</div>`}
+    ${!complete && html`<div class="pad" style="max-width:720px;padding-top:12px"><div class="card"><${MenuRow} n="flag" color=${C.primary} title="Règle ton objectif"
+      subtitle="Poids, taille, allergies : pour des idées et des conseils adaptés" onClick=${() => ui.push({ name: 'profile' })} /></div></div>`}
+    <div class="section big">Parcourir</div>
+    <div class="browse pad">
+      <button style="--tone:#1F7F3B" onClick=${onVeg}><span>Végétarien</span><i>🥕</i></button>
+      ${KINDS.map(k => html`<button key=${k} style=${`--tone:${KIND_TONE[k]}`} onClick=${() => onKind(k)}><span>${k}</span><i>${kindLook(k)[1]}</i></button>`)}
     </div>
-    <div class="section">Cuisines du monde</div>
+    <div class="section big">Cuisines du monde</div>
     <div class="chips wrap">
       ${cuisines.map(k => html`<button class="chip" onClick=${() => onCuisine(k)}>${capitalize(k)}</button>`)}
-      <button class="chip" onClick=${onPickCuisine}><${Icon} n="search" size=${16} />Toutes les cuisines…</button>
+      <button class="chip on" onClick=${onPickCuisine}>Toutes les cuisines</button>
     </div>
-    <div style="padding:16px"><button class="btn text" onClick=${onAll}><${Icon} n="book" size=${18} />Voir toutes les recettes (${data.all.length})</button></div>
+    <div class="pad" style="padding-top:24px;max-width:720px"><div class="card"><${MenuRow} n="book" color=${C.variant} title="Toutes les recettes" subtitle=${`${data.all.length.toLocaleString('fr-FR')} recettes`} onClick=${onAll} /></div></div>
   </div>`
 }
 
-function RecipeCard({ r, kcal }) {
+/** Couleurs des tuiles « Parcourir », assez foncées pour un texte blanc. */
+const KIND_TONE = { Plat: '#C2540F', Dessert: '#D6336C', 'Entrée': '#3F8F3A', Soupe: '#9A6412', Accompagnement: '#58761B', Sauce: '#C0392B', Pain: '#8D6239', Boisson: '#1B75AB' }
+
+function RecipeCard({ r, kcal, big = false }) {
   const [bg, emoji] = kindLook(r.kinds[0])
-  return html`<div class="rcard" onClick=${() => ui.push({ name: 'recipe', id: r.id })} role="link" tabindex="0">
-    <div class="img" style=${`background:${tint(bg, 45)}`}><span style="font-size:40px">${emoji}</span><${Img} src=${imageUrl(r, 400)} /></div>
-    <div class="t clamp2">${r.altTitle || r.title}</div>
-    ${kcal != null && html`<div style="margin-top:4px"><${Tag} text=${`≈ ${Math.trunc(kcal)} kcal / part`} /></div>`}
+  const open = () => ui.push({ name: 'recipe', id: r.id })
+  return html`<div class=${'rcard' + (big ? ' big' : '')} style=${`--tone:${bg}`} onClick=${open} role="link" tabindex="0" onKeyDown=${e => e.key === 'Enter' && open()}>
+    <span class="emo">${emoji}</span><${Img} src=${imageUrl(r, big ? 900 : 500)} />
+    <div class="over">${big && html`<div class="k">Recette du jour</div>`}<div class="t clamp2">${r.altTitle || r.title}</div>
+      <div class="s">${[r.kinds[0], kcal != null && `${Math.trunc(kcal)} kcal par part`].filter(Boolean).join(' · ')}</div></div>
   </div>`
 }
 
@@ -289,88 +297,87 @@ export function RecipeScreen({ id }) {
     : r.id.startsWith('de-') ? "Recette du Kochbuch de Wikibooks (licence CC BY-SA), traduite automatiquement de l'allemand."
     : "Recette de Wikilivres (licence CC BY-SA)."
 
-  return html`<div class="page wide full">
-    <div class="topbar"><${IconBtn} n="back" label="Retour" onClick=${() => ui.back()} /><h2></h2>
-      <${IconBtn} n="heart" cls=${fav ? 'fav' : ''} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick=${() => store.toggleFavorite(r.id)} />
-      ${r.own && community.available && html`<${IconBtn} n="upload" label=${community.publishedId(r.id) ? 'Mettre à jour sur la communauté' : 'Publier pour la communauté'} onClick=${() => setDialog('publish')} />`}
-      ${r.own && html`<${IconBtn} n="edit" label="Modifier" onClick=${() => ui.push({ name: 'editRecipe', id: r.id })} />`}
-      ${r.own && html`<${IconBtn} n="trash" label="Supprimer" onClick=${() => setDialog('delete')} />`}
-    </div>
+  const photo = imageUrl(r, 1100)
+  const e4 = e && [['kcal', e.perServing.kcal, ''], ['Protéines', e.perServing.p, ' g'], ['Glucides', e.perServing.g, ' g'], ['Lipides', e.perServing.l, ' g']]
+  return html`<div class=${'page wide full recipe' + (photo ? ' with-photo' : '')}>
+    <${TopBar} title=${r.title} onBack=${() => ui.back()}>
+      <${IconBtn} n="heart" size=${21} cls=${'glass' + (fav ? ' fav' : '')} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onClick=${() => store.toggleFavorite(r.id)} />
+      <${Menu} items=${[
+        { n: 'calendar', label: 'Prévoir un jour', onClick: () => setDialog('plan') },
+        { n: 'share', label: 'Partager', onClick: share },
+        !r.own && community.available && { n: 'edit', label: 'Proposer une correction', onClick: () => ui.push({ name: 'suggest', id: r.id }) },
+        r.own && community.available && { n: 'upload', label: community.publishedId(r.id) ? 'Mettre à jour sur la communauté' : 'Publier pour la communauté', onClick: () => setDialog('publish') },
+        imagePage(r) && { n: 'image', label: 'Auteur de la photo', onClick: () => window.open(imagePage(r), '_blank', 'noopener') },
+        r.own && { n: 'edit', label: 'Modifier', onClick: () => ui.push({ name: 'editRecipe', id: r.id }) },
+        r.own && { n: 'trash', label: 'Supprimer', danger: true, onClick: () => setDialog('delete') },
+      ]} />
+    </${TopBar}>
     <div class="recipe-cols pad">
       <div class="sticky">
-        <${Img} src=${imageUrl(r, 900)} cls="hero" />
-        ${imagePage(r) && html`<div class="photo-note"><span>${r.similar ? "Photo d'un plat semblable" : 'Photo : Wikimedia Commons'}</span>
-          <a class="mini-btn" href=${imagePage(r)} target="_blank" rel="noopener"><${Icon} n="image" size=${16} />Auteur de la photo</a></div>`}
+        ${photo && html`<div class="hero-box"><${Img} src=${photo} cls="hero" alt=${r.title} /></div>`}
+        ${imagePage(r) && html`<a class="photo-note" href=${imagePage(r)} target="_blank" rel="noopener">${r.similar ? "Photo d'un plat semblable" : 'Photo : Wikimedia Commons'} · auteur</a>`}
         <div class="recipe-head">
+          ${meta.length > 0 && html`<div class="eyebrow">${meta.join(' · ')}</div>`}
           <h1>${r.title}</h1>
-          ${r.altTitle && html`<div class="muted" style="font-style:italic;font-size:14px">≈ ${r.altTitle} (traduction automatique du nom)</div>`}
-          ${meta.length > 0 && html`<div class="muted" style="font-size:14px">${meta.join(' · ')}</div>`}
-          ${r.description && html`<p style="font-size:15px;margin:8px 0 0">${r.description}</p>`}
+          ${r.altTitle && html`<div class="alt">≈ ${r.altTitle} (traduction automatique du nom)</div>`}
+          ${r.description && html`<p>${r.description}</p>`}
           <div class="actions-row">
-            <button class="mini-btn" onClick=${() => setDialog('plan')}><${Icon} n="calendar" size=${16} />Prévoir un jour</button>
-            <button class="mini-btn" onClick=${share}><${Icon} n="share" size=${16} />Partager</button>
-            ${!r.own && community.available && html`<button class="mini-btn" onClick=${() => ui.push({ name: 'suggest', id: r.id })}><${Icon} n="edit" size=${16} />Proposer une correction</button>`}
+            <button onClick=${() => setDialog('plan')}><${Icon} n="calendar" size=${22} />Prévoir</button>
+            <button onClick=${share}><${Icon} n="share" size=${22} />Partager</button>
+            <button onClick=${() => ui.addToShopping(r, r.lines.filter((l, i) => !l.header && !checked.has(i)).map(l => l.text), factor)}><${Icon} n="cart" size=${22} />Courses</button>
           </div>
         </div>
         ${mine.length > 0 && html`<${TipRow} tip=${{ level: 'BAD', text: 'Contient : ' + mine.map(a => allergenLabel(a).toLowerCase()).join(', ') + ' (tes allergies)' }} />`}
         ${!dietOk && html`<${TipRow} tip=${{ level: 'WARN', text: `Pas ${DIET[profile.diet].toLowerCase()} d'après ses ingrédients` }} />`}
-        ${e && html`<div class="nutri-box">
-          <div class="center small bold primary" style="margin-bottom:6px">Pour ${many(servings)}</div>
-          <div class="cells">${[['kcal', e.perServing.kcal, ''], ['protéines', e.perServing.p, 'g'], ['glucides', e.perServing.g, 'g'], ['lipides', e.perServing.l, 'g']].map(([l, v, u]) =>
-            html`<div class="cell"><div class="v">${v == null ? '—' : Math.round(v * servings) + u}</div><div class="l">${l}</div></div>`)}</div>
-        </div>
-        <div class="xsmall muted" style="margin-top:4px">${servings > 1 && e.perServing.kcal != null ? `Soit ${Math.round(e.perServing.kcal)} kcal par ${base.word}. ` : ''}Estimé à partir de ${e.known} ingrédient${e.known > 1 ? 's' : ''} sur ${e.total} (table Ciqual).</div>`}
+        ${e && html`<div class="nutri-box">${e4.map(([l, v, u]) => html`<div class="nv"><div class="v">${v == null ? '—' : Math.round(v) + u}</div><div class="l">${l}</div></div>`)}</div>
+        <p class="footnote">Pour 1 ${base.word}.${servings > 1 && e.perServing.kcal != null ? ` ${Math.round(e.perServing.kcal * servings).toLocaleString('fr-FR')} kcal pour ${many(servings)}.` : ''} Estimé à partir de ${e.known} ingrédient${e.known > 1 ? 's' : ''} sur ${e.total} (table Ciqual).</p>`}
 
-        <div class="row" style="margin-top:16px"><h2 class="grow" style="font-size:20px;font-weight:600">Ingrédients</h2>
-          <${IconBtn} n="minus" label=${`Moins de ${base.word}s`} onClick=${() => servings > 1 && setServings(servings - 1)} />
-          <span style="font-weight:500">${base.word === 'part' ? many(servings) : servings + ' pers.'}</span>
-          <${IconBtn} n="plus" label=${`Plus de ${base.word}s`} onClick=${() => servings < 100 && setServings(servings + 1)} /></div>
-        ${base.note && html`<div class="xsmall muted">${base.note}</div>`}
-        ${r.lines.map((l, i) => (l.header ? html`<div class="subhead">${l.text}</div>`
-          : html`<label class=${'ing' + (checked.has(i) ? ' done' : '')}><input type="checkbox" class="check" checked=${checked.has(i)} onChange=${() => toggle(i)} /><span>${Quantities.scale(l.text, factor)}</span></label>`))}
-        <div style="margin-top:8px"><button class="btn tonal" onClick=${() => ui.addToShopping(r, r.lines.filter((l, i) => !l.header && !checked.has(i)).map(l => l.text), factor)}>
-          <${Icon} n="cart" size=${18} />${checked.size ? 'Ajouter ce qui manque' : 'Ajouter aux courses'}</button></div>
-        ${checked.size > 0 && html`<div class="xsmall muted" style="margin-top:4px">Coche ce que tu as déjà : seul le reste part dans les courses.</div>`}
       </div>
       <div>
-        <h2 style="font-size:20px;font-weight:600;margin:20px 0 4px">Préparation</h2>
-        ${r.steps.map(s => (s.header ? html`<div class="subhead">${s.text}</div>`
-          : html`<div class="step"><div class="num">${++stepNo}</div><div class="txt">${s.text}</div></div>`))}
-        ${r.tips.length > 0 && html`<h2 style="font-size:20px;font-weight:600;margin:16px 0 4px">Conseils</h2>${r.tips.map(t => html`<p style="margin:4px 0;font-size:15px">• ${t}</p>`)}`}
+        <div class="group-h"><h2>Ingrédients</h2>
+          <${Stepper} value=${base.word === 'part' ? many(servings) : servings + ' pers.'} minus=${`Moins de ${base.word}s`} plus=${`Plus de ${base.word}s`} disabled=${servings <= 1}
+            onMinus=${() => servings > 1 && setServings(servings - 1)} onPlus=${() => servings < 100 && setServings(servings + 1)} /></div>
+        ${base.note && html`<p class="footnote" style="margin-top:0">${base.note}</p>`}
+        <div class="card ings">${r.lines.map((l, i) => (l.header ? html`<div class="subhead">${l.text}</div>`
+          : html`<label class=${'ing' + (checked.has(i) ? ' done' : '')}><input type="checkbox" class="check round" checked=${checked.has(i)} onChange=${() => toggle(i)} /><span>${Quantities.scale(l.text, factor)}</span></label>`))}</div>
+        <button class="btn tonal block" style="margin-top:12px" onClick=${() => ui.addToShopping(r, r.lines.filter((l, i) => !l.header && !checked.has(i)).map(l => l.text), factor)}>
+          <${Icon} n="cart" size=${19} />${checked.size ? 'Ajouter ce qui manque aux courses' : 'Ajouter aux courses'}</button>
+        <p class="footnote">Coche ce que tu as déjà : seul le reste part dans les courses.</p>
+        <div class="group-h"><h2>Préparation</h2></div>
+        <div class="card steps">${r.steps.map(s => (s.header ? html`<div class="subhead">${s.text}</div>`
+          : html`<div class="step"><div class="num">${++stepNo}</div><div class="txt">${s.text}</div></div>`))}</div>
+        ${r.tips.length > 0 && html`<div class="group-h"><h2>Conseils</h2></div><div class="card steps">${r.tips.map(t => html`<div class="step"><div class="txt">${t}</div></div>`)}</div>`}
         ${src && !r.shared && html`<div style="margin-top:20px"><p class="xsmall muted" style="margin:0 0 8px">${srcText}</p>
           <${LinkBtn} href=${src}>${r.own ? "Ouvrir la page d'origine" : "Voir la recette d'origine"}</${LinkBtn}></div>`}
         ${r.shared && html`<${SharedPanel} r=${r} key=${r.shared.id} />`}
         ${r.corrected && html`<p class="xsmall muted" style="margin-top:12px">Recette corrigée grâce aux propositions de la communauté.
           ${community.staff && html` <button class="btn text" style="margin-top:6px" onClick=${() => community.resetOverride(r.id).then(async () => { data.applyOverrides(await community.overrides()); data.refresh(); ui.say("Recette remise à l'origine"); ui.redraw() }, e => ui.say(e.message))}>Annuler les corrections</button>`}</p>`}
-        <div style="height:100px"></div>
       </div>
     </div>
     <div class="bottom-actions"><div>
-      <button class="btn outline" onClick=${() => setDialog('eat')}>J'en ai mangé</button>
+      <button class="btn glassy" onClick=${() => setDialog('eat')}>J'en ai mangé</button>
       <button class="btn" onClick=${() => ui.push({ name: 'cook', id: r.id, servings, base: base.count, word: base.word })}>Cuisiner</button>
     </div></div>
     ${dialog === 'eat' && html`<${EatDialog} onClose=${() => setDialog(null)} onDone=${(day, meal, p) => { ui.ateRecipe(r, day, meal, p); setDialog(null) }} />`}
     ${dialog === 'plan' && html`<${PlanDialog} base=${servings} word=${base.word} onClose=${() => setDialog(null)} onDone=${(day, meal, n) => { store.addPlan(day, meal, r.id, n); ui.say('Ajouté à la semaine'); setDialog(null) }} />`}
     ${dialog === 'publish' && html`<${PublishDialog} r=${r} onClose=${() => setDialog(null)} />`}
-    ${dialog === 'delete' && html`<${Dialog} title=${`Supprimer « ${r.title} » ?`} onClose=${() => setDialog(null)} actions=${html`
+    ${dialog === 'delete' && html`<${Dialog} alert title=${`Supprimer « ${r.title} » ?`} onClose=${() => setDialog(null)} actions=${html`
       <button class="btn text" onClick=${() => setDialog(null)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" onClick=${() => { setDialog(null); store.deleteOwn(r.id); data.refresh(); ui.back() }}>Supprimer</button>`}>
       <p>Cette recette sera retirée de Nutrifood.</p></${Dialog}>`}
   </div>`
 }
 
-function TopBarBack({ title }) { return html`<div class="topbar"><${IconBtn} n="back" label="Retour" onClick=${() => ui.back()} /><h2>${title}</h2></div>` }
+function TopBarBack({ title }) { return html`<${TopBar} title=${title} onBack=${() => ui.back()} />` }
 
-/** « J'en ai mangé » : quel repas, combien de parts. */
+/** « J'en ai mangé » : quel repas, combien de parts. */
 export function EatDialog({ onClose, onDone }) {
   const [meal, setMeal] = useState(mealNow())
   const [portions, setPortions] = useState(1)
-  return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" onClick=${() => onDone(D.today(), meal, portions)}>Ajouter</button>`}>
+  return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" onClick=${() => onDone(D.today(), meal, portions)}>Ajouter</button>`}>
     ${MEALS.map((n, i) => html`<${Radio} name="meal" checked=${meal === i} onChange=${() => setMeal(i)}>${n}</${Radio}>`)}
-    <div class="row" style="margin-top:8px"><span class="grow">Parts</span>
-      <${IconBtn} n="minus" label="Moins" onClick=${() => portions > 0.5 && setPortions(portions - 0.5)} />
-      <span style="font-size:18px">${Quantities.format(portions)}</span>
-      <${IconBtn} n="plus" label="Plus" onClick=${() => setPortions(portions + 0.5)} /></div>
+    <div class="cell" style="margin-top:16px"><span class="grow">Parts</span>
+      <${Stepper} value=${Quantities.format(portions)} disabled=${portions <= 0.5} onMinus=${() => portions > 0.5 && setPortions(portions - 0.5)} onPlus=${() => setPortions(portions + 0.5)} /></div>
   </${Dialog}>`
 }
 
@@ -378,11 +385,13 @@ export function EatDialog({ onClose, onDone }) {
 function PlanDialog({ base, word, onClose, onDone }) {
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => D.add(D.today(), i)), [])
   const [day, setDay] = useState(days[0]); const [meal, setMeal] = useState(2); const [n, setN] = useState(base)
-  return html`<${Dialog} title="Prévoir cette recette" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" onClick=${() => onDone(day, meal, n)}>Prévoir</button>`}>
-    <div class="chips wrap" style="padding:0">${days.map(d => html`<${Chip} on=${day === d} onClick=${() => setDay(d)}>${d === days[0] ? "Aujourd'hui" : D.fmt(d, { weekday: 'short', day: 'numeric', month: 'short' })}</${Chip}>`)}</div>
-    <div class="chips wrap" style="padding:8px 0 0">${[1, 2].map(i => html`<${Chip} on=${meal === i} onClick=${() => setMeal(i)}>${MEALS[i]}</${Chip}>`)}</div>
-    <div class="row" style="margin-top:8px"><span class="grow">${word === 'part' ? 'Parts' : 'Personnes'}</span>
-      <${IconBtn} n="minus" label="Moins" onClick=${() => n > 1 && setN(n - 1)} /><span style="font-size:18px">${n}</span><${IconBtn} n="plus" label="Plus" onClick=${() => setN(n + 1)} /></div>
+  return html`<${Dialog} title="Prévoir cette recette" onClose=${onClose} actions=${html`<button class="btn text" onClick=${() => onDone(day, meal, n)}>Prévoir</button>`}>
+    <div class="dayrow">${days.map(d => html`<button key=${d} class=${day === d ? 'on' : ''} aria-pressed=${day === d} aria-label=${D.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} onClick=${() => setDay(d)}>
+      <span>${D.fmt(d, { weekday: 'short' }).replace('.', '')}</span><b>${Number(d.slice(8))}</b></button>`)}</div>
+    <p class="footnote" style="text-align:center">${day === days[0] ? "Aujourd'hui" : capitalize(D.fmt(day, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+    <${Segmented} options=${[1, 2].map(i => [i, MEALS[i]])} value=${meal} onChange=${setMeal} />
+    <div class="cell" style="margin-top:16px"><span class="grow">${word === 'part' ? 'Parts' : 'Personnes'}</span>
+      <${Stepper} value=${n} disabled=${n <= 1} onMinus=${() => n > 1 && setN(n - 1)} onPlus=${() => setN(n + 1)} /></div>
   </${Dialog}>`
 }
 
@@ -439,24 +448,24 @@ export function CookScreen({ id, servings: asked, base: from, word }) {
         <${Icon} n="timer" size=${18} />${left > 0 ? `${t.label} · ${Quantities.formatDuration(left)}` : `${t.label} · terminé !`} ✕</button>`
     })}</div>`}
     <div class="body">
-      ${page === 0 ? html`<h2 style="font-size:24px">Ingrédients pour ${servings} ${known.word}${servings > 1 ? 's' : ''}</h2>
+      ${page === 0 ? html`<h2 class="cook-h">Ingrédients pour ${servings} ${known.word}${servings > 1 ? 's' : ''}</h2>
         ${r.lines.map(l => html`<div class="ingl" style=${l.header ? 'font-weight:600' : ''}>${l.header ? l.text : '• ' + Quantities.scale(l.text, factor)}</div>`)}`
-      : html`<div class="primary">Étape ${page} sur ${total}</div>
+      : html`<div class="eyebrow tinted">Étape ${page} sur ${total}</div>
         ${pages[page - 1][0] && html`<div style="font-size:18px;font-weight:600;margin-top:4px">${pages[page - 1][0]}</div>`}
         <p class="big" style="margin-top:12px">${pages[page - 1][1]}</p>
         <div class="chips wrap" style="padding:16px 0 0">${Quantities.durations(pages[page - 1][1]).map(d => html`<button class="chip" onClick=${() => { unlockAudio(); setTimers([...timers, { label: `Étape ${page}`, seconds: d, start: Date.now() }]) }}>
           <${Icon} n="timer" size=${18} />Minuteur ${Quantities.formatDuration(d)}</button>`)}</div>`}
     </div>
-    <div class="dots">${Array.from({ length: total + 1 }, (_, i) => html`<span class=${i === page ? 'on' : ''}></span>`)}</div>
+    <div class="dots" aria-hidden="true">${Array.from({ length: total + 1 }, (_, i) => html`<span class=${i <= page ? 'on' : ''}></span>`)}</div>
     <div class="nav">
-      <button class="btn outline big" disabled=${page === 0} onClick=${() => go(page - 1)}>Précédent</button>
+      <button class="btn tonal big" disabled=${page === 0} onClick=${() => go(page - 1)}>Précédent</button>
       ${page < total ? html`<button class="btn big" onClick=${() => go(page + 1)}>${page === 0 ? 'Commencer' : 'Suivant'}</button>`
         : html`<button class="btn big" onClick=${() => { ui.say('Bon appétit !'); ui.back() }}>Terminé</button>`}
     </div>
   </div>`
 }
 
-// Sonnerie du minuteur (le son doit être « débloqué » par un geste sur iPhone)
+// Sonnerie du minuteur (le son doit être « débloqué » par un geste sur iPhone)
 let audio = null
 function unlockAudio() { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume() } catch { /* pas de son */ } }
 function ring() {
@@ -490,16 +499,16 @@ export function MyRecipesScreen() {
   }
   return html`<div class="page">
     <${TopBarBack} title="Mes recettes" />
-    <div class="col pad">
-      <button class="btn block" onClick=${() => ui.push({ name: 'editRecipe', id: null })}>Écrire une recette</button>
-      <button class="btn outline block" onClick=${() => file.current.click()}>Importer un fichier de recettes (.json)</button>
-      ${own.length > 0 && html`<button class="btn outline block" onClick=${exportFile}>${own.length === 1 ? 'Exporter ma recette' : `Exporter mes ${own.length} recettes`}</button>`}
+    <div class="pad">
+      <div class="card"><${MenuRow} n="edit" color=${C.primary} title="Écrire une recette" onClick=${() => ui.push({ name: 'editRecipe', id: null })} />
+        <${MenuRow} n="download" color=${C.proteins} title="Importer un fichier" subtitle="Fichier de recettes (.json)" onClick=${() => file.current.click()} />
+        ${own.length > 0 && html`<${MenuRow} n="share" color=${C.secondary} title=${own.length === 1 ? 'Exporter ma recette' : `Exporter mes ${own.length} recettes`} onClick=${exportFile} />`}</div>
       <input type="file" accept=".json,application/json,text/plain" ref=${file} class="hidden" onChange=${e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = '' }} />
-      <p class="small muted" style="margin:0">Le fichier peut venir de l'appli Android (Exporter), ou de tes livres de cuisine convertis au format décrit sur la page du projet.
+      <p class="footnote">Le fichier peut venir de l'appli Android (Exporter), ou de tes livres de cuisine convertis au format décrit sur la page du projet.
         L'import depuis un lien (Marmiton, 750g…) n'existe que dans l'appli Android : un site ne peut pas lire les pages d'autres sites.</p>
     </div>
     ${own.length ? html`<div class="section">${own.length} recette${own.length > 1 ? 's' : ''}</div>` : html`<${Hint}>Aucune recette à toi pour l'instant.</${Hint}>`}
-    <div class="rlist">${own.map(r => html`<div class="rrow" onClick=${() => ui.push({ name: 'recipe', id: r.id })}><${RecipeThumb} r=${r} size=${48} /><div class="grow">${r.title}</div></div>`)}</div>
+    <div class="rlist">${own.map(r => html`<${RecipeRow} key=${r.id} r=${r} />`)}</div>
   </div>`
 }
 
@@ -532,14 +541,13 @@ export function EditRecipeScreen({ id }) {
     store.saveOwn([r]); data.refresh(); ui.say('Recette enregistrée'); ui.back()
   }
   return html`<div class="page">
-    <div class="topbar"><${IconBtn} n="back" label="Retour" onClick=${() => ui.back()} /><h2>${old ? 'Modifier' : 'Nouvelle recette'}</h2>
-      <button class="btn text" disabled=${!ok} onClick=${save}>Enregistrer</button></div>
+    <${TopBar} title=${old ? 'Modifier' : 'Nouvelle recette'} onBack=${() => ui.back()}><button class="btn small-btn" disabled=${!ok} onClick=${save}>Enregistrer</button></${TopBar}>
     <div class="col pad">
       <label class="field"><span class="lab">Nom</span><input value=${title} onInput=${e => setTitle(e.target.value)} /></label>
       <label class="field" style="max-width:160px"><span class="lab">Personnes</span><input inputmode="numeric" value=${servings} onInput=${e => setServings(e.target.value.replace(/\D/g, '').slice(0, 3))} /></label>
       <div class="chips wrap" style="padding:0">${KINDS.map(k => html`<${Chip} on=${kind === k} onClick=${() => setKind(kind === k ? null : k)}>${k}</${Chip}>`)}</div>
       <label class="field"><span class="lab">Ingrédients (un par ligne)</span><textarea style="min-height:200px" value=${ingredients} onInput=${e => setIngredients(e.target.value)}></textarea>
-        <span class="help">« 200 g de farine » : la quantité au début s'ajuste au nombre de personnes. « # Pâte » pour un sous-titre.</span></label>
+        <span class="help">« 200 g de farine » : la quantité au début s'ajuste au nombre de personnes. « # Pâte » pour un sous-titre.</span></label>
       <label class="field"><span class="lab">Étapes (une par ligne)</span><textarea style="min-height:260px" value=${steps} onInput=${e => setSteps(e.target.value)}></textarea></label>
       <div style="height:32px"></div>
     </div>
@@ -566,19 +574,16 @@ function PublishDialog({ r, onClose }) {
     try { await community.remove(remoteId); ui.say('Recette retirée de la communauté'); onClose() } catch (e) { setError(e.message) }
     setBusy(false)
   }
-  if (!account) return html`<${Dialog} title="Publier pour la communauté" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Fermer</button>
-    <button class="btn text" onClick=${() => { onClose(); ui.push({ name: 'account' }) }}>Créer un compte</button>`}>
-    <p>Pour partager tes recettes, crée d'abord un compte (e-mail + pseudo) dans Plus › Mon compte.</p></${Dialog}>`
-  if (community.needsTerms || account.banned) return html`<${Dialog} title="Publier pour la communauté" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Fermer</button>
-    <button class="btn text" onClick=${() => { onClose(); ui.push({ name: 'account' }) }}>Mon compte</button>`}>
-    <p>${account.banned ? 'Ton compte est suspendu : tu ne peux pas publier pour le moment.' : 'Accepte d\'abord les conditions d\'utilisation (Plus › Mon compte).'}</p></${Dialog}>`
+  if (!account) return html`<${Dialog} title="Publier pour la communauté" onClose=${onClose} actions=${html`<button class="btn text" onClick=${() => { onClose(); ui.push({ name: 'account' }) }}>Créer un compte</button>`}>
+    <p>Pour partager tes recettes, crée d'abord un compte (e-mail + pseudo) dans Profil › Mon compte.</p></${Dialog}>`
+  if (community.needsTerms || account.banned) return html`<${Dialog} title="Publier pour la communauté" onClose=${onClose} actions=${html`<button class="btn text" onClick=${() => { onClose(); ui.push({ name: 'account' }) }}>Mon compte</button>`}>
+    <p>${account.banned ? 'Ton compte est suspendu : tu ne peux pas publier pour le moment.' : 'Accepte d\'abord les conditions d\'utilisation (Profil › Mon compte).'}</p></${Dialog}>`
   const add = files => setPhotos([...photos, ...[...files].filter(f => f.type.startsWith('image/'))].slice(0, 6))
-  return html`<${Dialog} title=${remoteId ? `Mettre à jour « ${r.title} »` : `Publier « ${r.title} »`} onClose=${onClose} actions=${html`
+  return html`<${Dialog} title=${remoteId ? `Mettre à jour « ${r.title} »` : `Publier « ${r.title} »`} onClose=${onClose} actions=${html`
     ${remoteId && html`<button class="btn text" style="color:var(--error);margin-right:auto" disabled=${busy} onClick=${() => setConfirmRemove(true)}>Retirer</button>`}
-    <button class="btn text" onClick=${onClose}>Annuler</button>
     <button class="btn" disabled=${busy} onClick=${go}>${busy ? 'Envoi…' : draft ? 'Enregistrer' : remoteId ? 'Mettre à jour' : 'Publier'}</button>`}>
-    <p class="small muted" style="margin-top:0">${remoteId ? 'Les changements faits dans « Mes recettes » remplacent la version publiée (j\'aime, notes et commentaires sont gardés).'
-      : `Elle sera visible par tous les utilisateurs de Nutrifood, sous le pseudo « ${account.pseudo} ». Tu pourras la modifier ou la retirer quand tu veux.`}</p>
+    <p class="small muted" style="margin-top:0">${remoteId ? 'Les changements faits dans « Mes recettes » remplacent la version publiée (j\'aime, notes et commentaires sont gardés).'
+      : `Elle sera visible par tous les utilisateurs de Nutrifood, sous le pseudo « ${account.pseudo} ». Tu pourras la modifier ou la retirer quand tu veux.`}</p>
     <div class="photo-picks">${photos.map((f, i) => html`<div class="pick" key=${i}><img src=${URL.createObjectURL(f)} alt="" />
         <button class="icon-btn filled" aria-label="Enlever cette photo" onClick=${() => setPhotos(photos.filter((_, j) => j !== i))}><${Icon} n="close" size=${16} /></button></div>`)}
       ${photos.length < 6 && html`<label class="pick add" title="Ajouter des photos"><${Icon} n="camera" /><span class="xsmall">${remoteId ? 'Ajouter' : 'Photos'}</span>
@@ -587,9 +592,9 @@ function PublishDialog({ r, onClose }) {
     <${Switch} checked=${draft} onChange=${setDraft} title="Brouillon" subtitle="Visible par toi seul, à publier plus tard" />
     ${busy && html`<div class="progress indet" style="margin-top:12px"><div></div></div>`}
     ${error && html`<p class="err small">${error}</p>`}
-    ${confirmRemove && html`<${Dialog} title="Retirer de la communauté ?" onClose=${() => setConfirmRemove(false)} actions=${html`
+    ${confirmRemove && html`<${Dialog} alert title="Retirer de la communauté ?" onClose=${() => setConfirmRemove(false)} actions=${html`
       <button class="btn text" onClick=${() => setConfirmRemove(false)}>Annuler</button><button class="btn text" style="color:var(--error)" onClick=${unpublish}>Retirer</button>`}>
-      <p>Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes ».</p></${Dialog}>`}
+      <p>Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes ».</p></${Dialog}>`}
   </${Dialog}>`
 }
 

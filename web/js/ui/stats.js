@@ -29,7 +29,7 @@ const dmy = d => D.fmt(d, { day: 'numeric', month: 'long', year: 'numeric' })
 export function periodLabel(p, from, to) {
   if (p === 'DAY') return dayLabel(from)
   if (p === 'WEEK') {
-    // Court pour tenir sur une ligne même sur téléphone : « 14 – 20 décembre », « 28 novembre – 4 décembre »
+    // Court pour tenir sur une ligne même sur téléphone : « 14 – 20 décembre », « 28 novembre – 4 décembre »
     if (from.slice(0, 4) !== to.slice(0, 4)) return `${dmy(from)} – ${dmy(to)}`
     const year = to.slice(0, 4) !== D.today().slice(0, 4) ? ' ' + to.slice(0, 4) : ''
     return (from.slice(0, 7) === to.slice(0, 7) ? `${Number(from.slice(8))} – ${dm(to)}` : `${dm(from)} – ${dm(to)}`) + year
@@ -61,7 +61,7 @@ export function StatsScreen() {
 
   return html`<div class="page wide">
     <${TopBar} title="Statistiques" onBack=${() => ui.back()}>
-      <${IconBtn} n="print" label="Relevé pour un nutritionniste" onClick=${() => setReport(true)} />
+      <${IconBtn} n="print" cls="glass" size=${21} label="Relevé pour un nutritionniste" onClick=${() => setReport(true)} />
     </${TopBar}>
     <div class="stats-wrap">
       <div class="stats-head"><${Segmented} options=${Object.entries(PERIODS)} value=${period} onChange=${setPeriod} />
@@ -172,7 +172,7 @@ const ShareRow = ({ name, share, value }) => html`<div class="stat-row"><div cla
 
 function MacroRow({ name, v, goal, prev, color }) {
   const ch = Stats.change(v, prev)
-  return html`<div class="stat-row"><div class="row"><span class="grow" style=${`color:${color};font-weight:500`}>${name}</span>
+  return html`<div class="stat-row"><div class="row"><span class="dot" style=${`background:${color}`}></span><span class="grow">${name}</span>
     <span style="font-weight:500">${n0(v)} / ${goal} g</span>${ch != null && html`<span class="small muted">  ${signPct(ch)}</span>`}</div>
     <${Bar} progress=${(v ?? 0) / goal} color=${color} style="margin-top:6px" /></div>`
 }
@@ -223,7 +223,7 @@ function WeightCard({ weights, from, to }) {
         ${pts.map(x => { const [a, b] = xy(x); return html`<line x1=${a} y1=${b} x2=${a} y2=${b} stroke="var(--teal)" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" />` })}</svg>
       <div class="xsmall muted">${n1(min)} – ${n1(max)} kg</div>`
   } else body = html`<div class="small muted">${pts.length === 1 ? `Une seule pesée (${n1(pts[0].kg)} kg le ${dm(pts[0].day)}) : il en faut deux pour voir l'évolution.`
-    : 'Note ton poids dans Plus › Mes objectifs : chaque changement est gardé ici.'}</div>`
+    : 'Note ton poids dans Profil › Mes objectifs : chaque changement est gardé ici.'}</div>`
   return html`<div class="card stats-card"><${Title} t="Poids" sub=${pts.length ? `${pts.length} pesée${pts.length > 1 ? 's' : ''}` : null} />${body}</div>`
 }
 
@@ -238,8 +238,7 @@ export function ReportDialog({ from: shownFrom, to: shownTo, onClose }) {
   const [name, setName] = useState(''); const [notes, setNotes] = useState(''); const [detail, setDetail] = useState(true)
   const [from, to] = span === 'SHOWN' ? [shownFrom, shownTo < today ? shownTo : today] : span === 'WEEK' ? [D.add(today, -6), today] : span === 'MONTH' ? [D.add(today, -29), today] : custom
   const days = to >= from ? D.diff(from, to) + 1 : 0
-  return html`<${Dialog} title="Relevé pour un nutritionniste" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button>
-    <button class="btn text" disabled=${!days} onClick=${() => { onClose(); ui.push({ name: 'report', from, to, who: name, notes, detail }) }}>Voir le relevé</button>`}>
+  return html`<${Dialog} title="Relevé pour un nutritionniste" onClose=${onClose} actions=${html`<button class="btn text" disabled=${!days} onClick=${() => { onClose(); ui.push({ name: 'report', from, to, who: name, notes, detail }) }}>Voir le relevé</button>`}>
     <p class="small muted" style="margin-top:0">Ce que tu as mangé, les calories, protéines, glucides, lipides, fibres et sel, tes moyennes et ton poids. À imprimer, ou à enregistrer en PDF (Imprimer › Enregistrer en PDF) pour l'envoyer.</p>
     <div class="chips wrap" style="padding:0">${Object.entries(SPANS).filter(([k]) => k !== 'SHOWN' || shownFrom).map(([k, l]) => html`<${Chip} on=${span === k} onClick=${() => setSpan(k)}>${l}</${Chip}>`)}</div>
     ${span === 'CUSTOM' && html`<div class="row" style="gap:8px;margin-top:8px"><label class="field grow"><span class="lab">Du</span><input type="date" max=${today} value=${custom[0]} onChange=${e => e.target.value && setCustom([e.target.value, custom[1] < e.target.value ? e.target.value : custom[1]])} /></label>

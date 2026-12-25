@@ -6,7 +6,7 @@ export function applyTheme() {
   const t = theme()
   const dark = t === 'dark' || (t === 'auto' && media.matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1B2320' : '#FBF8F2')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#F2F2F7')
 }
 export function setTheme(t) { if (t === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); applyTheme() }
 media.addEventListener?.('change', applyTheme)

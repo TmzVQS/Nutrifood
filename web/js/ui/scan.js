@@ -1,6 +1,6 @@
 /* Scanner : code-barres par la caméra (ou tapé), fiche Open Food Facts, produits mieux notés. */
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
-import { Icon, IconBtn, C, Hint, Dialog, NutriScore, TipRow, Spinner, Radio, ScreenTitle, TopBar, Img, LinkBtn } from './kit.js'
+import { Icon, IconBtn, C, Hint, Dialog, NutriScore, TipRow, Spinner, Radio, ScreenTitle, TopBar, Img, LinkBtn, Menu } from './kit.js'
 import { ui } from '../app-state.js'
 import { QuickGrams } from './journal.js'
 import { store } from '../store.js'
@@ -138,16 +138,17 @@ export function ScanScreen({ target = null }) {
   useEffect(() => { if (!on) return; setSlow(false); const t = setTimeout(() => setSlow(true), 10000); return () => clearTimeout(t) }, [on])
   const history = store.products(true)
   const start = () => { localStorage.setItem('nutrifood-camera', '1'); setOn(true) }
-  const lamp = on && hasTorch && html`<${IconBtn} n="flash" label=${torch ? 'Éteindre la lampe' : 'Allumer la lampe'} fill=${torch} onClick=${() => setTorch(!torch)} />`
+  const lamp = on && hasTorch && html`<${IconBtn} n="flash" cls="glass" size=${21} label=${torch ? 'Éteindre la lampe' : 'Allumer la lampe'} fill=${torch} onClick=${() => setTorch(!torch)} />`
   return html`<div class="page wide">
     ${target ? html`<${TopBar} title=${`Scanner · ${MEALS[target.meal]}`} onBack=${() => ui.back()}>${lamp}</${TopBar}>` : html`<${ScreenTitle} title="Scanner">${lamp}</${ScreenTitle}>`}
     ${on && (target ? ui.current?.name === 'scan' : !ui.current) ? html`<${Camera} torch=${torch} onTorchAvailable=${setHasTorch} onCode=${c => ui.onBarcode(c, target)} />`
-      : html`<div class="camera"><div class="msg">Nutrifood a besoin de la caméra pour lire les codes-barres. Les images restent sur ton appareil.
-        <div style="margin-top:12px"><button class="btn" onClick=${start}><${Icon} n="camera" size=${18} />Allumer la caméra</button></div></div></div>`}
-    <p class=${'small pad20 ' + (slow ? 'primary' : 'muted')} style="margin:0">${slow
+      : html`<div class="camera off"><div class="msg"><${Icon} n="scan" size=${56} weight=${1.4} /><h2>Scanne un produit</h2>
+        <p>Nutrifood lit son code-barres avec la caméra. Les images restent sur ton appareil.</p>
+        <button class="btn" onClick=${start}>Allumer la caméra</button></div></div>`}
+    <p class=${'scan-help ' + (slow ? 'primary' : 'muted')}>${slow
       ? "Rien de lu pour l'instant : approche le code (10 à 20 cm), tiens-le bien droit dans le cadre, et allume la lampe s'il fait sombre. Tu peux aussi taper les chiffres."
       : "Vise le code-barres d'un produit : sa fiche s'ouvre toute seule."}</p>
-    <div class="pad20" style="padding-top:10px"><button class="btn outline" onClick=${() => setManual(true)}><${Icon} n="edit" size=${18} />Taper les chiffres du code-barres</button></div>
+    <div class="center"><button class="btn tonal" onClick=${() => setManual(true)}>Taper les chiffres du code-barres</button></div>
     ${history.length > 0 && html`<div class="section">Déjà scannés</div>
       <div class="rlist grid">${history.map(([p, fav]) => html`<${ProductRow} key=${p.b} p=${p} fav=${fav} target=${target} />`)}</div>`}
     ${manual && html`<${ManualDialog} target=${target} onClose=${() => setManual(false)} />`}
@@ -159,7 +160,7 @@ function ManualDialog({ onClose, target }) {
   const bad = code.length >= 8 && !Levels.validBarcode(code)
   const ok = Levels.validBarcode(code)
   const go = () => { onClose(); ui.onBarcode(code, target) }
-  return html`<${Dialog} title="Code-barres" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${go}>Voir le produit</button>`}>
+  return html`<${Dialog} title="Code-barres" onClose=${onClose} actions=${html`<button class="btn text" disabled=${!ok} onClick=${go}>Voir le produit</button>`}>
     <label class=${'field' + (bad ? ' error' : '')}><span class="lab">8 ou 13 chiffres sous le code</span>
       <input inputmode="numeric" value=${code} onInput=${e => { const v = e.target.value.replace(/\D/g, '').slice(0, 13); setCode(v); e.target.value = v }} onKeyDown=${e => e.key === 'Enter' && ok && go()} />
       ${bad && html`<span class="help err">Ce code n'est pas valable : vérifie les chiffres</span>`}</label>
@@ -178,7 +179,7 @@ function ProductRow({ p, fav, target }) {
 
 // ---------------------------------------------------------------------------------------------- fiche produit
 
-/** « day » et « meal » : présents quand on vient d'un repas du journal (l'ajout y revient). */
+/** « day » et « meal » : présents quand on vient d'un repas du journal (l'ajout y revient). */
 export function ProductScreen({ barcode, day = null, meal = null }) {
   const [state, setState] = useState({ loading: true })
   const [refresh, setRefresh] = useState(0)
@@ -199,9 +200,9 @@ export function ProductScreen({ barcode, day = null, meal = null }) {
   const fav = store.tables.product.find(x => x.barcode === barcode)?.fav === 1
   return html`<div class="page">
     <${TopBar} title="Produit" onBack=${() => ui.back()}>
-      ${p && html`<${IconBtn} n="heart" cls=${fav ? 'fav' : ''} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Favori'} onClick=${() => store.setProductFavorite(barcode, !fav)} />
-        <${IconBtn} n="refresh" label="Mettre à jour la fiche" onClick=${() => setRefresh(refresh + 1)} />
-        <${IconBtn} n="trash" label="Retirer de l'historique" onClick=${() => setDialog('delete')} />`}
+      ${p && html`<${IconBtn} n="heart" size=${21} cls=${'glass' + (fav ? ' fav' : '')} fill=${fav} label=${fav ? 'Retirer des favoris' : 'Favori'} onClick=${() => store.setProductFavorite(barcode, !fav)} />
+        <${Menu} items=${[{ n: 'refresh', label: 'Mettre à jour la fiche', onClick: () => setRefresh(refresh + 1) },
+          { n: 'trash', label: "Retirer de l'historique", danger: true, onClick: () => setDialog('delete') }]} />`}
     </${TopBar}>
     ${state.loading ? html`<div class="center" style="padding:48px;display:grid;place-items:center"><${Spinner} /></div>`
       : state.error ? html`<div style="padding:24px"><p>Impossible de lire la fiche : ${state.error}</p><button class="btn" onClick=${() => setRefresh(refresh + 1)}>Réessayer</button></div>`
@@ -213,7 +214,7 @@ export function ProductScreen({ barcode, day = null, meal = null }) {
       setDialog(null); if (day) ui.setTab('JOURNAL')
       ui.addFood(day || D.today(), m, p.name + (p.brand ? ` (${p.brand})` : ''), g, p.n, 'produit:' + p.b)
     }} />`}
-    ${dialog === 'delete' && html`<${Dialog} title="Retirer de l'historique ?" onClose=${() => setDialog(null)} actions=${html`<button class="btn text" onClick=${() => setDialog(null)}>Annuler</button>
+    ${dialog === 'delete' && html`<${Dialog} alert title="Retirer de l'historique ?" onClose=${() => setDialog(null)} actions=${html`<button class="btn text" onClick=${() => setDialog(null)}>Annuler</button>
       <button class="btn text" onClick=${() => { store.deleteProduct(barcode); setDialog(null); ui.back() }}>Retirer</button>`}></${Dialog}>`}
   </div>`
 }
@@ -229,18 +230,17 @@ function ProductDetails({ p, onAdd, day, meal }) {
     p.palm != null && (p.palm ? "Contient de l'huile de palme" : 'Sans huile de palme'),
     p.vegan === true ? 'Végétalien' : p.veg === true ? 'Végétarien' : p.veg === false ? 'Non végétarien' : null].filter(Boolean)
   return html`<div class="pad20" style="max-width:720px;margin:0 auto">
-    <div class="row" style="gap:16px">
-      <div class="thumb" style="width:96px;height:96px;border-radius:14px;background:var(--c-high)"><${Img} src=${p.img} /></div>
-      <div class="grow"><div style="font-size:20px;font-weight:600">${p.name}</div>
-        <div class="muted">${[p.brand, p.qty].filter(Boolean).join(' · ')}</div><div class="xsmall muted">${p.b}</div></div>
+    <div class="product-h">
+      <div class="thumb"><span class="emo">🛒</span><${Img} src=${p.img} /></div>
+      <h1>${p.name}</h1><div class="muted">${[p.brand, p.qty].filter(Boolean).join(' · ')}</div>
     </div>
-    <div class="row" style="margin-top:16px">${p.ns ? html`<${NutriScore} grade=${p.ns} size=${44} /><div class="grow"><div class="bold">Nutri-Score ${p.ns.toUpperCase()}</div><div class="small muted">${NS_TEXT[p.ns]}</div></div>`
+    <div class="card"><div class="list-row">${p.ns ? html`<${NutriScore} grade=${p.ns} size=${44} /><div class="grow"><div class="bold">Nutri-Score ${p.ns.toUpperCase()}</div><div class="small muted">${NS_TEXT[p.ns]}</div></div>`
       : html`<span class="muted">Nutri-Score non calculé pour ce produit</span>`}</div>
-    ${p.nova && html`<p style=${`font-size:14px;margin:8px 0 0;${p.nova === 4 ? 'color:var(--error)' : ''}`}>NOVA ${p.nova} · ${NOVA_TEXT[p.nova]}</p>`}
-    ${extra.length > 0 && html`<p class="muted" style="font-size:14px;margin:6px 0 0">${extra.join(' · ')}</p>`}
-    ${tips.length > 0 && html`<div class="card high" style="margin-top:12px;padding:12px"><div class="small muted">Pour toi (${GOAL[profile.goal].toLowerCase()})</div>${tips.map(t => html`<${TipRow} tip=${t} />`)}</div>`}
-    <button class="btn block" style="margin-top:16px" onClick=${onAdd}>${day ? `Ajouter · ${MEALS[meal]}` : 'Ajouter au journal'}</button>
-    <div class="section-label" style="padding-left:0;padding-right:0">Pour 100 g</div>
+    ${p.nova && html`<div class="list-row"><div class="ns nova" style=${`--tone:${p.nova === 4 ? 'var(--error)' : p.nova === 3 ? 'var(--secondary)' : 'var(--good)'}`}>${p.nova}</div><div class="grow"><div class="bold">NOVA ${p.nova}</div><div class="small muted">${NOVA_TEXT[p.nova].replace(/^./, x => x.toUpperCase())}</div></div></div>`}</div>
+    ${extra.length > 0 && html`<p class="footnote">${extra.join(' · ')}</p>`}
+    ${tips.length > 0 && html`<div class="section-label">Pour toi · ${GOAL[profile.goal].toLowerCase()}</div>${tips.map(t => html`<${TipRow} tip=${t} />`)}`}
+    <button class="btn block big" style="margin-top:16px" onClick=${onAdd}>${day ? `Ajouter · ${MEALS[meal]}` : 'Ajouter au journal'}</button>
+    <div class="section-label">Pour 100 g</div><div class="card nutri-list">
     <${NLine} label="Énergie" v=${n.kcal} unit="kcal" />
     <${NLine} label="Matières grasses" v=${n.l} unit="g" level=${n.l != null && Levels.fat(n.l)} />
     <${NLine} label="dont saturées" indent v=${n.ags} unit="g" level=${n.ags != null && Levels.saturated(n.ags)} />
@@ -248,14 +248,14 @@ function ProductDetails({ p, onAdd, day, meal }) {
     <${NLine} label="dont sucres" indent v=${n.s} unit="g" level=${n.s != null && Levels.sugars(n.s)} />
     <${NLine} label="Fibres" v=${n.f} unit="g" />
     <${NLine} label="Protéines" v=${n.p} unit="g" />
-    <${NLine} label="Sel" v=${n.sel} unit="g" level=${n.sel != null && Levels.salt(n.sel)} />
+    <${NLine} label="Sel" v=${n.sel} unit="g" level=${n.sel != null && Levels.salt(n.sel)} /></div>
     <div style="margin-top:12px"><${LinkBtn} n="edit" href=${`https://world.openfoodfacts.org/product/${p.b}`}>Valeurs fausses ? Corriger sur Open Food Facts</${LinkBtn}></div>
     <p class="xsmall muted" style="margin:6px 0 0">Ouvre la fiche de ce produit sur Open Food Facts, l'encyclopédie libre des aliments d'où viennent ces valeurs.</p>
-    ${p.all?.length > 0 && html`<div class="section-label" style="padding-left:0">Allergènes</div><p class="err" style="margin:0">${p.all.join(', ').replace(/^./, c => c.toUpperCase())}</p>`}
-    ${p.add?.length > 0 && html`<div class="section-label" style="padding-left:0">Additifs (${p.add.length})</div><p style="margin:0">${p.add.join(', ')}</p>`}
-    ${p.ing && html`<div class="section-label" style="padding-left:0">Ingrédients</div><p style="font-size:14px;margin:0">${p.ing}</p>`}
+    ${p.all?.length > 0 && html`<div class="section-label">Allergènes</div><div class="card text-card err">${p.all.join(', ').replace(/^./, c => c.toUpperCase())}</div>`}
+    ${p.add?.length > 0 && html`<div class="section-label">Additifs (${p.add.length})</div><div class="card text-card">${p.add.join(', ')}</div>`}
+    ${p.ing && html`<div class="section-label">Ingrédients</div><div class="card text-card small">${p.ing}</div>`}
     <${Better} p=${p} day=${day} meal=${meal} />
-    <p class="xsmall muted" style="padding:20px 0">Données : Open Food Facts (licence ODbL), complétées par ses contributeurs.</p>
+    <p class="xsmall muted" style="padding:20px 0">Données : Open Food Facts (licence ODbL), complétées par ses contributeurs. Code ${p.b}.</p>
   </div>`
 }
 
@@ -275,11 +275,11 @@ function Better({ p, day, meal }) {
   useEffect(() => { if (asked) OFF.better(p).then(list => setRes({ list }), e => setRes({ error: e.message })) }, [asked])
   if (!p.ns || p.ns === 'a' || !p.cat?.length) return null
   if (!asked) return html`<button class="btn outline block" style="margin-top:16px" onClick=${() => setAsked(true)}>Voir des produits similaires mieux notés</button>`
-  return html`<div><div class="section-label" style="padding-left:0">Mieux notés dans la même catégorie</div>
+  return html`<div><div class="section-label">Mieux notés dans la même catégorie</div>
     ${!res ? html`<${Spinner} />` : res.error ? html`<p class="muted">Recherche indisponible pour l'instant : ${res.error}</p>`
       : !res.list.length ? html`<p class="muted">Aucun produit mieux noté dans cette catégorie.</p>`
-      : res.list.slice(0, 10).map(b => html`<button class="link-row" style="width:100%;cursor:pointer;text-align:left" onClick=${() => ui.push({ name: 'product', barcode: b.b, ...(day ? { day, meal } : {}) })}>
-          <${NutriScore} grade=${b.ns} size=${28} /><span class="clip grow">${b.name}${b.brand ? ' · ' + b.brand : ''}</span><${Icon} n="right" size=${18} /></button>`)}</div>`
+      : html`<div class="card">${res.list.slice(0, 10).map(b => html`<button class="list-row" onClick=${() => ui.push({ name: 'product', barcode: b.b, ...(day ? { day, meal } : {}) })}>
+          <${NutriScore} grade=${b.ns} size=${28} /><span class="clip grow">${b.name}${b.brand ? ' · ' + b.brand : ''}</span><span class="chev"><${Icon} n="right" size=${18} weight=${2.4} /></span></button>`)}</div>`}</div>`
 }
 
 /** Quantité mangée d'un produit (portion indiquée sur l'emballage proposée). */
@@ -288,7 +288,7 @@ function AddProductDialog({ p, start = null, onClose, onDone }) {
   const [grams, setGrams] = useState(String(Math.round(p.serv ?? 100)))
   const g = Number(grams.replace(',', '.'))
   const ok = grams && !Number.isNaN(g) && g > 0 && g <= 5000
-  return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" disabled=${!ok} onClick=${() => onDone(meal, g)}>Ajouter</button>`}>
+  return html`<${Dialog} title="Ajouter au journal" onClose=${onClose} actions=${html`<button class="btn text" disabled=${!ok} onClick=${() => onDone(meal, g)}>Ajouter</button>`}>
     <label class="field"><span class="lab">Quantité (g ou ml)</span><input inputmode="decimal" value=${grams} onInput=${e => setGrams(e.target.value.replace(/[^\d.,]/g, '').slice(0, 6))} />
       <span class="help">${[p.serv && `Portion : ${Math.round(p.serv)} g`, ok && p.n?.kcal != null && `≈ ${Math.round(p.n.kcal * g / 100)} kcal`].filter(Boolean).join(' · ')}</span></label>
     <${QuickGrams} value=${g} serving=${p.serv} onPick=${x => setGrams(String(x))} />

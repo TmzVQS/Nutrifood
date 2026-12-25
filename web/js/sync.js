@@ -74,7 +74,7 @@ export const sync = {
       // l'ordre : la date vient de l'horloge de l'appareil qui envoie, et un téléphone en retard enverrait une date « plus ancienne ».
       if (local.stamp && r.updated_at === local.stamp) { if (local.dirty) await this.push(); return }
       // Changée ailleurs : la copie du serveur est reprise, même si cet appareil a des changements non envoyés
-      // (la copie locale est gardée : Plus › Sauvegarde › « Revenir à l'état d'avant »)
+      // (la copie locale est gardée : Profil › Sauvegarde › « Revenir à l'état d'avant »)
       const full = await this.remote(true)
       await this.apply(full, { keepUndo: !!local.dirty })
     } catch (e) { this.set('error', e.message) }

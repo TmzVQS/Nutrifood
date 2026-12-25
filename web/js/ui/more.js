@@ -1,4 +1,4 @@
-/* Plus : profil et objectifs, conseils, sauvegarde, à propos ; et les écrans placard et semaine (ouverts depuis Recettes). */
+/* Profil : compte, profil et objectifs, conseils, sauvegarde, à propos ; et les écrans placard et semaine (ouverts depuis Recettes). */
 import { html, useState, useMemo, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, Badge, MenuRow, Tag, Bar, Hint, Chip, Radio, Switch, NumberField, Dialog, ScreenTitle, TopBar, RecipeThumb, TipRow } from './kit.js'
 import { ui, ideasSeed } from '../app-state.js'
@@ -16,29 +16,31 @@ import {
 
 export function MoreScreen() {
   const [report, setReport] = useState(false)
+  const [look, setLook] = useState(false)
   const me = community.available ? community.account : null
   return html`<div class="page">
-    <${ScreenTitle} title="Plus" />
+    <${ScreenTitle} title="Profil" />
     <div class="more-grid pad">
-      ${community.available && html`<div><div class="section-label">Mon compte</div>
-        <div class="card" style="padding:4px">
-          <${MenuRow} n="person" color=${C.primary} title=${me ? 'Mon compte · ' + me.pseudo : 'Se connecter ou créer un compte'}
-            subtitle=${me ? 'Pseudo, mot de passe, mes données sur le serveur' : "Facultatif : pour partager des recettes et retrouver mes données ailleurs"} onClick=${() => ui.push({ name: 'account' })} />
-        </div></div>`}
-      <div><div class="section-label">Ma santé</div>
-        <div class="card" style="padding:4px">
-          <${MenuRow} n="flag" color=${C.teal} title="Mes objectifs" subtitle="Poids, taille, objectif, allergies, régime" onClick=${() => ui.push({ name: 'profile' })} />
-          <${MenuRow} n="bulb" color=${C.secondary} title="Conseils pour mon objectif" subtitle="Ce qui manque, idées de repas, aliments à privilégier" onClick=${() => ui.push({ name: 'advice' })} />
-          <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" subtitle="Ce que j'ai mangé par jour, semaine, mois, année" onClick=${() => ui.push({ name: 'stats' })} />
-          <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" subtitle="Ce que j'ai mangé, à imprimer ou en PDF" onClick=${() => setReport(true)} />
-        </div></div>
-      <div><div class="section-label">Aide et réglages</div>
-        <div class="card" style="padding:4px">
-          <${MenuRow} n="help" color=${C.secondary} title="Aide et questions" subtitle="Comment ça marche, mes données, qui voit quoi, tout effacer" onClick=${() => ui.push({ name: 'help' })} />
-          <${MenuRow} n="download" color=${C.teal} title="Sauvegarde" subtitle="Garder une copie de mes données dans un fichier, ou la remettre" onClick=${() => ui.push({ name: 'backup' })} />
-          <${MenuRow} n="info" color=${C.variant} title="À propos" subtitle="Installer sur l'écran d'accueil, d'où viennent les données, licences" onClick=${() => ui.push({ name: 'about' })} />
-        </div></div>
+      ${community.available && html`<div class="card"><div class="menu-row account-row" role="button" tabindex="0" onClick=${() => ui.push({ name: 'account' })} onKeyDown=${e => e.key === 'Enter' && ui.push({ name: 'account' })}>
+        <span class="avatar">${me ? me.pseudo.slice(0, 1).toUpperCase() : html`<${Icon} n="person" size=${32} />`}</span>
+        <div class="grow"><div class="t">${me ? me.pseudo : 'Se connecter'}</div><div class="s">${me ? 'Compte, mot de passe, mes données' : 'Facultatif : partager des recettes, retrouver mes données ailleurs'}</div></div>
+        <span class="chev"><${Icon} n="right" size=${18} weight=${2.4} /></span></div></div>`}
+      <div class="card">
+        <${MenuRow} n="flag" color=${C.primary} title="Mes objectifs" onClick=${() => ui.push({ name: 'profile' })} value=${`${store.goals.kcal} kcal`} />
+        <${MenuRow} n="chart" color=${C.proteins} title="Statistiques" onClick=${() => ui.push({ name: 'stats' })} />
+        <${MenuRow} n="bulb" color=${C.secondary} title="Conseils" onClick=${() => ui.push({ name: 'advice' })} />
+        <${MenuRow} n="print" color=${C.berry} title="Relevé pour un nutritionniste" onClick=${() => setReport(true)} />
+      </div>
+      <div class="card">
+        <${MenuRow} n="sun" color=${C.proteins} title="Apparence" value=${{ auto: 'Système', light: 'Clair', dark: 'Sombre' }[theme()]} onClick=${() => setLook(true)} />
+        <${MenuRow} n="download" color=${C.primary} title="Sauvegarde" onClick=${() => ui.push({ name: 'backup' })} />
+        <${MenuRow} n="help" color=${C.secondary} title="Aide et questions" onClick=${() => ui.push({ name: 'help' })} />
+        <${MenuRow} n="info" color=${C.variant} title="À propos et sources" onClick=${() => ui.push({ name: 'about' })} />
+      </div>
     </div>
+    ${look && html`<${Dialog} title="Apparence" onClose=${() => setLook(false)}>
+      ${[['auto', 'Système', "Suit le réglage de l'appareil"], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l, d]) => html`<${Radio} key=${v} name="theme" checked=${theme() === v} onChange=${() => { setTheme(v); ui.redraw() }}>${l}${d && html`<div class="xsmall muted">${d}</div>`}</${Radio}>`)}
+    </${Dialog}>`}
     ${report && html`<${ReportDialog} onClose=${() => setReport(false)} />`}
   </div>`
 }
@@ -46,19 +48,19 @@ export function MoreScreen() {
 const FAQ = [
  [
   "Comment chercher une recette avec une phrase ?",
-  "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans oeufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant."
+  "Dans Recettes › Par nom, écris ce que tu veux : « un truc chaud et rapide sans four », « dessert sans oeufs en moins de 20 min », « végétarien avec des lentilles ». Nutrifood comprend la durée, le four et quelques ustensiles, chaud ou froid, le régime, le genre de plat, la cuisine, les ingrédients voulus ou refusés, léger ou protéiné. Ce qu'il a compris s'affiche en étiquettes : touche-en une pour la retirer. « À vérifier » regroupe les recettes qui ne précisent pas tout (durée ou four, par exemple). Un simple nom de plat marche comme avant."
  ],
  [
-  "« Sans gluten », « sans lait »… : est-ce sûr ?",
+  "« Sans gluten », « sans lait »… : est-ce sûr ?",
   "Non, ce n'est pas une garantie. Nutrifood cherche les allergènes dans le titre, les ingrédients et les étapes, et écarte la recette dans le doute. Mais une recette peut oublier de citer un ingrédient, et un produit tout prêt peut en contenir : en cas d'allergie, vérifie toujours la recette et les étiquettes."
  ],
  [
   "Puis-je noter tout un repas en une phrase ?",
-  "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 oeufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation."
+  "Oui. Dans le Journal, touche le + du repas et écris par exemple « 2 oeufs, une tranche de pain et un café », puis touche « Noter ces 3 aliments d'un coup ». Tu vérifies chaque ligne : changer la quantité, changer d'aliment ou retirer. Les poids viennent de portions courantes. Ce qui n'est pas reconnu, ou sans quantité, est montré et n'est pas compté tant que tu ne l'as pas complété. Rien n'est noté avant ta validation."
  ],
  [
   "Le menu de la semaine composé pour moi, les vitamines, l'eau, les widgets, le ticket de caisse ?",
-  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Recettes › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau dans le Journal, création des repas habituels, widgets sur l'écran d'accueil, ticket de caisse en photo pour remplir le placard). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau quand il se synchronise, et tes repas habituels sont proposés quand tu ajoutes un aliment. Sur le site, tu peux prévoir tes repas toi-même dans Recettes › Ma semaine."
+  "Ces fonctions sont pour l'instant dans l'appli Android seulement (Recettes › Ma semaine › « Composer le menu », Vitamines et minéraux, Eau dans le Journal, création des repas habituels, widgets sur l'écran d'accueil, ticket de caisse en photo pour remplir le placard). Si tu utilises l'appli et le site avec le même compte, le site garde ton eau quand il se synchronise, et tes repas habituels sont proposés quand tu ajoutes un aliment. Sur le site, tu peux prévoir tes repas toi-même dans Recettes › Ma semaine."
  ],
  [
   "Faut-il créer un compte ?",
@@ -90,7 +92,7 @@ const FAQ = [
  ],
  [
   "J'ai oublié mon mot de passe.",
-  "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte."
+  "Sur l'écran de connexion, touche « Mot de passe oublié ? » : un lien arrive par e-mail pour en choisir un nouveau. Une fois connecté, tu peux aussi le changer sur le site, dans Mon compte."
  ],
  [
   "Les calories sont-elles exactes ?",
@@ -98,7 +100,7 @@ const FAQ = [
  ],
  [
   "Une recette contient une erreur.",
-  "Ouvre la recette et touche le bouton « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde."
+  "Ouvre la recette, touche ••• en haut à droite, puis « Proposer une correction » (il faut un compte). La proposition est relue avant d'être appliquée pour tout le monde."
  ]
 ]
 
@@ -108,13 +110,13 @@ export function WelcomeDialog({ onClose }) {
   const rows = [
     ['book', C.primary, 'Trouver une recette', "Par son nom, ou avec ce que j'ai dans la cuisine", () => go('RECIPES')],
     ['scan', C.teal, 'Scanner un produit', "Savoir s'il est bon pour la santé, grâce à son code-barres", () => go('SCAN')],
-    ['today', C.secondary, 'Noter ce que je mange', 'Les calories et les protéines sont comptées pour moi', () => go('JOURNAL')],
-    ['cart', C.violet, 'Faire ma liste de courses', 'À la main, ou en un geste depuis une recette', () => go('SHOPPING')],
+    ['rings', C.secondary, 'Noter ce que je mange', 'Les calories et les protéines sont comptées pour moi', () => go('JOURNAL')],
+    ['list', C.violet, 'Faire ma liste de courses', 'À la main, ou en un geste depuis une recette', () => go('SHOPPING')],
   ]
   return html`<${Dialog} title="Bienvenue dans Nutrifood" onClose=${onClose} actions=${html`
-    <button class="btn text" onClick=${() => go('MORE', { name: 'help' })}><${Icon} n="help" size=${18} />Mode d'emploi</button><button class="btn" onClick=${onClose}>Commencer</button>`}>
+    <button class="btn" onClick=${onClose}>Commencer</button><button class="btn text" onClick=${() => go('MORE', { name: 'help' })}>Mode d'emploi</button>`}>
     <p style="margin:0 0 12px">Gratuit, sans publicité et sans compte : ce que tu notes reste sur cet appareil. Que veux-tu faire ?</p>
-    <div class="welcome">${rows.map(([n, color, t, s, f]) => html`<button onClick=${f}><${Badge} n=${n} color=${color} /><span class="grow"><div class="t">${t}</div><div class="s">${s}</div></span><${Icon} n="right" size=${20} /></button>`)}</div>
+    <div class="card welcome">${rows.map(([n, color, t, s, f]) => html`<button onClick=${f}><${Badge} n=${n} color=${color} /><span class="grow"><div class="t">${t}</div><div class="s">${s}</div></span><span class="chev"><${Icon} n="right" size=${18} weight=${2.4} /></span></button>`)}</div>
   </${Dialog}>`
 }
 
@@ -126,25 +128,25 @@ export function HelpScreen() {
   return html`<div class="page">
     <${TopBar} title="Aide et questions" onBack=${() => ui.back()} />
     <div class="pad20 help" style="max-width:720px">
-      <p>Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec les boutons du bas de l'écran (sur ordinateur : la colonne de gauche).</p>
-      <p class="small muted">Pas besoin de compte : tout reste sur cet appareil. Pour revenir en arrière, touche la flèche ← en haut à gauche.</p>
+      <p>Nutrifood t'aide à savoir ce que tu manges, à trouver des recettes et à faire tes courses. Tout se fait avec la barre en bas de l'écran (sur ordinateur : la colonne de gauche).</p>
+      <p class="small muted">Pas besoin de compte : tout reste sur cet appareil. Pour revenir en arrière, touche la flèche ‹ en haut à gauche.</p>
       <${Q} n="book" color=${C.primary} title="Recettes">
-        <p>Tape le nom d'un plat dans la barre de recherche (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. Sous la recherche : ta semaine de repas, tes recettes, ton placard et les recettes de la communauté.</p>${go('RECIPES')}</${Q}>
+        <p>Tape le nom d'un plat dans la barre de recherche (par exemple « soupe »), puis touche une recette pour la lire. « Avec mes ingrédients » cherche ce que tu peux cuisiner avec ce que tu as. Sous la recherche : tes favoris, tes recettes, ta semaine de repas, ton placard et les recettes de la communauté.</p>${go('RECIPES')}</${Q}>
       <${Q} n="scan" color=${C.teal} title="Scanner">
-        <p>Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé. Si la caméra ne marche pas, touche « Taper les chiffres du code-barres » et écris les chiffres écrits sous les barres.</p>${go('SCAN')}</${Q}>
-      <${Q} n="today" color=${C.secondary} title="Journal">
+        <p>Montre le code-barres d'un produit à la caméra pour voir s'il est bon pour la santé. Si la caméra ne marche pas, touche « Taper les chiffres du code-barres » et écris les chiffres écrits sous les barres.</p>${go('SCAN')}</${Q}>
+      <${Q} n="rings" color=${C.secondary} title="Journal">
         <p>Note ce que tu as mangé dans la journée : touche le bouton + du repas (petit-déjeuner, déjeuner…), cherche l'aliment, le produit ou la recette (ou scanne-le), indique la quantité. Un plat prévu dans Ma semaine se note d'un seul geste. Nutrifood fait le compte des calories pour toi.</p>${go('JOURNAL')}</${Q}>
-      <${Q} n="cart" color=${C.violet} title="Courses">
+      <${Q} n="list" color=${C.violet} title="Courses">
         <p>Ta liste de courses. Ajoute un article, et coche-le quand il est dans ton panier. Les ingrédients d'une recette s'ajoutent d'un seul geste depuis la recette.</p>${go('SHOPPING')}</${Q}>
-      <${Q} n="more" color=${C.berry} title="Plus">
+      <${Q} n="person" color=${C.berry} title="Profil">
         <p>Tes objectifs (poids, régime), des conseils, tes statistiques, la sauvegarde, l'aide, et ton compte si tu en veux un.</p>${go('MORE')}</${Q}>
       ${community.available && html`<${Q} n="person" color=${C.primary} title="Le compte (facultatif)">
-        <p>Le bouton « Se connecter », en haut à droite, sert seulement si tu veux partager des recettes ou retrouver tes données sur un autre téléphone ou ordinateur. Il faut une adresse e-mail et un mot de passe.</p>
+        <p>« Se connecter », en haut de Profil, sert seulement si tu veux partager des recettes ou retrouver tes données sur un autre téléphone ou ordinateur. Il faut une adresse e-mail et un mot de passe.</p>
         <button class="btn tonal" style="margin-top:10px" onClick=${() => ui.push({ name: 'account' })}>${community.account ? 'Mon compte' : 'Se connecter ou créer un compte'}</button></${Q}>`}
       <${Q} n="download" color=${C.teal} title="Ne rien perdre">
-        <p>Tes données sont gardées par ce navigateur. Si tu changes de téléphone ou effaces l'historique du navigateur, elles peuvent disparaître : fais de temps en temps une « Sauvegarde » (Plus › Sauvegarde), ou crée un compte et active l'envoi de tes données.</p></${Q}>
+        <p>Tes données sont gardées par ce navigateur. Si tu changes de téléphone ou effaces l'historique du navigateur, elles peuvent disparaître : fais de temps en temps une « Sauvegarde » (Profil › Sauvegarde), ou crée un compte et active l'envoi de tes données.</p></${Q}>
       <${Q} n="home" color=${C.secondary} title="Ouvrir Nutrifood comme une appli">
-        <p>Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ». Nutrifood aura alors son icône, comme une appli.</p></${Q}>
+        <p>Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». Sur Android : menu ⋮ de Chrome, puis « Ajouter à l'écran d'accueil ». Nutrifood aura alors son icône, comme une appli.</p></${Q}>
       <h2 class="help-h2">Questions fréquentes</h2>
       <p class="small muted" style="margin-top:0">Touche une question pour lire la réponse.</p>
       <div class="card faq" style="padding:4px 0">${FAQ.map(([q, r]) => html`<details><summary>${q}</summary><p>${r}</p></details>`)}</div>
@@ -226,7 +228,7 @@ export function AdviceScreen() {
   const pct = g => Math.round(g * 100)
   const GapRow = ({ label, g, color }) => {
     const v = pct(g); const state = Math.abs(v) <= 10 ? C.primary : Math.abs(v) <= 25 ? C.carbs : C.error
-    return html`<div style="padding:5px 0"><div class="row"><span class="grow" style=${`color:${color};font-weight:500`}>${label}</span>
+    return html`<div style="padding:5px 0"><div class="row"><span class="dot" style=${`background:${color}`}></span><span class="grow">${label}</span>
       <span style=${`color:${state};font-weight:600`}>${Math.abs(v) <= 10 ? "dans l'objectif" : v < 0 ? `${v} %` : `+${v} %`}</span></div>
       <${Bar} progress=${(1 + g) / 1.5} color=${color} style="margin-top:4px" /></div>`
   }
@@ -284,11 +286,12 @@ export function PantryScreen() {
   return html`<div class="page">
     <${TopBar} title="Mon placard" onBack=${() => ui.back()} />
     <div class="pad" style="max-width:720px">
-      <p class="muted" style="margin:0">Note ce que tu as chez toi. Dans Recettes › « Avec mes ingrédients », le bouton placard les ajoute d'un coup.</p>
-      <div class="row" style="margin-top:12px"><label class="field grow"><input placeholder="Riz, oeufs, tomates…" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add(text)} /></label>
-        <${IconBtn} n="plus" label="Ajouter" onClick=${() => add(text)} /></div>
-      <div class="row wrap" style="gap:6px">${suggestions.map(s => html`<button class="btn text" onClick=${() => add(s)}>+ ${s}</button>`)}</div>
-      <div class="chips wrap" style="padding:8px 0 0">${items.map(s => html`<button class="chip input" onClick=${() => store.removePantry(s)} aria-label=${'Retirer ' + s}>${s}<${Icon} n="close" size=${16} /></button>`)}</div>
+      <p class="muted" style="margin:0">Note ce que tu as chez toi. Dans Recettes › « Avec mes ingrédients », le bouton placard les ajoute d'un coup.</p>
+      <div class="search" style="margin-top:14px"><${Icon} n="plus" size=${20} /><input placeholder="Riz, oeufs, tomates…" aria-label="Ajouter un aliment au placard" enterkeyhint="done" value=${text} onInput=${e => setText(e.target.value)} onKeyDown=${e => e.key === 'Enter' && add(text)} />
+        ${text.trim() && html`<button class="btn small-btn" onClick=${() => add(text)}>Ajouter</button>`}</div>
+      ${suggestions.length > 0 && html`<div class="chips wrap" style="padding:10px 0 0">${suggestions.map(s => html`<button class="chip" onClick=${() => add(s)}><${Icon} n="plus" size=${14} weight=${2.4} />${s}</button>`)}</div>`}
+      ${items.length > 0 && html`<div class="card shop plain" style="margin-top:20px">${items.map(s => html`<div class="shop-row" key=${s}><span class="txt">${s}</span>
+        <${IconBtn} n="close" cls="soft" size=${15} label=${'Retirer ' + s} onClick=${() => store.removePantry(s)} /></div>`)}</div>`}
       ${items.length > 0 && html`<button class="btn block" style="margin:16px 0" onClick=${() => { ui.pantrySearch = items; ui.setTab('RECIPES') }}>Que cuisiner avec mon placard ?</button>`}
     </div>
   </div>`
@@ -308,10 +311,10 @@ export function WeekScreen() {
   return html`<div class="page">
     <${TopBar} title="Ma semaine" onBack=${() => ui.back()} />
     <div style="max-width:720px;margin:0 auto">
-      <div class="daypick"><${IconBtn} n="left" label="Semaine précédente" onClick=${() => setStart(D.add(start, -7))} />
+      <div class="daypick"><${IconBtn} n="left" size=${20} label="Semaine précédente" onClick=${() => setStart(D.add(start, -7))} />
         <span class="mid">Semaine du ${D.fmt(start, { day: 'numeric', month: 'long' })}</span>
-        <${IconBtn} n="right" label="Semaine suivante" onClick=${() => setStart(D.add(start, 7))} /></div>
-      ${!plan.length ? html`<${Hint}>Rien de prévu. Ouvre une recette et touche « Prévoir un jour » : elle apparaîtra ici, et tu pourras faire la liste de courses de la semaine.</${Hint}>`
+        <${IconBtn} n="right" size=${20} label="Semaine suivante" onClick=${() => setStart(D.add(start, 7))} /></div>
+      ${!plan.length ? html`<${Hint}>Rien de prévu. Ouvre une recette et touche « Prévoir » : elle apparaîtra ici, et tu pourras faire la liste de courses de la semaine.</${Hint}>`
         : html`<div class="pad" style="margin-top:12px"><button class="btn tonal block" onClick=${toShopping}>Ajouter tous les ingrédients aux courses</button></div>`}
       <div class="cards" style="margin-top:12px">${[0, 1, 2, 3, 4, 5, 6].map(i => {
         const d = D.add(start, i); const list = plan.filter(p => p.day === d)
@@ -321,7 +324,7 @@ export function WeekScreen() {
           ${!list.length && html`<div class="small muted" style="padding:2px 0 6px">Rien de prévu</div>`}
           ${list.map(p => { const r = data.get(p.recipe); return html`<div class="week-item" onClick=${() => r && ui.push({ name: 'recipe', id: r.id })}>
             <div class="grow" style="min-width:0"><div class="clip">${r?.title ?? 'Recette supprimée'}</div><div class="small muted">${MEALS[p.meal]} · ${p.servings} pers.</div></div>
-            <${IconBtn} n="close" cls="muted" label="Retirer" onClick=${e => { e.stopPropagation(); store.deletePlan(p.id) }} /></div>` })}</div>`
+            <${IconBtn} n="close" cls="soft" size=${15} label="Retirer" onClick=${e => { e.stopPropagation(); store.deletePlan(p.id) }} /></div>` })}</div>`
       })}</div>
       <div style="height:24px"></div>
     </div>
@@ -358,7 +361,7 @@ export function BackupScreen() {
         <div class="bold">Enregistrer une sauvegarde</div>
         <div class="small muted">${last ? 'Dernière : ' + D.fmt(last, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune sauvegarde faite depuis ce navigateur.'}</div>
         <button class="btn" style="margin-top:10px" onClick=${save}><${Icon} n="download" size=${18} />Enregistrer le fichier</button>
-        <p class="xsmall muted" style="margin-bottom:0">Sur iPhone : « Enregistrer dans Fichiers » (iCloud Drive) dans le menu de partage.</p>
+        <p class="xsmall muted" style="margin-bottom:0">Sur iPhone : « Enregistrer dans Fichiers » (iCloud Drive) dans le menu de partage.</p>
       </div>
       <div class="card">
         <div class="bold">Restaurer</div>
@@ -370,7 +373,7 @@ export function BackupScreen() {
       </div>
       <div class="card low"><div class="small">Sur iPhone, Safari peut effacer les données d'un site non utilisé depuis 7 jours. Ajoute Nutrifood à l'écran d'accueil (Partager › Sur l'écran d'accueil) pour les garder, et fais une sauvegarde de temps en temps.</div></div>
     </div>
-    ${pending && html`<${Dialog} title=${pending.undo ? "Revenir à l'état d'avant ?" : 'Restaurer cette sauvegarde ?'} onClose=${() => setPending(null)} actions=${html`
+    ${pending && html`<${Dialog} alert title=${pending.undo ? "Revenir à l'état d'avant ?" : 'Restaurer cette sauvegarde ?'} onClose=${() => setPending(null)} actions=${html`
       <button class="btn text" onClick=${() => setPending(null)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" onClick=${async () => { const o = pending; setPending(null); await Backup.restore(o); await data.refresh(); ui.say('Sauvegarde restaurée') }}>Restaurer</button>`}>
       ${pending.date && html`<p class="small muted" style="margin-top:0">Faite le ${new Date(pending.date).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>`}
@@ -382,11 +385,10 @@ export function BackupScreen() {
 // ---------------------------------------------------------------------------------------------- à propos
 
 export function AboutScreen() {
-  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone
   const sources = [
-    ['Recettes : Wikilivres « Livre de cuisine » et les livres de cuisine Wikibooks anglais, espagnol, italien et allemand (traduits automatiquement), licence CC BY-SA 4.0', 'https://fr.wikibooks.org/wiki/Livre_de_cuisine'],
+    ['Recettes : Wikilivres « Livre de cuisine » et les livres de cuisine Wikibooks anglais, espagnol, italien et allemand (traduits automatiquement), licence CC BY-SA 4.0', 'https://fr.wikibooks.org/wiki/Livre_de_cuisine'],
     ["Valeurs nutritionnelles : table Ciqual 2020 de l'ANSES (licence ouverte Etalab)", 'https://ciqual.anses.fr'],
     ['Produits : Open Food Facts (licence ODbL)', 'https://world.openfoodfacts.org'],
     ['Magasins : OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'],
@@ -398,19 +400,13 @@ export function AboutScreen() {
     <${TopBar} title="À propos et sources" onBack=${() => ui.back()} />
     <div class="pad20" style="max-width:720px">
       ${!standalone && html`<div class="card primary-c" style="margin-bottom:12px"><div class="bold">Installer Nutrifood</div>
-        <div class="small">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». Nutrifood s'ouvre alors comme une appli, fonctionne sans réseau, et tes données sont gardées."
-          : "Dans le menu du navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil ». Sur Android, l'appli complète est aussi disponible sur GitHub."}</div></div>`}
-      <h3 class="form-title">Apparence</h3>
-      <${Segmented} options=${[['auto', 'Système'], ['light', 'Clair'], ['dark', 'Sombre']]} value=${theme()} onChange=${v => { setTheme(v); ui.redraw() }} />
-      <h3 class="form-title">Raccourcis</h3>
-      <p class="small muted" style="margin-top:0">Affichés dans la barre de gauche, sur ordinateur et tablette.</p>
-      <button class="btn outline" onClick=${() => setShortcutsOpen(true)}><${Icon} n="edit" size=${18} />Choisir mes raccourcis</button>
-      ${shortcutsOpen && html`<${ShortcutsDialog} onClose=${() => setShortcutsOpen(false)} />`}
+        <div class="small">${ios ? "Dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». Nutrifood s'ouvre alors comme une appli, fonctionne sans réseau, et tes données sont gardées."
+          : "Dans le menu du navigateur : « Installer l'application » ou « Ajouter à l'écran d'accueil ». Sur Android, l'appli complète est aussi disponible sur GitHub."}</div></div>`}
       <h3 class="form-title">Confidentialité</h3>
-      <p style="font-size:14px">Nutrifood ne contient ni publicité ni pistage, et ne demande aucun compte. Ton journal, tes recettes et tes listes restent dans ce navigateur.
-        Internet sert seulement à lire les fiches produits (Open Food Facts), afficher les photos des recettes et trouver les magasins proches${community.available ? ', et aux recettes de la communauté si tu crées un compte' : ''}.</p>
+      <div class="card text-card small">Nutrifood ne contient ni publicité ni pistage, et ne demande aucun compte. Ton journal, tes recettes et tes listes restent dans ce navigateur.
+        Internet sert seulement à lire les fiches produits (Open Food Facts), afficher les photos des recettes et trouver les magasins proches${community.available ? ', et aux recettes de la communauté si tu crées un compte' : ''}.</div>
       <h3 class="form-title">Ce que seule l'appli Android fait</h3>
-      <p style="font-size:14px">Reconnaître un plat en photo, importer une recette depuis un lien, ajouter un produit à Open Food Facts depuis l'appli (ici : un lien vers leur site), Santé Connect, la sauvegarde automatique dans un dossier, l'envoi chiffré du relevé.</p>
+      <div class="card text-card small">Reconnaître un plat en photo, importer une recette depuis un lien, ajouter un produit à Open Food Facts depuis l'appli (ici : un lien vers leur site), Santé Connect, la sauvegarde automatique dans un dossier, l'envoi chiffré du relevé.</div>
       <h3 class="form-title">Sources</h3>
       ${sources.map(([t, u]) => html`<a class="link-row" href=${u} target="_blank" rel="noopener"><${Icon} n="link" size=${16} /><span>${t}</span></a>`)}
       <div style="height:32px"></div>

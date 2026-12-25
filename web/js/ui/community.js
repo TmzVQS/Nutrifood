@@ -61,9 +61,9 @@ export function CommunityScreen() {
     .map(([v, l]) => [v, html`<span class="long">${l}</span><span class="short">${{ recent: 'Récentes', popular: 'Populaires', rated: 'Top notes', mine: 'Miennes' }[v]}</span>`])
   const shareBtn = html`<button class="btn" onClick=${() => ui.push({ name: 'myRecipes' })}><${Icon} n="share" size=${18} />Partager une recette</button>`
   return html`<div class="page wide">
-    <${TopBar} title="Recettes de la communauté" onBack=${() => ui.back()}>
-      ${community.staff && html`<${IconBtn} n="flag" label="Modération" onClick=${() => ui.push({ name: 'moderation' })} />`}
-      <${IconBtn} n="person" cls=${me ? 'tint' : ''} label=${me ? 'Mon compte' : 'Se connecter'} onClick=${() => ui.push({ name: 'account' })} />
+    <${TopBar} title="Communauté" onBack=${() => ui.back()}>
+      ${community.staff && html`<${IconBtn} n="flag" cls="glass" size=${21} label="Modération" onClick=${() => ui.push({ name: 'moderation' })} />`}
+      <${IconBtn} n="person" size=${21} cls=${'glass' + (me ? ' tint' : '')} label=${me ? 'Mon compte' : 'Se connecter'} onClick=${() => ui.push({ name: 'account' })} />
     </${TopBar}>
     <div class="col pad">
       <div class="search"><${Icon} n="search" /><input placeholder="Chercher (titre, ingrédient, cuisine…)" value=${query} onInput=${e => setQuery(e.target.value)} aria-label="Chercher une recette" /></div>
@@ -73,7 +73,7 @@ export function CommunityScreen() {
       ${!busy && !error && !items.length && (query ? html`<${Hint}>Rien trouvé. Essaie un mot plus simple.</${Hint}>` : html`<div class="card low empty">
         <${Badge} n="users" color=${C.teal} size=${64} />
         <div class="bold" style="font-size:18px">${sort === 'mine' ? "Tu n'as encore rien partagé" : 'Pas encore de recette ici'}</div>
-        <p class="small muted">${sort === 'mine' ? 'Choisis une de tes recettes, puis « Publier » : elle apparaîtra ici.' : 'Fais découvrir un de tes plats : ta recette sera la première !'}</p>
+        <p class="small muted">${sort === 'mine' ? 'Choisis une de tes recettes, puis « Publier » : elle apparaîtra ici.' : 'Fais découvrir un de tes plats : ta recette sera la première !'}</p>
         ${shareBtn}</div>`)}
     </div>
     <div class="shared-grid pad">${items.map(r => html`<div class="shared-card" key=${r.id} role="button" tabindex="0"
@@ -181,10 +181,10 @@ export function SharedPanel({ r }) {
         : html`<p class="small muted">${me.banned ? 'Ton compte est suspendu : tu ne peux pas commenter pour le moment.' : 'Accepte les conditions (Mon compte) pour commenter.'}</p>`}
 
     ${reporting && html`<${ReportDialog} target=${reporting} onClose=${() => setReporting(null)} />`}
-    ${ask === 'remove' && html`<${Dialog} title="Retirer ma recette ?" onClose=${() => setAsk(null)} actions=${html`
+    ${ask === 'remove' && html`<${Dialog} alert title="Retirer ma recette ?" onClose=${() => setAsk(null)} actions=${html`
       <button class="btn text" onClick=${() => setAsk(null)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" disabled=${busy} onClick=${() => run(() => community.remove(s.id), 'Recette retirée', () => ui.back())}>Retirer</button>`}>
-      <p>Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes » sur cet appareil.</p></${Dialog}>`}
+      <p>Elle disparaît de la communauté avec ses photos, j'aime, notes et commentaires. Elle reste dans « Mes recettes » sur cet appareil.</p></${Dialog}>`}
   </section>`
 }
 
@@ -197,7 +197,7 @@ function ReportDialog({ target, onClose }) {
     setBusy(false)
   }
   return html`<${Dialog} title=${target.type === 'comment' ? 'Signaler ce commentaire' : 'Signaler cette recette'} onClose=${onClose} actions=${html`
-    <button class="btn text" onClick=${onClose}>Annuler</button><button class="btn text" style="color:var(--error)" disabled=${busy} onClick=${go}>Signaler</button>`}>
+    <button class="btn text" style="color:var(--error)" disabled=${busy} onClick=${go}>Signaler</button>`}>
     <div class="col" style="gap:4px">${REASONS.map(x => html`<label class="radio" key=${x}><input type="radio" name="reason" checked=${reason === x} onChange=${() => setReason(x)} /><div>${x}</div></label>`)}</div>
     <label class="field"><span class="lab">Précisions (facultatif)</span><input maxlength="200" value=${more} onInput=${e => setMore(e.target.value)} /></label>
     <p class="xsmall muted">Au bout de 3 signalements, elle est masquée en attendant qu'un modérateur la regarde.</p>
@@ -206,7 +206,7 @@ function ReportDialog({ target, onClose }) {
 
 // ---------------------------------------------------------------------------------------------- compte
 
-/** Après le lien « mot de passe oublié » : la personne est connectée, elle choisit son nouveau mot de passe. */
+/** Après le lien « mot de passe oublié » : la personne est connectée, elle choisit son nouveau mot de passe. */
 function NewPasswordCard({ onDone, email = '' }) {
   const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('')
   const save = async e => {
@@ -291,7 +291,7 @@ function ConnectionsCard() {
     ${open && (list == null ? html`<${Spinner} size=${22} />` : !list.length ? html`<p class="small muted">Aucune connexion notée.</p>`
       : html`<div class="conn-list">${list.map((c, i) => html`<div class="conn" key=${i}><span>${when(c.created_at)}</span><span class="muted">${{ signup: 'inscription', login: 'connexion', open: 'ouverture' }[c.kind]}</span>
         <span class="mono">${c.ip || '—'}</span><span class="muted">${[c.client, device(c.user_agent)].filter(Boolean).join(' · ')}</span></div>`)}</div>
-        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe (bouton « Changer de mot de passe » plus haut).</p>`)}
+        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe (bouton « Changer de mot de passe » plus haut).</p>`)}
   </div>`
 }
 
@@ -367,18 +367,18 @@ function SyncCard() {
           <button class="btn text" onClick=${() => setRestoreAsk(v)}>Reprendre</button></div>`)}
         <p class="xsmall muted" style="margin:6px 0 0">Le serveur garde les 5 dernières versions remplacées, si un appareil en a écrasé un autre.</p></div>`}`}
     ${busy && html`<div class="progress indet" style="margin-top:10px"><div></div></div>`}
-    ${explain && html`<${Dialog} title="Envoyer mes données ?" onClose=${() => setExplain(false)} actions=${html`<button class="btn text" onClick=${() => setExplain(false)}>Annuler</button><button class="btn text" onClick=${enable}>Envoyer</button>`}>
+    ${explain && html`<${Dialog} alert title="Envoyer mes données ?" onClose=${() => setExplain(false)} actions=${html`<button class="btn text" onClick=${() => setExplain(false)}>Annuler</button><button class="btn text" onClick=${enable}>Envoyer</button>`}>
       <p>Une copie de tes données (ce que tu manges, ton poids, ton profil…) sera gardée sur le serveur de Nutrifood (Supabase, en Europe), liée à ton compte.</p>
       <p class="small">Seul ton compte peut la lire par l'appli et le site. L'hébergeur du service peut techniquement y accéder : n'active pas si tu ne le souhaites pas.</p>
       <p class="small">Tu peux arrêter et effacer cette copie à tout moment, ici même.</p></${Dialog}>`}
-    ${asking && html`<${Dialog} title="Des données sont déjà sur ton compte" onClose=${() => setAsking(null)} actions=${html`
+    ${asking && html`<${Dialog} alert title="Des données sont déjà sur ton compte" onClose=${() => setAsking(null)} actions=${html`
       <button class="btn text" onClick=${() => choose('device')}>Garder celles de cet appareil</button><button class="btn" onClick=${() => choose('server')}>Reprendre celles du compte</button>`}>
       <p>Une copie envoyée le ${when(asking.updated_at, 'long')}${asking.device ? ` depuis ${asking.device}` : ''} existe déjà.</p>
-      <p class="small muted">« Reprendre celles du compte » remplace les données de cet appareil (l'état actuel reste récupérable dans Plus › Sauvegarde). « Garder celles de cet appareil » remplace la copie du compte.</p></${Dialog}>`}
-    ${restoreAsk && html`<${Dialog} title="Reprendre cette version ?" onClose=${() => setRestoreAsk(null)} actions=${html`
+      <p class="small muted">« Reprendre celles du compte » remplace les données de cet appareil (l'état actuel reste récupérable dans Profil › Sauvegarde). « Garder celles de cet appareil » remplace la copie du compte.</p></${Dialog}>`}
+    ${restoreAsk && html`<${Dialog} alert title="Reprendre cette version ?" onClose=${() => setRestoreAsk(null)} actions=${html`
       <button class="btn text" onClick=${() => setRestoreAsk(null)}>Annuler</button><button class="btn" onClick=${() => restore(restoreAsk)}>Reprendre</button>`}>
       <p>Les données du ${when(restoreAsk.saved_at, 'long')}${restoreAsk.device ? ` (${restoreAsk.device})` : ''} remplacent celles de cet appareil puis du compte.</p>
-      <p class="small muted">L'état actuel reste récupérable dans Plus › Sauvegarde › « Revenir à l'état d'avant ».</p></${Dialog}>`}
+      <p class="small muted">L'état actuel reste récupérable dans Profil › Sauvegarde › « Revenir à l'état d'avant ».</p></${Dialog}>`}
   </div>`
 }
 
@@ -400,7 +400,7 @@ function DangerZone() {
     <div class="col"><button class="btn danger" onClick=${() => setAsk('data')}><${Icon} n="trash" size=${18} />Effacer mes données du serveur</button>
       <button class="btn danger" onClick=${() => setAsk('account')}><${Icon} n="trash" size=${18} />Supprimer mon compte</button></div>
     <div style="margin-top:10px"><a class="btn text" href="confidentialite.html" target="_blank" rel="noopener"><${Icon} n="file" size=${18} />Confidentialité et conditions</a></div>
-    ${ask && html`<${Dialog} title=${ask === 'data' ? 'Effacer mes données du serveur ?' : 'Supprimer mon compte ?'} onClose=${() => !busy && setAsk(null)} actions=${html`
+    ${ask && html`<${Dialog} alert title=${ask === 'data' ? 'Effacer mes données du serveur ?' : 'Supprimer mon compte ?'} onClose=${() => !busy && setAsk(null)} actions=${html`
       <button class="btn text" disabled=${busy} onClick=${() => setAsk(null)}>Annuler</button>
       <button class="btn text" style="color:var(--error)" disabled=${busy} onClick=${run}>${busy ? 'Un instant…' : ask === 'data' ? 'Effacer' : 'Supprimer'}</button>`}>
       <p>${ask === 'data' ? "La copie de tes données sur le serveur (et ses versions précédentes) sera effacée et l'envoi arrêté. Tout reste sur cet appareil."
@@ -446,7 +446,7 @@ export function AdminScreen({ tab: start = 'home' }) {
   const list = d[tab]
   return html`<div class="page wide admin">
     <${TopBar} title=${community.admin ? 'Administration' : 'Modération'} onBack=${() => ui.back()}>
-      <${IconBtn} n="refresh" label="Actualiser" onClick=${() => load()} /></${TopBar}>
+      <${IconBtn} n="refresh" cls="glass" size=${21} label="Actualiser" onClick=${() => load()} /></${TopBar}>
     <div class="admin-wrap">
       <div class="admin-tabs"><${Segmented} options=${tabs} value=${tab} onChange=${setTab} /></div>
       ${error && html`<div class="card"><p class="err" style="margin:0">${error}</p></div>`}
@@ -487,7 +487,7 @@ function Target({ t, children, extra }) {
   return html`<div class="card admin-item">
     <div class="row" style="align-items:flex-start"><${Badge} n=${comment ? 'info' : 'book'} color=${t.status === 'published' || t.status === 'visible' ? C.primary : C.berry} size=${36} />
       <div class="grow" style="min-width:0">
-        <div class="bold clamp2">${comment ? 'Commentaire sur « ' + t.label + ' »' : t.label}</div>
+        <div class="bold clamp2">${comment ? 'Commentaire sur « ' + t.label + ' »' : t.label}</div>
         <div class="xsmall muted">par ${t.author_pseudo || 'compte supprimé'} · ${STATUS[t.status] || t.status}${extra ? ' · ' + extra : ''}</div>
       </div>
       <button class="btn text" onClick=${() => ui.push({ name: 'recipe', id: 'c-' + t.recipe_id })}>Voir</button></div>
@@ -569,7 +569,6 @@ function BanDialog({ who, onClose }) {
   const [days, setDays] = useState(7); const [reason, setReason] = useState('')
   const go = async () => { try { await community.ban(who.id, new Date(Date.now() + days * 86400000).toISOString(), reason); ui.say(`${who.pseudo} suspendu`); onClose(true) } catch (e) { ui.say(e.message) } }
   return html`<${Dialog} title=${`Suspendre ${who.pseudo}`} onClose=${() => onClose(false)} actions=${html`
-    <button class="btn text" onClick=${() => onClose(false)}>Annuler</button>
     <button class="btn text" style="color:var(--error)" onClick=${go}>Suspendre</button>`}>
     <p class="small muted" style="margin-top:0">Pendant la suspension, la personne peut lire et garder ses données, mais ne peut plus publier, noter ni commenter.</p>
     <${Segmented} options=${[[1, '1 jour'], [7, '7 jours'], [30, '30 jours'], [3650, 'Définitif']]} value=${days} onChange=${setDays} />
@@ -582,11 +581,10 @@ function DeleteDialog({ who, onClose }) {
   const ok = typed.trim().toLowerCase() === who.pseudo.toLowerCase()
   const go = async () => { try { await community.deleteUser(who.id, reason); ui.say(`Compte ${who.pseudo} supprimé`); onClose(true) } catch (e) { ui.say(e.message) } }
   return html`<${Dialog} title=${`Supprimer le compte ${who.pseudo}`} onClose=${() => onClose(false)} actions=${html`
-    <button class="btn text" onClick=${() => onClose(false)}>Annuler</button>
     <button class="btn text" style="color:var(--error)" disabled=${!ok} onClick=${go}>Supprimer définitivement</button>`}>
     <p class="small" style="margin-top:0">Le compte, ses ${who.recipes} recette${who.recipes > 1 ? 's' : ''}, ses ${who.comments} commentaire${who.comments > 1 ? 's' : ''}, ses notes et ses données synchronisées seront effacés. <b>C'est irréversible.</b> Pour un simple écart, préfère une suspension.</p>
     <label class="field"><span class="lab">Raison (pour le journal)</span><input maxlength="200" value=${reason} onInput=${e => setReason(e.target.value)} /></label>
-    <label class="field"><span class="lab">Tape « ${who.pseudo} » pour confirmer</span><input value=${typed} onInput=${e => setTyped(e.target.value)} /></label>
+    <label class="field"><span class="lab">Tape « ${who.pseudo} » pour confirmer</span><input value=${typed} onInput=${e => setTyped(e.target.value)} /></label>
   </${Dialog}>`
 }
 
@@ -646,12 +644,12 @@ export function SuggestScreen({ id }) {
   return html`<div class="page">
     ${back}
     <div class="pad suggest">
-      <p class="small muted" style="margin-top:0">« ${r.title} » · ${r.shared ? 'recette de ' + r.shared.pseudo : 'recette de base'}. Ta proposition sera relue avant d'être appliquée${r.shared ? '' : ', pour tout le monde'}.</p>
+      <p class="small muted" style="margin-top:0">« ${r.title} » · ${r.shared ? 'recette de ' + r.shared.pseudo : 'recette de base'}. Ta proposition sera relue avant d'être appliquée${r.shared ? '' : ', pour tout le monde'}.</p>
       <${Segmented} options=${[['text', 'Corriger le texte'], ['photo', 'Proposer une photo']]} value=${mode} onChange=${setMode} />
       ${mode === 'text' ? html`
         <label class="field"><span class="lab">Titre</span><input maxlength="120" value=${f.t} onInput=${set('t')} /></label>
         <label class="field"><span class="lab">Présentation</span><textarea rows="3" maxlength="2000" value=${f.d} onInput=${set('d')}></textarea></label>
-        <label class="field"><span class="lab">Ingrédients (un par ligne ; « ## » devant un intertitre)</span><textarea rows="10" value=${f.i} onInput=${set('i')}></textarea></label>
+        <label class="field"><span class="lab">Ingrédients (un par ligne ; « ## » devant un intertitre)</span><textarea rows="10" value=${f.i} onInput=${set('i')}></textarea></label>
         <label class="field"><span class="lab">Préparation (une étape par ligne)</span><textarea rows="10" value=${f.s} onInput=${set('s')}></textarea></label>
         <label class="field"><span class="lab">Conseils (un par ligne)</span><textarea rows="3" value=${f.tip} onInput=${set('tip')}></textarea></label>`
       : html`
@@ -680,12 +678,12 @@ function MySuggestionsCard() {
   return html`<div class="card"><h3 class="form-title" style="margin-top:0">Mes propositions de correction</h3>
     ${list.map(s => html`<div class="sugg-mine" key=${s.id}>
       <div class="grow" style="min-width:0"><div class="small bold clip">${s.kind === 'photo' ? 'Photo' : 'Correction'} · ${title(s)}</div>
-        <div class="xsmall muted">${ago(s.created_at)} · <span style=${`color:${st[s.status][1]}`}>${st[s.status][0]}</span>${s.reply ? ' · « ' + s.reply + ' »' : ''}</div></div>
+        <div class="xsmall muted">${ago(s.created_at)} · <span style=${`color:${st[s.status][1]}`}>${st[s.status][0]}</span>${s.reply ? ' · « ' + s.reply + ' »' : ''}</div></div>
       ${s.status === 'pending' && html`<button class="btn text" onClick=${() => community.cancelSuggestion(s.id).then(load, e => ui.say(e.message))}>Retirer</button>`}
     </div>`)}</div>`
 }
 
-/** Onglet « Propositions » du panneau d'administration. */
+/** Onglet « Propositions » du panneau d'administration. */
 function AdminSuggestions({ list, reload, all, setAll }) {
   return html`<div class="admin-list one">
     <div class="card admin-filters"><${Switch} checked=${all} onChange=${setAll} title="Afficher aussi les propositions traitées" /></div>

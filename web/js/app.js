@@ -1,6 +1,6 @@
-/* Nutrifood sur le web : onglets (barre en bas sur téléphone, colonne à gauche sur grand écran), écrans empilés. */
+/* Nutrifood sur le web : onglets (barre flottante en bas sur téléphone, colonne à gauche sur grand écran), écrans empilés. */
 import { html, render, useState, useEffect, useErrorBoundary } from './vendor/preact-htm.js'
-import { Icon, Logo, Spinner } from './ui/kit.js'
+import { Icon, Logo, Spinner, TopBar } from './ui/kit.js'
 import { ui, TABS, tabOf, openFromHash } from './app-state.js'
 import { store } from './store.js'
 import { data } from './data.js'
@@ -40,6 +40,8 @@ function watchKeyboard() {
     setTimeout(() => { update(); e.target.scrollIntoView?.({ block: 'center', behavior: 'smooth' }) }, 350)
   })
   document.addEventListener('focusout', () => setTimeout(update, 120))
+  // Safari ne prévient pas quand le champ disparaît avec sa fenêtre : la barre d'onglets resterait cachée
+  for (const e of ['pointerup', 'keyup', 'popstate']) window.addEventListener(e, () => { if (root.classList.contains('typing')) setTimeout(update, 450) })
   update()
 }
 
@@ -70,22 +72,23 @@ function App() {
   const key = cur ? cur.name + JSON.stringify(cur) : ui.tab
   const full = cur && FULL.has(cur.name)
   const shopCount = store.tables.shopping.filter(s => !s.checked).length
+  const badge = t => t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount > 99 ? '99+' : shopCount}</span>`
+  const tabButton = ([t, label, icon]) => html`<button class=${(ui.tab === t ? 'on' : '') + (t === 'SCAN' ? ' scan' : '')} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
+    <${Icon} n=${icon} size=${25} weight=${ui.tab === t ? 2.1 : 1.8} />${badge(t)}<span>${label}</span></button>`
   return html`<div class="app">
     <nav class="sidebar" aria-label="Navigation">
-      <div class="brand"><${Logo} size=${36} />Nutrifood</div>
-      ${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
-        <${Icon} n=${icon} />${label}${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount}</span>`}</button>`)}
-      <div class="sep"></div>
-      <div class="label row" style="justify-content:space-between">Raccourcis<button class="side-edit" aria-label="Choisir mes raccourcis" title="Choisir mes raccourcis" onClick=${() => setEditShortcuts(true)}><${Icon} n="edit" size=${16} /></button></div>
-      ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab(tabOf(sc.id), { name: sc.id })}><${Icon} n=${sc.icon} />${sc.label}</button>`)}
-      ${!shortcuts().length && html`<button class="muted" onClick=${() => setEditShortcuts(true)}><${Icon} n="plus" />Ajouter un raccourci</button>`}
+      <div class="brand"><${Logo} size=${32} />Nutrifood</div>
+      ${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t && !shortcuts().some(sc => sc.id === cur?.name) ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
+        <${Icon} n=${icon} size=${21} />${label}${badge(t)}</button>`)}
+      <div class="label">Raccourcis<button class="side-edit" onClick=${() => setEditShortcuts(true)}>Modifier</button></div>
+      ${shortcuts().map(sc => html`<button key=${sc.id} class=${cur?.name === sc.id ? 'on' : ''} onClick=${() => ui.setTab(tabOf(sc.id), { name: sc.id })}><${Icon} n=${sc.icon} size=${21} />${sc.label}</button>`)}
+      ${!shortcuts().length && html`<button onClick=${() => setEditShortcuts(true)}><${Icon} n="plus" size=${21} />Ajouter un raccourci</button>`}
       <div style="flex:1"></div>
-      <button class=${cur?.name === 'help' ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: 'help' })}><${Icon} n="help" />Aide</button>
-      ${sync.on && html`<div class="sync-state" style="padding:8px 14px"><span class="dot" style=${`background:${sync.state === 'error' ? 'var(--error)' : 'var(--good)'}`}></span>${sync.state === 'error' ? 'Données non envoyées' : 'Données sur mon compte'}</div>`}
+      <button class=${cur?.name === 'help' ? 'on' : ''} onClick=${() => ui.setTab('MORE', { name: 'help' })}><${Icon} n="help" size=${21} />Aide</button>
+      ${sync.on && html`<div class="sync-state"><span class="dot" style=${`background:${sync.state === 'error' ? 'var(--error)' : 'var(--good)'}`}></span>${sync.state === 'error' ? 'Données non envoyées' : 'Données sur mon compte'}</div>`}
     </nav>
     <main class="main"><${Guard} key=${key}><${Screen} ...${cur || {}} /></${Guard}></main>
-    ${!full && html`<nav class="bottomnav" aria-label="Onglets">${TABS.map(([t, label, icon]) => html`<button class=${ui.tab === t ? 'on' : ''} aria-current=${ui.tab === t ? 'page' : null} onClick=${() => ui.setTab(t)}>
-      <span class="pill"><${Icon} n=${icon} />${t === 'SHOPPING' && shopCount > 0 && html`<span class="count">${shopCount > 99 ? '99+' : shopCount}</span>`}</span>${label}</button>`)}</nav>`}
+    ${!full && html`<nav class="tabbar" aria-label="Onglets"><div class="tabs">${TABS.filter(t => t[0] !== 'SCAN').map(tabButton)}</div>${tabButton(TABS.find(t => t[0] === 'SCAN'))}</nav>`}
     ${editShortcuts && html`<${ShortcutsDialog} onClose=${() => setEditShortcuts(false)} />`}
     ${welcome && !ui.current && html`<${WelcomeDialog} onClose=${() => { store.prefs.welcomed = true; store.changed('prefs'); setWelcome(false) }} />`}
     ${ui.message && html`<div class=${'snack' + (full ? ' low' : '')} role="status"><span class="grow">${ui.message.text}</span>
@@ -129,10 +132,10 @@ async function start() {
 }
 start()
 
-/** Retour d'un lien reçu par e-mail : connecté, puis « Mon compte » (avec le choix du nouveau mot de passe si c'est un oubli). */
+/** Retour d'un lien reçu par e-mail : connecté, puis « Mon compte » (avec le choix du nouveau mot de passe si c'est un oubli). */
 async function openLink(link) {
   await new Promise(r => setTimeout(r, 300))   // l'écran doit être affiché pour montrer le message
-  const expired = 'Ce lien a expiré ou a déjà servi : redemande-le depuis Plus › Mon compte.'
+  const expired = 'Ce lien a expiré ou a déjà servi : redemande-le depuis Profil › Mon compte.'
   if (link.error != null) { ui.say(expired); return }
   try { await community.fromLink(link) } catch (e) { ui.say(/Pas de connexion/.test(e.message) ? e.message : expired); return }
   const recovery = link.type === 'recovery'
@@ -144,6 +147,6 @@ async function openLink(link) {
 function Guard({ children }) {
   const [error, reset] = useErrorBoundary(e => console.error(e))
   if (!error) return children
-  return html`<div class="page"><div class="topbar"><button class="icon-btn" aria-label="Retour" onClick=${() => { reset(); ui.back() }}><${Icon} n="back" /></button><h2></h2></div>
+  return html`<div class="page"><${TopBar} title="" onBack=${() => { reset(); ui.back() }} />
     <p class="hint">Cette page n'a pas pu s'afficher. Reviens en arrière ou recharge la page.</p></div>`
 }

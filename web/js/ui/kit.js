@@ -1,8 +1,6 @@
 /* Les petites briques visuelles de Nutrifood (ui/Kit.kt) : icônes, cartes, pastilles, anneau, barres, fenêtres. */
 import { html, useState, useEffect, useRef } from '../vendor/preact-htm.js'
 import { imageUrl, imageFallback, kindLook } from '../core.js'
-import { community } from '../community.js'
-import { ui } from '../app-state.js'
 
 export { html }
 
@@ -11,7 +9,13 @@ export { html }
 const P = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/>',
   close: '<path d="M18 6 6 18M6 6l12 12"/>',
-  back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  back: '<path d="m15 19-7-7 7-7"/>',
+  rings: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5"/><path d="M16 3.9A9 9 0 0 1 20.1 8"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  dots: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+  usercircle: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.8" r="3.2"/><path d="M5.8 19a7 7 0 0 1 12.4 0"/>',
+  pot: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.5 12H5M19 12h2.5M9 6.5c0-1.2 1-1.3 1-2.5M13.5 6.5c0-1.2 1-1.3 1-2.5"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -55,8 +59,8 @@ const P = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 }
 
-export function Icon({ n, size = 24, fill = false, style = '' }) {
-  return html`<svg width=${size} height=${size} viewBox="0 0 24 24" fill=${fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2"
+export function Icon({ n, size = 24, fill = false, style = '', weight = 1.8 }) {
+  return html`<svg width=${size} height=${size} viewBox="0 0 24 24" fill=${fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width=${weight}
     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style=${style} dangerouslySetInnerHTML=${{ __html: P[n] || '' }}></svg>`
 }
 
@@ -83,40 +87,86 @@ export const tint = (c, a = 16) => `color-mix(in srgb, ${c} ${a}%, transparent)`
 
 // ---------------------------------------------------------------------------------------------- briques
 
-export function Badge({ n, color, size = 42 }) {
-  return html`<div class="badge" style=${`width:${size}px;height:${size}px;background:${tint(color)};color:${color}`}><${Icon} n=${n} size=${Math.round(size * 0.52)} /></div>`
+/** Icône blanche sur un carré arrondi de couleur (comme les lignes de Réglages). */
+export function Badge({ n, color, size = 34 }) {
+  return html`<div class="badge" style=${`width:${size}px;height:${size}px;--tone:${color}`}><${Icon} n=${n} size=${Math.round(size * 0.6)} weight=${2} /></div>`
 }
-export function EmojiBadge({ emoji, color, size = 42 }) {
-  return html`<div class="badge" style=${`width:${size}px;height:${size}px;background:${tint(color)};font-size:${size * 0.45}px`}>${emoji}</div>`
-}
-
-/** Titre d'un onglet ; à droite, ses boutons puis, partout au même endroit, le bouton du compte. */
-export function ScreenTitle({ title, children }) {
-  return html`<div class="screen-title"><h1>${title}</h1><div class="head-actions">${children}<${IconBtn} n="help" cls="help-btn" label="Aide : comment ça marche" onClick=${() => ui.push({ name: 'help' })} /><${AccountButton} /></div></div>`
+export function EmojiBadge({ emoji, color, size = 38 }) {
+  return html`<div class="badge soft" style=${`width:${size}px;height:${size}px;background:${tint(color)};font-size:${size * 0.5}px`}>${emoji}</div>`
 }
 
-/** Bouton écrit en toutes lettres (icône + mot), plus clair qu'une icône seule. */
-export function HeadBtn({ n, label, onClick }) {
-  return html`<button class="head-btn" onClick=${onClick}><${Icon} n=${n} size=${20} /><span>${label}</span></button>`
+/** Vrai quand l'élément [ref] est passé au-dessus de l'écran (le grand titre laisse alors la place au petit). */
+function usePassed(ref) {
+  const [passed, setPassed] = useState(false)
+  useEffect(() => {
+    if (!ref.current) return
+    const io = new IntersectionObserver(([e]) => setPassed(!e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: '-52px 0px 0px 0px' })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
+  return passed
 }
 
-/** « Se connecter » ou « Mon compte » : toujours en haut à droite des onglets. */
-export function AccountButton() {
-  if (!community.available) return null
-  const a = community.account
-  return html`<button class=${'head-btn account-btn' + (a ? ' on' : '')} onClick=${() => ui.push({ name: 'account' })} title=${a ? 'Mon compte (' + a.pseudo + ')' : 'Se connecter ou créer un compte (facultatif)'}>
-    <${Icon} n="person" size=${20} /><span>${a ? 'Mon compte' : 'Se connecter'}</span></button>`
+/** Grand titre d'un onglet ; en défilant, il se replie en petit titre dans une barre translucide. */
+export function ScreenTitle({ title, eyebrow, children }) {
+  const h1 = useRef(); const small = usePassed(h1)
+  return html`<div class=${'navbar' + (small ? ' on' : '')} aria-hidden="true"><span>${title}</span></div>
+    <header class="screen-title"><div class="grow">${eyebrow && html`<div class="eyebrow">${eyebrow}</div>`}<h1 ref=${h1}>${title}</h1></div><div class="head-actions">${children}</div></header>`
 }
 
+/** Bouton rond d'en-tête. */
+export function HeadBtn({ n, label, onClick }) { return html`<${IconBtn} n=${n} label=${label} cls="glass" size=${21} onClick=${onClick} />` }
+
+/** Barre d'un écran ouvert par-dessus un onglet : retour à gauche, titre au centre, actions à droite. */
 export function TopBar({ title, onBack, children }) {
-  return html`<div class="topbar"><${IconBtn} n="back" label="Retour" onClick=${onBack} /><h2>${title}</h2>${children}</div>`
+  return html`<div class="topbar"><div class="side"><${IconBtn} n="back" label="Retour" cls="glass" onClick=${onBack} /></div><h2>${title}</h2><div class="side end">${children}</div></div>`
 }
 
-export function MenuRow({ n, color, title, subtitle, onClick }) {
+/** Bouton « ••• » et son menu. items : { n, label, onClick, danger } (les valeurs fausses sont ignorées). */
+export function Menu({ items, label = 'Plus d\'actions', cls = 'glass', size = 21, n = 'dots' }) {
+  const [at, setAt] = useState(null)
+  const btn = useRef(); const box = useRef()
+  const list = items.filter(Boolean)
+  const close = () => { setAt(null); btn.current?.querySelector('button')?.focus?.({ preventScroll: true }) }
+  const open = () => {
+    const r = btn.current.getBoundingClientRect(); const h = list.length * 46 + 12
+    const up = r.bottom + h + 16 > innerHeight && r.top > h
+    setAt({ right: Math.max(8, document.documentElement.clientWidth - r.right), top: up ? r.top - h - 6 : r.bottom + 6, up })
+  }
+  useEffect(() => {
+    if (!at) return
+    box.current?.querySelector('button')?.focus({ preventScroll: true })
+    const key = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); close() }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      const all = [...box.current.querySelectorAll('button')]; const i = all.indexOf(document.activeElement)
+      all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus()
+    }
+    const away = () => setAt(null)
+    document.addEventListener('keydown', key, true); window.addEventListener('scroll', away, { passive: true }); window.addEventListener('resize', away)
+    return () => { document.removeEventListener('keydown', key, true); window.removeEventListener('scroll', away); window.removeEventListener('resize', away) }
+  }, [at])
+  const stop = e => e.stopPropagation()
+  return html`<span class=${'menu' + (at ? ' open' : '')} ref=${btn} onClick=${stop} onKeyDown=${stop}>
+    <button class=${'icon-btn ' + cls} aria-label=${label} title=${label} aria-haspopup="menu" aria-expanded=${!!at} onClick=${() => (at ? close() : open())}><${Icon} n=${n} size=${size} /></button>
+    ${at && html`<div class="menu-away" onClick=${close}></div>
+      <div class=${'menu-pop' + (at.up ? ' up' : '')} role="menu" ref=${box} style=${`right:${at.right}px;top:${at.top}px`}>${list.map(i => html`<button key=${i.label} role="menuitem" class=${i.danger ? 'danger' : ''}
+        onClick=${() => { close(); i.onClick() }}><span class="grow">${i.label}</span><${Icon} n=${i.n} size=${19} fill=${!!i.fill} /></button>`)}</div>`}</span>`
+}
+
+/** − valeur + */
+export function Stepper({ value, onMinus, onPlus, minus = 'Moins', plus = 'Plus', disabled = false }) {
+  return html`<span class="stepper"><span class="val">${value}</span><span class="pair"><button aria-label=${minus} title=${minus} disabled=${disabled} onClick=${onMinus}><${Icon} n="minus" size=${18} weight=${2.2} /></button>
+    <button aria-label=${plus} title=${plus} onClick=${onPlus}><${Icon} n="plus" size=${18} weight=${2.2} /></button></span></span>`
+}
+
+/** Ligne d'une liste groupée : icône, titre, valeur en gris, chevron. */
+export function MenuRow({ n, color, title, subtitle, value, onClick }) {
   return html`<div class="menu-row" onClick=${onClick} role="button" tabindex="0" onKeyDown=${e => e.key === 'Enter' && onClick()}>
     <${Badge} n=${n} color=${color} />
     <div class="grow"><div class="t">${title}</div>${subtitle && html`<div class="s clamp2">${subtitle}</div>`}</div>
-    <span class="muted"><${Icon} n="right" /></span>
+    ${value && html`<span class="muted nowrap">${value}</span>`}<span class="chev"><${Icon} n="right" size=${18} weight=${2.4} /></span>
   </div>`
 }
 
@@ -129,18 +179,20 @@ export function Bar({ progress, color, height = 8, style = '' }) {
   return html`<div class="bar" style=${`height:${height}px;background:${tint(color, 18)};${style}`}><div style=${`width:${p * 100}%;background:${color}`}></div></div>`
 }
 
-export function Ring({ progress, color, size = 132, stroke = 12, children }) {
+export function Ring({ progress, color, size = 132, stroke = 16, children }) {
   const r = (size - stroke) / 2; const c = 2 * Math.PI * r
   const p = Math.max(0, Math.min(1, progress || 0))
   return html`<div class="ring" style=${`width:${size}px;height:${size}px`}>
-    <svg width=${size} height=${size}><circle cx=${size / 2} cy=${size / 2} r=${r} fill="none" stroke="var(--c-highest)" stroke-width=${stroke} />
+    <svg width=${size} height=${size}><circle cx=${size / 2} cy=${size / 2} r=${r} fill="none" stroke=${tint(color, 18)} stroke-width=${stroke} />
       ${p > 0 && html`<circle cx=${size / 2} cy=${size / 2} r=${r} fill="none" stroke=${color} stroke-width=${stroke} stroke-linecap="round"
         stroke-dasharray=${`${c * p} ${c}`} />`}</svg>
     <div class="in">${children}</div></div>`
 }
 
+/** Choix côte à côte : la pastille blanche glisse vers le choix. */
 export function Segmented({ options, value, onChange, style = '' }) {
-  return html`<div class="segmented" role="tablist" style=${style}>${options.map(([v, label]) =>
+  const i = Math.max(0, options.findIndex(([v]) => v === value))
+  return html`<div class="segmented" role="tablist" style=${`--n:${options.length};--i:${i};${style}`}><span class="thumb-seg"></span>${options.map(([v, label]) =>
     html`<button class=${v === value ? 'on' : ''} role="tab" aria-selected=${v === value} onClick=${() => onChange(v)}>${label}</button>`)}</div>`
 }
 
@@ -197,18 +249,48 @@ export function Img({ src, cls = '', alt = '' }) {
 
 // ---------------------------------------------------------------------------------------------- fenêtres
 
-export function Dialog({ title, onClose, children, actions, wide = false }) {
-  const ref = useRef()
+/**
+ * Feuille qui monte du bas (fenêtre centrée sur grand écran) : titre, croix pour fermer, bouton principal en bas.
+ * Se ferme aussi en la tirant vers le bas. Avec [alert] : petite alerte centrée, pour confirmer un choix.
+ */
+export function Dialog({ title, onClose, children, actions, wide = false, alert = false }) {
+  const ref = useRef(); const drag = useRef(null)
   useEffect(() => {
-    const k = e => { if (e.key === 'Escape') onClose() }
+    const k = e => {
+      if (e.key === 'Escape') { onClose(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      // Le clavier reste dans la fenêtre
+      const all = [...ref.current.querySelectorAll('button:not(:disabled),input:not([type=hidden]),textarea,select,a[href]')].filter(x => x.offsetParent)
+      if (!all.length) return
+      const first = all[0], last = all[all.length - 1]
+      if (!ref.current.contains(document.activeElement)) { e.preventDefault(); first.focus() }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
     document.addEventListener('keydown', k)
     const prev = document.activeElement
-    ref.current?.querySelector('input:not([type=radio]):not([type=checkbox]),textarea')?.focus?.({ preventScroll: true })
-    return () => { document.removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true }) }
+    const field = ref.current?.querySelector('input:not([type=radio]):not([type=checkbox]):not([type=file]),textarea')
+    ;(field || ref.current)?.focus?.({ preventScroll: true })
+    document.documentElement.classList.add('modal')
+    return () => {
+      document.removeEventListener('keydown', k); prev?.focus?.({ preventScroll: true })
+      if (document.querySelectorAll('.scrim').length <= 1) document.documentElement.classList.remove('modal')
+    }
   }, [])
+  const start = e => { if (!matchMedia('(max-width: 639px)').matches) return; drag.current = { y: e.touches[0].clientY, d: 0 }; ref.current.style.transition = 'none' }
+  const move = e => { if (!drag.current) return; drag.current.d = Math.max(0, e.touches[0].clientY - drag.current.y); ref.current.style.transform = `translateY(${drag.current.d}px)` }
+  const end = () => {
+    if (!drag.current) return
+    const { d } = drag.current; drag.current = null
+    ref.current.style.transition = ''
+    if (d > 110) onClose(); else ref.current.style.transform = ''
+  }
+  if (alert) return html`<div class="scrim center-box">
+    <div class="alert" role="alertdialog" aria-modal="true" aria-label=${title} ref=${ref} tabindex="-1"><h3>${title}</h3><div class="content">${children}</div><div class="actions">${actions}</div></div></div>`
   return html`<div class="scrim" onClick=${e => e.target === e.currentTarget && onClose()}>
-    <div class="dialog" role="dialog" aria-modal="true" aria-label=${title} ref=${ref} style=${wide ? 'max-width:720px' : ''}>
-      ${title && html`<h3>${title}</h3>`}
+    <div class="dialog" role="dialog" aria-modal="true" aria-label=${title} ref=${ref} tabindex="-1" style=${wide ? 'max-width:720px' : ''}>
+      <div class="sheet-head" onTouchStart=${start} onTouchMove=${move} onTouchEnd=${end} onTouchCancel=${end}><h3>${title}</h3>
+        <button class="icon-btn close" aria-label="Fermer" title="Fermer" onClick=${onClose}><${Icon} n="close" size=${17} weight=${2.6} /></button></div>
       <div class="content">${children}</div>
       ${actions && html`<div class="actions">${actions}</div>`}
     </div></div>`
@@ -228,7 +310,7 @@ export function Lazy({ items, render, step = 60, cls = '', resetKey }) {
   return html`<div class=${cls}>${items.slice(0, n).map(render)}</div>${n < items.length && html`<div ref=${end} style="height:1px"></div>`}`
 }
 
-/** Champ numérique : la valeur tapée est gardée telle quelle (« 72, » en cours de saisie). */
+/** Champ numérique : la valeur tapée est gardée telle quelle (« 72, » en cours de saisie). */
 export function NumberField({ label, value, onChange, decimal = false, style = '' }) {
   const [t, setT] = useState(value ?? '')
   useEffect(() => { if (Number(String(t).replace(',', '.')) !== Number(value) || value == null) setT(value ?? '') }, [value])
