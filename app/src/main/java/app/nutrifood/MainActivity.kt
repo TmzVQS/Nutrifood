@@ -38,7 +38,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import app.nutrifood.ui.AppleCurve
+import app.nutrifood.ui.SoftCurve
 import app.nutrifood.ui.FloatingTabs
 import app.nutrifood.ui.LocalBottomPad
 import app.nutrifood.ui.Messages
@@ -147,7 +147,7 @@ private fun App(vm: AppViewModel) {
         // Un écran ouvert arrive de la droite et repart par là, comme une feuille posée sur l'autre
         val here = vm.current?.let { Place(vm.stack.size, it, vm.tab) } ?: Place(0, null, vm.tab)
         AnimatedContent(here, Modifier.fillMaxSize().then(if (vm.current == null && !wide) Modifier.glassSource(behind) else Modifier), contentKey = { it.key }, label = "écran", transitionSpec = {
-            val t = tween<androidx.compose.ui.unit.IntOffset>(320, easing = AppleCurve)
+            val t = tween<androidx.compose.ui.unit.IntOffset>(320, easing = SoftCurve)
             when {
                 targetState.depth > initialState.depth -> (slideInHorizontally(t) { it } togetherWith slideOutHorizontally(t) { -it / 4 }).apply { targetContentZIndex = 1f }
                 targetState.depth < initialState.depth -> (slideInHorizontally(t) { -it / 4 } togetherWith slideOutHorizontally(t) { it }).apply { targetContentZIndex = -1f }

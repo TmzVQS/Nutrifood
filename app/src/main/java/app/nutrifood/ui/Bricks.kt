@@ -83,12 +83,12 @@ import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 
 /*
- * L'allure d'une app Apple, la même que le site (web/css/app.css) : barres avec boutons ronds, feuilles qui montent du bas,
+ * L'allure commune de l'appli et du site (web/css/app.css) : barres avec boutons ronds, feuilles qui montent du bas,
  * petites alertes, listes groupées, interrupteurs, coches et champs. Ces briques portent les noms de celles de Material :
  * dans ce paquet, elles les remplacent partout. Ne jamais importer androidx.compose.material3.Button, AlertDialog, TopAppBar…
  */
 
-val AppleCurve = CubicBezierEasing(.32f, .72f, 0f, 1f)
+val SoftCurve = CubicBezierEasing(.32f, .72f, 0f, 1f)
 
 /** Textes un peu plus grands et plus serrés que ceux de Material. */
 val NutriType: Typography = Typography().let { t ->
@@ -396,7 +396,7 @@ fun HorizontalDivider(modifier: Modifier = Modifier, color: Color = MaterialThem
 @Composable
 fun Switch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val c = MaterialTheme.colorScheme
-    val x by animateFloatAsState(if (checked) 1f else 0f, tween(260, easing = AppleCurve), label = "interrupteur")
+    val x by animateFloatAsState(if (checked) 1f else 0f, tween(260, easing = SoftCurve), label = "interrupteur")
     val bg by animateColorAsState(if (checked) Color(0xFF34C759) else c.surfaceContainerHighest, tween(220), label = "fond")
     Box(modifier.then(if (onCheckedChange != null) Modifier.toggleable(checked, remember { MutableInteractionSource() }, null, enabled, Role.Switch, onCheckedChange) else Modifier).minimumInteractiveComponentSize().alpha(if (enabled) 1f else .4f)
         .size(64.dp, 28.dp).drawBehind {

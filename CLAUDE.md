@@ -85,20 +85,20 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 - Écrans avec compte testables sans Supabase : petit faux serveur HTTP local + `-PnutrifoodSupabaseUrl=http://127.0.0.1:<port>`.
 
 ## Allure de l'appli Android : la même que le site (2.2.0)
-- Briques dans `ui/Apple.kt` (boutons, `AlertDialog` = feuille du bas, `Alert` = petite confirmation centrée, `Stepper`, `Choices`, `GroupRow`, `MoreMenu`, `TitledList`, champs), `ui/Kit.kt` (couleurs, `NutriCard`, `MenuCard`, `MenuRow`, `SwitchRow`, `Segmented`) et `ui/Shell.kt` (barre flottante en verre, colonne à partir de 840 dp, messages).
+- Briques dans `ui/Bricks.kt` (boutons, `AlertDialog` = feuille du bas, `Alert` = petite confirmation centrée, `Stepper`, `Choices`, `GroupRow`, `MoreMenu`, `TitledList`, champs), `ui/Kit.kt` (couleurs, `NutriCard`, `MenuCard`, `MenuRow`, `SwitchRow`, `Segmented`) et `ui/Shell.kt` (barre flottante en verre, colonne à partir de 840 dp, messages).
 - Elles portent les noms de Material exprès : ne jamais importer `Button`, `AlertDialog`, `TopAppBar`, `Switch`, `TextButton`… depuis `androidx.compose.material3`.
 - Onglets : listes dans `TitledList` (place laissée en bas par `LocalBottomPad`). Actions secondaires d'une recette (corriger, publier, modifier, supprimer) dans le menu •••.
 - Thème : `vm.theme` (« auto », « light », « dark », préférence `theme`), aussi suivi par `CarnetTheme`. Widgets : `values*/widget_colors.xml` reprend les couleurs de `Kit.kt`.
-- Pas d'icônes ni de police d'Apple. L'aperçu caméra met environ 3 s à apparaître sur l'émulateur (noir avant) : normal.
+- Icônes et polices libres seulement. Dans les textes publics, décrire l'allure (grands titres, cartes, barre flottante), jamais par comparaison à une marque. L'aperçu caméra met environ 3 s à apparaître sur l'émulateur (noir avant) : normal.
 
-## Allure du site : app Apple (25/12/2026)
+## Allure du site (25/12/2026)
 - Onglets : Journal, Recettes, Courses, Profil, et Scanner à part (barre flottante sur téléphone, colonne à partir de 900 px). « Profil » remplace « Plus » : compte, santé, réglages ; la cuisine reste dans Recettes (`Library`). Retoucher Recettes en haut de page ramène à son accueil (`ui.onRoot`).
-- Briques dans `web/js/ui/kit.js` : `ScreenTitle` (grand titre qui se replie), `TopBar`, `Menu` (•••), `Stepper`, `MenuRow`, `Segmented`, `Dialog` (feuille ; `alert` = petite confirmation centrée). Icônes dessinées par nous : ne pas mettre celles d'Apple (SF Symbols interdits sur le web).
+- Briques dans `web/js/ui/kit.js` : `ScreenTitle` (grand titre qui se replie), `TopBar`, `Menu` (•••), `Stepper`, `MenuRow`, `Segmented`, `Dialog` (feuille ; `alert` = petite confirmation centrée). Icônes dessinées par nous.
 - `css/app.css` : jamais de `backdrop-filter` ni de `transform` sur `.topbar`, `.navbar`, `.page` ou un parent de menu ou de fenêtre (`position: fixed` serait cassé) : le flou est sur `::before`.
 - Safari n'envoie pas `focusout` quand un champ disparaît avec sa fenêtre : `app.js` remet lui-même la barre d'onglets (`html.typing`).
 
 ## Ce qui se touche doit se voir
-Pas de phrase cliquable nue : appli `TextButton` (`ui/Apple.kt`), `LinkButton`/`LinkCard` (`ui/Kit.kt`), jamais ceux de Material, site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Profil › Aide.
+Pas de phrase cliquable nue : appli `TextButton` (`ui/Bricks.kt`), `LinkButton`/`LinkCard` (`ui/Kit.kt`), jamais ceux de Material, site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Profil › Aide.
 
 ## Défauts connus restants
 - Quelques recettes d'origine confuses restent mal traduites (ex. olives « sans casser l'os » = noyau).

@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.sp
 /*
  * Les couleurs et les petites briques visuelles de NutriFood, les mêmes que sur le site : fond gris clair (noir en
  * sombre), cartes blanches sans contour, pastilles pleines, listes groupées. Les barres, fenêtres, boutons et champs
- * sont dans Apple.kt.
+ * sont dans Bricks.kt.
  */
 
 val NutriLight: ColorScheme = lightColorScheme(
@@ -286,7 +286,7 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, modifier: Modifie
     val c = MaterialTheme.colorScheme
     val dark = isDark()
     val at by androidx.compose.animation.core.animateFloatAsState(options.indexOfFirst { it.first == selected }.coerceAtLeast(0).toFloat(),
-        androidx.compose.animation.core.tween(280, easing = AppleCurve), label = "choix")
+        androidx.compose.animation.core.tween(280, easing = SoftCurve), label = "choix")
     Row(modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).clip(RoundedCornerShape(50))
         .background(if (dark) c.surfaceContainerHigh else c.surfaceVariant).padding(3.dp).drawBehind {
             // Rien de choisi encore : aucune case ne doit paraître cochée

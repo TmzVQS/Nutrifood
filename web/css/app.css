@@ -1,5 +1,5 @@
 /*
- * Nutrifood : l'allure d'une app iPhone, iPad et Mac. Police du système, grands titres, listes groupées, matières translucides.
+ * Nutrifood : l'allure commune du site et de l'appli. Police du système, grands titres, listes groupées, matières translucides.
  * Clair et sombre selon le système, ou choisi dans À propos.
  */
 :root {
@@ -78,7 +78,7 @@ b { font-weight: 600; }
 .page.full { padding-bottom: calc(110px + var(--safe-b) + var(--kb, 0px)); }
 .pad, .pad20 { padding-left: var(--gut); padding-right: var(--gut); }
 
-/* Barre d'onglets flottante ; le scanner est à part, comme la recherche dans les apps d'Apple */
+/* Barre d'onglets flottante ; le scanner est à part */
 .tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(10px + var(--safe-b) * .7); z-index: 20; display: flex; justify-content: center; gap: 10px; pointer-events: none; }
 .tabbar > * { pointer-events: auto; }
 .tabbar .tabs { flex: 1; max-width: 420px; display: flex; padding: 4px; border-radius: 34px; }
