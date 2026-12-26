@@ -17,7 +17,13 @@ class Sync(private val context: Context, private val community: Community, priva
     private val prefs = context.getSharedPreferences("synchro", Context.MODE_PRIVATE)
     val device = "Android (${Build.MODEL})".take(60)
 
-    val on: Boolean get() = prefs.getBoolean("on", false) && community.account != null
+    init {
+        // Choix fait avant que le compte soit noté (jusqu'à 2.3.0) : celui connecté maintenant
+        if (prefs.getBoolean("on", false) && !prefs.contains("uid")) community.account?.let { prefs.edit().putString("uid", it.id).apply() }
+    }
+
+    /** Actif seulement pour le compte qui l'a choisi : jamais envoyer les données de quelqu'un sur le compte d'un autre. */
+    val on: Boolean get() = prefs.getBoolean("on", false) && community.account?.let { it.id == prefs.getString("uid", null) } == true
     /** Date (serveur) de la dernière copie connue de cet appareil. */
     val last: String? get() = prefs.getString("stamp", null)
     val dirty: Boolean get() = prefs.getBoolean("dirty", false)
@@ -75,7 +81,7 @@ class Sync(private val context: Context, private val community: Community, priva
     /** Active l'envoi. S'il existe déjà une copie sur le serveur, la renvoie pour demander laquelle garder (puis [choose]). */
     suspend fun enable(): Community.UserData? {
         val r = community.userData(false)
-        prefs.edit().putBoolean("on", true).remove("stamp").putBoolean("dirty", false).apply()
+        prefs.edit().putBoolean("on", true).putString("uid", community.account?.id).remove("stamp").putBoolean("dirty", false).apply()
         if (r != null) return r
         push(); return null
     }

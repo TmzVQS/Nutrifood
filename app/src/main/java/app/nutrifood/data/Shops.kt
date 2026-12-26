@@ -130,8 +130,7 @@ class Shops(private val context: Context) {
     private suspend fun overpass(query: String): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val client = Http.client.newBuilder().readTimeout(50, java.util.concurrent.TimeUnit.SECONDS).build()
         var last: Exception? = null
-        for (server in listOf("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter")) {
+        for (server in listOf("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")) {
             try {
                 val req = okhttp3.Request.Builder().url(server + "?data=" + Uri.encode(query)).header("User-Agent", Http.userAgent).build()
                 client.newCall(req).execute().use { r ->

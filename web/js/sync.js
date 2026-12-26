@@ -6,7 +6,7 @@
 import { store, Backup } from './store.js'
 import { community } from './community.js'
 
-const LOCAL = 'nutrifood-sync'   // { on, stamp (date serveur de la dernière copie connue), dirty }
+const LOCAL = 'nutrifood-sync'   // { on, uid (compte qui a donné son accord), stamp (date serveur de la dernière copie connue), dirty }
 const read = () => { try { return JSON.parse(localStorage.getItem(LOCAL)) || {} } catch { return {} } }
 const save = v => localStorage.setItem(LOCAL, JSON.stringify(v))
 const device = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'site (iPhone)' : /Android/.test(navigator.userAgent) ? 'site (Android)' : 'site (ordinateur)')
@@ -19,13 +19,16 @@ export const sync = {
   applying: false,
   timer: null,
 
-  get on() { return community.available && !!read().on && !!community.account },
+  /** Actif seulement pour le compte qui l'a choisi : jamais envoyer les données de quelqu'un sur le compte d'un autre. */
+  get on() { const l = read(), a = community.account; return community.available && !!l.on && !!a && l.uid === a.id },
   subscribe(f) { listeners.add(f); return () => listeners.delete(f) },
   emit() { listeners.forEach(f => f()) },
   set(state, error = null) { this.state = state; this.error = error; this.emit() },
 
   /** Au démarrage : écoute les changements, et reprend la copie du serveur si elle est plus récente. */
   init() {
+    // Choix fait avant que le compte soit noté (jusqu'à 2.3.0) : celui connecté maintenant
+    if (read().on && !read().uid && community.account) save({ ...read(), uid: community.account.id })
     store.subscribe(() => {
       if (!this.on || this.applying) return
       const keys = [...store.dirty]
@@ -95,7 +98,7 @@ export const sync = {
    */
   async enable() {
     const r = await this.remote()
-    save({ on: true, stamp: null, dirty: false })
+    save({ on: true, uid: community.account.id, stamp: null, dirty: false })
     if (r) { this.pendingChoice = r; this.set('idle'); return r }
     await this.push()
     return null

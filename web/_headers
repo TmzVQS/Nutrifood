@@ -1,0 +1,10 @@
+# En-têtes de sécurité (Cloudflare Pages). Scripts : seulement les fichiers du site. Connexions : seulement les services utilisés.
+# Un nouveau service appelé par le site doit être ajouté à connect-src, sinon le navigateur le bloque.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://gcuvdjpjqsmxuqhumnqb.supabase.co https://*.openfoodfacts.org https://*.wikimedia.org https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.private.coffee; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), geolocation=(self), microphone=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin

@@ -105,6 +105,12 @@ Dossier `~/Downloads/APPS/Nutrifood-recettes/work/img2/` (copie des scripts dans
 ## Ce qui se touche doit se voir
 Pas de phrase cliquable nue : appli `TextButton` (`ui/Bricks.kt`), `LinkButton`/`LinkCard` (`ui/Kit.kt`), jamais ceux de Material, site `.btn.text`, `LinkBtn`, `.link-row`. Fenêtre de bienvenue au premier lancement (`WelcomeDialog`), relue depuis le « ? » du site ou Profil › Aide.
 
+## Sécurité (audit du 26/12/2026, 2.3.1)
+- **Session** : jetons chiffrés par le Keystore (`data/Vault.kt`), un seul renouvellement à la fois, déconnexion seulement sur un vrai refus (400, 401, 403), « Se déconnecter » ferme aussi la session sur le serveur, « partout » ferme tous les appareils. Testé par `SessionTest` (compiler avec `-PnutrifoodSupabaseUrl=http://127.0.0.1:55399 -PnutrifoodSupabaseKey=essai`, installer les deux APK, `am instrument`).
+- **Synchro liée au compte** qui l'a activée (`uid`) : ne jamais l'envoyer vers un autre compte.
+- **Site** : `web/_headers` (politique de sécurité du navigateur). Aucun script dans une page (`js/boot.js`), tout nouveau service appelé s'ajoute à `connect-src`. `_headers` ne doit jamais entrer dans la liste du cache de `sw.js`.
+- Nouveau mot de passe : 10 caractères (`PASSWORD_MIN`, appli et site) ; les anciens marchent toujours pour se connecter.
+
 ## Défauts connus restants
 - Quelques recettes d'origine confuses restent mal traduites (ex. olives « sans casser l'os » = noyau).
 - Certains noms traduits (`at`) sont approximatifs (ex. Ají de gallina « ≈ Pasteur de poulet »).

@@ -137,10 +137,10 @@ async function openLink(link) {
   await new Promise(r => setTimeout(r, 300))   // l'écran doit être affiché pour montrer le message
   const expired = 'Ce lien a expiré ou a déjà servi : redemande-le depuis Profil › Mon compte.'
   if (link.error != null) { ui.say(expired); return }
-  try { await community.fromLink(link) } catch (e) { ui.say(/Pas de connexion/.test(e.message) ? e.message : expired); return }
+  try { await community.fromLink(link) } catch (e) { ui.say(e.otherAccount || /Pas de connexion/.test(e.message) ? e.message : expired); return }
   const recovery = link.type === 'recovery'
   ui.setTab('MORE', { name: 'account', newPassword: recovery })
-  if (!recovery) ui.say(link.type === 'signup' ? 'Adresse validée : tu es connecté.' : 'Tu es connecté.')
+  if (!recovery) ui.say(link.type === 'signup' ? `Adresse validée : tu es connecté (${community.account?.email}).` : `Tu es connecté (${community.account?.email}).`)
 }
 
 /** Un écran qui plante affiche un message (avec retour) au lieu de bloquer tout le site. */

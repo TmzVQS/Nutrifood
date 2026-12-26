@@ -86,7 +86,7 @@ writeFileSync(join(web, 'data/facts.json.gz'), gzipSync(JSON.stringify({ v: vers
 // 4. Cache hors connexion : liste des fichiers du site, et version = empreinte de leur contenu
 const sw = join(web, 'sw.js')
 const files = []
-const walk = d => { for (const n of readdirSync(join(web, d)).sort()) { const rel = d ? `${d}/${n}` : n; if (statSync(join(web, rel)).isDirectory()) { if (!['tools', 'node_modules'].includes(n)) walk(rel) } else if (!/^(sw\.js|README.*|LISEZMOI.*|.*\.txt|\..*)$/.test(n) && !rel.startsWith('icons/icon.svg')) files.push(rel) } }
+const walk = d => { for (const n of readdirSync(join(web, d)).sort()) { const rel = d ? `${d}/${n}` : n; if (statSync(join(web, rel)).isDirectory()) { if (!['tools', 'node_modules'].includes(n)) walk(rel) } else if (!/^(sw\.js|_headers|README.*|LISEZMOI.*|.*\.txt|\..*)$/.test(n) && !rel.startsWith('icons/icon.svg')) files.push(rel) } }
 walk('')
 const all = createHash('sha256')
 for (const f of files) all.update(f).update(readFileSync(join(web, f)))

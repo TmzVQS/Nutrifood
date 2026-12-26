@@ -34,10 +34,34 @@ class Community(context: Context) {
     private val prefs = context.getSharedPreferences("community", Context.MODE_PRIVATE)
     private val published = context.getSharedPreferences("community-published", Context.MODE_PRIVATE)   // id local -> id sur le serveur
     private val resolver = context.contentResolver
+    private val vault = app.nutrifood.data.Vault("nutrifood-session")
+
+    /** Jetons de connexion : chiffrés sur le téléphone, gardés en clair en mémoire seulement. */
+    @Volatile private var tokens: Pair<String, String>? = null
+
+    private fun tokens(): Pair<String, String>? {
+        tokens?.let { return it }
+        // Jusqu'à 2.3.0 : gardés en clair. Repris une fois, puis chiffrés
+        val oldAccess = prefs.getString("access", null); val oldRefresh = prefs.getString("refresh", null)
+        if (oldAccess != null && oldRefresh != null) keepTokens(oldAccess, oldRefresh, prefs.getLong("expires", 0))
+        else tokens = (vault.open(prefs.getString("access2", null)) ?: return null) to (vault.open(prefs.getString("refresh2", null)) ?: return null)
+        return tokens
+    }
+
+    private fun keepTokens(access: String, refresh: String, expires: Long) {
+        prefs.edit().putString("access2", vault.seal(access)).putString("refresh2", vault.seal(refresh)).putLong("expires", expires)
+            .remove("access").remove("refresh").apply()
+        tokens = access to refresh
+    }
+
+    /** Refus du serveur, avec son code (les autres [IOException] : pas de réseau). */
+    private class Refused(val code: Int, message: String) : IOException(message)
 
     companion object {
         /** Version des conditions d'utilisation (web/confidentialite.html), la même que public.terms_version() dans la base. */
         const val TERMS_VERSION = 1
+        /** Longueur demandée pour un nouveau mot de passe (les anciens, plus courts, marchent toujours pour se connecter). */
+        const val PASSWORD_MIN = 10
         val PSEUDO = Regex("^[\\p{L}\\p{N}_.\\- ]{3,24}$")
         private const val CARD = "id,author,pseudo,status,created_at,data,photos,likes,rating,ratings,comments,liked,my_stars"
     }
@@ -84,7 +108,18 @@ class Community(context: Context) {
     /** Envoie le lien « mot de passe oublié ». */
     suspend fun resetPassword(email: String) = io { call("POST", "/auth/v1/recover", JSONObject().put("email", email), auth = false); Unit }
 
-    fun signOut() = prefs.edit().clear().apply()
+    /** Oublie la session sur ce téléphone. */
+    private fun signOut() { tokens = null; prefs.edit().clear().apply() }
+
+    /**
+     * Se déconnecter : la session est aussi fermée sur le serveur (un jeton copié ne sert plus).
+     * [everywhere] : tous les appareils ; échoue alors si le serveur n'a pas répondu, pour que l'utilisateur le sache.
+     */
+    suspend fun logout(everywhere: Boolean = false) {
+        if (everywhere) io { raw("POST", "/auth/v1/logout?scope=global", null) }
+        else kotlinx.coroutines.withTimeoutOrNull(4000) { runCatching { kotlinx.coroutines.runInterruptible(Dispatchers.IO) { raw("POST", "/auth/v1/logout?scope=local", null) } } }
+        signOut()
+    }
 
     private fun pseudoTaken(p: String): Boolean {
         val arr = JSONArray(raw("GET", "/rest/v1/profiles?select=id&pseudo=ilike.${enc(p.replace(Regex("[%_*]"), ""))}", null, auth = false))
@@ -93,9 +128,8 @@ class Community(context: Context) {
 
     private fun session(r: JSONObject, kind: String) {
         val user = r.getJSONObject("user")
-        prefs.edit().putString("access", r.getString("access_token")).putString("refresh", r.getString("refresh_token"))
-            .putLong("expires", System.currentTimeMillis() / 1000 + r.optLong("expires_in", 3600) - 60)
-            .putString("uid", user.getString("id")).putString("email", user.optString("email")).apply()
+        keepTokens(r.getString("access_token"), r.getString("refresh_token"), System.currentTimeMillis() / 1000 + r.optLong("expires_in", 3600) - 60)
+        prefs.edit().putString("uid", user.getString("id")).putString("email", user.optString("email")).apply()
         loadProfile()
         // Connexion notée sur le serveur (IP lue par le serveur : sécurité, gardée 12 mois)
         // En arrière-plan : la connexion n'attend pas cet envoi
@@ -161,13 +195,17 @@ class Community(context: Context) {
         signOut()
     }
 
+    /** Une seule demande à la fois : réutiliser un jeton de renouvellement ferait fermer la session par le serveur. */
+    @Synchronized
     private fun token(): String? {
-        val access = prefs.getString("access", null) ?: return null
+        val (access, refresh) = tokens() ?: return null
         if (System.currentTimeMillis() / 1000 < prefs.getLong("expires", 0)) return access
-        val r = runCatching { call("POST", "/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", prefs.getString("refresh", "")), auth = false) }
-            .getOrElse { signOut(); throw IOException("Session expirée : reconnecte-toi.") }
-        prefs.edit().putString("access", r.getString("access_token")).putString("refresh", r.getString("refresh_token"))
-            .putLong("expires", System.currentTimeMillis() / 1000 + r.optLong("expires_in", 3600) - 60).apply()
+        val r = try { call("POST", "/auth/v1/token?grant_type=refresh_token", JSONObject().put("refresh_token", refresh), auth = false) } catch (e: Refused) {
+            // Hors ligne ou serveur en panne : on reste connecté ; seul un vrai refus ferme la session
+            if (e.code !in setOf(400, 401, 403)) throw e
+            signOut(); throw IOException("Session expirée : reconnecte-toi.")
+        }
+        keepTokens(r.getString("access_token"), r.getString("refresh_token"), System.currentTimeMillis() / 1000 + r.optLong("expires_in", 3600) - 60)
         return r.getString("access_token")
     }
 
@@ -378,7 +416,7 @@ class Community(context: Context) {
                 signOut(); throw IOException("Session expirée : reconnecte-toi.")
             }
             if (!r.isSuccessful && auth && tok == null && (r.code == 401 || "permission denied" in text)) throw IOException("Connecte-toi d'abord.")
-            if (!r.isSuccessful) throw IOException(message(r.code, text))
+            if (!r.isSuccessful) throw Refused(r.code, message(r.code, text))
             return text.ifBlank { "{}" }
         }
     }
@@ -390,7 +428,7 @@ class Community(context: Context) {
             "Invalid login" in m -> "E-mail ou mot de passe incorrect."
             "already registered" in m -> "Un compte existe déjà avec cet e-mail."
             "Email not confirmed" in m -> "Confirme d'abord ton adresse (lien reçu par e-mail)."
-            "Password should be" in m -> "Mot de passe trop court (6 caractères au moins)."
+            "Password should be" in m -> "Mot de passe trop court ou trop simple ($PASSWORD_MIN caractères au moins)."
             "duplicate key" in m && "pseudo" in m -> "Ce pseudo est déjà pris."
             "duplicate key" in m -> "Déjà fait."
             code == 401 || "permission denied" in m -> "Connexion expirée : reconnecte-toi."

@@ -15,6 +15,7 @@ set -euo pipefail
 export PATH="/opt/homebrew/opt/postgresql@17/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 cd "$(dirname "$0")/../.."
 REPO="$(pwd)"
+export PGSSLMODE=require   # jamais de connexion à la base en clair, même si le serveur la proposait
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S')  $*"; }
 die() { log "ÉCHEC : $*"; exit 1; }

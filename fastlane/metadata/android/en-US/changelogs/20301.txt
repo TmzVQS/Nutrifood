@@ -1,0 +1,1 @@
+Security: account session encrypted on the phone, sign out of all devices, longer passwords for new accounts, data never sent to another account. A network outage no longer signs you out.

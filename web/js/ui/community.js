@@ -4,7 +4,7 @@ import { Icon, IconBtn, C, Badge, Hint, Dialog, Spinner, TopBar, RecipeThumb, Sw
 import { ui } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
-import { community, TERMS_VERSION } from '../community.js'
+import { community, TERMS_VERSION, PASSWORD_MIN } from '../community.js'
 import { encodeRecipe, imageUrl } from '../core.js'
 import { sync } from '../sync.js'
 
@@ -217,10 +217,10 @@ function NewPasswordCard({ onDone, email = '' }) {
   return html`<form class="card" style="border:2px solid var(--primary-c)" onSubmit=${save}>
     <div class="bold">Choisis ton nouveau mot de passe</div>
     <input type="email" name="username" autocomplete="username" value=${email} readonly hidden />
-    <label class="field" style="margin-top:10px"><span class="lab">Nouveau mot de passe (6 caractères min.)</span>
+    <label class="field" style="margin-top:10px"><span class="lab">Nouveau mot de passe (${PASSWORD_MIN} caractères min.)</span>
       <input type="password" autocomplete="new-password" value=${password} onInput=${e => setPassword(e.target.value)} /></label>
     ${error && html`<p class="small" style="color:var(--error);margin-bottom:0">${error}</p>`}
-    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn text" onClick=${onDone}>Annuler</button><button class="btn" disabled=${password.length < 6 || busy}>Enregistrer</button></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn text" onClick=${onDone}>Annuler</button><button class="btn" disabled=${password.length < PASSWORD_MIN || busy}>Enregistrer</button></div>
   </form>`
 }
 
@@ -268,7 +268,8 @@ function ProfileCard({ me, onPassword }) {
     <p class="xsmall muted">Ton e-mail n'est jamais affiché : seul ton pseudo apparaît sur tes recettes et commentaires.</p>
     <div class="row wrap" style="gap:8px"><button class="btn outline" onClick=${() => ui.push({ name: 'community' })}><${Icon} n="users" size=${18} />Communauté</button>
       <button class="btn text" onClick=${onPassword}><${Icon} n="lock" size=${18} />Changer de mot de passe</button>
-      <button class="btn text" onClick=${() => { community.signOut(); ui.say('Déconnecté') }}><${Icon} n="logout" size=${18} />Se déconnecter</button></div>
+      <button class="btn text" onClick=${async () => { await community.logout(); ui.say('Déconnecté') }}><${Icon} n="logout" size=${18} />Se déconnecter</button>
+      <button class="btn text" onClick=${async () => { try { await community.logout(true); ui.say('Déconnecté de tous les appareils') } catch (e) { ui.say(e.message) } }}><${Icon} n="logout" size=${18} />Se déconnecter partout</button></div>
   </div>`
 }
 
@@ -291,7 +292,7 @@ function ConnectionsCard() {
     ${open && (list == null ? html`<${Spinner} size=${22} />` : !list.length ? html`<p class="small muted">Aucune connexion notée.</p>`
       : html`<div class="conn-list">${list.map((c, i) => html`<div class="conn" key=${i}><span>${when(c.created_at)}</span><span class="muted">${{ signup: 'inscription', login: 'connexion', open: 'ouverture' }[c.kind]}</span>
         <span class="mono">${c.ip || '—'}</span><span class="muted">${[c.client, device(c.user_agent)].filter(Boolean).join(' · ')}</span></div>`)}</div>
-        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe (bouton « Changer de mot de passe » plus haut).</p>`)}
+        <p class="xsmall muted" style="margin-bottom:0">Une connexion que tu ne reconnais pas ? Change ton mot de passe, puis touche « Se déconnecter partout » (boutons plus haut).</p>`)}
   </div>`
 }
 
@@ -300,7 +301,7 @@ function SignIn() {
   const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [pseudo, setPseudo] = useState(''); const [terms, setTerms] = useState(false)
   const [busy, setBusy] = useState(false); const [error, setError] = useState(null); const [info, setInfo] = useState(null)
   const create = mode === 'create'
-  const ok = /.+@.+\..+/.test(email) && (mode === 'reset' || password.length >= 6) && (!create || (pseudo.trim().length >= 3 && terms))
+  const ok = /.+@.+\..+/.test(email) && (mode === 'reset' || password.length >= (create ? PASSWORD_MIN : 1)) && (!create || (pseudo.trim().length >= 3 && terms))
   const go = async e => {
     e.preventDefault(); if (!ok || busy) return
     setBusy(true); setError(null); setInfo(null)
@@ -320,7 +321,7 @@ function SignIn() {
     ${mode !== 'reset' && html`<p class="small muted" style="margin:0">Facultatif : Nutrifood marche sans compte. Il sert à partager, aimer, noter et commenter des recettes, et si tu le veux, à retrouver tes données (placard, journal, poids…) sur un autre appareil.</p>`}
     <label class="field"><span class="lab">E-mail</span><input type="email" autocomplete="email" value=${email} onInput=${e => setEmail(e.target.value)} /></label>
     ${create && html`<label class="field"><span class="lab">Pseudo (visible par tous)</span><input autocomplete="nickname" maxlength="24" value=${pseudo} onInput=${e => setPseudo(e.target.value)} /></label>`}
-    ${mode !== 'reset' && html`<label class="field"><span class="lab">Mot de passe (6 caractères min.)</span><input type="password" autocomplete=${create ? 'new-password' : 'current-password'} value=${password} onInput=${e => setPassword(e.target.value)} /></label>`}
+    ${mode !== 'reset' && html`<label class="field"><span class="lab">Mot de passe${create ? ` (${PASSWORD_MIN} caractères min.)` : ''}</span><input type="password" autocomplete=${create ? 'new-password' : 'current-password'} value=${password} onInput=${e => setPassword(e.target.value)} /></label>`}
     ${create && html`<label class="check-row"><input type="checkbox" class="check" checked=${terms} onChange=${e => setTerms(e.target.checked)} />
       <span class="small">J'accepte les <a href="confidentialite.html" target="_blank" rel="noopener">conditions d'utilisation et la politique de confidentialité</a> (v${TERMS_VERSION}) : adresse IP de connexion gardée 12 mois, contenus publiés visibles par tous.</span></label>`}
     ${error && html`<p class="err small" style="margin:0">${error}</p>`}

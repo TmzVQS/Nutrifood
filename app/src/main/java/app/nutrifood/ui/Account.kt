@@ -87,7 +87,7 @@ fun AccountScreen(vm: AppViewModel, thenBack: Boolean) {
     val scope = rememberCoroutineScope()
     val create = mode == "create"
     androidx.activity.compose.BackHandler(enabled = me == null && mode != "login") { mode = "login"; error = null; info = null }
-    val ok = !busy && "@" in email && (mode == "reset" || password.length >= 6) && (!create || (pseudo.trim().length >= 3 && terms))
+    val ok = !busy && "@" in email && (mode == "reset" || password.length >= (if (create) Community.PASSWORD_MIN else 1)) && (!create || (pseudo.trim().length >= 3 && terms))
     fun go() {
         busy = true; error = null; info = null
         scope.launch {
@@ -122,7 +122,7 @@ fun AccountScreen(vm: AppViewModel, thenBack: Boolean) {
             if (create) OutlinedTextField(pseudo, { pseudo = it.take(24); error = null }, label = { Text("Pseudo (visible par tous)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 supportingText = { Text("3 lettres au moins") })
             if (mode != "reset") OutlinedTextField(password, { password = it; error = null }, label = { Text("Mot de passe") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                supportingText = if (create) ({ Text("6 caractères au moins") }) else null,
+                supportingText = if (create) ({ Text("${Community.PASSWORD_MIN} caractères au moins") }) else null,
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
             if (create) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { terms = !terms }, verticalAlignment = Alignment.Top) {
                 Checkbox(terms, { terms = it })
@@ -205,7 +205,17 @@ private fun MyAccount(vm: AppViewModel, me: Community.Account, onChanged: () -> 
             if (connections?.isEmpty() == true) Text("Aucune connexion notée.", fontSize = 12.sp, lineHeight = 16.sp)
         }
     }
-    TextButton(onClick = { vm.app.sync.disable(); c.signOut(); vm.say("Déconnecté"); onChanged() }, modifier = Modifier.fillMaxWidth()) { Text("Se déconnecter") }
+    fun leave(everywhere: Boolean) {
+        busy = true
+        scope.launch {
+            runCatching { c.logout(everywhere) }
+                .onSuccess { vm.app.sync.disable(); vm.say(if (everywhere) "Déconnecté de tous les appareils" else "Déconnecté"); onChanged() }
+                .onFailure { vm.say(friendly(it)) }
+            busy = false
+        }
+    }
+    TextButton(enabled = !busy, onClick = { leave(false) }, modifier = Modifier.fillMaxWidth()) { Text("Se déconnecter") }
+    TextButton(enabled = !busy, onClick = { leave(true) }, modifier = Modifier.fillMaxWidth()) { Text("Se déconnecter de tous les appareils") }
     DangerButton("Supprimer mon compte", Icons.Rounded.Delete, Modifier.fillMaxWidth()) { deleting = true }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     if (deleting) Alert(danger = true, onDismissRequest = { if (!busy) deleting = false }, title = { Text("Supprimer mon compte ?") },

@@ -13,6 +13,8 @@
 set -euo pipefail
 export PATH="/opt/homebrew/opt/postgresql@17/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 
+export PGSSLMODE="${PGSSLMODE:-require}"   # jamais en clair (essai sur une base locale : PGSSLMODE=disable)
+
 ARCHIVE="${1:-}"; shift || true
 REPLACE=0; PHOTOS=1
 for a in "$@"; do case "$a" in --remplacer) REPLACE=1 ;; --sans-photos) PHOTOS=0 ;; *) echo "Option inconnue : $a" >&2; exit 1 ;; esac; done

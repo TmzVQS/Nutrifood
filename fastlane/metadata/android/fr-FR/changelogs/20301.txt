@@ -1,0 +1,1 @@
+Sécurité : connexion au compte chiffrée sur le téléphone, déconnexion de tous les appareils, mots de passe plus longs pour les nouveaux comptes, données jamais envoyées vers un autre compte. Une coupure de réseau ne déconnecte plus.

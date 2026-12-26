@@ -10,6 +10,8 @@ const base = (CONFIG.supabaseUrl || '').replace(/\/+$/, '')
 const key = CONFIG.supabaseKey || ''
 /** Version des conditions d'utilisation (web/confidentialite.html), la même que public.terms_version() dans la base. */
 export const TERMS_VERSION = 1
+/** Longueur demandée pour un nouveau mot de passe (les anciens, plus courts, marchent toujours pour se connecter). */
+export const PASSWORD_MIN = 10
 export const PSEUDO = /^[\p{L}\p{N}_.\- ]{3,24}$/u
 const PUBLISHED = 'nutrifood-publiees'   // mes recettes publiées : id local → id sur le serveur
 
@@ -20,7 +22,7 @@ function message(code, text) {
   if (m.includes('already registered')) return 'Un compte existe déjà avec cet e-mail.'
   if (m.includes('Email not confirmed')) return "Confirme d'abord ton adresse (lien reçu par e-mail)."
   if (m.includes('should be different')) return "Choisis un mot de passe différent de l'ancien."
-  if (m.includes('Password should be')) return 'Mot de passe trop court (6 caractères au moins).'
+  if (m.includes('Password should be')) return `Mot de passe trop court ou trop simple (${PASSWORD_MIN} caractères au moins).`
   if (m.includes('duplicate key') && m.includes('pseudo')) return 'Ce pseudo est déjà pris.'
   if (m.includes('duplicate key')) return 'Déjà fait.'
   if (code === 401 || m.includes('permission denied')) return 'Connexion expirée : reconnecte-toi.'
@@ -59,7 +61,7 @@ export const community = {
     else if (path.startsWith('/rest/') && method !== 'GET' && !path.includes('/rpc/')) headers.Prefer = 'return=minimal'
     if (body != null) headers['Content-Type'] = type
     let r
-    try { r = await fetch(base + path, { method, headers, body: body == null ? undefined : (type === 'application/json' ? JSON.stringify(body) : body) }) } catch { throw new Error('Pas de connexion au serveur.') }
+    try { r = await fetch(base + path, { method, headers, body: body == null ? undefined : (type === 'application/json' ? JSON.stringify(body) : body) }) } catch { throw Object.assign(new Error('Pas de connexion au serveur.'), { status: 0 }) }
     const text = await r.text()
     // Jeton refusé (mot de passe changé ailleurs, session fermée) : on renouvelle une fois, sinon on déconnecte proprement
     if (r.status === 401 && token && !retried) {
@@ -68,7 +70,7 @@ export const community = {
     }
     if (r.status === 401 && token) { this.signOut(); throw new Error('Session expirée : reconnecte-toi.') }
     if (!r.ok && auth && !token && (r.status === 401 || text.includes('permission denied'))) throw new Error("Connecte-toi d'abord.")
-    if (!r.ok) throw new Error(message(r.status, text))
+    if (!r.ok) throw Object.assign(new Error(message(r.status, text)), { status: r.status })
     try { return text ? JSON.parse(text) : {} } catch { return {} }
   },
   rpc(name, args = {}, opts) { return this.raw('POST', '/rest/v1/rpc/' + name, args, opts) },
@@ -105,10 +107,21 @@ export const community = {
     return { type: h.get('type') || '', access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: Number(h.get('expires_in')) || 3600 }
   },
   async fromLink(l) {
+    // Seulement les liens que Nutrifood envoie
+    if (!['signup', 'recovery', 'email_change', 'magiclink', 'invite'].includes(l.type)) throw new Error('Lien inconnu.')
     const user = await this.raw('GET', '/auth/v1/user', null, { auth: false, headers: { Authorization: 'Bearer ' + l.access_token } })
+    // Un lien piégé pourrait ouvrir le compte de quelqu'un d'autre à la place du mien : jamais sans se déconnecter d'abord
+    if (this.account && this.account.id !== user.id) throw Object.assign(new Error(`Ce lien concerne un autre compte (${user.email}). Déconnecte-toi d'abord si c'est bien le tien.`), { otherAccount: true })
     await this.session({ ...l, user }, 'login')
   },
   signOut() { store.community = null; store.changed('community'); this.onSignOut?.() },
+  /** Se déconnecter : la session est aussi fermée sur le serveur (un jeton copié ne sert plus). [everywhere] : tous les appareils. */
+  async logout(everywhere = false) {
+    const close = this.raw('POST', '/auth/v1/logout?scope=' + (everywhere ? 'global' : 'local'))
+    if (everywhere) await close   // l'utilisateur doit savoir si ça n'a pas marché
+    else await Promise.race([close.catch(() => {}), new Promise(r => setTimeout(r, 4000))])
+    this.signOut()
+  },
 
   async session(r, kind) {
     const user = r.user
@@ -168,12 +181,20 @@ export const community = {
     const s = store.community
     if (!s?.access) return null
     if (Date.now() / 1000 < s.expires) return s.access
+    // Une seule demande à la fois : réutiliser un jeton de renouvellement ferait fermer la session par le serveur
+    this.renewing ||= this.renew(s).finally(() => { this.renewing = null })
+    return this.renewing
+  },
+  async renew(s) {
     try {
       const r = await this.raw('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: s.refresh }, { auth: false })
       store.community = { ...s, access: r.access_token, refresh: r.refresh_token, expires: Math.floor(Date.now() / 1000) + (r.expires_in || 3600) - 60 }
       store.changed('community')
       return r.access_token
-    } catch { this.signOut(); throw new Error('Session expirée : reconnecte-toi.') }
+    } catch (e) {
+      if (![400, 401, 403].includes(e.status)) throw e   // hors ligne ou serveur en panne : on reste connecté
+      this.signOut(); throw new Error('Session expirée : reconnecte-toi.')
+    }
   },
 
   // ------------------------------------------------------------------ recettes

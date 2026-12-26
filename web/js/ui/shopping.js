@@ -52,7 +52,7 @@ function ShopRow({ i }) {
 
 // ---------------------------------------------------------------------------------------------- magasins
 
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
 const round2 = x => Math.round(x * 100) / 100
 const shops = () => store.shops
 
