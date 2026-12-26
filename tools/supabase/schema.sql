@@ -54,13 +54,22 @@ create or replace function public.can_post() returns boolean language sql stable
   select exists (select 1 from profiles where id = auth.uid() and terms_version is not null and (banned_until is null or banned_until < now()))
 $$;
 
+-- Pseudo sans caractères invisibles ni balises (deux pseudos qui se ressemblent à l'œil : usurpation), espaces simples
+create or replace function public.clean_pseudo(p text) returns text language sql immutable as $$
+  select trim(regexp_replace(regexp_replace(coalesce(p, ''), U&'[<>"&\0001-\001F\007F-\009F\00AD\200B-\200F\2028-\202E\2060-\206F\FEFF]', '', 'g'), '\s+', ' ', 'g'))
+$$;
+-- Noms qui feraient croire à un message officiel : réservés aux administrateurs
+create or replace function public.reserved_pseudo(p text) returns boolean language sql immutable as $$
+  select lower(p) ~ '(admin|mod[eé]rat|nutrifood|support)'
+$$;
+
 -- Le profil est créé avec le compte, d'après le pseudo et l'acceptation des conditions envoyés à l'inscription
 create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  p text := left(trim(coalesce(new.raw_user_meta_data ->> 'pseudo', '')), 24);
+  p text := trim(left(public.clean_pseudo(new.raw_user_meta_data ->> 'pseudo'), 24));
   t int := nullif(new.raw_user_meta_data ->> 'terms', '')::int;
 begin
-  if char_length(p) < 3 then p := 'cuisinier-' || left(new.id::text, 6); end if;
+  if char_length(p) < 3 or public.reserved_pseudo(p) then p := 'cuisinier-' || left(new.id::text, 6); end if;
   if exists (select 1 from profiles where lower(pseudo) = lower(p)) then p := left(p, 19) || '-' || left(new.id::text, 4); end if;
   insert into profiles (id, pseudo, terms_version, terms_accepted_at) values (new.id, p, t, case when t is not null then now() end)
   on conflict (id) do nothing;
@@ -72,6 +81,18 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 -- Chacun modifie son profil, sauf son rôle et son bannissement (réservés à la modération)
 create or replace function public.protect_profile() returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  if tg_op = 'INSERT' then
+    -- Profil créé par l'appli elle-même (compte sans profil) : toujours simple membre, jamais un rôle choisi par l'appelant
+    if auth.uid() is not null then
+      new.role := 'user'; new.banned_until := null; new.ban_reason := null; new.terms_version := null; new.terms_accepted_at := null; new.created_at := now();
+      new.pseudo := public.clean_pseudo(new.pseudo);
+    end if;
+    return new;
+  end if;
+  if auth.uid() is not null and new.pseudo is distinct from old.pseudo then
+    new.pseudo := public.clean_pseudo(new.pseudo);
+    if public.reserved_pseudo(new.pseudo) and not public.is_admin() then raise exception 'Réservé : choisis un autre pseudo'; end if;
+  end if;
   -- auth.uid() vide = modification depuis le tableau de bord Supabase (propriétaire du projet) : autorisée
   if auth.uid() is not null and not public.is_admin() then new.role := old.role; end if;
   if auth.uid() is not null and not public.is_staff() then new.banned_until := old.banned_until; new.ban_reason := old.ban_reason; end if;
@@ -79,7 +100,7 @@ begin
   return new;
 end $$;
 drop trigger if exists protect_profile on public.profiles;
-create trigger protect_profile before update on public.profiles for each row execute function public.protect_profile();
+create trigger protect_profile before insert or update on public.profiles for each row execute function public.protect_profile();
 
 alter table public.profiles enable row level security;
 drop policy if exists "profils lisibles" on public.profiles;
@@ -87,11 +108,14 @@ create policy "profils lisibles" on public.profiles for select using (true);
 drop policy if exists "mon profil" on public.profiles;
 create policy "mon profil" on public.profiles for insert with check (id = auth.uid());
 drop policy if exists "modifier mon profil" on public.profiles;
-create policy "modifier mon profil" on public.profiles for update using (id = auth.uid() or public.is_staff()) with check (id = auth.uid() or public.is_staff());
+create policy "modifier mon profil" on public.profiles for update using (id = auth.uid()) with check (id = auth.uid());
 -- Rôles, bannissements, conditions et dernière visite ne sont pas publics : colonnes cachées aux autres
 revoke select on public.profiles from anon, authenticated;
-grant select (id, pseudo, bio, avatar, role, created_at) on public.profiles to anon, authenticated;
-grant update (pseudo, bio, avatar, terms_version, terms_accepted_at, banned_until, ban_reason) on public.profiles to authenticated;
+grant select (id, pseudo, bio, avatar) on public.profiles to anon, authenticated;
+-- La suspension passe seulement par ban_user (vérifiée et notée dans le journal), jamais par une écriture directe
+revoke insert, update on public.profiles from anon, authenticated;
+grant insert (id, pseudo) on public.profiles to authenticated;
+grant update (pseudo, bio, avatar, terms_version, terms_accepted_at) on public.profiles to authenticated;
 
 -- Mon profil complet (avec mes propres réglages)
 create or replace function public.my_profile() returns setof public.profiles language sql stable security definer set search_path = public as $$
@@ -137,29 +161,15 @@ begin
     return;
   end if;
   if k not in ('signup', 'login', 'open') then k := 'login'; end if;
+  -- 20 lignes par heure et par compte au plus : personne ne remplit la base en appelant en boucle
+  if (select count(*) from login_events where user_id = auth.uid() and created_at > now() - interval '1 hour') >= 20 then return; end if;
   insert into login_events (user_id, kind, ip, user_agent, client) values (auth.uid(), k, ip_addr, left(h ->> 'user-agent', 300), left(client, 40));
   update profiles set last_seen_at = now() where id = auth.uid();
 end $$;
 revoke all on function public.note_connexion(text, text) from public, anon;
 grant execute on function public.note_connexion(text, text) to authenticated;
 
--- Pour l'administrateur : inscription, dernière connexion, nombre de connexions de chaque compte
-drop view if exists public.admin_accounts;
-create or replace function public.admin_accounts() returns table (
-  id uuid, pseudo text, role text, created_at timestamptz, last_seen_at timestamptz, banned_until timestamptz,
-  signup_ip inet, last_ip inet, last_login timestamptz, events bigint, recipes bigint)
-language plpgsql stable security definer set search_path = public as $$
-begin
-  if not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
-  return query select p.id, p.pseudo, p.role, p.created_at, p.last_seen_at, p.banned_until,
-    (select e.ip from login_events e where e.user_id = p.id order by e.created_at asc limit 1),
-    (select e.ip from login_events e where e.user_id = p.id order by e.created_at desc limit 1),
-    (select e.created_at from login_events e where e.user_id = p.id and e.kind <> 'open' order by e.created_at desc limit 1),
-    (select count(*) from login_events e where e.user_id = p.id),
-    (select count(*) from recipes r where r.author = p.id)
-  from profiles p order by p.created_at desc;
-end $$;
-revoke all on function public.admin_accounts() from public, anon;
+drop view if exists public.admin_accounts;   -- ancienne version ; la liste des comptes est la fonction admin_accounts(), plus bas
 
 -- ---------------------------------------------------------------------------------------------------- recettes
 
@@ -248,6 +258,9 @@ $$;
 create or replace function public.protect_recipe() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if tg_op = 'INSERT' then
+    if auth.uid() is not null and (select count(*) from recipes where author = auth.uid() and created_at > now() - interval '1 day') >= 50 then
+      raise exception 'Trop de recettes publiées aujourd''hui : réessaie demain';
+    end if;
     new.reports := 0; new.edits := 0; new.created_at := now(); new.updated_at := now();
     if new.status not in ('draft', 'published') then new.status := 'published'; end if;
     return new;
@@ -267,11 +280,17 @@ create trigger protect_recipe before insert or update on public.recipes for each
 
 create or replace function public.protect_comment() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if tg_op = 'INSERT' then new.reports := 0; new.status := 'visible'; new.created_at := now(); new.updated_at := now(); return new; end if;
+  if tg_op = 'INSERT' then
+    if auth.uid() is not null and (select count(*) from recipe_comments where author = auth.uid() and created_at > now() - interval '1 hour') >= 40 then
+      raise exception 'Trop de commentaires en peu de temps : réessaie plus tard';
+    end if;
+    new.reports := 0; new.status := 'visible'; new.created_at := now(); new.updated_at := now(); return new; end if;
   if pg_trigger_depth() < 2 and auth.uid() is not null and not public.is_staff() then
     new.reports := old.reports; new.status := case when old.status = 'visible' and new.status = 'removed' then 'removed' else old.status end;
   end if;
   new.author := old.author; new.recipe := old.recipe; new.created_at := old.created_at;
+  -- La modération masque un commentaire, elle ne réécrit pas ce que quelqu'un a dit
+  if auth.uid() is not null and auth.uid() is distinct from old.author then new.body := old.body; end if;
   if new.body is distinct from old.body then new.updated_at := now(); end if;
   return new;
 end $$;
@@ -279,7 +298,7 @@ drop trigger if exists protect_comment on public.recipe_comments;
 create trigger protect_comment before insert or update on public.recipe_comments for each row execute function public.protect_comment();
 
 create or replace function public.touch_rating() returns trigger language plpgsql as $$
-begin new.updated_at := now(); return new; end $$;
+begin new.recipe := old.recipe; new.user_id := old.user_id; new.updated_at := now(); return new; end $$;   -- une note ne change pas de recette
 drop trigger if exists touch_rating on public.recipe_ratings;
 create trigger touch_rating before update on public.recipe_ratings for each row execute function public.touch_rating();
 
@@ -311,20 +330,20 @@ drop policy if exists "retirer une photo" on public.recipe_photos;
 create policy "retirer une photo" on public.recipe_photos for delete using (author = auth.uid() or public.is_staff());
 
 drop policy if exists "j'aime visibles" on public.recipe_likes;
-create policy "j'aime visibles" on public.recipe_likes for select using (true);
+create policy "j'aime visibles" on public.recipe_likes for select using (user_id = auth.uid());   -- les totaux passent par recipe_likes_count
 drop policy if exists "aimer" on public.recipe_likes;
 create policy "aimer" on public.recipe_likes for insert with check (user_id = auth.uid() and public.recipe_visible(recipe));
 drop policy if exists "ne plus aimer" on public.recipe_likes;
 create policy "ne plus aimer" on public.recipe_likes for delete using (user_id = auth.uid());
 
 drop policy if exists "notes visibles" on public.recipe_ratings;
-create policy "notes visibles" on public.recipe_ratings for select using (true);
+create policy "notes visibles" on public.recipe_ratings for select using (user_id = auth.uid());
 drop policy if exists "noter" on public.recipe_ratings;
 create policy "noter" on public.recipe_ratings for insert with check (
   user_id = auth.uid() and public.can_post() and public.recipe_visible(recipe)
   and not exists (select 1 from public.recipes r where r.id = recipe and r.author = auth.uid()));
 drop policy if exists "changer ma note" on public.recipe_ratings;
-create policy "changer ma note" on public.recipe_ratings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "changer ma note" on public.recipe_ratings for update using (user_id = auth.uid() and public.can_post()) with check (user_id = auth.uid() and public.can_post());
 drop policy if exists "retirer ma note" on public.recipe_ratings;
 create policy "retirer ma note" on public.recipe_ratings for delete using (user_id = auth.uid());
 
@@ -334,7 +353,7 @@ create policy "commentaires visibles" on public.recipe_comments for select using
 drop policy if exists "commenter" on public.recipe_comments;
 create policy "commenter" on public.recipe_comments for insert with check (author = auth.uid() and public.can_post() and public.recipe_visible(recipe));
 drop policy if exists "modifier mon commentaire" on public.recipe_comments;
-create policy "modifier mon commentaire" on public.recipe_comments for update using (author = auth.uid() or public.is_staff());
+create policy "modifier mon commentaire" on public.recipe_comments for update using ((author = auth.uid() and public.can_post()) or public.is_staff());
 drop policy if exists "supprimer mon commentaire" on public.recipe_comments;
 create policy "supprimer mon commentaire" on public.recipe_comments for delete using (author = auth.uid() or public.is_staff());
 
@@ -376,6 +395,18 @@ begin
 end $$;
 grant execute on function public.publish_recipe(jsonb, boolean), public.update_recipe(uuid, jsonb, boolean) to authenticated;
 
+-- Totaux publics d'une recette, sans dire qui a aimé ou noté (ces tables ne sont lisibles que par leur auteur)
+create or replace function public.recipe_likes_count(r uuid) returns int language sql stable security definer set search_path = public as $$
+  select count(*)::int from recipe_likes where recipe = r
+$$;
+create or replace function public.recipe_ratings_count(r uuid) returns int language sql stable security definer set search_path = public as $$
+  select count(*)::int from recipe_ratings where recipe = r
+$$;
+create or replace function public.recipe_ratings_mean(r uuid) returns numeric language sql stable security definer set search_path = public as $$
+  select round(avg(stars)::numeric, 1) from recipe_ratings where recipe = r
+$$;
+grant execute on function public.recipe_likes_count(uuid), public.recipe_ratings_count(uuid), public.recipe_ratings_mean(uuid) to anon, authenticated;
+
 -- Lecture : une recette prête pour l'appli (même format que ses recettes), avec auteur, photos, j'aime, notes
 create or replace view public.recipe_cards with (security_invoker = true) as
   select r.id, r.author, p.pseudo, r.status, r.created_at, r.updated_at, r.search, r.kind, r.cuisine, r.lang,
@@ -387,9 +418,9 @@ create or replace view public.recipe_cards with (security_invoker = true) as
       'tip', case when cardinality(r.tips) > 0 then to_jsonb(r.tips) end,
       'src', r.source, 'i', r.ingredients, 's', r.steps)) as data,
     coalesce((select array_agg(ph.path order by ph.position, ph.created_at) from public.recipe_photos ph where ph.recipe = r.id), '{}') as photos,
-    (select count(*) from public.recipe_likes l where l.recipe = r.id)::int as likes,
-    (select round(avg(stars)::numeric, 1) from public.recipe_ratings t where t.recipe = r.id) as rating,
-    (select count(*) from public.recipe_ratings t where t.recipe = r.id)::int as ratings,
+    public.recipe_likes_count(r.id) as likes,
+    public.recipe_ratings_mean(r.id) as rating,
+    public.recipe_ratings_count(r.id) as ratings,
     (select count(*) from public.recipe_comments c where c.recipe = r.id and c.status = 'visible')::int as comments,
     exists (select 1 from public.recipe_likes l where l.recipe = r.id and l.user_id = auth.uid()) as liked,
     (select stars from public.recipe_ratings t where t.recipe = r.id and t.user_id = auth.uid()) as my_stars
@@ -430,7 +461,10 @@ create table if not exists public.moderation_log (
 alter table public.reports enable row level security;
 alter table public.moderation_log enable row level security;
 drop policy if exists "signaler" on public.reports;
-create policy "signaler" on public.reports for insert with check (reporter = auth.uid() and handled_at is null and handled_by is null);
+create policy "signaler" on public.reports for insert with check (
+  reporter = auth.uid() and handled_at is null and handled_by is null and public.can_post()
+  and (recipe is null or public.recipe_visible(recipe))
+  and (select count(*) from public.reports x where x.reporter = auth.uid() and x.created_at > now() - interval '1 day') < 30);
 drop policy if exists "signalements : modération" on public.reports;
 create policy "signalements : modération" on public.reports for select using (public.is_staff() or reporter = auth.uid());
 drop policy if exists "signalements : traiter" on public.reports;
@@ -478,6 +512,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_staff() then raise exception 'Réservé à la modération'; end if;
   if exists (select 1 from profiles where id = user_id and role = 'admin') then raise exception 'Impossible de bannir un administrateur'; end if;
+  if exists (select 1 from profiles where id = user_id and role = 'moderator') and not public.is_admin() then raise exception 'Réservé à l''administrateur'; end if;
   update profiles set banned_until = until, ban_reason = left(reason, 300) where id = user_id;
   insert into moderation_log (moderator, action, target_type, target_id, reason)
     values (auth.uid(), case when until is null then 'unban' else 'ban' end, 'user', user_id, left(reason, 300));
@@ -555,9 +590,13 @@ grant execute on function public.delete_my_account() to authenticated;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('photos', 'photos', true, 300000, array['image/jpeg'])
 on conflict (id) do update set public = true, file_size_limit = 300000, allowed_mime_types = array['image/jpeg'];
+-- 300 photos par compte au plus (1 Go pour tout le monde dans l'offre gratuite)
+create or replace function public.photos_left() returns boolean language sql stable security definer set search_path = public, storage as $$
+  select count(*) < 300 from storage.objects where bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text
+$$;
 drop policy if exists "photo à soi" on storage.objects;
 create policy "photo à soi" on storage.objects for insert to authenticated
-  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text and public.can_post());
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text and public.can_post() and public.photos_left());
 drop policy if exists "lister mes photos" on storage.objects;
 create policy "lister mes photos" on storage.objects for select to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -595,10 +634,13 @@ end $$;
 -- dernière visite) restent fermées (droits par colonne plus haut).
 -- =====================================================================================================
 grant usage on schema public to anon, authenticated;
-grant insert on public.profiles to authenticated;
 grant select on public.login_events to authenticated;
 grant select on public.recipes, public.recipe_photos, public.recipe_likes, public.recipe_ratings, public.recipe_comments to anon, authenticated;
-grant insert, update, delete on public.recipes, public.recipe_photos, public.recipe_comments to authenticated;
+grant insert, update, delete on public.recipes, public.recipe_comments to authenticated;
+grant insert, delete on public.recipe_photos to authenticated;
+-- Seul l'ordre d'une photo se change : sinon on pourrait la déplacer sur la recette de quelqu'un d'autre
+revoke update on public.recipe_photos from anon, authenticated;
+grant update (position) on public.recipe_photos to authenticated;
 grant insert, delete on public.recipe_likes to authenticated;
 grant insert, update, delete on public.recipe_ratings to authenticated;
 grant select, insert on public.reports to authenticated;
