@@ -60,8 +60,8 @@ class Community(context: Context) {
     companion object {
         /** Version des conditions d'utilisation (web/confidentialite.html), la même que public.terms_version() dans la base. */
         const val TERMS_VERSION = 1
-        /** Longueur demandée pour un nouveau mot de passe (les anciens, plus courts, marchent toujours pour se connecter). */
-        const val PASSWORD_MIN = 10
+        /** Longueur demandée pour un nouveau mot de passe, la même que dans Supabase (Authentication › Email). */
+        const val PASSWORD_MIN = 6
         val PSEUDO = Regex("^[\\p{L}\\p{N}_.\\- ]{3,24}$")
         private const val CARD = "id,author,pseudo,status,created_at,data,photos,likes,rating,ratings,comments,liked,my_stars"
     }

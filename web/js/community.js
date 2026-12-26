@@ -10,8 +10,8 @@ const base = (CONFIG.supabaseUrl || '').replace(/\/+$/, '')
 const key = CONFIG.supabaseKey || ''
 /** Version des conditions d'utilisation (web/confidentialite.html), la même que public.terms_version() dans la base. */
 export const TERMS_VERSION = 1
-/** Longueur demandée pour un nouveau mot de passe (les anciens, plus courts, marchent toujours pour se connecter). */
-export const PASSWORD_MIN = 10
+/** Longueur demandée pour un nouveau mot de passe, la même que dans Supabase (Authentication › Email). */
+export const PASSWORD_MIN = 6
 export const PSEUDO = /^[\p{L}\p{N}_.\- ]{3,24}$/u
 const PUBLISHED = 'nutrifood-publiees'   // mes recettes publiées : id local → id sur le serveur
 
