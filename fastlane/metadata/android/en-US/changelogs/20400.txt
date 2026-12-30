@@ -1,0 +1,1 @@
+Adding a recipe is now guided: one question at a time, ingredients one by one, steps one by one with their timer. You can stop and finish later.

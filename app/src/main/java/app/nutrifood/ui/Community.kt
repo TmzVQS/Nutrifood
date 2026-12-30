@@ -133,7 +133,7 @@ fun CommunityScreen(vm: AppViewModel) {
             if (!busy && list.query.isBlank()) item(key = "partager") {
                 NutriCard {
                     Text("Tu as une bonne recette ?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                    Text("Écris-la dans « Mes recettes », ouvre-la, puis touche ••• et « Publier ».", fontSize = 15.sp, lineHeight = 21.sp, color = col.onSurfaceVariant)
+                    Text("Ajoute-la dans « Mes recettes », ouvre-la, puis touche ••• et « Publier ».", fontSize = 15.sp, lineHeight = 21.sp, color = col.onSurfaceVariant)
                     Button(onClick = { vm.push(Screen.MyRecipes) }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Text("Partager une recette") }
                 }
             }

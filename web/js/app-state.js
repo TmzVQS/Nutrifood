@@ -59,6 +59,14 @@ export const ui = {
     this.redraw()
     window.scrollTo(0, 0)
   },
+  /** Remplace l'écran ouvert (recette enregistrée : « retour » ne revient pas au formulaire). */
+  replace(screen) {
+    motion('push')
+    this.stack[this.stack.length - 1] = screen
+    history.replaceState({ depth: this.stack.length }, '', hashOf(screen))
+    this.redraw()
+    window.scrollTo(0, 0)
+  },
   /** Retour : comme le bouton du téléphone (passe par l'historique du navigateur). */
   back() { if (this.stack.length) history.back() },
   popTo(depth) {

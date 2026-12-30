@@ -104,11 +104,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.nutrifood.BuildConfig
 import app.nutrifood.data.Goals
-import app.nutrifood.data.IngLine
 import app.nutrifood.data.Meals
-import app.nutrifood.data.Recipe
 import app.nutrifood.data.RecipeJson
-import app.nutrifood.data.Step
 import app.nutrifood.data.Text as T
 import app.nutrifood.update.Updater
 import kotlinx.coroutines.Dispatchers
@@ -417,6 +414,7 @@ fun MyRecipesScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var link by remember { mutableStateOf(false) }
+    val started = remember { startedRecipe(vm) }
     val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch { vm.importFile(uri) }
     }
@@ -432,7 +430,8 @@ fun MyRecipesScreen(vm: AppViewModel) {
                 val c = MaterialTheme.colorScheme
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     MenuCard {
-                        MenuRow(Icons.Outlined.Edit, c.primary, "Écrire une recette") { vm.push(Screen.EditRecipe(null)) }
+                        MenuRow(if (started != null) Icons.Outlined.Edit else Icons.Rounded.Add, c.primary, if (started != null) "Finir ma recette" else "Ajouter une recette",
+                            if (started != null) started.ifEmpty { "Commencée, pas encore enregistrée" } else "On te guide, une question à la fois") { vm.push(Screen.EditRecipe(null)) }
                         MenuRow(Icons.Rounded.Link, Nutri.proteins(), "Importer depuis un lien", "Marmiton, 750g, blog…") { link = true }
                         MenuRow(Icons.Outlined.FileOpen, c.secondary, "Importer un fichier de recettes", ".json") { openFile.launch(arrayOf("application/json", "text/plain", "*/*")) }
                         if (own.isNotEmpty()) MenuRow(Icons.Outlined.IosShare, Nutri.teal(), if (own.size == 1) "Exporter ma recette" else "Exporter mes ${own.size} recettes") { saveFile.launch("mes-recettes.json") }
@@ -477,48 +476,6 @@ fun ImportLinkDialog(vm: AppViewModel, initial: String = "", onDone: () -> Unit)
             }
         },
         confirmButton = { TextButton(enabled = url.startsWith("http") && !busy, onClick = { go() }) { Text("Importer") } })
-}
-
-/** Écrire ou modifier une recette à soi. */
-@Composable
-fun EditRecipeScreen(vm: AppViewModel, id: String?) {
-    val old = remember(id) { id?.let { vm.recipe(it) } }
-    var title by remember { mutableStateOf(old?.title ?: "") }
-    var servings by remember { mutableStateOf((old?.servings ?: 4).toString()) }
-    var kind by remember { mutableStateOf(old?.kinds?.firstOrNull()) }
-    var ingredients by remember { mutableStateOf(old?.lines?.joinToString("\n") { if (it.header) "# ${it.text}" else it.text } ?: "") }
-    var steps by remember { mutableStateOf(old?.steps?.joinToString("\n") { if (it.header) "# ${it.text}" else it.text } ?: "") }
-    val ok = title.isNotBlank() && ingredients.isNotBlank() && steps.isNotBlank()
-    val scope = rememberCoroutineScope()
-    Page(vm, if (old == null) "Nouvelle recette" else "Modifier", actions = {
-        TextButton(enabled = ok, onClick = {
-            val r = Recipe(
-                id = old?.id ?: ("ma-" + T.slug(title) + "-" + System.currentTimeMillis().toString(36)), title = title.trim(),
-                kinds = listOfNotNull(kind), lines = ingredients.lines().map { it.trim() }.filter { it.isNotBlank() }
-                    .map { if (it.startsWith("#")) IngLine(it.trimStart('#', ' '), header = true) else IngLine(it.trimStart('-', '•', '*', ' ')) },
-                steps = steps.lines().map { it.trim() }.filter { it.isNotBlank() }
-                    .map { if (it.startsWith("#")) Step(it.trimStart('#', ' '), true) else Step(it.replace(Regex("^\\d+[.)]\\s*"), "")) },
-                servings = servings.toIntOrNull()?.takeIf { it in 1..100 }, description = old?.description, image = old?.image,
-                source = old?.source, own = true, tags = old?.tags.orEmpty(), origins = old?.origins.orEmpty(), minutes = old?.minutes,
-            )
-            scope.launch { vm.saveRecipeNow(r); vm.back() }
-        }) { Text("Enregistrer") }
-    }) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Nom") }, singleLine = true)
-            OutlinedTextField(servings, { servings = it.filter { c -> c.isDigit() }.take(3) }, Modifier.padding(top = 8.dp), label = { Text("Personnes") },
-                singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
-                listOf("Plat", "Dessert", "Entrée", "Soupe", "Accompagnement", "Sauce", "Pain", "Boisson").forEach { k ->
-                    FilterChip(kind == k, { kind = if (kind == k) null else k }, label = { Text(k) })
-                }
-            }
-            OutlinedTextField(ingredients, { ingredients = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 7, label = { Text("Ingrédients (un par ligne)") },
-                supportingText = { Text("« 200 g de farine » : la quantité au début s'ajuste au nombre de personnes. « # Pâte » pour un sous-titre.") })
-            OutlinedTextField(steps, { steps = it }, Modifier.fillMaxWidth().padding(top = 8.dp), minLines = 9, label = { Text("Étapes (une par ligne)") })
-            Spacer(Modifier.height(32.dp))
-        }
-    }
 }
 
 // ---------------------------------------------------------------------- Objectifs, mises à jour, à propos
@@ -605,6 +562,7 @@ private val FAQ = listOf(
     "Vitamines et minéraux : comment ça marche ?" to "Profil › Vitamines et minéraux (aussi dans Conseils et Statistiques). Nutrifood fait la moyenne de ce que tu as noté sur 7, 14 ou 30 jours (seulement les jours assez remplis) et la compare aux repères de l'ANSES pour un adulte : fer, calcium, magnésium, zinc, potassium, iode, vitamines D, B12, B9, C et A. Touche une ligne pour voir les aliments et les recettes qui en apportent. Ce sont des estimations (table Ciqual) : pour un vrai manque, parles-en à un médecin.",
     "Le scanner ne connaît pas un produit." to "Touche « Lire le tableau nutritionnel en photo » : le tableau est lu sur le téléphone, sans Internet. Vérifie les valeurs, donne un nom, et le produit est gardé pour le noter. Tu peux aussi l'ajouter à Open Food Facts pour tout le monde (« Ajouter ce produit », avec ton compte Open Food Facts).",
     "À quoi sert Santé Connect ?" to "C'est l'endroit d'Android où les applis de santé partagent leurs données. Dans Mes objectifs, tu peux : importer ton poids et ta taille, envoyer tes repas (pour les retrouver dans d'autres applis), et ajuster ton budget du jour à ton activité (calories dépensées ou pas lus dans Santé Connect ; seule la moitié de l'activité en plus de ton niveau habituel compte). Tout est facultatif et reste sur le téléphone.",
+    "Comment ajouter ma propre recette ?" to "Recettes › Mes recettes › « Ajouter une recette ». Quatre pages : le nom du plat, les ingrédients un par un, les étapes une par une (avec un minuteur si tu veux), puis tu relis. Tu peux t'arrêter en route : ce que tu as écrit est gardé.",
     "Où sont les recettes des autres utilisateurs ?" to "Recettes › Communauté. Tu peux les lire sans compte. Pour partager la tienne : Recettes › Mes recettes, ouvre-la, touche ••• en haut à droite, puis « Publier pour la communauté ».",
     "Faut-il créer un compte ?" to "Non. Tout marche sans compte. Le compte sert seulement à partager des recettes, noter, commenter, proposer des corrections, et (si tu le veux) retrouver tes données sur un autre appareil.",
     "Où sont gardées mes données ?" to "Dans le téléphone, dans l'appli. Une sauvegarde est faite chaque jour dans un dossier (Profil › Sauvegarde), pour les retrouver si tu changes de téléphone.",

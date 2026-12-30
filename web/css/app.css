@@ -400,6 +400,38 @@ b { font-weight: 600; }
 .step .txt { line-height: 1.45; flex: 1; padding-top: 2px; overflow-wrap: anywhere; }
 .subhead { font-weight: 700; padding: 18px 16px 4px; }
 .subhead:first-child { padding-top: 10px; }
+/* Ajouter une recette : une question par page */
+.guide-bar { display: flex; gap: 6px; padding: 4px 0 2px; }
+.guide-bar div { flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--on-variant); text-align: center; }
+.guide-bar i { display: block; height: 5px; border-radius: 3px; background: var(--fill-2); margin-bottom: 5px; }
+.guide-bar .on { color: var(--primary); font-weight: 600; }
+.guide-bar .on i { background: var(--primary-fill); }
+.ask { font-size: 27px; line-height: 1.2; font-weight: 700; letter-spacing: -.022em; margin: 20px 4px 0; }
+.ask-sub { color: var(--on-variant); margin: 6px 4px 18px; }
+.guided .ask:last-of-type + div { margin-top: 8px; }
+.lab-q { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; font-weight: 600; margin: 20px 4px 10px; }
+.lab-q .muted { font-weight: 400; font-size: 15px; }
+.col > div > .lab-q:first-child { margin-top: 8px; }
+.resume { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 14px; font-size: 15px; background: var(--primary-c); color: var(--on-primary-c); }
+.edit-rows { overflow: hidden; }
+.edit-rows .step { width: 100%; border: 0; background: none; text-align: left; cursor: pointer; align-items: center; }
+.edit-rows .step:active { background: var(--press); }
+.edit-rows .part .txt { font-weight: 700; }
+.dot-in { width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--primary-fill); flex-shrink: 0; align-self: center; }
+.rings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag.timer { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 12px; background: var(--secondary-c); color: var(--on-secondary-c); }
+.pen { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--fill); color: var(--primary); }
+.add-line { margin-top: 14px; }
+.extra-row { display: flex; justify-content: center; margin-top: 6px; }
+.guide-error { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; padding: 13px 16px; border-radius: 16px; background: var(--error-c); color: var(--error); font-weight: 500; }
+.qty { display: flex; align-items: center; gap: 12px; }
+.qty .icon-btn { width: 52px; height: 52px; }
+.qty input { font-size: 22px; font-weight: 600; }
+.written { margin: 18px 0 0; padding: 13px 16px; border-radius: 16px; background: var(--primary-c); color: var(--on-primary-c); }
+.timer-ok { display: flex; align-items: center; gap: 12px; padding: 13px 16px; font-size: 15px; }
+.timer-ok svg { color: var(--primary); flex-shrink: 0; }
+.line-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.line-tools .btn { flex: 1; min-height: 44px; }
 .bottom-actions { position: fixed; left: var(--side); right: 0; bottom: var(--kb, 0px); z-index: 15; display: flex; justify-content: center; padding: 24px 16px calc(14px + var(--safe-b)); pointer-events: none; background: linear-gradient(transparent, var(--bg) 85%); }
 .bottom-actions > div { display: flex; gap: 10px; width: 100%; max-width: 560px; pointer-events: auto; }
 .bottom-actions .btn { flex: 1; min-height: 54px; border-radius: 27px; }

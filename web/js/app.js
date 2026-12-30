@@ -7,7 +7,8 @@ import { data } from './data.js'
 import { community } from './community.js'
 import { sync } from './sync.js'
 import { applyTheme } from './theme.js'
-import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen, EditRecipeScreen } from './ui/recipes.js'
+import { RecipesScreen, RecipeScreen, CookScreen, MyRecipesScreen } from './ui/recipes.js'
+import { EditRecipeScreen } from './ui/edit-recipe.js'
 import { JournalScreen, AddFoodScreen, MealCheckScreen } from './ui/journal.js'
 import { ScanScreen, ScanForMealScreen, ProductScreen } from './ui/scan.js'
 import { ShoppingScreen, StoresScreen } from './ui/shopping.js'
@@ -53,7 +54,7 @@ const SCREENS = {
 }
 const TAB_SCREENS = { RECIPES: RecipesScreen, SCAN: ScanScreen, JOURNAL: JournalScreen, SHOPPING: ShoppingScreen, MORE: MoreScreen }
 // Écrans plein écran (sans barre d'onglets en bas)
-const FULL = new Set(['recipe', 'cook', 'report'])
+const FULL = new Set(['recipe', 'cook', 'report', 'editRecipe'])
 
 function App() {
   const [, setV] = useState(0)

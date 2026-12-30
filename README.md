@@ -28,7 +28,7 @@ Manger mieux et savoir cuisiner, sur Android : des milliers de recettes du monde
 | 📱 **Widgets** | Cinq tailles : **Eau** (1×1, un verre de plus d'une touche), **Calories** (anneau, 1×1 à 2×2), **Raccourcis** (4×1 : ce qui reste, Repas, Scanner, Eau), **Mon jour** (4×2 : calories, protéines/glucides/lipides, boutons) et **Ma journée** (4×4 : en plus, chaque repas du jour et le repas prévu dans Ma semaine). Mis à jour à chaque repas ajouté ou retiré, sans tourner en arrière-plan. |
 | ❤️ **Santé Connect** (facultatif) | Repas envoyés aux autres applis de santé, budget du jour ajusté à ton activité (calories dépensées ou pas). |
 | 🥫 **Mon placard** | Ce que tu as chez toi : « Que cuisiner avec mon placard ? ». |
-| ✍️ **Mes recettes** | Écrire les tiennes, importer depuis un lien (Marmiton, 750g, CuisineAZ, blogs : « Partager » depuis le navigateur suffit), importer ou exporter un fichier. |
+| ✍️ **Mes recettes** | Ajouter les tiennes, guidé une question à la fois : le plat, les ingrédients un par un (quantité et unité à toucher), les étapes une par une avec leur minuteur, puis relire. On peut s'arrêter et finir plus tard. Importer depuis un lien (Marmiton, 750g, CuisineAZ, blogs : « Partager » depuis le navigateur suffit), importer ou exporter un fichier. |
 
 ## Installer
 

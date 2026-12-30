@@ -91,5 +91,26 @@ check(Dietary.allergensIn(['Fruits à coques et cacahuète']).has('NUTS'), 'mot 
   for (const w of ['neuf', 'neufs', 'ouf', 'pouf', 'veuf', 'chef']) check(!core.Text.norm(w).includes('oeuf'), `« ${w} » n'est pas un œuf`)
 }
 
+// « Ajouter une recette » : mêmes phrases que l'appli — comme RecipeFormTest
+{
+  const { RecipeForm: F } = await import(join(web, 'js/recipe-form.js'))
+  const same = (a, b, what) => check(JSON.stringify(a) === JSON.stringify(b), `${what} : ${JSON.stringify(a)} au lieu de ${JSON.stringify(b)}`)
+  for (const [q, u, n, want] of [['200', 'g', 'Farine', '200 g de farine'], ['3', '', 'œufs', '3 œufs'], ['2', 'cs', "huile d'olive", "2 cuillères à soupe d'huile d'olive"],
+    ['1', 'cc', 'de la cannelle', '1 cuillère à café de cannelle'], ['250', 'g', 'haricots verts', '250 g de haricots verts'], ['1/2', 'l', 'eau', "1/2 litre d'eau"], ['1,5', 'kg', 'œufs', "1,5 kg d'œufs"],
+    ['', 'g', 'sel', 'Sel'], ['', '', 'du poivre', 'Poivre'], ['', '', '200 g de beurre', '200 g de beurre'], ['1', 'pincee', 'Sel', '1 pincée de sel'], ['4', '', 'BN', '4 BN'], ['3', 'g', '  ', '']]) same(F.ingredient(q, u, n), want, 'ingrédient')
+  for (const [line, qty, unit, name] of [['200 g de farine', '200', 'g', 'farine'], ["2 cuillères à soupe d'huile d'olive", '2', 'cs', "huile d'olive"], ['3 œufs', '3', '', 'œufs'], ['1 sachet de levure', '1', '', 'sachet de levure'],
+    ["1/2 litre d'eau", '1/2', 'l', 'eau'], ['Sel', '', '', 'Sel'], ['20 cl de crème', '20', 'cl', 'crème'], ['1 l de lait', '', '', '1 l de lait'], ['200g farine', '', '', '200g farine']]) {
+    const r = F.readIngredient(line); same(r, { qty, unit, name }, 'relire un ingrédient'); same(F.ingredient(r.qty, r.unit, r.name), line, 'aller-retour')
+  }
+  for (const [text, minutes, want] of [['Laisser cuire.', 10, 'Laisser cuire (10 min).'], ['Au four', 90, 'Au four (1 h 30)'], ['Reposer', 60, 'Reposer (1 h)'], ['Au frais', 65, 'Au frais (1 h 05)']]) {
+    same(F.step(text, minutes), want, 'minuteur'); same(F.readStep(want), { text, minutes }, 'relire un minuteur'); same(core.Quantities.durations(want), [minutes * 60], 'minuteur du mode cuisine')
+  }
+  same(F.step('Cuire 10 minutes', 10), 'Cuire 10 minutes', 'minuteur déjà écrit')
+  same([F.bump('', 'g', 1), F.bump('40', 'g', 1), F.bump('50', 'g', 1), F.bump('500', 'g', 1), F.bump('50', 'g', -1), F.bump('10', 'g', -1)], ['10', '50', '100', '600', '40', ''], 'quantité en grammes')
+  same([F.bump('', '', 1), F.bump('1', 'cs', 1), F.bump('1', '', -1), F.bump('1/2', '', -1), F.bump('1/2', '', 1)], ['1', '2', '1/2', '', '1'], "quantité à l'unité")
+  same([F.bumpMinutes(9, 1), F.bumpMinutes(10, 1), F.bumpMinutes(60, 1), F.bumpMinutes(75, -1), F.bumpMinutes(15, -1), F.bumpMinutes(10, -1), F.bumpMinutes(1, -1)], [10, 15, 75, 60, 10, 9, 1], 'boutons du minuteur')
+  same(F.pasted('# Pâte\n- 200 g de farine\n\n1. Mélanger\n3 œufs').map(l => [l.text, l.header]), [['Pâte', true], ['200 g de farine', false], ['Mélanger', false], ['3 œufs', false]], 'liste collée')
+}
+
 console.log(failed ? `Vérifications du site : ${failed} échec(s)` : 'Vérifications du site : tout est juste')
 if (failed) process.exitCode = 1

@@ -2,6 +2,7 @@
 import { html, useState, useMemo, useEffect, useRef } from '../vendor/preact-htm.js'
 import { Icon, IconBtn, C, Badge, MenuRow, Chip, Segmented, Hint, Lazy, Dialog, RecipeThumb, Img, TipRow, Spinner, Radio, Switch, ScreenTitle, LinkBtn, TopBar, Menu, Stepper } from './kit.js'
 import { SharedPanel, useSharedRecipe } from './community.js'
+import { draft } from './edit-recipe.js'
 import { ui, ideasSeed } from '../app-state.js'
 import { store } from '../store.js'
 import { data } from '../data.js'
@@ -496,6 +497,7 @@ function ring() {
 
 export function MyRecipesScreen() {
   const own = data.all.filter(r => r.own)
+  const started = draft.get()
   const file = useRef()
   const importFile = async f => {
     try {
@@ -512,7 +514,7 @@ export function MyRecipesScreen() {
   return html`<div class="page">
     <${TopBarBack} title="Mes recettes" />
     <div class="pad">
-      <div class="card"><${MenuRow} n="edit" color=${C.primary} title="Écrire une recette" onClick=${() => ui.push({ name: 'editRecipe', id: null })} />
+      <div class="card"><${MenuRow} n=${started ? 'edit' : 'plus'} color=${C.primary} title=${started ? 'Finir ma recette' : 'Ajouter une recette'} subtitle=${started ? (started.title || 'Commencée, pas encore enregistrée') : 'On te guide, une question à la fois'} onClick=${() => ui.push({ name: 'editRecipe', id: null })} />
         <${MenuRow} n="download" color=${C.proteins} title="Importer un fichier" subtitle="Fichier de recettes (.json)" onClick=${() => file.current.click()} />
         ${own.length > 0 && html`<${MenuRow} n="share" color=${C.secondary} title=${own.length === 1 ? 'Exporter ma recette' : `Exporter mes ${own.length} recettes`} onClick=${exportFile} />`}</div>
       <input type="file" accept=".json,application/json,text/plain" ref=${file} class="hidden" onChange=${e => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = '' }} />
@@ -530,40 +532,6 @@ export function download(name, text, type) {
   a.download = name
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(a.href), 4000)
-}
-
-/** Écrire ou modifier une recette à soi. */
-export function EditRecipeScreen({ id }) {
-  const old = id ? data.get(id) : null
-  const [title, setTitle] = useState(old?.title ?? '')
-  const [servings, setServings] = useState(String(old?.servings ?? 4))
-  const [kind, setKind] = useState(old?.kinds[0] ?? null)
-  const [ingredients, setIngredients] = useState(old ? old.lines.map(l => (l.header ? '# ' + l.text : l.text)).join('\n') : '')
-  const [steps, setSteps] = useState(old ? old.steps.map(s => (s.header ? '# ' + s.text : s.text)).join('\n') : '')
-  const ok = title.trim() && ingredients.trim() && steps.trim()
-  const save = () => {
-    const n = Number(servings)
-    const r = {
-      id: old?.id ?? ('ma-' + Text.slug(title) + '-' + Date.now().toString(36)), title: title.trim(), kinds: kind ? [kind] : [],
-      lines: ingredients.split('\n').map(l => l.trim()).filter(Boolean).map(l => (l.startsWith('#') ? { text: l.replace(/^[#\s]+/, ''), keys: [], header: true } : { text: l.replace(/^[-•*\s]+/, ''), keys: [], header: false })),
-      steps: steps.split('\n').map(l => l.trim()).filter(Boolean).map(l => (l.startsWith('#') ? { text: l.replace(/^[#\s]+/, ''), header: true } : { text: l.replace(/^\d+[.)]\s*/, ''), header: false })),
-      servings: n >= 1 && n <= 100 ? n : null, description: old?.description ?? null, image: old?.image ?? null, tips: old?.tips ?? [],
-      source: old?.source ?? null, own: true, tags: old?.tags ?? [], origins: old?.origins ?? [], minutes: old?.minutes ?? null, altTitle: old?.altTitle ?? null,
-    }
-    store.saveOwn([r]); data.refresh(); ui.say('Recette enregistrée'); ui.back()
-  }
-  return html`<div class="page">
-    <${TopBar} title=${old ? 'Modifier' : 'Nouvelle recette'} onBack=${() => ui.back()}><button class="btn small-btn" disabled=${!ok} onClick=${save}>Enregistrer</button></${TopBar}>
-    <div class="col pad">
-      <label class="field"><span class="lab">Nom</span><input value=${title} onInput=${e => setTitle(e.target.value)} /></label>
-      <label class="field" style="max-width:160px"><span class="lab">Personnes</span><input inputmode="numeric" value=${servings} onInput=${e => setServings(e.target.value.replace(/\D/g, '').slice(0, 3))} /></label>
-      <div class="chips wrap" style="padding:0">${KINDS.map(k => html`<${Chip} on=${kind === k} onClick=${() => setKind(kind === k ? null : k)}>${k}</${Chip}>`)}</div>
-      <label class="field"><span class="lab">Ingrédients (un par ligne)</span><textarea style="min-height:200px" value=${ingredients} onInput=${e => setIngredients(e.target.value)}></textarea>
-        <span class="help">« 200 g de farine » : la quantité au début s'ajuste au nombre de personnes. « # Pâte » pour un sous-titre.</span></label>
-      <label class="field"><span class="lab">Étapes (une par ligne)</span><textarea style="min-height:260px" value=${steps} onInput=${e => setSteps(e.target.value)}></textarea></label>
-      <div style="height:32px"></div>
-    </div>
-  </div>`
 }
 
 // ---------------------------------------------------------------------------------------------- publier
