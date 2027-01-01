@@ -1,0 +1,39 @@
+# Grafana de Nutrifood, sur ce Mac seulement. Mise en route : installer.sh (voir LISEZMOI.md).
+name: nutrifood-grafana
+
+services:
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    ports: ["127.0.0.1:3031:3000"]   # 3030 = Grafana de Grimarium ; jamais ouvert au réseau
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:?lancer installer.sh}
+      GF_AUTH_LOGIN_COOKIE_NAME: nutrifood_grafana   # sinon les deux Grafana de localhost se déconnectent l'un l'autre
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/nutrifood.json
+      GF_DATE_FORMATS_FULL_DATE: DD/MM/YYYY HH:mm:ss
+      GF_DATE_FORMATS_INTERVAL_HOUR: DD/MM HH:mm
+      GF_DATE_FORMATS_INTERVAL_DAY: DD/MM
+      GF_DATE_FORMATS_INTERVAL_MONTH: MM/YYYY
+      BASE_ADRESSE: ${BASE_ADRESSE:-aws-1-eu-west-1.pooler.supabase.com:5432}
+      BASE_COMPTE: ${BASE_COMPTE:-nutrifood_grafana.gcuvdjpjqsmxuqhumnqb}
+      BASE_TLS: ${BASE_TLS:-require}
+      BASE_MOT_DE_PASSE: ${BASE_MOT_DE_PASSE:?lancer installer.sh}
+    volumes:
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    mem_limit: 768m
+
+volumes:
+  grafana:

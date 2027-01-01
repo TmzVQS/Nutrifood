@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Nutrifood
+    folder: Nutrifood
+    type: file
+    options: { path: /var/lib/grafana/dashboards }
