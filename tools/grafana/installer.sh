@@ -45,7 +45,7 @@ PY
     fi
     docker compose up -d
     for _ in $(seq 60); do curl -fs http://localhost:3031/api/health >/dev/null && break; sleep 1; done
-    echo "Grafana : http://localhost:3031 (compte admin ; « $0 mot-de-passe » copie le mot de passe)"
+    echo "Grafana : http://localhost:3031 (rien à taper pour regarder)"
     if [[ -t 1 ]]; then open http://localhost:3031; fi
     ;;
   mot-de-passe)

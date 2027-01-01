@@ -10,6 +10,8 @@ services:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:?lancer installer.sh}
       GF_AUTH_LOGIN_COOKIE_NAME: nutrifood_grafana   # sinon les deux Grafana de localhost se déconnectent l'un l'autre
+      GF_AUTH_ANONYMOUS_ENABLED: "true"   # pas de mot de passe à taper : lecture seule, totaux seulement, ce Mac seulement
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_USERS_DEFAULT_LANGUAGE: fr-FR
       GF_ANALYTICS_REPORTING_ENABLED: "false"

@@ -8,7 +8,7 @@ Rien n'est ajouté au site ni à l'appli : les chiffres viennent de ce que la ba
 1. `tools/grafana/installer.sh sql` : prépare le texte et le met dans le presse-papiers.
 2. Supabase › SQL Editor › New query : coller, puis Run.
 3. `tools/grafana/installer.sh demarrer` : vérifie l'accès, lance Grafana et l'ouvre.
-4. Compte `admin` ; `tools/grafana/installer.sh mot-de-passe` copie le mot de passe.
+Aucune connexion à faire pour regarder. Pour modifier : compte `admin`, `tools/grafana/installer.sh mot-de-passe` copie le mot de passe.
 
 Il se relance ensuite tout seul avec Docker (OrbStack). L'arrêter : `docker compose down` dans ce dossier.
 
